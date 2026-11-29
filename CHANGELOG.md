@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.2.9 (unreleased)
+## 0.2.9 (29 November 2026)
 
-Needs Adminium **0.3.80** (assumed to be the engine release that draws a
-settings page for a table; it is not out yet). An older Adminium would draw
-Maker Shop › Settings as the person's own notification settings, so this
-version is not offered to it.
+Needs Adminium **0.3.80**, the engine release that draws a settings page for a
+table. An older Adminium would draw Maker Shop › Settings as the person's own
+notification settings, so this version is not offered to it. It also carries
+0.2.8, which was not released on its own.
 
 - **Maker Shop › Settings is a settings page.** It showed the studio's
   settings as a list of one row, with search, New and Delete. It now opens
@@ -13,9 +13,10 @@ version is not offered to it.
   delete. The fields and sections are the same as in 0.2.8, the shop's look
   included. A studio with no settings row yet makes it by saving the form.
 
-## 0.2.8 (unreleased)
+## 0.2.8 (released inside 0.2.9)
 
-Needs Adminium **0.3.74**, as 0.2.7 does. The update adds five columns to the
+Written for Adminium **0.3.74**, as 0.2.7 is; it ships in 0.2.9, which needs
+0.3.80. The update adds five columns to the
 studio's settings, all empty, so a shop looks as it did until its owner fills
 them.
 
