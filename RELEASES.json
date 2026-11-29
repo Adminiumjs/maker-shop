@@ -48,6 +48,12 @@
       "version": "0.2.7",
       "integrity": "sha512-FqDJ0AzS4S2D0JPPd6ZfQ0p7jTcVkHwM5IlvFxivp3AMW2UIaC347io0MhcpLhLW5A1AWCDby7mOTmpdxr+pPw==",
       "publishedAt": "2026-11-24T08:45:46.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-maker",
+      "version": "0.2.9",
+      "integrity": "sha512-Alw2kuT6VrW+q2wpG7otsdP6WaTn/LxYcB4oDuvRMG/jlNUPZhT2pncq6zNB3pmFnJqvKjVHG8zasrGGNGe/nw==",
+      "publishedAt": "2026-11-29T21:19:45.000Z"
     }
   ]
 }
