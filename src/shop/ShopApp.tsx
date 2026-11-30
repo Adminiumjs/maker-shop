@@ -29,7 +29,7 @@ import { AskScreen, ProblemScreen } from "./screens/Requests.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
 import { LookContext } from "./skin/hosts.tsx";
-import { ShopSkin } from "./skin/kit.tsx";
+import { ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
 
 const THEME_SLOT = "maker-shop-theme";
@@ -228,8 +228,10 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     };
   }, []);
 
-  // The studio's own look (Maker Shop › Settings): its colours and typeface, and the tab's title and icon.
-  useEffect(() => applyBrand(studio, { tab: ownTab }), [studio, ownTab]);
+  // The studio's own look (Maker Shop › Settings): its colours and typeface, and the tab's title and icon. A worn
+  // skin's grounds are what the owner's accent is held to.
+  const skinTokens = useLoadedSkin((s) => s.skin?.tokens ?? null);
+  useEffect(() => applyBrand(studio, { tab: ownTab, ...(skinTokens === null ? {} : { skin: skinTokens }) }), [studio, ownTab, skinTokens]);
 
   // A new screen starts at its top, with the reader's place at its heading.
   useEffect(() => {

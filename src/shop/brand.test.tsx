@@ -47,6 +47,22 @@ describe("a colour as an owner types it", () => {
   });
 });
 
+describe("the accent pair, under a worn skin", () => {
+  it("is held to the skin's own grounds, not Workshop's", () => {
+    // A warm parchment surface: an accent that reads on Workshop's white may not read on it.
+    const skin = { light: { "--surface": "#e3d2a8", "--bg": "#ead9b0", "--surface-2": "#e3d2a8", "--surface-3": "#dcc99a" }, dark: { "--surface": "#3a2f22", "--bg": "#2b231a" } };
+    const own = accentPair("#b5651d", null)!;
+    const worn = accentPair("#b5651d", null, skin)!;
+    for (const ground of Object.values(skin.light)) expect(contrast(worn.light, ground), ground).toBeGreaterThanOrEqual(AA);
+    for (const ground of Object.values(skin.dark)) expect(contrast(worn.dark, ground), ground).toBeGreaterThanOrEqual(AA);
+    expect(worn.light).not.toBe(own.light);
+  });
+
+  it("keeps Workshop's grounds for a token the skin does not set, and ignores a value that is no colour", () => {
+    expect(accentPair("#b5651d", null, { light: { "--surface": "url(x)" } })).toEqual(accentPair("#b5651d", null));
+  });
+});
+
 describe("the accent pair", () => {
   it("keeps the shop's own walnut pair as it is, which already reads", () => {
     expect(accentPair("#78350f", "#e0b08a")).toEqual({ light: "#78350f", dark: "#e0b08a" });
@@ -87,7 +103,7 @@ describe("the CSS the look puts on the page", () => {
 
   it("sets the accent pair and the typeface, and only those", () => {
     const css = brandCss({ accent: "#1f6f5c", accentDark: "#7fd1b9", font: "serif" })!;
-    expect(css).toMatch(/^:root:root \{ --accent-light: #[0-9a-f]{6}; --accent-dark: #[0-9a-f]{6}; --font-sans: [^;{}]+; \}$/);
+    expect(css).toMatch(/^:root:root \{ --accent-light: #[0-9a-f]{6}; --accent-dark: #[0-9a-f]{6}; --font-display: [^;{}]+; --font-heading: [^;{}]+; --font-text: [^;{}]+; \}$/);
     expect(css).toContain(FONTS["serif"]!);
   });
 
