@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.10 (not yet released)
+## 0.2.10 (30 November 2026)
 
 Needs Adminium **0.3.80**, as 0.2.9 does. The update adds one table
 (cancellations), six columns to the studio's settings and one to its e-mails,
