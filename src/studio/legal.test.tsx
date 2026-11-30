@@ -82,10 +82,17 @@ const press = async (el: HTMLElement | null | undefined) => {
 
 describe("the warnings", () => {
   it("name the legal notice always, and the terms and withdrawal information only while EU is on", () => {
-    expect(legalGaps({ id: 1, legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice"]);
-    expect(legalGaps({ id: 1, eu_on: 1, legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice", "terms", "withdrawal"]);
-    expect(legalGaps({ id: 1, eu_on: "1", legal_notice: "Birch Row", terms: "Ours.", withdrawal_info: "  " })).toEqual(["withdrawal"]);
+    expect(legalGaps({ id: 1, home_country: "GB", legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice"]);
+    expect(legalGaps({ id: 1, home_country: "DE", eu_on: 1, legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice", "terms", "withdrawal"]);
+    expect(legalGaps({ id: 1, home_country: "DE", eu_on: "1", legal_notice: "Birch Row", terms: "Ours.", withdrawal_info: "  " })).toEqual(["withdrawal"]);
     expect(legalGaps(null)).toEqual([]);
+  });
+
+  it("say so while neither the switch nor the studio's country says whether it sells in the EU", () => {
+    expect(legalGaps({ id: 1, legal_notice: "Birch Row" })).toEqual(["country"]);
+    expect(legalGaps({ id: 1, sells_eu: null, home_country: "  ", legal_notice: "Birch Row" })).toEqual(["country"]);
+    expect(legalGaps({ id: 1, sells_eu: false, legal_notice: "Birch Row" })).toEqual([]);
+    expect(legalGaps({ id: 1, home_country: "GB", legal_notice: "Birch Row" })).toEqual([]);
   });
 
   it("show on Today for the owner, with where to write them, and say orders still go through", async () => {

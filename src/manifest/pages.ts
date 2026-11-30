@@ -154,7 +154,7 @@ const SPECS: PageSpec[] = [
     title: "Cancellations",
     group: "orders",
     icon: "file-x",
-    order: 5,
+    order: 7,
     table: "withdrawals",
     config: form(
       [title("number"), f("received_at", { control: "datetime" }), f("name"), f("email", { control: "email" }), f("order_ref"), f("scope", { control: "segmented" }), wide("which", "text"), f("language")],
@@ -330,7 +330,7 @@ const SPECS: PageSpec[] = [
       // The shop's look: what the customer pages show in place of the tree, the tagline, walnut and Manrope.
       [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
       // B0: the legal texts the shop's pages and order e-mails carry, and the EU switch (empty: the studio's country).
-      [toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
+      [f("home_country"), toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
     ),
   },
 ];

@@ -332,6 +332,8 @@ const STATES: Row[] = [
   { view: "withdrawalInfo", state: "with the model form", path: "/withdrawal", go: euOn, shows: "[data-model-form]" },
   { view: "withdraw", state: "step 1", path: "/withdraw", go: euOn, shows: "#wd-name" },
   { view: "withdraw", state: "its errors", path: "/withdraw", go: () => click(".lg-card .lg-go"), shows: "#wd-name-err" },
+  { view: "withdraw", state: "a slash in the order number", path: "/withdraw", go: async () => (await type("#wd-name", "Iris P."), await type("#wd-order", "BR-2276/1"), await type("#wd-email", "iris.p@example.com"), await click(".lg-card .lg-go")), shows: "#wd-order-err" },
+  { view: "withdraw", state: "a field Adminium refused", path: "/withdraw", go: async () => (await type("#wd-name", "Iris P."), await type("#wd-order", "BR-2276"), await type("#wd-email", "iris.p@example.com"), await click(".lg-choice input", 1), await type("#wd-which", "the mug"), await click(".lg-card .lg-go"), port.afterFake.refuseNext({ code: "PUBLIC_WRITE_REFUSED", column: "which", reason: "plain-text" }), await click(".lg-card .lg-go")), shows: "#wd-which-err" },
   { view: "withdraw", state: "some items", path: "/withdraw", go: () => click(".lg-choice input", 1), shows: "#wd-which" },
   { view: "withdraw", state: "step 2", path: "/withdraw", go: fillWithdraw, shows: ".lg-facts" },
   { view: "withdraw", state: "too many tries", path: "/withdraw", go: async () => (await fillWithdraw(), port.afterFake.refuseNext({ code: "PUBLIC_LIMIT_REACHED" }), await click(".lg-card .lg-go")), shows: "#wd-err" },

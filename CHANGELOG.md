@@ -5,8 +5,9 @@
 Needs Adminium **0.3.80**, as 0.2.9 does. The update adds one table
 (cancellations), six columns to the studio's settings and one to its e-mails,
 all empty. A studio
-whose country is in the EU gets the EU parts below as soon as it updates; it
-can turn them off. Orders are never paused. Product research, not legal
+whose country is in the EU (Settings › Studio's country, also set by the
+ship-from address) gets the EU parts below as soon as it updates; it can turn
+them off. While neither the country nor the switch says, Today asks. Orders are never paused. Product research, not legal
 advice: the texts are the studio's own, and the app writes none of them.
 
 - **"Cancel a contract" on every page** (EU). A band under the footer links
@@ -19,7 +20,7 @@ advice: the texts are the studio's own, and the app writes none of them.
   time Adminium received it.
 - **Cancellations to check on Today** (the owner's). Each cancellation as the
   shopper typed it, oldest first, with "Receipt not delivered" when the e-mail
-  did not go. Link it to an order (the same number, the same e-mail or a
+  did not go. Shown to whoever may check a cancellation. Link it to an order (the same number, the same e-mail or a
   similar name are suggested) and mark it checked. Maker Shop › Cancellations
   lists them all.
 - **The order button says "Order and pay"** ("zahlungspflichtig bestellen"),
@@ -33,9 +34,9 @@ advice: the texts are the studio's own, and the app writes none of them.
   design: a piece with your words or your own design on it can't be returned
   once we start making it". A piece that takes words or a design says the same
   on its page.
-- **Legal texts in Maker Shop › Settings**: legal notice, terms of sale,
-  privacy and withdrawal information, and the switch "Sells to consumers in the
-  EU" (left empty it follows the studio's country). Today warns the owner while
+- **Legal texts in Maker Shop › Settings**: the studio's country, legal
+  notice, terms of sale, privacy and withdrawal information, and the switch
+  "Sells to consumers in the EU" (left empty it follows the studio's country). Today warns the owner while
   the legal notice is empty, and, while the EU parts are on, the terms and the
   withdrawal information.
 

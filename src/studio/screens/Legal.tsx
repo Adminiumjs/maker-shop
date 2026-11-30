@@ -1,9 +1,11 @@
 /**
  * The studio's side of the shop's legal duties (plan 83, B0, after the Online
- * Shop's OS-L; P5 C, CD23, CD24, D10), the owner's, on Today:
+ * Shop's OS-L; P5 C, CD23, CD24, D10), on Today, for whoever may write
+ * the settings (the warnings) or check a cancellation (the card):
  *
  *   - A warning while a page the shop needs is empty: the legal notice
- *     always (CD24); the terms and the withdrawal information while the EU
+ *     always (CD24), and while neither the EU switch nor the studio's
+ *     country says whether it sells in the EU; the terms and the withdrawal information while the EU
  *     parts are on. The texts are written on the Settings page in Adminium.
  *     Orders are never paused.
  *   - "Cancellations to check": every "Cancel a contract" not yet checked, as
@@ -33,34 +35,39 @@ export const euOn = (settings: Row | null): boolean => {
   return v === 1 || v === "1" || v === true;
 };
 
-export type Gap = "legalNotice" | "terms" | "withdrawal";
+export type Gap = "country" | "legalNotice" | "terms" | "withdrawal";
 
-/** The pages the shop needs that are still empty: the legal notice always; terms and withdrawal while EU is on. */
+/**
+ * What the shop needs that is still empty: whether it sells in the EU (neither the switch nor the studio's country
+ * says, so the EU parts stay off), the legal notice always, and the terms and withdrawal text while EU is on.
+ */
 export function legalGaps(settings: Row | null): Gap[] {
   if (settings === null) return [];
   const empty = (key: string) => (text(settings[key]) ?? "").trim() === "";
   const eu = euOn(settings);
-  return [...(empty("legal_notice") ? ["legalNotice" as const] : []), ...(eu && empty("terms") ? ["terms" as const] : []), ...(eu && empty("withdrawal_info") ? ["withdrawal" as const] : [])];
+  const unsaid = (settings["sells_eu"] === null || settings["sells_eu"] === undefined) && empty("home_country");
+  return [...(unsaid ? ["country" as const] : []), ...(empty("legal_notice") ? ["legalNotice" as const] : []), ...(eu && empty("terms") ? ["terms" as const] : []), ...(eu && empty("withdrawal_info") ? ["withdrawal" as const] : [])];
 }
 
 const GAP_WORDS: Record<Gap, MessageKey> = {
+  country: "studio.legal.missing.country",
   legalNotice: "studio.legal.missing.legalNotice",
   terms: "studio.legal.missing.terms",
   withdrawal: "studio.legal.missing.withdrawal",
 };
 
-/** Whether the person is the studio's owner: the legal parts are theirs. */
-function useOwner(): boolean {
+/** Whether the person may write the settings (the warnings) or check a cancellation (the card): by permission, never a role's name. */
+function useMay(table: "settings" | "withdrawals"): boolean {
   const { door } = useEnv();
-  return door.who().roles.includes("owner");
+  return door.who().can(table, "update");
 }
 
 /** One warning for each empty page the shop needs, with where to write it. Never a pause. */
 export function LegalWarnings() {
   const t = useT();
   const data = useData();
-  const owner = useOwner();
-  if (!owner) return null;
+  const may = useMay("settings");
+  if (!may) return null;
   return (
     <>
       {legalGaps(data.settings).map((gap) => (
@@ -82,9 +89,9 @@ export function toCheck(data: StudioData): Row[] {
   return (data.withdrawals ?? []).filter((w) => w["checked"] !== true).sort((a, b) => String(a["received_at"] ?? "").localeCompare(String(b["received_at"] ?? "")) || Number(a["id"]) - Number(b["id"]));
 }
 
-/** Whether the outbox says the receipt did not go: its message failed. */
+/** Whether the outbox says the receipt did not go: its message failed, or was skipped (a stopped address, mail off). */
 export function receiptFailed(data: StudioData, withdrawal: Row): boolean {
-  return (data.receipts ?? []).some((m) => String(m["withdrawal_id"]) === String(withdrawal["id"]) && text(m["status"]) === "failed");
+  return (data.receipts ?? []).some((m) => String(m["withdrawal_id"]) === String(withdrawal["id"]) && ["failed", "skipped"].includes(text(m["status"]) ?? ""));
 }
 
 const fold = (s: string): string =>
@@ -254,10 +261,10 @@ function CancellationRow({ withdrawal, onLink }: { withdrawal: Row; onLink: () =
 export function CancellationsCard() {
   const t = useT();
   const data = useData();
-  const owner = useOwner();
+  const may = useMay("withdrawals");
   const [linking, setLinking] = useState<Row | null>(null);
   const rows = toCheck(data);
-  if (!owner || rows.length === 0) return null;
+  if (!may || rows.length === 0) return null;
   return (
     <section className="lg-st-card" aria-labelledby="lg-st-card-h">
       <div className="lg-st-card-head">

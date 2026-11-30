@@ -359,9 +359,10 @@ const WITHDRAWALS: Table = {
     text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
     // What was typed, kept as typed.
     text("name", 80, "Name", { semantic: "name" }),
-    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 20, max: 40 } } }),
+    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
+    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
     choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
-    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 20, max: 200 } } }),
+    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
     text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
     language("language"),
     // The customer surface it came from: empty until an install has several (plan 83 Part F).
@@ -403,7 +404,7 @@ export const TABLES: Table[] = [
       // What the box and its packing weigh, added to every parcel.
       int("packaging_grams", "Packing weight (g)", { default: 120, rules: { validation: { min: 0, max: 5000 } } }),
       // The country the studio delivers inside, as a two-letter code: what a new order's country starts as. Never guessed.
-      text("home_country", 2, "Studio's country", { ...opt, rules: { personal: false } }),
+      text("home_country", 2, "Studio's country", { ...opt, rules: { personal: false, normalize: "code" } }),
       bool("taking_orders", "Taking orders", true),
       // With online payments on: a line goes on the machine only once its order is paid. The app's own admin sets it.
       bool("pay_first", "Take payment before making", false),

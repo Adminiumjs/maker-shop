@@ -760,7 +760,8 @@
             },
             "nullable": true,
             "rules": {
-              "personal": false
+              "personal": false,
+              "normalize": "code"
             }
           },
           {
@@ -9434,7 +9435,7 @@
             "rules": {
               "personal": false,
               "plainText": {
-                "digits": 20,
+                "digits": 8,
                 "max": 40
               }
             }
@@ -9502,7 +9503,7 @@
             "rules": {
               "personal": false,
               "plainText": {
-                "digits": 20,
+                "digits": 6,
                 "max": 200
               }
             }
@@ -11036,7 +11037,7 @@
       "nav": {
         "group": "orders",
         "icon": "file-x",
-        "order": 5
+        "order": 7
       },
       "bindings": {
         "rows": "withdrawals"
@@ -12243,6 +12244,9 @@
             {
               "id": "s4",
               "fields": [
+                {
+                  "column": "home_country"
+                },
                 {
                   "column": "sells_eu",
                   "control": "toggle-row"
