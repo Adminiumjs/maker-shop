@@ -31,12 +31,13 @@ import { LegalBand } from "./LegalBand.tsx";
 import { LookContext } from "./skin/hosts.tsx";
 import { ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
-const THEME_SLOT = "maker-shop-theme";
+const THEME_SLOT = () => browserKey(KEYS.theme);
 
 function initialTheme(): "light" | "dark" {
   try {
-    const kept = localStorage.getItem(THEME_SLOT);
+    const kept = localStorage.getItem(THEME_SLOT());
     if (kept === "light" || kept === "dark") return kept;
   } catch {
     // no storage: follow the device
@@ -211,7 +212,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {
-      localStorage.setItem(THEME_SLOT, theme);
+      localStorage.setItem(THEME_SLOT(), theme);
     } catch {
       // not remembered, still shown
     }

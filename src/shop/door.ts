@@ -15,6 +15,7 @@ import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type Customise
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
 import { ShopError, type Catalogue, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort } from "./port.ts";
+import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 
 export interface ShopServed {
   baseUrl: string;
@@ -43,7 +44,7 @@ export interface ShopDoorOptions {
 const PAGE = 200;
 
 /** Where a client's session is kept for the tab, so a reload of the order's page stays signed in. */
-const sessionSlot = (purpose: string) => `maker.shop.session.${purpose}`;
+const sessionSlot = (purpose: string) => browserKey(`${BROWSER_KEYS.sessionPrefix}${purpose}`);
 
 function keptSession(purpose: string): HeldSession | undefined {
   try {

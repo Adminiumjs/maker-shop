@@ -22,6 +22,7 @@ import { create } from "zustand";
 
 import { isShopError, type Id, type PayOffer, type Row, type ShopPort } from "./port.ts";
 import type { Confirmed } from "./store.ts";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
 /**
  * How an order's newest online payment stands, as Adminium answers it
@@ -107,7 +108,7 @@ export const paysOnline = (state: PayState = get()): boolean => state.offer?.onl
 
 // ── leaving for the pay page, and coming back ──────────────────────────────
 
-const SLOT = "maker.shop.paying";
+const SLOT = () => browserKey(KEYS.paying);
 
 /** How the browser goes to the pay page: the whole tab, as a link would (a seam the demo and the tests take over). */
 let leave: (url: string) => void = (url) => window.location.assign(url);
@@ -117,7 +118,7 @@ export function setLeave(go: ((url: string) => void) | null): void {
 
 function keep(confirmed: Confirmed): void {
   try {
-    sessionStorage.setItem(SLOT, JSON.stringify({ confirmed }));
+    sessionStorage.setItem(SLOT(), JSON.stringify({ confirmed }));
   } catch {
     // not kept: back from paying, the order's page opens as it always does
   }
@@ -125,7 +126,7 @@ function keep(confirmed: Confirmed): void {
 
 function forget(): void {
   try {
-    sessionStorage.removeItem(SLOT);
+    sessionStorage.removeItem(SLOT());
   } catch {
     // nothing kept
   }
@@ -134,7 +135,7 @@ function forget(): void {
 /** The confirmation this tab was showing when it left for the pay page, or null. */
 export function keptConfirmation(): Confirmed | null {
   try {
-    const raw = sessionStorage.getItem(SLOT);
+    const raw = sessionStorage.getItem(SLOT());
     if (raw === null) return null;
     const kept = JSON.parse(raw) as { confirmed?: Confirmed };
     return kept.confirmed !== undefined && kept.confirmed.order !== undefined ? kept.confirmed : null;
