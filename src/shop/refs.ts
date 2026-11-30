@@ -12,6 +12,7 @@
 /** Each entry the shop's pages call: the table, and its suffix. */
 export const SHOP_REFS = {
   products: ["products", ""],
+  categories: ["categories", ""],
   options: ["options", ""],
   materials: ["materials", ""],
   postageServices: ["postage_services", ""],

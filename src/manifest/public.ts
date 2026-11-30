@@ -2,7 +2,7 @@
  * What the shop's pages may read and write, through two browser keys.
  *
  * The `customer` key is the shop's: the catalogue (products in the shop,
- * their options and quantity breaks, their photos), the postage services and
+ * their categories, options and quantity breaks, their photos), the postage services and
  * their rates, the closures, the materials' names and care notes, the
  * studio's public settings; placing an order with its lines, their features
  * and the shopper's details in one write, priced by Adminium and checked
@@ -124,7 +124,7 @@ export const PRODUCT_SELECT = [
   "id",
   "code",
   "name",
-  "category",
+  "category_id",
   "unit",
   "pieces",
   "price",
@@ -148,6 +148,7 @@ export const PRODUCT_SELECT = [
   "base_id",
   "position",
 ];
+export const CATEGORY_SELECT = ["id", "name", "slug", "position", "picture"];
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "price", "material_id", "swatch", "feature_code", "feature_id", "min_qty", "percent_off", "position"];
 
 /** B0: the legal texts the shop's pages draw, and whether its EU parts show (worked out by Adminium: `eu_on`). */
@@ -257,6 +258,8 @@ export const PUBLIC_ACCESS = [
 
   // ── the catalogue, the post and the calendar ─────────────────────────────────
   { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"] },
+  // The shop's own categories, each with its picture: the filter lists the ones with a product in the shop.
+  { table: "categories", methods: ["GET"], select: CATEGORY_SELECT, pictures: ["picture"] },
   { table: "options", methods: ["GET"], select: OPTION_SELECT, filters: [{ column: "active", op: "eq", value: true }] },
   { table: "postage_services", methods: ["GET"], select: ["id", "code", "name", "detail", "tracked", "position", "country"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "postage_rates", methods: ["GET"], select: ["id", "service_id", "min_grams", "max_grams", "price"] },
@@ -338,6 +341,7 @@ export const PUBLIC_REFS = {
   myFeatures: "maker_order_line_features_verified",
   myProofs: "maker_proofs_verified",
   products: "maker_products",
+  categories: "maker_categories",
   options: "maker_options",
   postageServices: "maker_postage_services",
   postageRates: "maker_postage_rates",

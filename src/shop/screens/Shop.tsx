@@ -9,8 +9,9 @@ import { useI18n } from "../../i18n/index.tsx";
 import { count, money } from "../format.ts";
 import { Mono, PieceIcon, Swatch, Tile } from "../parts.tsx";
 import { openProduct, optionsOf, setFilter, useShop } from "../store.ts";
+import { inCategory, shopCategories } from "../categories.ts";
 import type { Material, Product } from "../port.ts";
-import { categoryKey, rich } from "../words.tsx";
+import { rich } from "../words.tsx";
 
 /** The material families a piece can be had in: its own, and its material options'. */
 function familiesOf(product: Product, materials: readonly Material[]): string[] {
@@ -27,10 +28,10 @@ export function ShopScreen() {
   if (catalogue === null) return null;
   const { products, materials } = catalogue;
 
-  const categories = [...new Set(products.map((p) => p.category))];
+  const categories = shopCategories(catalogue);
   const families = [...new Set(products.flatMap((p) => familiesOf(p, materials)))];
   const tintOf = (name: string) => materials.find((m) => m.family === name)?.tint ?? null;
-  const list = products.filter((p) => (category === "all" || p.category === category) && (family === "all" || familiesOf(p, materials).includes(family)));
+  const list = products.filter((p) => inCategory(catalogue, p, category) && (family === "all" || familiesOf(p, materials).includes(family)));
 
   return (
     <section className="sh-screen" aria-labelledby="sh-shop-title">
@@ -50,9 +51,12 @@ export function ShopScreen() {
           <span id="sh-filter-what" className="sh-kicker sh-filter-label">
             {t("shop.home.filter.what")}
           </span>
-          {["all", ...categories].map((c) => (
-            <button key={c} type="button" className="sh-chip" aria-pressed={category === c} onClick={() => setFilter({ category: c })}>
-              {c === "all" ? t("shop.home.filter.everything") : t(categoryKey(c))}
+          <button type="button" className="sh-chip" aria-pressed={category === "all"} onClick={() => setFilter({ category: "all" })}>
+            {t("shop.home.filter.everything")}
+          </button>
+          {categories.map((c) => (
+            <button key={String(c.id)} type="button" className="sh-chip" aria-pressed={category === c.slug} onClick={() => setFilter({ category: c.slug })}>
+              {c.name}
             </button>
           ))}
         </div>

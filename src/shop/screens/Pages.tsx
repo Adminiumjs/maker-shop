@@ -20,7 +20,8 @@ import { continueSignIn, loadExamples, loadExtras, openCodes, openDesignLink, pe
 import { count, cutoffTime, dayLong, dayNames, dayShort, money, plusDays, studioDays, WEEK, weekdayOf } from "../format.ts";
 import { Mono, PieceIcon, Tile } from "../parts.tsx";
 import { goView, openDesign, openProduct, useShop } from "../store.ts";
-import { categoryKey, rich } from "../words.tsx";
+import { categoryOf } from "../categories.ts";
+import { rich } from "../words.tsx";
 
 function Loading() {
   const { t } = useI18n();
@@ -55,8 +56,8 @@ export function PostageScreen() {
   // How long each thing takes: the products' own lead, grouped, their categories named.
   const leads = [...new Set(catalogue.products.map((p) => p.leadDays))].sort((a, b) => a - b);
   const leadRows = leads.map((lead) => {
-    const categories = [...new Set(catalogue.products.filter((p) => p.leadDays === lead).map((p) => p.category))];
-    const names = categories.map((c) => t(categoryKey(c)));
+    // A piece filed under no category is one of the "other pieces".
+    const names = [...new Set(catalogue.products.filter((p) => p.leadDays === lead).map((p) => categoryOf(catalogue, p)?.name ?? t("shop.category.other")))];
     let list = names.join(", ");
     try {
       list = new Intl.ListFormat(locale, { type: "unit" }).format(names);
@@ -262,7 +263,7 @@ export function SearchScreen() {
   const hits =
     q === ""
       ? []
-      : catalogue.products.filter((p) => [p.name, family(p.materialId)?.family ?? "", family(p.materialId)?.name ?? "", t(categoryKey(p.category)), p.madeFrom ?? ""].join(" ").toLocaleLowerCase(locale).includes(q));
+      : catalogue.products.filter((p) => [p.name, family(p.materialId)?.family ?? "", family(p.materialId)?.name ?? "", categoryOf(catalogue, p)?.name ?? "", p.madeFrom ?? ""].join(" ").toLocaleLowerCase(locale).includes(q));
   const pages = q === "" ? [] : PAGES.filter(([, label, words]) => `${t(label)} ${t(words)}`.toLocaleLowerCase(locale).includes(q));
   return (
     <section className="sh-screen" aria-labelledby="sa-search-title">

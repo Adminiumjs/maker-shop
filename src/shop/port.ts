@@ -15,7 +15,8 @@ export interface Product {
   id: Id;
   code: string;
   name: string;
-  category: string;
+  /** The shop's category it is filed under, or null for none. */
+  categoryId: Id | null;
   unit: string;
   price: string;
   leadDays: number;
@@ -34,6 +35,16 @@ export interface Product {
   letteringHint: string | null;
   /** The Customiser's base it is made on: set, the page offers "Make it yours". */
   baseId: Id | null;
+}
+
+/** One of the shop's own categories, as the studio named it. */
+export interface Category {
+  id: Id;
+  name: string;
+  /** Its name in the shop's address (`?category=coasters`). */
+  slug: string;
+  /** The address of its picture, or null. */
+  picture: string | null;
 }
 
 export type OptionKind = "material" | "size" | "finish" | "feature" | "break";
@@ -111,6 +122,8 @@ export interface Studio {
 
 export interface Catalogue {
   products: Product[];
+  /** The shop's categories, in the studio's order. */
+  categories: Category[];
   options: Option[];
   materials: Material[];
   /** The studio's own post. */

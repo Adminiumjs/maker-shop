@@ -10,7 +10,8 @@ import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
 import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPayments, type ShopPort } from "./port.ts";
 
-const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "category" | "unit" | "price" | "leadDays">): Product => ({
+const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "unit" | "price" | "leadDays">): Product => ({
+  categoryId: null,
   materialId: null,
   sizeText: null,
   finishLabel: null,
@@ -35,9 +36,15 @@ const breaks = (productId: Id, from: number, steps: [number, number][]): Option[
 export function sampleCatalogue(): Catalogue {
   return {
     products: [
-      product({ id: 1, code: "coast-wal", name: "Engraved walnut coasters", category: "coasters", unit: "set of 4", price: "34.00", leadDays: 3, materialId: 1, sizeText: "95 × 95 × 6 mm", madeFrom: "American black walnut, 6 mm, cut and engraved on the laser.", finishedWith: "Sanded, then two coats of Danish oil.", care: "Wipe with a damp cloth.", icon: "disc", takesLettering: true, letteringLimit: 24, baseId: 101 }),
-      product({ id: 2, code: "coast-ply", name: "Birch ply coasters", category: "coasters", unit: "set of 4", price: "24.00", leadDays: 3, materialId: 2, sizeText: "95 × 95 × 3 mm", icon: "disc", takesLettering: true, letteringLimit: 24, letteringPrompt: "One line, up to 24 characters", letteringHint: "Tell us the name and the date." }),
-      product({ id: 3, code: "sign-house", name: "Slate house sign", category: "signs", unit: "each", price: "48.00", leadDays: 5, materialId: 3, sizeText: "300 × 200 mm", icon: "house" }),
+      product({ id: 1, code: "coast-wal", name: "Engraved walnut coasters", categoryId: 1, unit: "set of 4", price: "34.00", leadDays: 3, materialId: 1, sizeText: "95 × 95 × 6 mm", madeFrom: "American black walnut, 6 mm, cut and engraved on the laser.", finishedWith: "Sanded, then two coats of Danish oil.", care: "Wipe with a damp cloth.", icon: "disc", takesLettering: true, letteringLimit: 24, baseId: 101 }),
+      product({ id: 2, code: "coast-ply", name: "Birch ply coasters", categoryId: 1, unit: "set of 4", price: "24.00", leadDays: 3, materialId: 2, sizeText: "95 × 95 × 3 mm", icon: "disc", takesLettering: true, letteringLimit: 24, letteringPrompt: "One line, up to 24 characters", letteringHint: "Tell us the name and the date." }),
+      product({ id: 3, code: "sign-house", name: "Slate house sign", categoryId: 2, unit: "each", price: "48.00", leadDays: 5, materialId: 3, sizeText: "300 × 200 mm", icon: "house" }),
+    ],
+    // The studio's order: mugs first, with nothing filed under them yet, so the filter leaves them out.
+    categories: [
+      { id: 3, name: "Mugs", slug: "mugs", picture: null },
+      { id: 1, name: "Coasters", slug: "coasters", picture: null },
+      { id: 2, name: "Signs", slug: "signs", picture: null },
     ],
     options: [
       option({ id: 10, productId: 1, kind: "material", code: "walnut", name: "Walnut", materialId: 1 }),

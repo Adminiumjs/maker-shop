@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+Needs the Adminium release that turns a retired column into links. The update
+adds one table (categories), one column to the products (their category) and
+one page; nothing is taken away.
+
+- **As many categories as the studio wants.** Maker Shop › Categories lists
+  the shop's own categories: a name, the name it has in the shop's address
+  (`?category=bags`), a position and an optional picture. The owner adds,
+  renames, reorders and deletes them; a maker reads them, as they read the
+  products. A product is filed under one of them on its own page, or under
+  none.
+- **The shop's filter lists the studio's categories**, in their order, and
+  only those with a piece in the shop: a new category is offered as soon as a
+  product is filed under it. A piece filed under none is shown under
+  "Everything". A category is shown by the name the studio gave it, the same
+  in every language the shop speaks.
+- **The update files every product as it was.** The six crafts of the closed
+  list (Coasters, Signs, Keyrings, Desk pieces, Pots, Mugs) become the shop's
+  first six categories, named in the language of the person who runs the
+  update and in the order the shop showed them, and each product is filed
+  under the one it had. The old column stays in the database, no longer
+  required. A new install starts with the same six, which the owner may
+  rename or delete; Birch Row's sample files its pieces under them.
+
 ## 0.2.10 (30 November 2026)
 
 Needs Adminium **0.3.80**, as 0.2.9 does. The update adds one table

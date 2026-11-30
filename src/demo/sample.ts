@@ -14,6 +14,7 @@
 import STUDIO_BUNDLE from "../../seeds/maker.sample.json" with { type: "json" };
 import CUSTOMISER_BUNDLE from "../../seeds/maker.customiser.sample.json" with { type: "json" };
 
+import { categoryLabel, STARTER_CATEGORIES } from "../manifest/categories.ts";
 import { addDays, momentOf } from "../studio/time.ts";
 import { assetUrl } from "./files.ts";
 
@@ -76,11 +77,20 @@ function resolveValue(value: unknown, labels: ReadonlyMap<string, number>): unkn
   return Object.fromEntries(Object.entries(record).map(([k, v]) => [k, resolveValue(v, labels)]));
 }
 
-/** Every table of both bundles, its rows keyed from 1 in the order they are added. */
+/**
+ * The rows the install starts with (the manifest's `seeds`: the starter
+ * categories), as the install writes them for a person reading English, each
+ * with its label for the sample's rows to name.
+ */
+function seedBundle(): Bundle {
+  return { tables: [{ ref: "categories", rows: STARTER_CATEGORIES.map((category, index) => ({ "@label": categoryLabel(category.slug), name: category.name, slug: category.slug, position: index + 1 })) }] };
+}
+
+/** Every table of the install's starting rows and both bundles, its rows keyed from 1 in the order they are added. */
 export function sampleTables(): Record<string, Row[]> {
   const labels = new Map<string, number>();
   const tables: Record<string, Row[]> = {};
-  for (const bundle of [STUDIO_BUNDLE, CUSTOMISER_BUNDLE] as unknown as Bundle[]) {
+  for (const bundle of [seedBundle(), STUDIO_BUNDLE, CUSTOMISER_BUNDLE] as unknown as Bundle[]) {
     for (const table of bundle.tables) {
       const rows = (tables[table.ref] ??= []);
       for (const raw of table.rows) {
