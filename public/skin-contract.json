@@ -1,0 +1,262 @@
+{
+  "$comment": "Maker Shop's skin contract. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the header (search, basket, nav and theme are the shop's own hosts), the footer (the five help pages, the studio's line, and the legal band's links read-only: the band is drawn after the footer whatever a skin does) and the piece card (reused wherever pieces are listed). The checkout is bare; the after-order, request and legal screens are rules screens, where only the header and footer draw.",
+  "app": "maker",
+  "contract": "1.0",
+  "kit": "1.0",
+  "container": "shop",
+  "reservedFaces": [
+    "Manrope",
+    "JetBrains Mono",
+    "Noto Sans Arabic"
+  ],
+  "derived": {
+    "--accent-soft": [
+      "--accent",
+      "--surface",
+      10
+    ],
+    "--accent-hover": [
+      "--accent",
+      "--fg",
+      84
+    ]
+  },
+  "aaPairs": [
+    {
+      "fg": "--accent",
+      "on": "--accent-soft",
+      "need": 4.5
+    }
+  ],
+  "routes": [
+    "shop",
+    "search",
+    "basket",
+    "order",
+    "again",
+    "ask",
+    "wrong",
+    "postage",
+    "care",
+    "about",
+    "designs",
+    "legal-notice",
+    "terms",
+    "privacy",
+    "withdrawal",
+    "withdraw"
+  ],
+  "icons": [
+    "bone",
+    "bookmark",
+    "box",
+    "cake",
+    "coffee",
+    "disc",
+    "flame",
+    "flower-2",
+    "heart",
+    "home",
+    "house",
+    "image",
+    "inbox",
+    "key-round",
+    "layers",
+    "package",
+    "sprout",
+    "square",
+    "trees",
+    "utensils-crossed",
+    "zap"
+  ],
+  "hosts": {
+    "search": {},
+    "basket": {},
+    "nav": {},
+    "theme": {}
+  },
+  "slots": {
+    "header": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            },
+            "tagline": {
+              "kind": "text",
+              "optional": true
+            }
+          }
+        },
+        "theme": {
+          "kind": "enum",
+          "values": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "words": [
+        "home"
+      ],
+      "hosts": [
+        "search",
+        "basket",
+        "nav",
+        "theme"
+      ],
+      "requiredHosts": [
+        [
+          "basket"
+        ],
+        [
+          "search"
+        ],
+        [
+          "nav"
+        ],
+        [
+          "theme"
+        ]
+      ]
+    },
+    "footer": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            }
+          }
+        },
+        "line": {
+          "kind": "text",
+          "optional": true
+        },
+        "help": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          }
+        },
+        "legal": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          }
+        },
+        "theme": {
+          "kind": "enum",
+          "values": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "words": [
+        "help"
+      ]
+    },
+    "product.card": {
+      "props": {
+        "item": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "to": {
+              "kind": "route"
+            },
+            "made": {
+              "kind": "text"
+            },
+            "price": {
+              "kind": "figure"
+            },
+            "size": {
+              "kind": "figure",
+              "optional": true
+            },
+            "leadDays": {
+              "kind": "figure"
+            },
+            "lead": {
+              "kind": "text"
+            },
+            "yours": {
+              "kind": "bool"
+            },
+            "picture": {
+              "kind": "image",
+              "optional": true
+            },
+            "icon": {
+              "kind": "icon"
+            }
+          }
+        }
+      },
+      "words": [
+        "madeToOrder",
+        "yours"
+      ],
+      "reusable": true
+    }
+  },
+  "screens": {
+    "rules": [
+      "basket",
+      "confirm",
+      "order",
+      "find",
+      "ask",
+      "problem",
+      "customise",
+      "link",
+      "legal-notice",
+      "terms",
+      "privacy",
+      "withdrawal-info",
+      "withdraw"
+    ],
+    "bare": [
+      "checkout"
+    ]
+  },
+  "rulesSlots": [
+    "header",
+    "footer"
+  ],
+  "guards": [
+    "[data-kit-band]",
+    "main#main"
+  ]
+}
