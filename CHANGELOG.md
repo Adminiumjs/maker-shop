@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+Needs Adminium **0.3.82**, as 0.2.11 does. The update adds twelve columns to
+the studio's settings and one to its products, all empty: nothing a shopper
+sees changes until the owner switches the home page on.
+
+- **The shop can open on a home page.** Switch on "Home sections" in Maker
+  Shop › Settings, and the shop's address opens on a heading and a line of
+  your own with a picture, four featured pieces, three reasons to order from
+  you and your studio's story with its picture. Tick "Featured on the home
+  page" on up to four products to choose them; with none ticked the home shows
+  the newest four. The quickest piece's studio days and the date it would be
+  posted by if ordered today are worked out by the shop, never typed. A section
+  you leave empty is not shown.
+- **The catalogue has its own address, `/pieces`.** While the home page is on,
+  "Shop" in the menu and "All pieces" on a piece go there; while it is off, the
+  shop's address is the catalogue, as before, and `/pieces` shows the same.
+- **An announcement above the header.** One line of your own words, on every
+  page but the checkout, with an optional link: one of the shop's pages by name
+  (`postage`, `pieces`, `about`, `care`, `ask`, `order`, `again`, `wrong`,
+  `shop`) or an `https:` address. A link the shop cannot check is left out; the
+  line itself still shows. Empty, there is no bar.
+- **Skin contract 1.1.** A skin may now draw the announcement and the home
+  page's sections, and link to `pieces`; a 1.0 skin still fits and the shop
+  draws the new parts in its own look. Fernlight stays a 1.0 skin.
+- The website's demo opens on Birch Row's home page; the sample carries its
+  words and four featured pieces, with the home page left off.
+
 ## 0.2.11 (1 December 2026)
 
 Needs Adminium **0.3.82**, the engine release that serves an install's own
