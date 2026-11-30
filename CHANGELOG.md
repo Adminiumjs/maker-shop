@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased
+
+Needs Adminium **0.3.82**, as 0.2.11 does. The update adds one table (the
+legal texts' versions), two columns to an order and one to a product, and
+asks to open the versions to the shop's key: allow it, or the shop keeps
+drawing the settings' texts and its orders name no version. Product
+research, not legal advice: the texts are the studio's own, and the app
+writes none of them.
+
+- **The legal texts are published as locked versions.** The four texts in
+  Settings (legal notice, terms of sale, privacy, withdrawal information)
+  are now drafts. Publishing makes the next version, numbered 1, 2, 3: Adminium
+  fills it from the drafts as they stand, stamps when and by whom, and never
+  lets it be changed or deleted after. The update publishes the texts a
+  studio already had as version 1, so the shop shows what it showed.
+- **An order keeps the version it was shown.** The checkout names the
+  version on the order, Adminium refuses one that is not there and stamps when
+  the terms were accepted. The order's confirmation carries that version's
+  terms and withdrawal information, whatever is published after.
+- **Legal pages in the studio** (for whoever may write the settings): each
+  text written in a small Markdown (headings, paragraphs, lists, links) with a
+  preview, saved as a draft and published, its versions listed with the one
+  customers see; the switch "Sells to consumers in the EU" with "Back to the
+  default"; and a reminder that a shop with more than ten staff must say
+  whether it takes part in consumer arbitration (VSBG § 36). Today says when
+  a draft is not published yet, and opens the Legal pages.
+- **The shop's legal pages** draw the published text in parts at its
+  headings, numbered, with "On this page" from five parts on, when it last
+  changed, and Print on every one of them (the shop's header and footer stay
+  off the paper).
+- **Safety and maker** (GPSR): one optional text per product, shown on its
+  page under the care text.
+
 ## 0.2.11 (1 December 2026)
 
 Needs Adminium **0.3.82**, the engine release that serves an install's own
