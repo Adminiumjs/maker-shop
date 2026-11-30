@@ -29,4 +29,12 @@ export const LEGAL_WORDS: Record<string, Translation> = {
   "What is cancelled": { "de-DE": "Was widerrufen wird", "fr-FR": "Ce qui est rétracté", "da-DK": "Hvad der fortrydes", "cs-CZ": "Od čeho se odstupuje", "ar-EG": "ما يُنسحب منه", "zh-CN": "撤销内容", "zh-TW": "撤銷內容" },
   "Which items, as typed": { "de-DE": "Welche Artikel, wie eingegeben", "fr-FR": "Quels articles, tel que saisi", "da-DK": "Hvilke varer, som skrevet", "cs-CZ": "Které položky, jak bylo napsáno", "ar-EG": "أي السلع كما كُتب", "zh-CN": "哪些商品（按填写原样）", "zh-TW": "哪些商品（依填寫原樣）" },
   "Withdrawal information": { "de-DE": "Widerrufsbelehrung", "fr-FR": "Informations sur la rétractation", "da-DK": "Oplysninger om fortrydelsesret", "cs-CZ": "Poučení o odstoupení od smlouvy", "ar-EG": "معلومات الانسحاب", "zh-CN": "撤销须知", "zh-TW": "撤銷須知" },
+  "Legal texts version": { "de-DE": "Version der Rechtstexte", "fr-FR": "Version des textes juridiques", "da-DK": "Version af de juridiske tekster", "cs-CZ": "Verze právních textů", "ar-EG": "إصدار النصوص القانونية", "zh-CN": "法律文本版本", "zh-TW": "法律文字版本" },
+  "Legal texts versions": { "de-DE": "Versionen der Rechtstexte", "fr-FR": "Versions des textes juridiques", "da-DK": "Versioner af de juridiske tekster", "cs-CZ": "Verze právních textů", "ar-EG": "إصدارات النصوص القانونية", "zh-CN": "法律文本版本", "zh-TW": "法律文字版本" },
+  "Version": { "de-DE": "Version", "fr-FR": "Version", "da-DK": "Version", "cs-CZ": "Verze", "ar-EG": "الإصدار", "zh-CN": "版本", "zh-TW": "版本" },
+  "Published": { "de-DE": "Veröffentlicht", "fr-FR": "Publiée", "da-DK": "Offentliggjort", "cs-CZ": "Zveřejněno", "ar-EG": "تاريخ النشر", "zh-CN": "发布时间", "zh-TW": "發布時間" },
+  "Published by": { "de-DE": "Veröffentlicht von", "fr-FR": "Publiée par", "da-DK": "Offentliggjort af", "cs-CZ": "Zveřejnil(a)", "ar-EG": "نشره", "zh-CN": "发布人", "zh-TW": "發布人" },
+  "Terms accepted": { "de-DE": "Akzeptierte Bedingungen", "fr-FR": "Conditions acceptées", "da-DK": "Accepterede betingelser", "cs-CZ": "Přijaté podmínky", "ar-EG": "الشروط المقبولة", "zh-CN": "已接受的条款", "zh-TW": "已接受的條款" },
+  "Terms accepted at": { "de-DE": "Bedingungen akzeptiert am", "fr-FR": "Conditions acceptées le", "da-DK": "Betingelser accepteret den", "cs-CZ": "Podmínky přijaty dne", "ar-EG": "تاريخ قبول الشروط", "zh-CN": "接受条款时间", "zh-TW": "接受條款時間" },
+  "Safety and maker": { "de-DE": "Sicherheit und Hersteller", "fr-FR": "Sécurité et fabricant", "da-DK": "Sikkerhed og producent", "cs-CZ": "Bezpečnost a výrobce", "ar-EG": "السلامة والصانع", "zh-CN": "安全与制造者", "zh-TW": "安全與製造者" },
 };

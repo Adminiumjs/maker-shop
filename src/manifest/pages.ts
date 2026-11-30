@@ -69,6 +69,8 @@ const SPECS: PageSpec[] = [
       [f("customer_id", { control: "reference" }), f("link_expires", { control: "datetime" }), toggle("link_stopped")],
       // Paying online: asked at checkout, what was paid and given back, what is left.
       [toggle("pay_online"), toggle("waits_pay"), f("paid", { control: "currency" }), f("refunded", { control: "currency" }), f("pay_due", { control: "currency" }), f("paid_at", { control: "datetime" }), f("paid_post_by", { control: "date" })],
+      // The legal texts the checkout showed and the shopper accepted, and when.
+      [f("legal_version_id", { control: "reference" }), f("terms_accepted_at", { control: "datetime" })],
     ),
   },
   {
@@ -173,7 +175,7 @@ const SPECS: PageSpec[] = [
     config: form(
       [title("name"), f("code"), f("category", { control: "select" }), f("unit"), f("pieces", { control: "stepper" }), f("price", { control: "currency" })],
       [f("lead_days", { control: "stepper" }), f("machine_kind", { control: "segmented" }), f("material_id", { control: "reference" }), f("stock_per_unit", { control: "number" }), f("grams", { control: "number" }), f("size_text"), f("width_mm", { control: "number" }), f("height_mm", { control: "number" })],
-      [f("photo", { control: "image" }), f("icon"), f("finish_label"), wide("made_from"), wide("finished_with"), wide("care")],
+      [f("photo", { control: "image" }), f("icon"), f("finish_label"), wide("made_from"), wide("finished_with"), wide("care"), wide("safety")],
       [toggle("takes_lettering"), f("lettering_limit", { control: "stepper" }), f("lettering_prompt"), wide("lettering_hint")],
       [toggle("published"), f("position", { control: "stepper" })],
     ),
@@ -331,6 +333,19 @@ const SPECS: PageSpec[] = [
       [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
       // B0: the legal texts the shop's pages and order e-mails carry, and the EU switch (empty: the studio's country).
       [f("home_country"), toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
+    ),
+  },
+  {
+    // The legal texts as published, each version locked: the studio's Legal pages publish them from the drafts above.
+    ref: "maker-legal-versions",
+    title: "Legal texts versions",
+    group: "manage",
+    icon: "scroll-text",
+    order: 3,
+    table: "legal_versions",
+    config: form(
+      [title("version"), f("published_at", { control: "datetime" }), f("published_by")],
+      [wide("legal_notice", "text"), wide("terms", "text"), wide("privacy", "text"), wide("withdrawal_info", "text")],
     ),
   },
 ];

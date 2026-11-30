@@ -224,7 +224,8 @@ export const ROLES = [
         // The e-mails are the studio's record of what was sent: nobody deletes from it. The payments are Adminium's
         // record of the money a payment service took: read, never written by a role.
         // A cancellation is the shopper's declaration (B0): read and checked, never made or removed by the studio.
-        table === "messages" ? grant(table, "read", "create", "update") : table === "payments" ? grant(table, "read") : table === "withdrawals" ? grant(table, "read", "update") : grant(table, "read", "create", "update", "delete"),
+        // A published version of the legal texts is locked: published (made), read, never changed or removed.
+        table === "messages" ? grant(table, "read", "create", "update") : table === "payments" ? grant(table, "read") : table === "withdrawals" ? grant(table, "read", "update") : table === "legal_versions" ? grant(table, "read", "create") : grant(table, "read", "create", "update", "delete"),
       ),
       ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
       ...["orders", "customers", "commission_requests", "problem_reports", "messages", "withdrawals"].map(pii),
@@ -237,7 +238,8 @@ export const ROLES = [
       REFUND_ONLINE,
     ],
     limits: {
-      orders: { writable: typed("orders", ...SHOPPERS_OWN), creatable: typed("orders", ...SHOPPERS_OWN) },
+      // The legal texts an order accepted are the shopper's, at the checkout: no one in the studio writes them.
+      orders: { writable: typed("orders", ...SHOPPERS_OWN, "legal_version_id"), creatable: typed("orders", ...SHOPPERS_OWN, "legal_version_id") },
       // What the shopper typed stays as typed: the studio links the order, checks it, and notes.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },

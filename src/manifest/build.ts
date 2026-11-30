@@ -145,9 +145,17 @@ export function buildManifest(): Record<string, unknown> {
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
     shipping: SHIPPING,
+    seeds: SEEDS,
     sampleData: { file: "seeds/maker.sample.json", addOns: { customiser: { file: "seeds/maker.customiser.sample.json" } } },
   };
 }
+
+/**
+ * The rows the app's tables start with: the first version of the legal texts, written once into an empty table, at an
+ * install and at the update that brings the table. Each text is filled from its draft in the settings as it stands
+ * then (`default`), so a studio that wrote its texts before keeps them, published as version 1.
+ */
+const SEEDS = [{ table: "legal_versions", rows: [{ version: 1 }] }];
 
 /** The file's text: two-space JSON and a final newline. */
 export function manifestText(): string {
