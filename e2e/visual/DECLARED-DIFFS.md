@@ -31,3 +31,18 @@ The studio reads the same tokens, so its chips darken the same 3%. Every shadow
 is `--shadow-color` mixed to the alpha it had: no pixel moves.
 
 **States moved:** all 132 (every screen shows the header's nav and a card).
+
+## 2. The slots, the hosts, the kit and the per-install keys
+
+The header, the footer and the piece card are drawn through skin slots by
+Workshop, from typed props, with the search, the basket, the nav and the theme
+switch as the shop's own hosts; the kit is wired in; the browser keys carry the
+install's name on a shared host. **None of it moved a pixel**: the Mac's run
+matched every baseline after each step, axe included.
+
+## The Linux baselines made again
+
+Made in the PC's Playwright image (`mcr.microsoft.com/playwright:v1.62.1-noble`)
+with `--update-snapshots=changed` after step 1, then the whole run again
+against them: **132 passed**, axe included. All 132 moved (step 1's sizes and
+radii); step 2 moved none.
