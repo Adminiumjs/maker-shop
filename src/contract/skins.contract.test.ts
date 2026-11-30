@@ -12,7 +12,11 @@
  *  - in a real browser the skinned shop draws the skin's slots with the shop's
  *    own controls whole, the legal band after the footer, the checkout bare,
  *    the basket a rules screen, and `?skin=off` draws Workshop; a skin that
- *    hides the basket gets Workshop's header instead.
+ *    hides the basket gets Workshop's header instead;
+ *  - the first studio wears Fernlight made a 1.1 skin (`fernlight-home.ts`):
+ *    with its home page's sections on, the announcement and the home page are
+ *    the skin's, the featured pieces its reused card; the second wears it as
+ *    the 1.0 skin it ships as, and the kit fits it to 1.1.
  *
  * It runs with `CONTRACT=1` where a built Adminium is, and after
  * `npm run build:surface` (the customer build carries the contract and the kit).
@@ -23,6 +27,7 @@ import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { fernlightHome, fernlightHomeManifest, HOME_CSS } from "./fernlight-home.ts";
 import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, type Bundle, type Engine, type Server } from "./harness.ts";
 
 const built = existsSync(join(__dirname, "..", "..", "dist-surface", "maker", "customer", "skin-contract.json"));
@@ -48,6 +53,12 @@ const renamed = (key: string, name: string) => (files: Record<string, Buffer>) =
   edit(files, "skin.json", (s) => {
     s["name"] = name;
   });
+};
+/** Fernlight made a 1.1 skin: the announcement and the home page's slots, and their CSS. */
+const homeOf = (files: Record<string, Buffer>) => {
+  edit(files, "skin.json", (s) => Object.assign(s, fernlightHome(s)));
+  edit(files, "manifest.json", (m) => Object.assign(m, fernlightHomeManifest(m)));
+  for (const [file, { css }] of Object.entries(HOME_CSS)) files[file] = Buffer.from(css);
 };
 const assets = (m: Json) => ((m["addOn"] as Json)["skin"] as { assets: string[] }).assets;
 
@@ -94,7 +105,10 @@ describe.skipIf(why !== null)(`a studio's own skin on a built Adminium${why === 
         await addSample(staff);
         await shop("moss");
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
-        ok(await upload(skinBundle("skins/fernlight")));
+        // The first studio's home page on, its words the sample's: what the 1.1 skin draws.
+        const settings = ok(await staff.get<{ data: { id: number | string }[] }>(`/api/v1/data/${db["fern"]!}/maker_settings?limit=1`)).data[0]!;
+        ok(await staff.patch(`/api/v1/data/${db["fern"]!}/maker_settings/${String(settings.id)}`, { values: { home_sections: true } }));
+        ok(await upload(skinBundle("skins/fernlight", homeOf)));
         ok(await upload(skinBundle("skins/fernlight", renamed("local-moss-skin", "Moss"))));
         ok(await installSkin("local-fernlight-skin", db["fern"]!));
         ok(await installSkin("local-moss-skin", db["moss"]!));
@@ -215,25 +229,40 @@ describe.skipIf(why !== null)(`a studio's own skin on a built Adminium${why === 
           // The skin's colours reached the page; the guard's containment holds.
           expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim())).toBe("#1f4b36");
           expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-kit-slot="header"]')!).contain)).toContain("paint");
-          // Every piece's card is the skin's.
+          // The home page and the announcement are the 1.1 skin's, the featured pieces its reused card.
+          for (const slot of ["announcement", "home.hero", "home.featured", "home.benefits", "home.story"]) {
+            await page.waitForSelector(`[data-kit-slot="${slot}"]`, { timeout: 15_000 });
+          }
+          expect(await page.locator('[data-kit-slot="home.featured"] [data-kit-slot="product.card"]').count()).toBe(4);
+          expect(await page.locator('[data-kit-slot="home.hero"] h1').textContent()).toBe("Made after you order it");
+          expect(await page.locator('[data-kit-slot="announcement"]').textContent()).toContain("Order by 17:00 and we start it the same studio day.");
+          expect(await page.locator('[data-kit-slot="announcement"] a').getAttribute("href")).toMatch(/\/postage$/);
+          // Every piece's card is the skin's, at the catalogue's own address.
+          await page.goto(`${server.base}${at("fern")}pieces`);
           await page.waitForSelector('[data-kit-slot="product.card"]', { timeout: 15_000 });
           expect(await page.locator('[data-kit-slot="product.card"]').count()).toBeGreaterThan(3);
+          expect(await page.locator('[data-kit-slot^="home."]').count()).toBe(0);
           // The shop without its skin: Workshop.
           await page.goto(`${server.base}${at("fern")}?skin=off`);
           await page.waitForSelector(".sh-header", { timeout: 15_000 });
           expect(await page.locator("[data-kit-slot]").count()).toBe(0);
-          // The basket is a rules screen: only the header and footer draw from the skin.
+          // The basket is a rules screen: only the header and footer draw from the skin; the announcement is the shop's own.
           await page.goto(`${server.base}${at("fern")}basket`);
           await page.waitForSelector('[data-kit-slot="header"]', { timeout: 15_000 });
           expect(await page.locator("[data-kit-rules-main]").count()).toBe(1);
-          // The checkout is bare: no slot of the skin's draws there.
+          await page.waitForSelector(".sh-announce", { timeout: 15_000 });
+          expect(await page.locator('[data-kit-slot="announcement"]').count()).toBe(0);
+          // The checkout is bare: no slot of the skin's draws there, and no announcement.
           await page.goto(`${server.base}${at("fern")}checkout`);
           await page.waitForSelector(".sh-header", { timeout: 15_000 });
+          await page.waitForSelector(".sh-loading", { state: "detached", timeout: 15_000 });
           expect(await page.locator("[data-kit-slot]").count()).toBe(0);
-          // The second studio's shop wears its own.
+          expect(await page.locator(".sh-announce").count()).toBe(0);
+          // The second studio's shop wears its own, a 1.0 skin on the 1.1 shop.
           await page.goto(`${server.base}${at("moss")}`);
           await page.waitForSelector('[data-kit-slot="header"]', { timeout: 15_000 });
           expect(await page.getAttribute("html", "data-kit-skin")).toBe("local-moss-skin");
+          expect((await config(`${at("moss")}surface-config.json`)).skin).toMatchObject({ key: "local-moss-skin" });
           // A skin that hides the block holding the basket: the header draws the shop's own, never a shop without a basket.
           await shop("hide");
           ok(
