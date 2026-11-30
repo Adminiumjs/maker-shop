@@ -150,7 +150,10 @@ export const PRODUCT_SELECT = [
 ];
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "price", "material_id", "swatch", "feature_code", "feature_id", "min_qty", "percent_off", "position"];
 
-export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "logo", "tagline", "accent", "accent_dark", "font"];
+/** B0: the legal texts the shop's pages draw, and whether its EU parts show (worked out by Adminium: `eu_on`). */
+export const LEGAL_SELECT = ["eu_on", "legal_notice", "terms", "privacy", "withdrawal_info"];
+
+export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "logo", "tagline", "accent", "accent_dark", "font", ...LEGAL_SELECT];
 
 /** The order key: one order, by its own link. */
 export const ORDER_KEY = "order";
@@ -221,6 +224,23 @@ function placeOrder(payments: "on" | "off") {
   };
 }
 
+/**
+ * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice): what was
+ * typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP (D9): nothing is read back but the reference
+ * and the time, so the answer is the same whether an order of that number exists or not. Behind the human check,
+ * with caps per address and per IP like the studio's other forms.
+ */
+const WITHDRAW = {
+  table: "withdrawals",
+  methods: ["POST"],
+  humanCheck: true,
+  select: ["id", "number", "scope", "received_at"],
+  writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
+  requires: ["name", "order_ref", "scope", "email"],
+  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name"] },
+  clientKey: "client_key",
+};
+
 export const PUBLIC_ACCESS = [
   // ── the shopper who signs in with a link or code e-mailed to them ───────────
   {
@@ -286,6 +306,9 @@ export const PUBLIC_ACCESS = [
     clientKey: "client_key",
   },
 
+  // ── "Cancel a contract" (B0) ─────────────────────────────────────────────────
+  WITHDRAW,
+
   // ── one order, by its own link ───────────────────────────────────────────────
   {
     table: "orders",
@@ -325,6 +348,7 @@ export const PUBLIC_REFS = {
   placeOrder: "maker_orders_verified_2",
   askUs: "maker_commission_requests",
   somethingWrong: "maker_problem_reports",
+  withdraw: "maker_withdrawals",
   orderByLink: "maker_orders_claimed",
   linkLines: "maker_order_lines_verified_2",
   linkFeatures: "maker_order_line_features_verified_2",

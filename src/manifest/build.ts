@@ -22,7 +22,7 @@ import { SETTINGS } from "./settings.ts";
 import { SHIPPING } from "./shipping.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.9";
+export const VERSION = "0.2.10";
 
 /**
  * The Adminium release that first reads everything below: quantity breaks
@@ -91,6 +91,12 @@ export const CUSTOMER_ROUTES = {
   postage: "/postage",
   care: "/care",
   about: "/about",
+  // B0: the legal notice, the terms, privacy, the withdrawal information, and "Cancel a contract".
+  legalNotice: "/legal-notice",
+  terms: "/terms",
+  privacy: "/privacy",
+  withdrawal: "/withdrawal",
+  withdraw: "/withdraw",
   // A saved design's link: the key the Customiser's own e-mail looks for.
   customiserDesign: "/design",
 };

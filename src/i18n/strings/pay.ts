@@ -14,7 +14,6 @@ export const pay = {
   "en-US": {
     "pay.checkout.now": "Pay {amount} now",
     "pay.checkout.where": "You'll pay on the Stripe or PayPal page.",
-    "pay.checkout.place": "Place the order and pay {amount}",
     "pay.taking": "Taking you to the secure payment page…",
     "pay.test": "Test mode — only you see this. No money moves. This order is sample data and goes when you remove sample data.",
     "pay.demo": "Demo: no money moves",
@@ -93,7 +92,6 @@ export const pay = {
   "de-DE": {
     "pay.checkout.now": "Jetzt {amount} bezahlen",
     "pay.checkout.where": "Sie bezahlen auf der Stripe- oder PayPal-Seite.",
-    "pay.checkout.place": "Bestellung aufgeben und {amount} bezahlen",
     "pay.taking": "Wir bringen Sie zur sicheren Zahlungsseite …",
     "pay.test": "Testmodus – nur Sie sehen das. Es fließt kein Geld. Diese Bestellung sind Beispieldaten und verschwindet, wenn Sie die Beispieldaten entfernen.",
     "pay.demo": "Demo: Es fließt kein Geld",
@@ -172,7 +170,6 @@ export const pay = {
   "fr-FR": {
     "pay.checkout.now": "Payer {amount} maintenant",
     "pay.checkout.where": "Vous payez sur la page Stripe ou PayPal.",
-    "pay.checkout.place": "Passer la commande et payer {amount}",
     "pay.taking": "Nous vous emmenons vers la page de paiement sécurisée…",
     "pay.test": "Mode test — vous seul voyez ceci. Aucun argent ne circule. Cette commande est une donnée d’exemple et disparaît quand vous retirez les données d’exemple.",
     "pay.demo": "Démo : aucun argent ne circule",
@@ -251,7 +248,6 @@ export const pay = {
   "cs-CZ": {
     "pay.checkout.now": "Zaplatit {amount} teď",
     "pay.checkout.where": "Zaplatíte na stránce Stripe nebo PayPal.",
-    "pay.checkout.place": "Odeslat objednávku a zaplatit {amount}",
     "pay.taking": "Přesměrujeme vás na zabezpečenou platební stránku…",
     "pay.test": "Testovací režim — vidíte to jen vy. Žádné peníze se nepohybují. Tato objednávka jsou ukázková data a zmizí, když ukázková data odstraníte.",
     "pay.demo": "Ukázka: žádné peníze se nepohybují",
@@ -330,7 +326,6 @@ export const pay = {
   "da-DK": {
     "pay.checkout.now": "Betal {amount} nu",
     "pay.checkout.where": "Du betaler på Stripe- eller PayPal-siden.",
-    "pay.checkout.place": "Afgiv bestillingen og betal {amount}",
     "pay.taking": "Vi sender dig til den sikre betalingsside …",
     "pay.test": "Testtilstand — kun du kan se det. Der flyttes ingen penge. Denne bestilling er eksempeldata og forsvinder, når du fjerner eksempeldataene.",
     "pay.demo": "Demo: der flyttes ingen penge",
@@ -409,7 +404,6 @@ export const pay = {
   "zh-CN": {
     "pay.checkout.now": "现在支付 {amount}",
     "pay.checkout.where": "您将在 Stripe 或 PayPal 页面上付款。",
-    "pay.checkout.place": "下单并支付 {amount}",
     "pay.taking": "正在带您前往安全付款页面…",
     "pay.test": "测试模式——只有您能看到。不会有任何资金流动。这个订单是示例数据，移除示例数据时会一并删除。",
     "pay.demo": "演示：不会有任何资金流动",
@@ -488,7 +482,6 @@ export const pay = {
   "zh-TW": {
     "pay.checkout.now": "現在支付 {amount}",
     "pay.checkout.where": "您將在 Stripe 或 PayPal 頁面上付款。",
-    "pay.checkout.place": "送出訂單並支付 {amount}",
     "pay.taking": "正在帶您前往安全付款頁面…",
     "pay.test": "測試模式——只有您看得到。不會有任何金錢流動。這筆訂單是範例資料，移除範例資料時會一併刪除。",
     "pay.demo": "示範：不會有任何金錢流動",
@@ -567,7 +560,6 @@ export const pay = {
   "ar-EG": {
     "pay.checkout.now": "ادفع {amount} الآن",
     "pay.checkout.where": "ستدفع على صفحة Stripe أو PayPal.",
-    "pay.checkout.place": "أرسل الطلب وادفع {amount}",
     "pay.taking": "ننقلك إلى صفحة الدفع الآمنة…",
     "pay.test": "وضع التجربة — أنت وحدك ترى هذا. لا تُنقل أي أموال. هذا الطلب بيانات تجريبية ويُحذف عند حذف البيانات التجريبية.",
     "pay.demo": "عرض تجريبي: لا تُنقل أي أموال",

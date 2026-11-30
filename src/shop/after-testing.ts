@@ -148,6 +148,12 @@ export function fakeAfter(settings: Record<string, unknown> = { studio_days: "tu
       number += 1;
       return { id: number, ref: `FIX-${String(number).padStart(4, "0")}`, status: "new" };
     },
+    async withdraw(values) {
+      record("withdraw", values);
+      refuse();
+      number += 1;
+      return { id: number, number: `WD-${String(1000 + number)}`, scope: values["scope"], received_at: "2026-08-06T16:41:00Z" };
+    },
     async extras(): Promise<Extras> {
       record("extras");
       return {

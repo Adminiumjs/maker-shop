@@ -97,6 +97,16 @@ export interface Studio {
   accent?: string | null;
   accentDark?: string | null;
   font?: string | null;
+  /**
+   * B0: while on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee box, the
+   * made-to-design line). Adminium works it out from the owner's switch and the studio's country (`eu_on`).
+   */
+  euOn?: boolean;
+  /** B0: the studio's own legal texts, each null until it is written (the page then says so, CD4). */
+  legalNotice?: string | null;
+  terms?: string | null;
+  privacy?: string | null;
+  withdrawalInfo?: string | null;
 }
 
 export interface Catalogue {

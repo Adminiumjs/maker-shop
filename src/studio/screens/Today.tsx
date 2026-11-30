@@ -23,6 +23,7 @@ import { num, text, type Row } from "../wire.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 import { wordsOfDesign } from "../designs.ts";
 import { BatchStrip } from "./Batches.tsx";
+import { CancellationsCard, LegalWarnings } from "./Legal.tsx";
 
 const COLUMN_LABEL: Record<BenchStage, MessageKey> = {
   make: "bench.col.to-make",
@@ -53,6 +54,9 @@ export function TodayScreen() {
         <span className="st-sub">{open ? t("bench.today.sub", { day: fmt.dayLong(today) }) : t("studio.today.closed", { day: fmt.dayLong(today) })}</span>
       </div>
 
+      {/* B0: a warning for each empty page the shop needs (the owner's). Orders are never paused. */}
+      <LegalWarnings />
+
       <ul className="st-kpis" role="list">
         <li className="st-kpi">
           <Hammer size={16} aria-hidden="true" />
@@ -75,6 +79,9 @@ export function TodayScreen() {
           <span className="st-kpi-label">{t("bench.kpi.machine")}</span>
         </li>
       </ul>
+
+      {/* B0: "Cancel a contract" as typed, to link to an order and check (the owner's). */}
+      <CancellationsCard />
 
       <BatchStrip />
 

@@ -19,6 +19,9 @@
  *                        with a "Track it" button when DHL carried it;
  *   request-received     a copy of what "Ask us for something" sent;
  *   problem-received     a copy of what "Something's wrong" sent.
+ * and to whoever used "Cancel a contract" (B0), at the address they typed:
+ *   withdrawal-receipt   the receipt: what they sent, as they typed it, and
+ *                        when it was received.
  * To the studio's own address (staff mail, no class):
  *   request-copy, problem-copy   what the shopper sent;
  *   change-asked                 a shopper asked for a change to a proof.
@@ -38,6 +41,7 @@ export const KINDS = [
   "order-new-number",
   "request-received",
   "problem-received",
+  "withdrawal-receipt",
   "request-copy",
   "problem-copy",
   "change-asked",
@@ -59,6 +63,7 @@ export const KIND_NAMES: Record<Kind, string> = {
   "order-new-number": "New tracking number",
   "request-received": "Request received",
   "problem-received": "Problem received",
+  "withdrawal-receipt": "Cancellation received",
   "request-copy": "Request: studio copy",
   "problem-copy": "Problem: studio copy",
   "change-asked": "Change asked to a proof",
@@ -85,7 +90,7 @@ export const OUTBOX = {
     skipReason: "skip_reason",
     repeatKey: "repeat_key",
   },
-  links: { order: "order_id", proof: "proof_id", request: "request_id", problem: "problem_id", customer: "customer_id" },
+  links: { order: "order_id", proof: "proof_id", request: "request_id", problem: "problem_id", customer: "customer_id", withdrawal: "withdrawal_id" },
   recipient: {
     via: "customer_id",
     table: "customers",
@@ -123,6 +128,9 @@ export const OUTBOX = {
     { kind: "order-new-number", link: "order_id", onChange: { table: "orders", columns: ["number_told_at"], changed: true, where: { column: "number_told_at", isNull: false } } },
     { kind: "request-received", link: "request_id", onCreate: { table: "commission_requests" }, recipient: { column: "email", name: "name", language: "language" } },
     { kind: "problem-received", link: "problem_id", onCreate: { table: "problem_reports" }, recipient: { column: "email", name: "name", language: "language" } },
+    // B0: "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same
+    // e-mail whether an order of that number exists or not (D9).
+    { kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } },
     { kind: "request-copy", link: "request_id", onCreate: { table: "commission_requests" }, recipient: studio },
     { kind: "problem-copy", link: "problem_id", onCreate: { table: "problem_reports" }, recipient: studio },
     { kind: "change-asked", link: "proof_id", onChange: { table: "proofs", column: "state", to: "change_asked" }, recipient: studio },

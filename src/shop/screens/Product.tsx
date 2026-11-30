@@ -11,6 +11,8 @@
 import { ArrowLeft, CalendarDays, MailCheck, Minus, PenLine, Plus, Ruler, TriangleAlert, WandSparkles } from "lucide-react";
 import { useState } from "react";
 
+import "../legal.css";
+
 import { useI18n } from "../../i18n/index.tsx";
 import { count, dayShort, money, percent, signedMoney } from "../format.ts";
 import { Mono, PieceIcon, Swatch, Tile } from "../parts.tsx";
@@ -55,6 +57,7 @@ export function ProductScreen() {
   const busy = quote?.state === "busy" && line === null;
   const failed = quote?.state === "failed";
   const takesWords = product.takesLettering && product.baseId === null;
+  const euOn = catalogue.studio.euOn === true;
   const limit = product.letteringLimit ?? 0;
   const used = [...choice.lettering].length;
   const room = limit - used;
@@ -294,6 +297,13 @@ export function ProductScreen() {
                 </div>
               ))}
           </dl>
+
+          {/* B0 (P4 D): a piece that takes the shopper's words or design can't be returned once making starts (EU). */}
+          {euOn && (product.takesLettering || product.baseId !== null) && (
+            <p className="lg-made" data-legal="made-to-design">
+              {t("legal.madeToDesign")}
+            </p>
+          )}
 
           <div className="sh-total-bar">
             <div className="sh-total-text" aria-live="polite" aria-busy={busy}>

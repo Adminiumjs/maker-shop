@@ -223,10 +223,11 @@ export const ROLES = [
       ...TABLE_REFS.flatMap((table) =>
         // The e-mails are the studio's record of what was sent: nobody deletes from it. The payments are Adminium's
         // record of the money a payment service took: read, never written by a role.
-        table === "messages" ? grant(table, "read", "create", "update") : table === "payments" ? grant(table, "read") : grant(table, "read", "create", "update", "delete"),
+        // A cancellation is the shopper's declaration (B0): read and checked, never made or removed by the studio.
+        table === "messages" ? grant(table, "read", "create", "update") : table === "payments" ? grant(table, "read") : table === "withdrawals" ? grant(table, "read", "update") : grant(table, "read", "create", "update", "delete"),
       ),
       ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
-      ...["orders", "customers", "commission_requests", "problem_reports", "messages"].map(pii),
+      ...["orders", "customers", "commission_requests", "problem_reports", "messages", "withdrawals"].map(pii),
       ...ROLE_PANELS["owner"]!.map(view),
       CUSTOMISER_SETUP_PAGE,
       ERASE_PEOPLE,
@@ -237,6 +238,8 @@ export const ROLES = [
     ],
     limits: {
       orders: { writable: typed("orders", ...SHOPPERS_OWN), creatable: typed("orders", ...SHOPPERS_OWN) },
+      // What the shopper typed stays as typed: the studio links the order, checks it, and notes.
+      withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },
     // The public holidays Holiday calendars keeps, read to add one as a closure.
     tables: [...CUSTOMISER_SET_UP, { addOn: HOLIDAYS, table: "holidays", actions: ["read"] }],

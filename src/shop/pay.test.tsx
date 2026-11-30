@@ -135,7 +135,8 @@ describe("with payments off, the shop reads as it always did", () => {
     await toCheckout();
     expect(text()).toContain("We'll send an invoice with your order. Nothing is charged now.");
     expect(text()).not.toMatch(/Stripe|PayPal|Pay £/);
-    expect(placeButton().textContent).toBe("Place the order");
+    // B0: the law's own words on the button, whatever the way to pay (§ 312j(3) BGB).
+    expect(placeButton().textContent).toBe("Order and pay");
     await act(async () => placeButton().click());
     await settle();
     const place = port.calls.find((c) => c.call === "place")!;
@@ -158,7 +159,7 @@ describe("with payments on", () => {
     expect(text()).not.toContain("We'll send an invoice");
     expect(text()).toContain("You'll pay on the Stripe or PayPal page.");
     expect(text()).toMatch(/Pay £\d+\.\d\d now/);
-    expect(placeButton().textContent).toMatch(/^Place the order and pay £\d+\.\d\d$/);
+    expect(placeButton().textContent).toBe("Order and pay");
     await sweep("en-US · checkout, paying online");
     await act(async () => placeButton().click());
     await settle();

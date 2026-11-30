@@ -309,6 +309,76 @@ const STOCK_POSTINGS = [
 
 // ── the tables ──────────────────────────────────────────────────────────────
 
+// ── the legal duties of a shop that sells to consumers (plan 83, B0) ──────
+// Product research, not legal advice (`workplan/83-research/D-outside.md`). The texts are the studio's own: the app
+// writes no legal prose, and an empty text is a placeholder its owner fills (CD4). The Online Shop's OS-L is the
+// pattern; B2 brings the locked terms versions and the editors.
+
+/** The EU's member states (ISO 3166-1 alpha-2): a studio whose country is one of them sells to EU consumers unless it says not. */
+export const EU_COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"] as const;
+
+/**
+ * The settings' legal columns. "Sells to consumers in the EU" is the owner's yes or no; left empty it follows the
+ * studio's country (`home_country`), and `eu_on` is what everything reads: 1 while the EU parts show (the withdrawal
+ * button and page, the legal-guarantee box, the made-to-design line, the withdrawal parts of the order e-mails), empty
+ * while they do not. Worked out by Adminium on every write of the row, never typed. The texts carry no length: long
+ * texts (MySQL `MEDIUMTEXT`).
+ */
+const LEGAL_SETTINGS: Column[] = [
+  { ref: "sells_eu", type: "bool", nullable: true, label: l("Sells to consumers in the EU") },
+  { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: euOnFormula() } },
+  { ref: "legal_notice", type: "text", nullable: true, label: l("Legal notice") },
+  { ref: "terms", type: "text", nullable: true, label: l("Terms of sale") },
+  { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
+  { ref: "withdrawal_info", type: "text", nullable: true, label: l("Withdrawal information") },
+];
+
+/** On while the owner says yes, or while they said nothing and the studio's country is in the EU. */
+function euOnFormula(): Record<string, unknown> {
+  const chunks: string[][] = [];
+  for (let i = 0; i < EU_COUNTRIES.length; i += 8) chunks.push(EU_COUNTRIES.slice(i, i + 8));
+  const inTheEu = { or: chunks.map((chunk) => ({ or: chunk.map((code) => ({ eq: ["home_country", code] })) })) };
+  const yes = { or: [{ eq: ["sells_eu", true] }, { and: [{ isNull: "sells_eu" }, inTheEu] }] };
+  return { if: [yes, 1, { div: [0, 0] }] };
+}
+
+/**
+ * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026): what the shopper typed, as typed, and when Adminium
+ * received it. NO LOOKUP of the order (D9): every declaration gets the same answer and the same receipt, and the
+ * studio links it to an order and marks it checked (CD23). The order row is never written from here.
+ */
+const WITHDRAWALS: Table = {
+  ref: "withdrawals",
+  keep: { law: "contract" },
+  label: l("Cancellation"),
+  labelPlural: l("Cancellations"),
+  keyField: "number",
+  columns: [
+    id,
+    int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, start: 1001 } } }),
+    text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
+    // What was typed, kept as typed.
+    text("name", 80, "Name", { semantic: "name" }),
+    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
+    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
+    choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
+    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
+    text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
+    language("language"),
+    // The customer surface it came from: empty until an install has several (plan 83 Part F).
+    text("surface", 40, "Surface", { ...opt, rules: { personal: false } }),
+    text("client_key", 64, "Retry key", { ...opt, unique: true }),
+    // Stamped by Adminium, never the browser's clock.
+    at("received_at", "Received at", { ...opt, rules: stamp("now", onCreate) }),
+    // The studio's side: the order it is about, and the check that takes it off Today's list.
+    fk("order_id", "orders", "Order", opt),
+    bool("checked", "Checked", false),
+    at("checked_at", "Checked at", { ...opt, rules: stamp("now", { column: "checked", values: [true] }) }),
+    text("checked_by", 80, "Checked by", { ...opt, rules: stamp("user-name", { column: "checked", values: [true] }) }),
+    text("staff_note", 500, "Studio note", opt),
+  ],
+};
+
 export const TABLES: Table[] = [
   {
     ref: "settings",
@@ -334,7 +404,7 @@ export const TABLES: Table[] = [
       // What the box and its packing weigh, added to every parcel.
       int("packaging_grams", "Packing weight (g)", { default: 120, rules: { validation: { min: 0, max: 5000 } } }),
       // The country the studio delivers inside, as a two-letter code: what a new order's country starts as. Never guessed.
-      text("home_country", 2, "Studio's country", { ...opt, rules: { personal: false } }),
+      text("home_country", 2, "Studio's country", { ...opt, rules: { personal: false, normalize: "code" } }),
       bool("taking_orders", "Taking orders", true),
       // With online payments on: a line goes on the machine only once its order is paid. The app's own admin sets it.
       bool("pay_first", "Take payment before making", false),
@@ -347,6 +417,7 @@ export const TABLES: Table[] = [
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
       choice("font", "Typeface", { manrope: "Manrope (as shipped)", system: "The device's own", serif: "Serif", rounded: "Rounded" }, opt),
+      ...LEGAL_SETTINGS,
     ],
   },
   {
@@ -1009,6 +1080,7 @@ export const TABLES: Table[] = [
       text("note", 200, "Note", opt),
     ],
   },
+  WITHDRAWALS,
   {
     ref: "messages",
     label: l("E-mail"),
@@ -1028,6 +1100,8 @@ export const TABLES: Table[] = [
       fk("request_id", "commission_requests", "Request", opt),
       fk("problem_id", "problem_reports", "Problem", opt),
       fk("customer_id", "customers", "Customer", opt),
+      // B0: a cancellation's receipt, to the address the shopper typed.
+      fk("withdrawal_id", "withdrawals", "Cancellation", opt),
       at("due", "Due", opt),
       at("created_at", "Created", { ...opt, rules: stamp("now", onCreate) }),
       at("sent_at", "Sent", opt),

@@ -25,6 +25,7 @@
 import type { Tag } from "./labels.ts";
 import { TO_STUDIO, type Kind } from "./outbox.ts";
 import { EMAIL_TRANSLATIONS } from "./emails-i18n.ts";
+import { LEGAL_EMAIL_WORDS, type LegalEmailWords, type LegalKind } from "./emails-legal.ts";
 
 /** One e-mail's sentences. */
 export interface Words {
@@ -38,7 +39,8 @@ export interface Words {
   after?: string[];
 }
 
-export type EmailWords = Record<Kind, Words> & {
+/** B0: the kinds whose words are in `emails-legal.ts` (the cancellation's receipt) are not in this record. */
+export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
   /** The rows under an order's lines. */
   postage: string;
   total: string;
@@ -252,9 +254,42 @@ const payBlocks = (all: EmailWords): Block[] => [
 /** The piece a proof is of: its label code ("BR-2291/1") and what it is, as the catalogue names it. */
 const PIECE = (all: EmailWords) => ({ label: all.piece, amount: "{{proof.line_code}} · {{proof.line.product_name}}" });
 
-function layout(kind: Kind, all: EmailWords) {
+/**
+ * B0: what an order e-mail carries below the order, as the studio's current texts: its terms (left out while it has
+ * none), and while its EU parts are on (`practice.eu_on`) the made-to-design line, its withdrawal information (a
+ * placeholder line while it is empty) and the EU's model withdrawal form. Product research, not legal advice.
+ */
+const legalParts = (all: AllWords): Block[] => [
+  only(text("made-to-design", all.madeToDesign), "practice.eu_on"),
+  only({ block: "email.heading", id: "terms-title", data: { text: all.termsTitle, level: 2 } }, "practice.terms"),
+  only(text("terms", "{{practice.terms}}"), "practice.terms"),
+  only({ block: "email.heading", id: "withdraw-title", data: { text: all.withdrawTitle, level: 2 } }, "practice.eu_on"),
+  only(text("withdraw", `{{practice.withdrawal_info|${all.notWritten}}}`), "practice.eu_on"),
+  only({ block: "email.heading", id: "form-title", data: { text: all.form.title, level: 2 } }, "practice.eu_on"),
+  only(text("form", all.form.intro, all.form.to, ...all.form.lines, all.form.note), "practice.eu_on"),
+];
+/** B0: the receipt "Cancel a contract" sends: what was sent, as it was typed, and when it was received. */
+const receiptFacts = (all: AllWords): Block[] => [
+  facts("declared", [
+    { label: all.reference, amount: "{{withdrawal.number}}" },
+    { label: all.name, amount: "{{recipient.name}}" },
+    { label: all.orderNumber, amount: "{{withdrawal.order_ref}}" },
+    { label: all.cancelling, amount: "{{withdrawal.scope.label}}" },
+    { label: all.received, amount: "{{withdrawal.received_at}}" },
+  ]),
+  { block: "email.quote", id: "which", data: { text: "{{withdrawal.which}}", onlyWith: "withdrawal.which" } },
+];
+
+/** The e-mails that confirm an order: each ends with the studio's terms, and while EU is on its withdrawal parts. */
+const CONFIRMS: ReadonlySet<Kind> = new Set(["order-received", "order-unpaid", "order-paid"]);
+
+/** Every e-mail's words in one language: the e-mails' own and the legal duties' (B0). */
+type AllWords = EmailWords & LegalEmailWords;
+
+function layout(kind: Kind, all: AllWords) {
   const w = all[kind];
   const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }, text("body", ...w.paras)];
+  if (CONFIRMS.has(kind)) blocks.push(only(text("keep-it", all.keepIt), "practice.eu_on"));
   switch (kind) {
     case "order-received":
       blocks.push(LINES);
@@ -333,21 +368,33 @@ function layout(kind: Kind, all: EmailWords) {
       blocks.push({ block: "email.quote", id: "asked", data: { text: "{{proof.change_note}}", onlyWith: "proof.change_note" } });
       blocks.push(facts("proof", [PIECE(all), { label: all.proof, amount: "{{proof.version}}" }, { label: all.sent, amount: "{{proof.sent_at}}" }]));
       break;
+    case "withdrawal-receipt":
+      blocks.push(...receiptFacts(all));
+      break;
   }
   if (w.after !== undefined) blocks.push(text("after", ...w.after));
+  if (kind === "withdrawal-receipt") blocks.push(text("why", all.whyWithdrawal));
   // Every e-mail that carries the order's own code says whose it is.
   if (JSON.stringify(blocks).includes("{{order.link_token}}")) blocks.push(text("just-for-you", all.justForYou));
+  // B0: below the order and its link, the contract's texts.
+  if (CONFIRMS.has(kind)) blocks.push(...legalParts(all));
   return { subject: w.subject, preheader: w.preheader, blocks, footer: TO_STUDIO.has(kind) ? all.staffFoot : all.foot };
 }
 
-/** Every language's words: English here, the others in `emails-i18n.ts`. */
-export function emailWords(): Record<Tag, EmailWords> {
-  return { "en-US": EMAIL_EN, ...EMAIL_TRANSLATIONS };
+/** Every language's words: English here, the others in `emails-i18n.ts`, and the legal duties' in `emails-legal.ts`. */
+export function emailWords(): Record<Tag, AllWords> {
+  const own: Record<Tag, EmailWords> = { "en-US": EMAIL_EN, ...EMAIL_TRANSLATIONS };
+  return Object.fromEntries(Object.entries(own).map(([tag, w]) => [tag, { ...w, ...LEGAL_EMAIL_WORDS[tag as Tag] }])) as Record<Tag, AllWords>;
+}
+
+/** Every kind's template in one language: what a test reads. */
+export function templateOf(kind: Kind, tag: Tag = "en-US") {
+  return layout(kind, emailWords()[tag]);
 }
 
 /** The variables each template reads, for the template editor's list. */
 function varsOf(kind: Kind): string[] {
-  const text = JSON.stringify(layout(kind, EMAIL_EN));
+  const text = JSON.stringify(layout(kind, emailWords()["en-US"]));
   const found = new Set<string>();
   for (const [, name] of text.matchAll(/\{\{([A-Za-z_.]+)[|}]/g)) found.add(name!);
   return [...found].filter((name) => !name.startsWith("row.")).sort();

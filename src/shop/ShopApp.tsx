@@ -30,6 +30,8 @@ import { AgainScreen } from "./screens/Again.tsx";
 import { OrderScreen } from "./screens/Order.tsx";
 import { AboutScreen, CareScreen, DesignsScreen, MissingScreen, PostageScreen, SearchScreen, SignInScreen } from "./screens/Pages.tsx";
 import { AskScreen, ProblemScreen } from "./screens/Requests.tsx";
+import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
+import { LegalBand } from "./LegalBand.tsx";
 
 const NAV: [ShopView, MessageKey][] = [
   ["shop", "shop.nav.shop"],
@@ -102,6 +104,17 @@ function Screen({ view }: { view: ShopView }): ReactNode {
       return <SignInScreen />;
     case "missing":
       return <MissingScreen />;
+    // B0: the legal band's pages and "Cancel a contract".
+    case "legalNotice":
+      return <LegalNoticeScreen />;
+    case "terms":
+      return <TermsScreen />;
+    case "privacy":
+      return <PrivacyScreen />;
+    case "withdrawalInfo":
+      return <WithdrawalInfoScreen />;
+    case "withdraw":
+      return <WithdrawScreen />;
   }
 }
 
@@ -309,6 +322,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
         </nav>
         {studio !== null && <span className="sh-footer-line">{t("shop.footer.line", { studio: studio.name, address: studio.address ?? "" })}</span>}
       </footer>
+      <LegalBand />
 
       <LimitSheet />
       <Toasts />

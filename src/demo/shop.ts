@@ -280,6 +280,13 @@ export class DemoAfter implements AfterPort {
     return copy(row);
   }
 
+  async withdraw(values: Row): Promise<Row> {
+    const row = this.world.insert("withdrawals", { ...values, received_at: this.world.nowIso() });
+    row["number"] = `WD-${String(1000 + row.id)}`;
+    this.world.changed();
+    return copy({ id: row.id, number: row["number"], scope: row["scope"], received_at: row["received_at"] });
+  }
+
   async extras(): Promise<Extras> {
     const w = this.world;
     const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || a.id - b.id;

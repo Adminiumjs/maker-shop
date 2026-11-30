@@ -174,6 +174,17 @@ async function fillProblem(ref = "BR-2276"): Promise<void> {
   await click('[role="radio"]', 0);
 }
 
+/** B0: step 1 of "Cancel a contract" filled in, and on to step 2. */
+async function fillWithdraw(): Promise<void> {
+  await type("#wd-name", "Iris P.");
+  await type("#wd-order", "BR-2276");
+  await type("#wd-email", "iris.p@example.com");
+  await click(".lg-card .lg-go");
+}
+
+/** B0: the studio's EU parts on, as Adminium works them out from its country. */
+const euOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, euOn: true } } })));
+
 // ── the states ────────────────────────────────────────────────────────────
 
 interface Row {
@@ -314,6 +325,20 @@ const STATES: Row[] = [
   },
   // About us
   { view: "about", state: "the studio", path: "/about", shows: ".sa-machine" },
+  // B0: the legal band's pages and "Cancel a contract"
+  { view: "legalNotice", state: "not written yet", path: "/legal-notice", shows: ".lg-empty" },
+  { view: "terms", state: "the studio's words", path: "/terms", go: () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, terms: "Orders are made to order.\n\nWe post within two studio days." } } }))), shows: ".lg-text p + p" },
+  { view: "privacy", state: "not written yet", path: "/privacy", shows: ".lg-empty" },
+  { view: "withdrawalInfo", state: "with the model form", path: "/withdrawal", go: euOn, shows: "[data-model-form]" },
+  { view: "withdraw", state: "step 1", path: "/withdraw", go: euOn, shows: "#wd-name" },
+  { view: "withdraw", state: "its errors", path: "/withdraw", go: () => click(".lg-card .lg-go"), shows: "#wd-name-err" },
+  { view: "withdraw", state: "a slash in the order number", path: "/withdraw", go: async () => (await type("#wd-name", "Iris P."), await type("#wd-order", "BR-2276/1"), await type("#wd-email", "iris.p@example.com"), await click(".lg-card .lg-go")), shows: "#wd-order-err" },
+  { view: "withdraw", state: "a field Adminium refused", path: "/withdraw", go: async () => (await type("#wd-name", "Iris P."), await type("#wd-order", "BR-2276"), await type("#wd-email", "iris.p@example.com"), await click(".lg-choice input", 1), await type("#wd-which", "the mug"), await click(".lg-card .lg-go"), port.afterFake.refuseNext({ code: "PUBLIC_WRITE_REFUSED", column: "which", reason: "plain-text" }), await click(".lg-card .lg-go")), shows: "#wd-which-err" },
+  { view: "withdraw", state: "some items", path: "/withdraw", go: () => click(".lg-choice input", 1), shows: "#wd-which" },
+  { view: "withdraw", state: "step 2", path: "/withdraw", go: fillWithdraw, shows: ".lg-facts" },
+  { view: "withdraw", state: "too many tries", path: "/withdraw", go: async () => (await fillWithdraw(), port.afterFake.refuseNext({ code: "PUBLIC_LIMIT_REACHED" }), await click(".lg-card .lg-go")), shows: "#wd-err" },
+  { view: "withdraw", state: "received", path: "/withdraw", go: async () => (await fillWithdraw(), await click(".lg-card .lg-go")), shows: ".lg-done" },
+  { view: "checkout", state: "the EU parts", go: async () => (await euOn(), await toCheckout()), shows: "[data-legal='guarantee']" },
   // Search
   { view: "search", state: "hits", go: () => set(() => searchFor("coasters")), shows: ".sh-piece" },
   { view: "search", state: "nothing", go: () => set(() => searchFor("teapot")), shows: "h1" },
@@ -348,6 +373,11 @@ const VIEWS = {
   design: true,
   search: true,
   link: true,
+  legalNotice: true,
+  terms: true,
+  privacy: true,
+  withdrawalInfo: true,
+  withdraw: true,
 } as const satisfies Record<ShopView, true>;
 
 const LOCALES = [
