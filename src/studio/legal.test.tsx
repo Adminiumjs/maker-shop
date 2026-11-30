@@ -64,7 +64,7 @@ const WAITING: Row[] = [
   { id: 3, number: "WD-1003", name: "Done Already", email: "d@example.com", order_ref: "BR-2290", scope: "all", which: null, received_at: "2026-08-04T10:00:00Z", checked: true, order_id: 12 },
 ];
 
-function legalDoor(roles: string[] = ["owner"], settings: Row = { eu_on: 1, legal_notice: null, terms: null, withdrawal_info: null }): FakeDoor {
+function legalDoor(roles: string[] = ["owner"], settings: Record<string, unknown> = { eu_on: 1, legal_notice: null, terms: null, withdrawal_info: null }): FakeDoor {
   const door = new FakeDoor({ roles });
   Object.assign(door.data.settings!, settings);
   door.data.withdrawals = WAITING.map((w) => ({ ...w }));
@@ -82,9 +82,9 @@ const press = async (el: HTMLElement | null | undefined) => {
 
 describe("the warnings", () => {
   it("name the legal notice always, and the terms and withdrawal information only while EU is on", () => {
-    expect(legalGaps({ legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice"]);
-    expect(legalGaps({ eu_on: 1, legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice", "terms", "withdrawal"]);
-    expect(legalGaps({ eu_on: "1", legal_notice: "Birch Row", terms: "Ours.", withdrawal_info: "  " })).toEqual(["withdrawal"]);
+    expect(legalGaps({ id: 1, legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice"]);
+    expect(legalGaps({ id: 1, eu_on: 1, legal_notice: "", terms: "", withdrawal_info: "" })).toEqual(["legalNotice", "terms", "withdrawal"]);
+    expect(legalGaps({ id: 1, eu_on: "1", legal_notice: "Birch Row", terms: "Ours.", withdrawal_info: "  " })).toEqual(["withdrawal"]);
     expect(legalGaps(null)).toEqual([]);
   });
 
@@ -146,14 +146,14 @@ describe("cancellations to check", () => {
 describe("the hints", () => {
   const order = { id: 10, number: "BR-2276", name: "Iris Pennington", email: "IRIS.P@example.com" };
   it("match a number typed loosely, the same e-mail and a shared name; never decide", () => {
-    expect(hintsFor({ order_ref: "br2276", email: "iris.p@example.com", name: "Iris P." }, order)).toEqual(["sameNumber", "sameEmail", "similarName"]);
-    expect(hintsFor({ order_ref: "2276", email: "other@example.com", name: "Someone" }, order)).toEqual(["sameNumber"]);
-    expect(hintsFor({ order_ref: "", email: "", name: "" }, order)).toEqual([]);
+    expect(hintsFor({ id: 0, order_ref: "br2276", email: "iris.p@example.com", name: "Iris P." }, order)).toEqual(["sameNumber", "sameEmail", "similarName"]);
+    expect(hintsFor({ id: 0, order_ref: "2276", email: "other@example.com", name: "Someone" }, order)).toEqual(["sameNumber"]);
+    expect(hintsFor({ id: 0, order_ref: "", email: "", name: "" }, order)).toEqual([]);
   });
 
   it("list nothing until a hint or a search finds it", () => {
     const data = legalDoor().data;
-    expect(candidates(data, { order_ref: "XX-0000", email: "nobody@example.com", name: "Nobody" }, "")).toEqual([]);
-    expect(candidates(data, { order_ref: "XX-0000", email: "nobody@example.com", name: "Nobody" }, "BR-22").length).toBeGreaterThan(0);
+    expect(candidates(data, { id: 0, order_ref: "XX-0000", email: "nobody@example.com", name: "Nobody" }, "")).toEqual([]);
+    expect(candidates(data, { id: 0, order_ref: "XX-0000", email: "nobody@example.com", name: "Nobody" }, "BR-22").length).toBeGreaterThan(0);
   });
 });

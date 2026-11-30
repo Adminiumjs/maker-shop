@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.2.10 (not yet released)
+
+Needs Adminium **0.3.80**, as 0.2.9 does. The update adds one table
+(cancellations), six columns to the studio's settings and one to its e-mails,
+all empty. A studio
+whose country is in the EU gets the EU parts below as soon as it updates; it
+can turn them off. Orders are never paused. Product research, not legal
+advice: the texts are the studio's own, and the app writes none of them.
+
+- **"Cancel a contract" on every page** (EU). A band under the footer links
+  the studio's legal notice, terms of sale, privacy, withdrawal information and
+  shipping, and, while the EU parts are on, the withdrawal button "Cancel a
+  contract" ("Vertrag widerrufen"). It needs no sign-in: the shopper gives
+  their name, the order number, the whole order or some items, and an e-mail,
+  checks it on a second step and sends it. Nothing is looked up, so every case
+  gets the same answer and the same receipt e-mail, with a reference and the
+  time Adminium received it.
+- **Cancellations to check on Today** (the owner's). Each cancellation as the
+  shopper typed it, oldest first, with "Receipt not delivered" when the e-mail
+  did not go. Link it to an order (the same number, the same e-mail or a
+  similar name are suggested) and mark it checked. Maker Shop › Cancellations
+  lists them all.
+- **The order button says "Order and pay"** ("zahlungspflichtig bestellen"),
+  whatever the way to pay. Above it: what is being ordered and how many, the
+  postage and the total, the EU's legal-guarantee notice (EU), and links to
+  the terms, privacy and withdrawal pages. The start of the checkout says where
+  the studio delivers and how one can pay.
+- **The order e-mails carry the contract.** The confirmation ends with the
+  studio's terms, and while the EU parts are on with its withdrawal
+  information, the EU's model withdrawal form and the line "Made to your
+  design: a piece with your words or your own design on it can't be returned
+  once we start making it". A piece that takes words or a design says the same
+  on its page.
+- **Legal texts in Maker Shop › Settings**: legal notice, terms of sale,
+  privacy and withdrawal information, and the switch "Sells to consumers in the
+  EU" (left empty it follows the studio's country). Today warns the owner while
+  the legal notice is empty, and, while the EU parts are on, the terms and the
+  withdrawal information.
+
 ## 0.2.9 (29 November 2026)
 
 Needs Adminium **0.3.80**, the engine release that draws a settings page for a
