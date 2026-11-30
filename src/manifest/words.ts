@@ -8,6 +8,10 @@
 import type { Translation } from "./labels.ts";
 
 export const WORDS: Record<string, Translation> = {
+  "Look": { "de-DE": "Aussehen", "fr-FR": "Apparence", "da-DK": "Udseende", "cs-CZ": "Vzhled", "ar-EG": "المظهر", "zh-CN": "外观", "zh-TW": "外觀" },
+  "Soft": { "de-DE": "Sanft", "fr-FR": "Doux", "da-DK": "Blød", "cs-CZ": "Jemný", "ar-EG": "ناعم", "zh-CN": "柔和", "zh-TW": "柔和" },
+  "Editorial": { "de-DE": "Magazin", "fr-FR": "Éditorial", "da-DK": "Redaktionel", "cs-CZ": "Redakční", "ar-EG": "تحريري", "zh-CN": "杂志", "zh-TW": "雜誌" },
+  "Poster": { "de-DE": "Plakat", "fr-FR": "Affiche", "da-DK": "Plakat", "cs-CZ": "Plakát", "ar-EG": "ملصق", "zh-CN": "海报", "zh-TW": "海報" },
   "3D printer": { "de-DE": "3D-Drucker", "fr-FR": "Imprimante 3D", "da-DK": "3D-printer", "cs-CZ": "3D tiskárna", "ar-EG": "طابعة ثلاثية الأبعاد", "zh-CN": "3D 打印机", "zh-TW": "3D 印表機" },
   "A later e-mail took its place": { "de-DE": "Eine spätere E-Mail hat sie ersetzt", "fr-FR": "Un e-mail ultérieur l’a remplacé", "da-DK": "En senere e-mail erstattede den", "cs-CZ": "Nahradil ho pozdější e-mail", "ar-EG": "حلّت محلها رسالة لاحقة", "zh-CN": "已被之后的邮件取代", "zh-TW": "已被之後的郵件取代" },
   "A run takes (min)": { "de-DE": "Ein Durchlauf dauert (Min.)", "fr-FR": "Durée d’un passage (min)", "da-DK": "En kørsel tager (min)", "cs-CZ": "Jeden běh trvá (min)", "ar-EG": "مدة التشغيلة (دقيقة)", "zh-CN": "每次运行时长（分钟）", "zh-TW": "每次運行時長（分鐘）" },

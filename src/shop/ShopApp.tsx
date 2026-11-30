@@ -28,6 +28,7 @@ import { AboutScreen, CareScreen, DesignsScreen, MissingScreen, PostageScreen, S
 import { AskScreen, ProblemScreen } from "./screens/Requests.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
+import { lookFor, lookOf } from "./looks/index.ts";
 import { LookContext } from "./skin/hosts.tsx";
 import { isRulesScreen, ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
@@ -208,6 +209,13 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     [theme, onTheme],
   );
   const main = useRef<HTMLElement>(null);
+
+  // The built-in look the shop wears: its sheet loaded, and named on the page for its tokens and rules.
+  const lookId = lookOf(studio?.look);
+  useEffect(() => {
+    document.documentElement.setAttribute("data-look", lookId);
+    void lookFor(lookId).sheet?.();
+  }, [lookId]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);

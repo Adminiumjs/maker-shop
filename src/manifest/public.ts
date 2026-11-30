@@ -153,7 +153,7 @@ export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "price
 /** B0: the legal texts the shop's pages draw, and whether its EU parts show (worked out by Adminium: `eu_on`). */
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "terms", "privacy", "withdrawal_info"];
 
-export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "logo", "tagline", "accent", "accent_dark", "font", ...LEGAL_SELECT];
+export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "look", "logo", "tagline", "accent", "accent_dark", "font", ...LEGAL_SELECT];
 
 /** The order key: one order, by its own link. */
 export const ORDER_KEY = "order";

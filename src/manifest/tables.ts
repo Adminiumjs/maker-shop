@@ -410,6 +410,8 @@ export const TABLES: Table[] = [
       bool("pay_first", "Take payment before making", false),
       // The shop's look (brand.ts): its logo in the header and the browser tab, the line under its name, its accent
       // colour in each theme and its typeface. Each empty keeps what the shop is drawn with (the tree, Manrope, walnut).
+      // The built-in look the customer pages wear; empty is Workshop, the look the shop was drawn with.
+      choice("look", "Look", { workshop: "Workshop", soft: "Soft", editorial: "Editorial", poster: "Poster" }, opt),
       picture("logo", "Logo"),
       text("tagline", 60, "Tagline", opt),
       // A colour as #rrggbb. The shop darkens it until white text on it reads (AA); the dark theme's, when left empty,

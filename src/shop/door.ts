@@ -174,6 +174,7 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
     studio: {
       name: String(studio["studio_name"] ?? ""), homeCountry, email: text(studio["email"]), address: text(studio["address"]), about: text(studio["about"]), aboutPage: text(studio["about_page"]), materialsNote: text(studio["materials_note"]), refPrefix: text(studio["ref_prefix"]), takingOrders: studio["taking_orders"] === undefined ? true : yes(studio["taking_orders"]),
       logo: rows.settings[0] === undefined ? null : logo(studio),
+      look: text(studio["look"]),
       tagline: text(studio["tagline"])?.trim() || null,
       accent: text(studio["accent"]),
       accentDark: text(studio["accent_dark"]),

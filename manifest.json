@@ -798,6 +798,73 @@
             }
           },
           {
+            "ref": "look",
+            "type": "enum",
+            "enum": [
+              "workshop",
+              "soft",
+              "editorial",
+              "poster"
+            ],
+            "label": {
+              "en-US": "Look",
+              "de-DE": "Aussehen",
+              "fr-FR": "Apparence",
+              "da-DK": "Udseende",
+              "cs-CZ": "Vzhled",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "workshop": {
+                    "en-US": "Workshop",
+                    "de-DE": "Werkstatt",
+                    "fr-FR": "Atelier",
+                    "da-DK": "Værksted",
+                    "cs-CZ": "Dílna",
+                    "ar-EG": "الورشة",
+                    "zh-CN": "工坊",
+                    "zh-TW": "工坊"
+                  },
+                  "soft": {
+                    "en-US": "Soft",
+                    "de-DE": "Sanft",
+                    "fr-FR": "Doux",
+                    "da-DK": "Blød",
+                    "cs-CZ": "Jemný",
+                    "ar-EG": "ناعم",
+                    "zh-CN": "柔和",
+                    "zh-TW": "柔和"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Magazin",
+                    "fr-FR": "Éditorial",
+                    "da-DK": "Redaktionel",
+                    "cs-CZ": "Redakční",
+                    "ar-EG": "تحريري",
+                    "zh-CN": "杂志",
+                    "zh-TW": "雜誌"
+                  },
+                  "poster": {
+                    "en-US": "Poster",
+                    "de-DE": "Plakat",
+                    "fr-FR": "Affiche",
+                    "da-DK": "Plakat",
+                    "cs-CZ": "Plakát",
+                    "ar-EG": "ملصق",
+                    "zh-CN": "海报",
+                    "zh-TW": "海報"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "logo",
             "type": "text",
             "maxLength": 64,
@@ -12224,6 +12291,10 @@
               "id": "s3",
               "fields": [
                 {
+                  "column": "look",
+                  "control": "select"
+                },
+                {
                   "column": "logo",
                   "control": "image"
                 },
@@ -14006,6 +14077,7 @@
         "ref_prefix",
         "taking_orders",
         "home_country",
+        "look",
         "logo",
         "tagline",
         "accent",
