@@ -150,6 +150,17 @@ const nothingToBatch = () => {
   return door;
 };
 
+/** B0: a studio selling to EU consumers with its pages empty, and two cancellations waiting (one receipt failed). */
+const legalDoor = () =>
+  doorWith((d) => {
+    Object.assign(d.settings!, { eu_on: 1, legal_notice: null, terms: null, withdrawal_info: null });
+    d.withdrawals = [
+      { id: 2, number: "WD-1002", name: "Iris P.", email: "iris.p@example.com", order_ref: "br 2276", scope: "some", which: "the two coasters", received_at: "2026-08-06T09:12:00Z", checked: false, order_id: null },
+      { id: 1, number: "WD-1001", name: "Sam Okafor", email: "sam@example.com", order_ref: "BR-2287", scope: "all", which: null, received_at: "2026-08-05T16:41:00Z", checked: false, order_id: 11 },
+    ];
+    d.receipts = [{ id: 7, kind: "withdrawal-receipt", withdrawal_id: 2, status: "failed" }];
+  });
+
 // ── the states ────────────────────────────────────────────────────────────
 
 interface Row {
@@ -207,6 +218,8 @@ const STATES: Row[] = [
   { view: "today", state: "the board", shows: ".st-board", says: "pieces due today" },
   { view: "today", state: "a card's menu", go: () => click(".st-card-more", 1), shows: "[role='menu']" },
   { view: "today", state: "nothing to batch", door: nothingToBatch, shows: ".st-board", says: "Nothing left to gang up" },
+  { view: "today", state: "legal pages empty, cancellations to check", door: legalDoor, shows: ".lg-st-card", says: "Receipt not delivered" },
+  { view: "today", state: "linking a cancellation", door: legalDoor, go: () => click(".lg-st-actions .st-btn--small"), shows: "[role='dialog']", says: "Same number" },
   { view: "today", state: "an empty bench", door: () => doorWith((d) => void (d.lines = [])), shows: ".st-board" },
   // The batch dialog over Today
   { view: "today", state: "the batch dialog", more: { overlay: { kind: "batch", key: "1" } }, shows: "[role='dialog']", says: "Start the batch" },

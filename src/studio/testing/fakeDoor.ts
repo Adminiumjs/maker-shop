@@ -214,6 +214,13 @@ export class FakeDoor implements StudioDoor {
     return { ...order, phone };
   }
 
+  async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
+    this.record("saveWithdrawal", { id: withdrawal.id, values });
+    const row = (this.data.withdrawals ?? []).find((w) => String(w.id) === String(withdrawal.id))!;
+    Object.assign(row, values, values.checked === true ? { checked_at: "2026-08-06T16:41:00Z", checked_by: "Sam" } : {});
+    return row;
+  }
+
   async saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     this.record("saveSettings", { id: settings.id, values });
     this.data.settings = { ...this.data.settings!, ...values };

@@ -111,15 +111,7 @@ const en = {
   "studio.legal.missing.legalNotice": "Your legal notice is empty. Every shop needs one. Orders still go through.",
   "studio.legal.missing.terms": "Your terms of sale are empty. A shop selling to consumers in the EU needs them. Orders still go through.",
   "studio.legal.missing.withdrawal": "Your withdrawal information is empty. A shop selling to consumers in the EU needs it. Orders still go through.",
-  "studio.legal.fill": "Fill it in",
-  "studio.legal.card": "Legal pages",
-  "studio.legal.eu": "Sells to consumers in the EU",
-  "studio.legal.euHint": "On, the shop shows “Cancel a contract” on every page, its withdrawal page, and the legal guarantee above the order button. Until you choose, it follows the shop’s country.",
-  "studio.legal.notice": "Legal notice",
-  "studio.legal.noticeHint": "Who runs the shop and how to reach it. Every shop needs it.",
-  "studio.legal.withdrawal": "Withdrawal information",
-  "studio.legal.withdrawalHint": "Your own instructions for withdrawing. The EU model withdrawal form is shown after them.",
-  "studio.legal.note": "These are your own texts, shown as you write them. Adminium writes no legal text for you and gives no legal advice.",
+  "studio.legal.fill": "In Adminium: Maker Shop › Settings.",
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -213,15 +205,7 @@ const de: Record<keyof typeof en, string> = {
   "studio.legal.missing.legalNotice": "Ihr Impressum ist leer. Jeder Shop braucht eines. Bestellungen gehen weiter durch.",
   "studio.legal.missing.terms": "Ihre Geschäftsbedingungen sind leer. Ein Shop, der an Verbraucher in der EU verkauft, braucht sie. Bestellungen gehen weiter durch.",
   "studio.legal.missing.withdrawal": "Ihre Widerrufsbelehrung ist leer. Ein Shop, der an Verbraucher in der EU verkauft, braucht sie. Bestellungen gehen weiter durch.",
-  "studio.legal.fill": "Ausfüllen",
-  "studio.legal.card": "Rechtliche Seiten",
-  "studio.legal.eu": "Verkauft an Verbraucher in der EU",
-  "studio.legal.euHint": "Eingeschaltet zeigt der Shop auf jeder Seite „Vertrag widerrufen“, seine Widerrufsseite und die gesetzliche Gewährleistung über dem Bestellknopf. Bis Sie wählen, folgt es dem Land des Shops.",
-  "studio.legal.notice": "Impressum",
-  "studio.legal.noticeHint": "Wer den Shop betreibt und wie man ihn erreicht. Jeder Shop braucht es.",
-  "studio.legal.withdrawal": "Widerrufsbelehrung",
-  "studio.legal.withdrawalHint": "Ihre eigene Belehrung zum Widerruf. Das Muster-Widerrufsformular der EU wird danach gezeigt.",
-  "studio.legal.note": "Das sind Ihre eigenen Texte, so gezeigt, wie Sie sie schreiben. Adminium schreibt keine Rechtstexte für Sie und gibt keine Rechtsberatung.",
+  "studio.legal.fill": "Im Adminium unter Maker Shop › Einstellungen.",
 };
 
 const fr: Record<keyof typeof en, string> = {
@@ -315,15 +299,7 @@ const fr: Record<keyof typeof en, string> = {
   "studio.legal.missing.legalNotice": "Vos mentions légales sont vides. Toute boutique en a besoin. Les commandes passent toujours.",
   "studio.legal.missing.terms": "Vos conditions générales de vente sont vides. Une boutique qui vend à des consommateurs de l’UE en a besoin. Les commandes passent toujours.",
   "studio.legal.missing.withdrawal": "Vos informations sur la rétractation sont vides. Une boutique qui vend à des consommateurs de l’UE en a besoin. Les commandes passent toujours.",
-  "studio.legal.fill": "Les rédiger",
-  "studio.legal.card": "Pages légales",
-  "studio.legal.eu": "Vend à des consommateurs dans l’UE",
-  "studio.legal.euHint": "Activé, la boutique affiche « Se rétracter du contrat » sur chaque page, sa page de rétractation et la garantie légale au-dessus du bouton de commande. Tant que vous n’avez pas choisi, cela suit le pays de la boutique.",
-  "studio.legal.notice": "Mentions légales",
-  "studio.legal.noticeHint": "Qui gère la boutique et comment la joindre. Toute boutique en a besoin.",
-  "studio.legal.withdrawal": "Informations sur la rétractation",
-  "studio.legal.withdrawalHint": "Vos propres instructions pour se rétracter. Le formulaire type de rétractation de l’UE s’affiche ensuite.",
-  "studio.legal.note": "Ce sont vos propres textes, affichés tels que vous les écrivez. Adminium ne rédige aucun texte juridique pour vous et ne donne aucun conseil juridique.",
+  "studio.legal.fill": "Dans Adminium : Maker Shop › Réglages.",
 };
 
 const da: Record<keyof typeof en, string> = {
@@ -417,15 +393,7 @@ const da: Record<keyof typeof en, string> = {
   "studio.legal.missing.legalNotice": "Dine virksomhedsoplysninger er tomme. Alle butikker skal have dem. Bestillinger går stadig igennem.",
   "studio.legal.missing.terms": "Dine salgsbetingelser er tomme. En butik, der sælger til forbrugere i EU, skal have dem. Bestillinger går stadig igennem.",
   "studio.legal.missing.withdrawal": "Dine oplysninger om fortrydelsesret er tomme. En butik, der sælger til forbrugere i EU, skal have dem. Bestillinger går stadig igennem.",
-  "studio.legal.fill": "Udfyld dem",
-  "studio.legal.card": "Juridiske sider",
-  "studio.legal.eu": "Sælger til forbrugere i EU",
-  "studio.legal.euHint": "Slået til viser butikken “Fortryd aftalen” på hver side, sin side om fortrydelsesret og den lovpligtige reklamationsret over bestillingsknappen. Indtil du vælger, følger det butikkens land.",
-  "studio.legal.notice": "Virksomhedsoplysninger",
-  "studio.legal.noticeHint": "Hvem der driver butikken, og hvordan man når den. Alle butikker skal have dem.",
-  "studio.legal.withdrawal": "Oplysninger om fortrydelsesret",
-  "studio.legal.withdrawalHint": "Din egen vejledning om fortrydelse. EU’s standardfortrydelsesformular vises efter den.",
-  "studio.legal.note": "Det er dine egne tekster, vist som du skriver dem. Adminium skriver ingen juridiske tekster for dig og giver ingen juridisk rådgivning.",
+  "studio.legal.fill": "I Adminium: Maker Shop › Indstillinger.",
 };
 
 const cs: Record<keyof typeof en, string> = {
@@ -519,15 +487,7 @@ const cs: Record<keyof typeof en, string> = {
   "studio.legal.missing.legalNotice": "Vaše právní informace jsou prázdné. Každý obchod je potřebuje. Objednávky dál procházejí.",
   "studio.legal.missing.terms": "Vaše obchodní podmínky jsou prázdné. Obchod, který prodává spotřebitelům v EU, je potřebuje. Objednávky dál procházejí.",
   "studio.legal.missing.withdrawal": "Vaše poučení o odstoupení je prázdné. Obchod, který prodává spotřebitelům v EU, ho potřebuje. Objednávky dál procházejí.",
-  "studio.legal.fill": "Vyplnit",
-  "studio.legal.card": "Právní stránky",
-  "studio.legal.eu": "Prodává spotřebitelům v EU",
-  "studio.legal.euHint": "Zapnuto: obchod ukazuje „Odstoupit od smlouvy“ na každé stránce, svou stránku o odstoupení a zákonnou záruku nad tlačítkem objednávky. Dokud nezvolíte, řídí se zemí obchodu.",
-  "studio.legal.notice": "Právní informace",
-  "studio.legal.noticeHint": "Kdo obchod provozuje a jak ho zastihnout. Každý obchod je potřebuje.",
-  "studio.legal.withdrawal": "Poučení o odstoupení od smlouvy",
-  "studio.legal.withdrawalHint": "Vaše vlastní poučení o odstoupení. Vzorový formulář EU se zobrazí za ním.",
-  "studio.legal.note": "Jsou to vaše vlastní texty, zobrazené tak, jak je napíšete. Adminium za vás nepíše žádné právní texty a neposkytuje právní poradenství.",
+  "studio.legal.fill": "V Adminiu: Maker Shop › Nastavení.",
 };
 
 const ar: Record<keyof typeof en, string> = {
@@ -621,15 +581,7 @@ const ar: Record<keyof typeof en, string> = {
   "studio.legal.missing.legalNotice": "بياناتك القانونية فارغة. كل متجر يحتاجها. الطلبات ما زالت تمر.",
   "studio.legal.missing.terms": "شروط البيع لديك فارغة. يحتاجها المتجر الذي يبيع للمستهلكين في الاتحاد الأوروبي. الطلبات ما زالت تمر.",
   "studio.legal.missing.withdrawal": "معلومات الانسحاب لديك فارغة. يحتاجها المتجر الذي يبيع للمستهلكين في الاتحاد الأوروبي. الطلبات ما زالت تمر.",
-  "studio.legal.fill": "املأها",
-  "studio.legal.card": "الصفحات القانونية",
-  "studio.legal.eu": "يبيع للمستهلكين في الاتحاد الأوروبي",
-  "studio.legal.euHint": "عند التشغيل يعرض المتجر «إلغاء العقد» في كل صفحة، وصفحة الانسحاب، والضمان القانوني فوق زر الطلب. وإلى أن تختار، يتبع بلد المتجر.",
-  "studio.legal.notice": "البيانات القانونية",
-  "studio.legal.noticeHint": "من يدير المتجر وكيف يُتواصل معه. كل متجر يحتاجها.",
-  "studio.legal.withdrawal": "معلومات الانسحاب",
-  "studio.legal.withdrawalHint": "تعليماتك الخاصة للانسحاب. يظهر نموذج الانسحاب الأوروبي بعدها.",
-  "studio.legal.note": "هذه نصوصك الخاصة، تظهر كما تكتبها. لا يكتب Adminium أي نص قانوني نيابةً عنك ولا يقدّم استشارة قانونية.",
+  "studio.legal.fill": "في Adminium: Maker Shop › الإعدادات.",
 };
 
 const zhCN: Record<keyof typeof en, string> = {
@@ -723,15 +675,7 @@ const zhCN: Record<keyof typeof en, string> = {
   "studio.legal.missing.legalNotice": "您的法律声明为空。每家店都需要它。订单照常进行。",
   "studio.legal.missing.terms": "您的销售条款为空。向欧盟消费者销售的店铺需要它。订单照常进行。",
   "studio.legal.missing.withdrawal": "您的撤销须知为空。向欧盟消费者销售的店铺需要它。订单照常进行。",
-  "studio.legal.fill": "去填写",
-  "studio.legal.card": "法律页面",
-  "studio.legal.eu": "向欧盟消费者销售",
-  "studio.legal.euHint": "开启后，本店在每个页面显示“撤销合同”，并显示撤销页面以及下单按钮上方的法定保证。在您选择之前，它跟随本店所在国家/地区。",
-  "studio.legal.notice": "法律声明",
-  "studio.legal.noticeHint": "谁在经营本店以及如何联系。每家店都需要。",
-  "studio.legal.withdrawal": "撤销须知",
-  "studio.legal.withdrawalHint": "您自己的撤销说明。欧盟示范撤销表格显示在其后。",
-  "studio.legal.note": "这些是您自己的文本，按您所写的原样显示。Adminium 不会替您撰写法律文本，也不提供法律建议。",
+  "studio.legal.fill": "在 Adminium 中：Maker Shop › 设置。",
 };
 
 const zhTW: Record<keyof typeof en, string> = {
@@ -825,15 +769,7 @@ const zhTW: Record<keyof typeof en, string> = {
   "studio.legal.missing.legalNotice": "您的法律聲明是空的。每家店都需要它。訂單照常進行。",
   "studio.legal.missing.terms": "您的銷售條款是空的。向歐盟消費者銷售的商店需要它。訂單照常進行。",
   "studio.legal.missing.withdrawal": "您的撤銷須知是空的。向歐盟消費者銷售的商店需要它。訂單照常進行。",
-  "studio.legal.fill": "去填寫",
-  "studio.legal.card": "法律頁面",
-  "studio.legal.eu": "向歐盟消費者銷售",
-  "studio.legal.euHint": "開啟後，本店在每個頁面顯示「撤銷合約」，並顯示撤銷頁面以及下單按鈕上方的法定保固。在您選擇之前，它依本店所在國家/地區而定。",
-  "studio.legal.notice": "法律聲明",
-  "studio.legal.noticeHint": "誰在經營本店以及如何聯絡。每家店都需要。",
-  "studio.legal.withdrawal": "撤銷須知",
-  "studio.legal.withdrawalHint": "您自己的撤銷說明。歐盟示範撤銷表格顯示在其後。",
-  "studio.legal.note": "這些是您自己的文字，依您所寫的原樣顯示。Adminium 不會替您撰寫法律文字，也不提供法律建議。",
+  "studio.legal.fill": "在 Adminium 中：Maker Shop › 設定。",
 };
 
 export const legal = {

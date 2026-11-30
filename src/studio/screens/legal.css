@@ -1,0 +1,136 @@
+/*
+ * The studio's legal parts on Today (plan 83, B0): the owner's warnings for
+ * an empty page the shop needs, and "Cancellations to check" with its link
+ * dialog. The studio's own tokens, logical properties only.
+ */
+
+.lg-st-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-block-end: 12px;
+  padding-block: 11px;
+  padding-inline: 14px;
+  border: 1px solid var(--warn);
+  border-radius: 12px;
+  background: var(--warn-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.lg-st-warn > svg {
+  flex: 0 0 auto;
+  margin-block-start: 2px;
+  color: var(--warn);
+}
+.lg-st-where {
+  font-weight: 700;
+}
+
+.lg-st-card {
+  margin-block-end: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.lg-st-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lg-st-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lg-st-count {
+  margin-inline-start: auto;
+  min-inline-size: 24px;
+  padding-block: 2px;
+  padding-inline: 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+.lg-st-sub {
+  margin-block: 6px 12px;
+  font-size: 13px;
+}
+.lg-st-list,
+.lg-st-picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lg-st-wd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.lg-st-head,
+.lg-st-body,
+.lg-st-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.lg-st-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.lg-st-strong {
+  font-weight: 700;
+}
+.lg-st-muted {
+  color: var(--fg-muted);
+}
+.lg-st-bad {
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.lg-st-dialog {
+  inline-size: min(560px, 94vw);
+}
+.lg-st-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--border);
+  font-size: 13px;
+}
+.lg-st-pick > .st-btn {
+  margin-inline-start: auto;
+}
+.lg-st-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lg-st-hint {
+  padding-block: 1px;
+  padding-inline: 7px;
+  border-radius: 999px;
+  background: var(--info-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+}

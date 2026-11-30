@@ -86,6 +86,9 @@ export class DemoStudio implements StudioDoor {
     const versions = w.all("design_versions").filter((v) => named.has(String(v["design_id"]))).sort((a, b) => Number(b["version"]) - Number(a["version"]));
     const versionIds = new Set(versions.map((v) => String(v.id)));
     return copy({
+      // B0: the cancellations a visitor sent through the demo shop, newest first.
+      withdrawals: [...w.all("withdrawals")].sort((a, b) => Number(b.id) - Number(a.id)),
+      receipts: [],
       settings: w.settings(),
       products: [...w.all("products")].sort(byNumber("position")),
       options: [...w.all("options")].sort(byNumber("position")),
@@ -127,6 +130,12 @@ export class DemoStudio implements StudioDoor {
     const held = this.world.get("orders", order.id);
     if (held === undefined || Number(held["pay_due"] ?? 0) <= 0) throw new ApiError(409, "NOTHING_DUE", "Nothing is left to pay.");
     return { url: `demo-pay:${String(held.id)}`, expiresAt: this.world.now + 30 * 86_400_000 };
+  }
+
+  async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
+    const row = this.world.update("withdrawals", withdrawal.id, { ...values, ...(values.checked === true ? { checked_at: this.world.nowIso(), checked_by: "Demo" } : {}) });
+    this.world.changed();
+    return copy(row);
   }
 
   async saveSettings(_settings: Row, values: Record<string, unknown>): Promise<Row> {

@@ -55,7 +55,10 @@ export type Table =
   | "batches"
   | "machine_bookings"
   | "stock_movements"
-  | "payments";
+  | "payments"
+  // B0: "Cancel a contract", as typed, and the outbox its receipts go through (the owner's).
+  | "withdrawals"
+  | "messages";
 
 /** The add-ons' tables the studio reads: the Customiser's design a line names and its versions, and Holiday calendars' days. */
 export type AddOnTable = "designs" | "design_versions" | "version_files" | "holidays";
@@ -91,6 +94,10 @@ export interface AbroadDoor {
 /** Everything the studio's screens read, at one moment. */
 export interface StudioData {
   settings: Row | null;
+  /** B0: every "Cancel a contract" sent, newest first; empty for a role that reads none (the maker, the packer). */
+  withdrawals?: Row[];
+  /** B0: the receipts those sent, as the outbox keeps them: "Receipt not delivered" reads their state. */
+  receipts?: Row[];
   products: Row[];
   options: Row[];
   materials: Row[];
@@ -292,6 +299,8 @@ export interface StudioDoor {
   payLink(order: Row): Promise<{ url: string; expiresAt: number }>;
   /** The studio's own settings row (its "Take payment before making"): the app's admin's to change. */
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
+  /** B0: a cancellation linked to an order, or checked. What the shopper typed is never written. */
+  saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** Corrects the phone number a carrier is given for an order going abroad. */
   savePhone(order: Row, phone: string): Promise<Row>;
   /**
