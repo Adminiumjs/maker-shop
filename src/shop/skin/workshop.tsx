@@ -141,7 +141,8 @@ export function RouteLink({ to, className, children }: { to: string; className?:
 function Announcement({ text, link, t }: SlotProps["announcement"]) {
   return (
     <div className="sh-announce" role="region" aria-label={t.label}>
-      <span>{text}</span>
+      {/* The owner's words keep their own direction, whatever the shopper's language. */}
+      <span dir="auto">{text}</span>
       {link !== null && (
         <RouteLink to={link.to} className="sh-announce-link">
           {link.label}
@@ -165,10 +166,14 @@ function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
   return (
     <section className={picture === null ? "sh-hero sh-hero--plain" : "sh-hero"} aria-labelledby="sh-hero-title">
       <div className="sh-hero-text">
-        <h1 id="sh-hero-title" className="sh-hero-title">
+        <h1 id="sh-hero-title" className="sh-hero-title" dir="auto">
           {title}
         </h1>
-        {sub !== null && <p className="sh-hero-sub">{sub}</p>}
+        {sub !== null && (
+          <p className="sh-hero-sub" dir="auto">
+            {sub}
+          </p>
+        )}
         <RouteLink to={cta.to} className="sh-button sh-button--accent sh-button--big sh-hero-cta">
           {cta.label}
           <ArrowRight size={16} aria-hidden="true" className="sh-flip" />
@@ -221,11 +226,11 @@ function Story({ title, text, more, picture }: SlotProps["home.story"]) {
     <section className={picture === null ? "sh-story sh-story--plain" : "sh-story"} aria-labelledby="sh-story-title">
       {picture !== null && <img className="sh-story-picture" src={picture.url} alt={picture.alt} />}
       <div className="sh-story-body">
-        <h2 id="sh-story-title" className="sh-home-title">
+        <h2 id="sh-story-title" className="sh-home-title" dir="auto">
           {title}
         </h2>
         {text.map((block, i) => (
-          <p key={i} className="sh-story-text">
+          <p key={i} className="sh-story-text" dir="auto">
             {block.p.map((run) => run.text).join("")}
           </p>
         ))}

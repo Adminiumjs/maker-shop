@@ -46,3 +46,33 @@ Made in the PC's Playwright image (`mcr.microsoft.com/playwright:v1.62.1-noble`)
 with `--update-snapshots=changed` after step 1, then the whole run again
 against them: **132 passed**, axe included. All 132 moved (step 1's sizes and
 radii); step 2 moved none.
+
+## 3. The home page and the announcement (skin contract 1.1)
+
+The website's demo now opens on Birch Row's home page: its sections on (the
+hero, four featured pieces drawn by the piece card, the three reasons to order,
+the studio's story) and the announcement above the header. **No state from
+before moved**: each opens with `?home=off`, the shop as an update leaves it
+(the catalogue-only home, no announcement), which the demo reads once as the
+page opens. The Mac's run of the new build matched all 132 baselines made from
+the build before it.
+
+**States added:** 23.
+
+| State | Looks | What it shows |
+|---|---|---|
+| `home` | FULL (8) | `/` with the sections on and the announcement |
+| `announcement` | REDUCED (5) | the announcement over a piece's page |
+| `pieces` | REDUCED (5) | the catalogue at `/pieces`, headed "Everything we make" |
+| `home-catalogue` | REDUCED (5) | `?home=catalogue`: the catalogue-only home under the announcement |
+
+**Departures from P4, forced by the token guard:** the hero's heading is
+`--text-4xl` (44 px) where P4 drew 56 px, and 35 px on a phone where it drew
+36 px; the scale stops at 44 px and a size may sit at most 3 px off a step.
+The owner's words (announcement, hero, story) keep their own direction
+(`dir="auto"`), so English typed by an owner reads left to right on an Arabic
+page.
+
+**Known flake, not a diff:** the long Arabic phone pages (`shop`, `pieces` at
+390 px) now and then change height between two screenshots under four busy
+workers; alone, or at CI's two, they match.
