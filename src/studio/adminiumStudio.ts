@@ -52,7 +52,7 @@ export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly strin
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
-  settings: ["taking_orders", "pay_first"],
+  settings: ["taking_orders", "pay_first", "sells_eu"],
   machines: ["active"],
   materials: ["active"],
   products: ["takes_lettering", "published"],

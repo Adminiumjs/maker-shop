@@ -272,7 +272,9 @@ describe.each(["en-US", "ar-EG"] as const)("the shop's screens in %s", (locale) 
     release();
     await settle();
     expect(document.querySelector(".sh-moved")).not.toBeNull();
-    if (english) expect(text()).toContain("Order at £28.95");
+    // B0: the button keeps the law's words; the moved total stands in the main points right above it.
+    if (english) expect(document.querySelector("[data-legal='before-order']")?.textContent).toContain("Total£28.95");
+    if (english) expect(document.querySelector("[data-legal='order-button']")?.textContent).toBe("Order and pay");
     expect(port.calls.some((c) => c.call === "place")).toBe(false);
     await sweep(`${locale} · checkout, the price moved`);
 

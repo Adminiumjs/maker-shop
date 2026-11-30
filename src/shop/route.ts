@@ -20,6 +20,12 @@ export const ELSEWHERE = {
   about: "about",
   design: "design",
   search: "search",
+  // B0: the legal band's pages and "Cancel a contract".
+  legalNotice: "legal-notice",
+  terms: "terms",
+  privacy: "privacy",
+  withdrawalInfo: "withdrawal",
+  withdraw: "withdraw",
   // The sign-in link Adminium e-mails: `/c#<code>`.
   link: "c",
 } as const;
@@ -97,6 +103,11 @@ function liveBase(pathname: string, base: string): string {
  * Keep the address and the screen together: a move writes the path, the
  * back button reads it. `go` opens the screen a path names.
  */
+/** A place's address where the shop is served now: for a link that opens it in a new tab (B0's legal pages). */
+export function hrefOf(place: Place): string {
+  return `${liveBase(window.location.pathname, mountBase())}${pathOf(place)}`;
+}
+
 export function attachShopUrl(go: (place: Place) => void): { push: (place: Place) => void; current: () => Place; detach: () => void } {
   const base = () => liveBase(window.location.pathname, mountBase());
   const current = () => placeOf(relativePath(window.location.pathname, mountBase()));

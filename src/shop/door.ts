@@ -175,6 +175,12 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
       accent: text(studio["accent"]),
       accentDark: text(studio["accent_dark"]),
       font: text(studio["font"]),
+      // B0: the legal texts, and whether the EU parts show (Adminium works it out from the switch and the country).
+      euOn: yes(studio["eu_on"]),
+      legalNotice: text(studio["legal_notice"]),
+      terms: text(studio["terms"]),
+      privacy: text(studio["privacy"]),
+      withdrawalInfo: text(studio["withdrawal_info"]),
     },
   };
 }
@@ -216,8 +222,9 @@ export class AdminiumShop implements ShopPort {
       } as Parameters<typeof createPublicClient>[0]);
     };
     const after = afterRefs(served.tables);
-    // Placing an order, saving a design, signing in and the two requests all ask the human check: solved before they are sent.
-    const client = make(served.publishableKey, options.humanCheck ?? { refs: [this.refs.placeOrder, CUSTOMISER_REFS.designs, after.askUs, after.somethingWrong], claim: true }, "customer");
+    // Placing an order, saving a design, signing in, the two requests and "Cancel a contract" all ask the human check:
+    // solved before they are sent.
+    const client = make(served.publishableKey, options.humanCheck ?? { refs: [this.refs.placeOrder, CUSTOMISER_REFS.designs, after.askUs, after.somethingWrong, after.withdraw], claim: true }, "customer");
     if (client === null) throw new Error("The shop's key could not be used.");
     this.client = client;
     const orderKey = served.publicKeys?.[KEYS.order];

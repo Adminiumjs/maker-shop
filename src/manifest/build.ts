@@ -91,6 +91,12 @@ export const CUSTOMER_ROUTES = {
   postage: "/postage",
   care: "/care",
   about: "/about",
+  // B0: the legal notice, the terms, privacy, the withdrawal information, and "Cancel a contract".
+  legalNotice: "/legal-notice",
+  terms: "/terms",
+  privacy: "/privacy",
+  withdrawal: "/withdrawal",
+  withdraw: "/withdraw",
   // A saved design's link: the key the Customiser's own e-mail looks for.
   customiserDesign: "/design",
 };

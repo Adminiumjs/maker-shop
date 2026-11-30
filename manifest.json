@@ -77,6 +77,11 @@
         "postage": "/postage",
         "care": "/care",
         "about": "/about",
+        "legalNotice": "/legal-notice",
+        "terms": "/terms",
+        "privacy": "/privacy",
+        "withdrawal": "/withdrawal",
+        "withdraw": "/withdraw",
         "customiserDesign": "/design"
       },
       "instances": true

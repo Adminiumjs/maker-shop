@@ -37,6 +37,8 @@ export const AFTER_REFS = {
   machines: ["machines", ""],
   askUs: ["commission_requests", ""],
   somethingWrong: ["problem_reports", ""],
+  // B0: "Cancel a contract", for anyone.
+  withdraw: ["withdrawals", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type AfterRefName = keyof typeof AFTER_REFS;
@@ -101,6 +103,11 @@ export interface AfterPort {
   ask(values: Row): Promise<Row>;
   /** "Something's wrong": a guest's report about one of their orders. */
   report(values: Row): Promise<Row>;
+  /**
+   * B0: "Cancel a contract", as typed, with no lookup: the same answer whatever was typed (the reference and when
+   * Adminium received it). `clientKey` keeps a retried send to one row.
+   */
+  withdraw(values: Row): Promise<Row>;
   extras(): Promise<Extras>;
   /** The app's own settings as Adminium serves them to the shop (its studio days, its cut-off). */
   settings(): Readonly<Record<string, unknown>>;
@@ -238,6 +245,10 @@ export class AdminiumAfter implements AfterPort {
 
   report(values: Row): Promise<Row> {
     return answer(() => this.client.create<Row>(this.refs.somethingWrong, values));
+  }
+
+  withdraw(values: Row): Promise<Row> {
+    return answer(() => this.client.create<Row>(this.refs.withdraw, values));
   }
 
   extras(): Promise<Extras> {

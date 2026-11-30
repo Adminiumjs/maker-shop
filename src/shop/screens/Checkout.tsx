@@ -18,6 +18,7 @@ import { Mono } from "../parts.tsx";
 import { chooseCountry, chooseService, chosenAbroad, firstBadField, formErrors, placeOrder, setDetails, useShop, type Details, type Field } from "../store.ts";
 import { paysOnline, usePay } from "../pay.ts";
 import { EmptyBasket } from "./Basket.tsx";
+import { BeforeOrder, CheckoutStartLines } from "./CheckoutLegal.tsx";
 
 const FIELD_IDS: Record<Field, string> = { name: "sh-ck-name", email: "sh-ck-email", line1: "sh-ck-line1", town: "sh-ck-town", postcode: "sh-ck-postcode", phone: "sh-ck-phone" };
 
@@ -150,6 +151,8 @@ export function CheckoutScreen() {
         <EmptyBasket />
       ) : (
         <div className="sh-stack">
+          {/* B0 (P4 D): where the studio delivers and how one can pay, before anything is typed. */}
+          <CheckoutStartLines online={online} />
           <fieldset className="sh-card sh-form">
             <legend className="sh-card-title">{t("shop.checkout.where")}</legend>
             <div className="sh-form-grid">
@@ -292,10 +295,13 @@ export function CheckoutScreen() {
                 <span>{t(s.failure === "unreachable" ? "shop.checkout.unreachable" : s.failure === "closed" ? "shop.checkout.closed" : "shop.checkout.refusedLine")}</span>
               </div>
             )}
+            {/* B0 (P4 E): the main points, the legal guarantee (EU) and the pages the button accepts, right above it. */}
+            <BeforeOrder />
             <button
               ref={button}
               type="button"
               className="sh-button sh-button--accent sh-button--wide"
+              data-legal="order-button"
               aria-busy={s.checking || pay.going}
               aria-disabled={s.checking || pay.going || s.shownTotal === null}
               onClick={() => {
@@ -304,15 +310,8 @@ export function CheckoutScreen() {
             >
               {(s.checking || pay.going) && <span className="sh-spinner" aria-hidden="true" />}
               <span>
-                {pay.going
-                  ? t("pay.taking")
-                  : s.checking
-                    ? t("shop.checkout.checking")
-                    : s.priceMoves !== null
-                      ? t("shop.checkout.orderAt", { total: m(s.shownTotal) })
-                      : online
-                        ? t("pay.checkout.place", { amount: m(s.shownTotal) })
-                        : t("shop.checkout.place")}
+                {/* The law's own words whatever the way to pay (§ 312j(3) BGB): "zahlungspflichtig bestellen". */}
+                {pay.going ? t("pay.taking") : s.checking ? t("shop.checkout.checking") : t("legal.orderButton")}
               </span>
             </button>
             {pay.going && (
