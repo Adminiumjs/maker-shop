@@ -60,6 +60,12 @@
       "version": "0.2.10",
       "integrity": "sha512-l7dhYhNu0QDEsEG68b3yy1yp1rB1Hd26haUtE0akq+8RlOiOgGxXBw61YY3GB4GYdcLneoDJFtgO5e5DydBcXQ==",
       "publishedAt": "2026-11-30T20:13:34.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-maker",
+      "version": "0.2.11",
+      "integrity": "sha512-tJStk9F3Iz6I3EJEulukPs41OoIS0QHyeKphC8DxHSBIVZG6/FZ6n+SAoOSJTI+fETIhF/eTETAmYhJT1+lGtw==",
+      "publishedAt": "2026-11-30T22:45:39.000Z"
     }
   ]
 }
