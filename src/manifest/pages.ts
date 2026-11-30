@@ -148,6 +148,20 @@ const SPECS: PageSpec[] = [
     ),
   },
 
+  // B0: "Cancel a contract", as typed and received; the studio's Today links each to an order and checks it.
+  {
+    ref: "maker-withdrawals",
+    title: "Cancellations",
+    group: "orders",
+    icon: "file-x",
+    order: 5,
+    table: "withdrawals",
+    config: form(
+      [title("number"), f("received_at", { control: "datetime" }), f("name"), f("email", { control: "email" }), f("order_ref"), f("scope", { control: "segmented" }), wide("which", "text"), f("language")],
+      [f("order_id", { control: "reference" }), toggle("checked"), f("checked_at", { control: "datetime" }), f("checked_by"), wide("staff_note")],
+    ),
+  },
+
   // ── the catalogue ───────────────────────────────────────────────────────────
   {
     ref: "maker-products",
@@ -293,6 +307,7 @@ const SPECS: PageSpec[] = [
       f("request_id", { control: "reference" }),
       f("problem_id", { control: "reference" }),
       f("customer_id", { control: "reference" }),
+      f("withdrawal_id", { control: "reference" }),
       f("due", { control: "datetime" }),
       f("sent_at", { control: "datetime" }),
       f("skip_reason", { control: "select" }),
@@ -314,6 +329,8 @@ const SPECS: PageSpec[] = [
       [f("ref_prefix"), f("first_order_number", { control: "number" }), f("proof_reminder_days", { control: "stepper" }), f("packaging_grams", { control: "number" }), toggle("taking_orders"), toggle("pay_first")],
       // The shop's look: what the customer pages show in place of the tree, the tagline, walnut and Manrope.
       [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
+      // B0: the legal texts the shop's pages and order e-mails carry, and the EU switch (empty: the studio's country).
+      [toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
     ),
   },
 ];

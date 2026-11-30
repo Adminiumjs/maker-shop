@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bundleOffences } from "../testing/lexicon.ts";
-import { EMAIL_EN, emailWords } from "./emails.ts";
+import { emailWords } from "./emails.ts";
 import { LOCALES } from "./labels.ts";
 
 function leaves(value: unknown, path = ""): [string, string][] {
@@ -16,8 +16,11 @@ function leaves(value: unknown, path = ""): [string, string][] {
   if (typeof value === "object" && value !== null) return Object.entries(value).flatMap(([k, v]) => leaves(v, path === "" ? k : `${path}.${k}`));
   return [];
 }
-/** Every `{{…}}` whole, backup included (`{{practice.address|}}`). */
-const vars = (text: string) => [...text.matchAll(/\{\{[^{}]+\}\}/g)].map((m) => m[0]).sort();
+/**
+ * Every `{{…}}` whole, backup included (`{{practice.address|}}`); a backup in words (B0's
+ * `{{practice.withdrawal_info|…}}`) is the language's own, so only its name is compared.
+ */
+const vars = (text: string) => [...text.matchAll(/\{\{[^{}]+\}\}/g)].map((m) => (/\|.*\p{L}/u.test(m[0]) ? m[0].replace(/\|.*$/, "|…}}") : m[0])).sort();
 
 /** Sentences that are the same word in English and in the language. */
 const SAME_AS_ENGLISH: Partial<Record<(typeof LOCALES)[number], string[]>> = {
@@ -27,7 +30,8 @@ const SAME_AS_ENGLISH: Partial<Record<(typeof LOCALES)[number], string[]>> = {
 
 describe.each(LOCALES.filter((t) => t !== "en-US"))("%s", (tag) => {
   const words = emailWords()[tag];
-  const en = new Map(leaves(EMAIL_EN));
+  // English's own words and the legal duties' (B0, `emails-legal.ts`), as the layout reads them.
+  const en = new Map(leaves(emailWords()["en-US"]));
   const local = new Map(leaves(words));
 
   it("has every sentence English has, and no other", () => {
@@ -62,6 +66,6 @@ describe.each(LOCALES.filter((t) => t !== "en-US"))("%s", (tag) => {
 
 describe("English", () => {
   it("says nothing the release vocabulary bans", () => {
-    expect(leaves(EMAIL_EN).flatMap(([path, text]) => bundleOffences(text).map((o) => `${path} · ${o.token}`))).toEqual([]);
+    expect(leaves(emailWords()["en-US"]).flatMap(([path, text]) => bundleOffences(text).map((o) => `${path} · ${o.token}`))).toEqual([]);
   });
 });
