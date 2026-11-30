@@ -1,0 +1,118 @@
+/**
+ * THE SHOP'S SKIN SLOTS AND THEIR PROPS, AS TYPES.
+ *
+ * The shop's chrome is cut into slots a look may draw: the header, the footer
+ * and the piece card. Each slot is given exactly the props below and nothing
+ * else, so a skin sees what the shop chooses to show and never the store
+ * behind it. Workshop (`workshop.tsx`) is the built-in drawing of each, from
+ * the same props. `public/skin-contract.json` says the same as data, and
+ * `contract.test.ts` holds the two together.
+ *
+ * The legal band is not a slot: the shop draws it after the footer on every
+ * screen, whatever the look (`LegalBand.tsx`). The footer is given its links
+ * read-only (`legal`), so a skin may repeat them, never replace them.
+ *
+ * Prop kinds, as the kit names them:
+ *   text    plain words, the shop's or the owner's
+ *   figure  words drawn in the shop's mono face: a price, a size, a count
+ *   bool    yes or no
+ *   image   `{ url, alt } | null`, only ever drawn through `src`
+ *   route   a route id the shop's router resolves (`shop`, `product:<code>`)
+ *   enum    one of a fixed set of words
+ * The shop's words for a slot come as `t`, each already in the shopper's
+ * language.
+ */
+
+/** The fixed routes a slot may link to; `product:<code>` names one piece. */
+export const FIXED_ROUTES = [
+  "shop",
+  "search",
+  "basket",
+  "order",
+  "again",
+  "ask",
+  "wrong",
+  "postage",
+  "care",
+  "about",
+  "designs",
+  "legal-notice",
+  "terms",
+  "privacy",
+  "withdrawal",
+  "withdraw",
+] as const;
+export type FixedRoute = (typeof FIXED_ROUTES)[number];
+export type RouteId = FixedRoute | `product:${string}`;
+
+/** A picture: drawn only through its address, with its words for a reader. */
+export interface Picture {
+  url: string;
+  alt: string;
+}
+export type Image = Picture | null;
+
+/** Words in the shop's mono face: a price, a size, a count. Already formatted for the shopper's language. */
+export type Figure = string;
+
+export interface Link {
+  label: string;
+  to: RouteId;
+}
+
+/** One piece on a card, as every list that draws cards gives it. */
+export interface CardItem {
+  name: string;
+  to: RouteId;
+  /** What it is made of and how it is sold ("Walnut · set of 4"). */
+  made: string;
+  price: Figure;
+  /** Its size as the studio typed it ("95 × 95 × 6 mm"); null when it has none. */
+  size: Figure | null;
+  /** Studio days from the order to the piece being ready. */
+  leadDays: Figure;
+  /** The same, said in the shopper's language ("ready in 3 studio days"). */
+  lead: string;
+  /** Whether a shopper may put words or a design on it. */
+  yours: boolean;
+  picture: Image;
+  /** The shop's own icon for the piece, drawn while it has no photo. */
+  icon: string;
+}
+
+/** A slot's own words, each in the shopper's language. */
+type Words<K extends string> = { readonly [k in K]: string };
+
+export interface SlotProps {
+  header: { brand: { name: string; logo: Image; tagline: string | null }; theme: "light" | "dark"; t: Words<"home"> };
+  footer: {
+    brand: { name: string; logo: Image };
+    /** The studio's line, its name and address as the shop says them ("© 2026 Birch Row · Unit 4, …"); null before the shop has loaded. */
+    line: string | null;
+    help: Link[];
+    /** The legal band's links, read-only: a footer may repeat them, the band is drawn after it all the same. */
+    legal: Link[];
+    theme: "light" | "dark";
+    t: Words<"help">;
+  };
+  "product.card": { item: CardItem; t: Words<"madeToOrder" | "yours"> };
+}
+
+export type SlotId = keyof SlotProps;
+
+export const SLOT_IDS = ["header", "footer", "product.card"] as const satisfies readonly SlotId[];
+
+/**
+ * The shop's own controls a skin may place in a slot but never change: each
+ * is drawn by the shop (`hosts.tsx`).
+ */
+export const HOST_IDS = ["search", "basket", "nav", "theme"] as const;
+export type HostId = (typeof HOST_IDS)[number];
+
+/** Which hosts each slot may place, as the contract lists them. */
+export const SLOT_HOSTS: Partial<Record<SlotId, readonly HostId[]>> = {
+  header: ["search", "basket", "nav", "theme"],
+};
+
+/** Screens where only these slots draw (the rules screens); the checkout draws none. */
+export const RULES_SLOTS = ["header", "footer"] as const satisfies readonly SlotId[];

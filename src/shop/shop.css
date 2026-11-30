@@ -5,6 +5,10 @@
  * written right to left lays out from the right; colours are the app's
  * tokens, in both themes.
  */
+.sh-slot {
+  display: contents;
+}
+
 .sh-app {
   min-block-size: 100vh;
   display: flex;

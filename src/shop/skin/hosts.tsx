@@ -1,0 +1,107 @@
+/**
+ * THE SHOP'S OWN CONTROLS A SLOT MAY PLACE, IN ONE PLACE.
+ *
+ * A skin draws its header from data, but it never draws the search, the
+ * basket, the nav or the theme switch: those are the shop's, with their
+ * behaviour, their words and their accessibility, and a slot only says where
+ * each one goes (`<Host id="basket" />`). Workshop places them where they
+ * always were.
+ *
+ * The theme is held by the app (`ShopApp`, which the demo card can drive), so
+ * the theme host reads and sets it through `LookContext`.
+ */
+import { FolderHeart, Moon, Search, ShoppingBag, Sun } from "lucide-react";
+import { createContext, useContext, useState } from "react";
+
+import { hasSavedDesigns } from "../../../vendor/customiser/index.js";
+import { useI18n, type MessageKey } from "../../i18n/index.tsx";
+import { searchFor } from "../after.ts";
+import { count } from "../format.ts";
+import { goView, useShop, type ShopView } from "../store.ts";
+import type { HostId } from "./props.ts";
+
+/** The look the page is drawn in, and how to change it. */
+export const LookContext = createContext<{ theme: "light" | "dark"; setTheme: (next: "light" | "dark") => void }>({ theme: "light", setTheme: () => {} });
+
+export const NAV: [ShopView, MessageKey][] = [
+  ["shop", "shop.nav.shop"],
+  ["order", "shop.nav.order"],
+  ["about", "shop.nav.about"],
+];
+
+function SearchHost() {
+  const { t } = useI18n();
+  const [query, setQuery] = useState("");
+  return (
+    <form
+      className="sh-search"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (query.trim() !== "") searchFor(query);
+      }}
+    >
+      <Search size={15} aria-hidden="true" className="sh-search-icon" />
+      <input className="sh-search-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("shop.search")} aria-label={t("shop.search")} />
+    </form>
+  );
+}
+
+function BasketHost() {
+  const { t, locale } = useI18n();
+  const pieces = useShop((s) => s.basket.length);
+  return (
+    <button type="button" className="sh-basket-button" onClick={() => goView("basket")}>
+      <ShoppingBag size={16} aria-hidden="true" />
+      {t("shop.nav.basket")}
+      <span className={pieces > 0 ? "sh-count sh-count--full" : "sh-count"}>
+        <span className="sh-sr">{t("shop.nav.basketCount")} </span>
+        {count(pieces, locale)}
+      </span>
+    </button>
+  );
+}
+
+function ThemeHost() {
+  const { t } = useI18n();
+  const { theme, setTheme } = useContext(LookContext);
+  return (
+    <button type="button" className="sh-icon-button" aria-label={t("shop.theme")} title={theme === "dark" ? t("shop.theme.toLight") : t("shop.theme.toDark")} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+      {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+    </button>
+  );
+}
+
+function NavHost() {
+  const { t } = useI18n();
+  const view = useShop((s) => s.view);
+  // "Your designs" shows only when this device holds a design's link.
+  const designs = useShop((s) => hasSavedDesigns(s.held));
+  return (
+    <nav className="sh-nav" aria-label={t("shop.nav.label")}>
+      {NAV.map(([target, key]) => (
+        <button key={target} type="button" className="sh-nav-item" aria-current={view === target ? "page" : undefined} onClick={() => goView(target)}>
+          {t(key)}
+        </button>
+      ))}
+      {designs && (
+        <button type="button" className="sh-nav-item" aria-current={view === "design" ? "page" : undefined} onClick={() => goView("design")}>
+          <FolderHeart size={15} aria-hidden="true" />
+          {t("after.designs.label")}
+        </button>
+      )}
+    </nav>
+  );
+}
+
+const HOSTS: Record<HostId, () => React.ReactNode> = {
+  search: () => <SearchHost />,
+  basket: () => <BasketHost />,
+  theme: () => <ThemeHost />,
+  nav: () => <NavHost />,
+};
+
+/** One of the shop's own controls, where a slot places it. */
+export function Host({ id }: { id: HostId }) {
+  return <>{HOSTS[id]()}</>;
+}

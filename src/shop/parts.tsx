@@ -52,6 +52,9 @@ const ICONS: Readonly<Record<string, ComponentType<LucideProps>>> = {
   zap: Zap,
 };
 
+/** The icon names a piece may carry, in the shop's own set (and `package`, the stand-in for any other). */
+export const PIECE_ICONS: readonly string[] = [...Object.keys(ICONS), "package"];
+
 export function PieceIcon({ name, size = 18 }: { name: string | null; size?: number }) {
   const Icon = (name === null ? undefined : ICONS[name]) ?? Package;
   return <Icon size={size} aria-hidden="true" />;
