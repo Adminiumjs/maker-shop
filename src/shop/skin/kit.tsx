@@ -109,7 +109,8 @@ const HOST_DRAWERS: SkinRuntime["hosts"] = Object.fromEntries(HOST_IDS.map((id) 
 
 /** Whether this screen's main content keeps the shop's own text faces (a rules or bare screen). */
 export function isRulesScreen(view: ShopView): boolean {
-  return screenKind(CONTRACT, kebab(view)) !== "free";
+  const kind = screenKind(CONTRACT, kebab(view));
+  return kind === "rules" || kind === "bare";
 }
 
 /** Give every slot below the loaded skin, for this screen. */
