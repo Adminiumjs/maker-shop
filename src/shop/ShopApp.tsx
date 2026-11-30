@@ -29,7 +29,7 @@ import { AskScreen, ProblemScreen } from "./screens/Requests.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
 import { LookContext } from "./skin/hosts.tsx";
-import { ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
+import { isRulesScreen, ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
@@ -246,7 +246,10 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
           <HeaderPoint />
 
           <main ref={main} id="main" className="sh-main">
-            <div className="sh-page">{loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}</div>
+            {/* On a rules screen the main content keeps the shop's own text faces, whatever a skin's. */}
+            <div className="sh-page" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
+              {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
+            </div>
           </main>
 
           <FooterPoint />

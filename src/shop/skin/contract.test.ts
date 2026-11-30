@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { contractProblems, parseContract, type SkinContract } from "@adminiumjs/skin-kit";
+import { contractProblems, parseContract, validateSkin, type SkinContract } from "@adminiumjs/skin-kit";
 import { assertAdditive } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
@@ -69,6 +69,14 @@ describe("the shop's skin contract", () => {
       const released = read(join("skin-contracts", file)) as SkinContract;
       if (released.contract.split(".")[0] === contract.contract.split(".")[0]) expect(() => assertAdditive(released, contract), file).not.toThrow();
     }
+  });
+
+  it("fits the example skin, Fernlight", () => {
+    const manifest = read("skins/fernlight/manifest.json") as { addOn: { attaches: { app: string }[]; skin: { of: { app: string; contract: string }; assets: string[] } } };
+    expect(manifest.addOn.skin.of).toEqual({ app: "maker", contract: contract.contract });
+    expect(manifest.addOn.attaches).toEqual([{ app: "maker" }]);
+    const result = validateSkin(read("skins/fernlight/skin.json"), contract, { files: manifest.addOn.skin.assets });
+    expect(result.problems).toEqual([]);
   });
 
   it("is the contract the manifest says the customer side speaks", () => {

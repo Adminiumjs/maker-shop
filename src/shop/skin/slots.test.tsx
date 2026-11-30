@@ -103,6 +103,14 @@ describe("the slots", () => {
     expect(footer.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("marks the main content of a rules screen, so a skin's faces never reach it", async () => {
+    await mount();
+    expect(document.querySelector("[data-kit-rules-main]")).toBeNull();
+    await act(async () => goView("basket"));
+    await settle();
+    expect(document.querySelector("main#main > [data-kit-rules-main]")).not.toBeNull();
+  });
+
   it("places the shop's own hosts in the header, and they work", async () => {
     await mount();
     const header = document.querySelector('[data-slot="header"]')!;
