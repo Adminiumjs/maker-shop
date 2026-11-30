@@ -333,6 +333,29 @@ const LEGAL_SETTINGS: Column[] = [
   { ref: "withdrawal_info", type: "text", nullable: true, label: l("Withdrawal information") },
 ];
 
+/**
+ * The shop's home page and its announcement: the owner's own words and pictures, each empty until written. With
+ * `home_sections` off (or empty, as an update leaves it) the shop's address opens on the catalogue, as it always did;
+ * on, it opens on the hero, the featured pieces, the three reasons to order and the studio's story, and the catalogue
+ * moves to `/pieces`. The announcement is one line of plain text above the header on every page but the checkout, with
+ * an optional link: one of the shop's own pages by name (`postage`, `pieces`) or an `https:` address, checked by the
+ * shop before it is drawn.
+ */
+const HOME_SETTINGS: Column[] = [
+  { ref: "home_sections", type: "bool", nullable: true, label: l("Home sections") },
+  text("announcement_text", 160, "Announcement", opt),
+  text("announcement_link", 300, "Announcement link", opt),
+  text("announcement_link_label", 40, "Announcement link label", opt),
+  text("hero_heading", 80, "Home heading", opt),
+  text("hero_line", 200, "Home line", opt),
+  picture("hero_picture", "Home picture"),
+  text("hero_alt", 160, "Home picture description", opt),
+  text("story_title", 60, "Story title", opt),
+  text("story_text", 1000, "Story", opt),
+  picture("story_picture", "Story picture"),
+  text("story_alt", 160, "Story picture description", opt),
+];
+
 /** On while the owner says yes, or while they said nothing and the studio's country is in the EU. */
 function euOnFormula(): Record<string, unknown> {
   const chunks: string[][] = [];
@@ -419,6 +442,7 @@ export const TABLES: Table[] = [
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
       choice("font", "Typeface", { manrope: "Manrope (as shipped)", system: "The device's own", serif: "Serif", rounded: "Rounded" }, opt),
+      ...HOME_SETTINGS,
       ...LEGAL_SETTINGS,
     ],
   },
@@ -516,6 +540,8 @@ export const TABLES: Table[] = [
       // The Customiser's base this product is made on: set, the product page opens "Customise".
       link("base_id", "bases", "Customiser base"),
       bool("published", "In the shop", true),
+      // The owner's picks for the home page's featured pieces; with none picked the home shows the newest four.
+      { ref: "featured", type: "bool", nullable: true, label: l("Featured on the home page") },
       int("position", "Position", opt),
     ],
   },

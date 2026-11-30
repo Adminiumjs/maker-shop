@@ -23,7 +23,7 @@ import { SHIPPING } from "./shipping.ts";
 import { TABLES } from "./tables.ts";
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
-export const SKIN_CONTRACT = "1.0";
+export const SKIN_CONTRACT = "1.1";
 
 export const VERSION = "0.2.11";
 
@@ -85,6 +85,8 @@ export const STAFF_ROUTES = { studio: "/" };
 /** The shop's side. An order's own link lands on `/order`, its code in the fragment. */
 export const CUSTOMER_ROUTES = {
   home: "/",
+  // The catalogue: the home page's own address while its sections are off, and the one "Shop" opens while they are on.
+  pieces: "/pieces",
   product: "/piece",
   basket: "/basket",
   checkout: "/checkout",

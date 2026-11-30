@@ -6,16 +6,17 @@
  * `{ url, alt }`) and never a product row, a settings row or the store, so
  * what a skin can show is exactly what is built here.
  */
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
-import { count, money } from "../format.ts";
-import type { Material, Product, Studio } from "../port.ts";
+import { loadExamples, useAfter } from "../after.ts";
+import { count, dayShort, money } from "../format.ts";
+import type { Material, Product, Studio, StudioHome } from "../port.ts";
 import { useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
-import type { CardItem, Image, Link } from "./props.ts";
-import { productRoute } from "./routes.ts";
-import { Slot } from "./slot.tsx";
+import type { Benefit, CardItem, HomeFigure, Image, Link, Rich } from "./props.ts";
+import { productRoute, targetOf } from "./routes.ts";
+import { Slot, type SlotInput } from "./slot.tsx";
 
 /** The studio's logo as a picture, named by the studio. */
 function logoOf(studio: Studio | null, name: string): Image {
@@ -95,4 +96,137 @@ export function CardPoint({ product }: { product: Product }) {
   const materials = useShop((s) => s.catalogue?.materials ?? []);
   const currency = useShop((s) => s.config.currency);
   return <Slot id="product.card" props={{ item: cardItem(product, materials, { currency, locale, t }) }} />;
+}
+
+// ── the announcement and the home page ──────────────────────────────────────
+
+/** The owner's line as one line of plain text: every run of spaces and line breaks one space, 160 characters at most. */
+export function plainLine(typed: string | null | undefined, max = 160): string {
+  return Array.from((typed ?? "").replace(/\s+/g, " ").trim()).slice(0, max).join("").trim();
+}
+
+/** A picture the owner gave the home page, with their words for it; no words, and it is only decoration. */
+function pictureOf(url: string | null, alt: string | null): Image {
+  return url === null ? null : { url, alt: plainLine(alt) };
+}
+
+/** The announcement's props, or null while the owner's line is empty. Its link is drawn only when it checks out. */
+export function announcementProps(home: StudioHome | null | undefined, t: TFunction): SlotInput<"announcement"> | null {
+  const text = plainLine(home?.announcement);
+  if (text === "") return null;
+  const to = targetOf(home?.announcementLink);
+  const label = plainLine(home?.announcementLinkLabel, 40);
+  return { text, link: to === null ? null : { label: label === "" ? t("shop.announce.more") : label, to } };
+}
+
+/** On every screen but the checkout, while the owner's line is set. */
+export function AnnouncementPoint() {
+  const { t } = useI18n();
+  const home = useShop((s) => s.catalogue?.studio.home ?? null);
+  const view = useShop((s) => s.view);
+  const props = announcementProps(home, t);
+  if (props === null || view === "checkout") return null;
+  return <Slot id="announcement" props={props} />;
+}
+
+/** The quickest piece's studio days, as the home page says them; null with no pieces in the shop. */
+export function leadFigure(products: readonly Product[], locale: string, t: TFunction): HomeFigure | null {
+  if (products.length === 0) return null;
+  const days = Math.min(...products.map((p) => p.leadDays));
+  return { kind: "lead-days", value: count(days, locale), unit: t("shop.benefits.days", {}, days) };
+}
+
+/** The day the quickest piece would be posted by if it were ordered now, as Adminium's dry run dates it; null until it answers. */
+export function postByFigure(postBy: unknown, locale: string): HomeFigure | null {
+  const value = dayShort(postBy, locale);
+  return value === "" ? null : { kind: "post-by", value, unit: null };
+}
+
+export function heroProps(studio: Studio, products: readonly Product[], from: { locale: string; t: TFunction }): SlotInput<"home.hero"> {
+  const home = studio.home;
+  return {
+    title: plainLine(home?.heroHeading, 80) || nameOf(studio, from.t),
+    sub: plainLine(home?.heroLine, 200) || studio.about || null,
+    picture: pictureOf(home?.heroPicture ?? null, home?.heroAlt ?? null),
+    cta: { label: from.t("shop.hero.cta"), to: "pieces" },
+    figure: leadFigure(products, from.locale, from.t),
+  };
+}
+
+/** The ids the newest pieces were given last: higher is newer. */
+const newness = (product: Product) => (Number.isFinite(Number(product.id)) ? Number(product.id) : 0);
+
+/** The home page's featured pieces: the owner's picks in the shop's order, else the newest; four at most, fewer when the shop has fewer. */
+export function featuredPieces(products: readonly Product[]): Product[] {
+  const picked = products.filter((p) => p.featured === true);
+  const list = picked.length > 0 ? picked : [...products].sort((a, b) => newness(b) - newness(a));
+  return list.slice(0, 4);
+}
+
+export function benefitsOf(products: readonly Product[], postBy: unknown, from: { locale: string; t: TFunction }): Benefit[] {
+  const { t, locale } = from;
+  return [
+    { label: t("shop.benefits.made.label"), text: t("shop.benefits.made.text"), figure: leadFigure(products, locale, t) },
+    { label: t("shop.benefits.post.label"), text: t("shop.benefits.post.text"), figure: postByFigure(postBy, locale) },
+    { label: t("shop.benefits.proof.label"), text: t("shop.benefits.proof.text"), figure: null },
+  ];
+}
+
+/** The owner's story as paragraphs: a blank line between two. */
+export function richOf(typed: string | null | undefined): Rich {
+  return (typed ?? "")
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter((p) => p !== "")
+    .map((text) => ({ p: [{ text }] }));
+}
+
+/** The story's props, or null while the owner has written none. */
+export function storyProps(home: StudioHome | null | undefined, t: TFunction): SlotInput<"home.story"> | null {
+  const text = richOf(home?.storyText);
+  if (text.length === 0) return null;
+  return {
+    title: plainLine(home?.storyTitle, 60) || t("shop.story.title"),
+    text,
+    more: { label: t("shop.story.more"), to: "about" },
+    picture: pictureOf(home?.storyPicture ?? null, home?.storyAlt ?? null),
+  };
+}
+
+export function HeroPoint() {
+  const { t, locale } = useI18n();
+  const studio = useShop((s) => s.catalogue?.studio ?? null);
+  const products = useShop((s) => s.catalogue?.products ?? []);
+  if (studio === null) return null;
+  return <Slot id="home.hero" props={heroProps(studio, products, { locale, t })} />;
+}
+
+/** The featured pieces, each drawn by the piece card's slot; no section with no pieces in the shop. */
+export function FeaturedPoint() {
+  const { t, locale } = useI18n();
+  const products = useShop((s) => s.catalogue?.products ?? []);
+  const materials = useShop((s) => s.catalogue?.materials ?? []);
+  const currency = useShop((s) => s.config.currency);
+  const items = featuredPieces(products).map((p) => cardItem(p, materials, { currency, locale, t }));
+  if (items.length === 0) return null;
+  return <Slot id="home.featured" props={{ items, seeAll: { label: t("shop.featured.seeAll"), to: "pieces" } }} />;
+}
+
+export function BenefitsPoint() {
+  const { t, locale } = useI18n();
+  const products = useShop((s) => s.catalogue?.products ?? []);
+  const port = useShop((s) => s.port);
+  // The post-by date of the quickest piece comes from the same dry run the postage page shows.
+  const quickest = useAfter((s) => s.extras.examples?.[0]?.["post_by"] ?? null);
+  useEffect(() => {
+    void loadExamples();
+  }, [port, products]);
+  return <Slot id="home.benefits" props={{ items: benefitsOf(products, quickest, { locale, t }) }} />;
+}
+
+export function StoryPoint() {
+  const { t } = useI18n();
+  const home = useShop((s) => s.catalogue?.studio.home ?? null);
+  const props = storyProps(home, t);
+  return props === null ? null : <Slot id="home.story" props={props} />;
 }

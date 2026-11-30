@@ -29,7 +29,7 @@ import { SHOP_NAV } from "./nav.ts";
 import { ELSEWHERE } from "./route.ts";
 import ShopApp from "./ShopApp.tsx";
 import { goView, resetShop, useShop, type ShopView } from "./store.ts";
-import { fakePort, type FakePort } from "./testing.ts";
+import { fakePort, sampleHome, type FakePort } from "./testing.ts";
 
 vi.mock("../../vendor/customiser/index.js", () => ({
   CustomiserEditor: (props: CustomiserEditorProps) => (
@@ -182,6 +182,11 @@ async function fillWithdraw(): Promise<void> {
   await click(".lg-card .lg-go");
 }
 
+/** The home page's sections and the announcement on, every word written. */
+const homeOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, home: sampleHome() } } })));
+/** Only the announcement: the catalogue is still the home. */
+const announcementOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, home: { ...sampleHome(), sections: false } } } })));
+
 /** B0: the studio's EU parts on, as Adminium works them out from its country. */
 const euOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, euOn: true } } })));
 
@@ -209,6 +214,11 @@ const STATES: Row[] = [
   { view: "shop", state: "its pieces", shows: ".sh-piece" },
   { view: "shop", state: "filtered", go: () => set(() => useShop.setState({ category: "coasters" })), shows: ".sh-piece" },
   { view: "shop", state: "filtered to nothing", go: () => set(() => useShop.setState({ category: "signs", family: "Walnut" })), shows: ".sh-empty .sh-empty-title" },
+  { view: "shop", state: "the home page, its sections on", go: homeOn, shows: ".sh-hero" },
+  { view: "shop", state: "the announcement over the catalogue", go: announcementOn, shows: ".sh-announce a" },
+  // The catalogue at its own address
+  { view: "pieces", state: "the home page's sections on", path: "/pieces", go: homeOn, shows: ".sh-piece" },
+  { view: "pieces", state: "the catalogue-only home", path: "/pieces", shows: ".sh-intro" },
   // A piece's page
   { view: "product", state: "priced", path: "/piece/coast-ply", shows: "#sh-words" },
   { view: "product", state: "being priced", path: "/piece/coast-ply", before: () => void port.hold(), shows: ".sh-each[aria-busy='true']" },
@@ -357,6 +367,7 @@ const STATES: Row[] = [
 /** Every screen the shop draws. A new one is a type error here until it is listed, and a failure below until it has a row. */
 const VIEWS = {
   shop: true,
+  pieces: true,
   product: true,
   customise: true,
   basket: true,

@@ -175,7 +175,7 @@ const SPECS: PageSpec[] = [
       [f("lead_days", { control: "stepper" }), f("machine_kind", { control: "segmented" }), f("material_id", { control: "reference" }), f("stock_per_unit", { control: "number" }), f("grams", { control: "number" }), f("size_text"), f("width_mm", { control: "number" }), f("height_mm", { control: "number" })],
       [f("photo", { control: "image" }), f("icon"), f("finish_label"), wide("made_from"), wide("finished_with"), wide("care")],
       [toggle("takes_lettering"), f("lettering_limit", { control: "stepper" }), f("lettering_prompt"), wide("lettering_hint")],
-      [toggle("published"), f("position", { control: "stepper" })],
+      [toggle("published"), toggle("featured"), f("position", { control: "stepper" })],
     ),
   },
   {
@@ -329,6 +329,21 @@ const SPECS: PageSpec[] = [
       [f("ref_prefix"), f("first_order_number", { control: "number" }), f("proof_reminder_days", { control: "stepper" }), f("packaging_grams", { control: "number" }), toggle("taking_orders"), toggle("pay_first")],
       // The shop's look: what the customer pages show in place of the tree, the tagline, walnut and Manrope.
       [f("look", { control: "select" }), f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
+      // The home page: its sections switched on, the announcement above the header, the hero and the studio's story.
+      [
+        toggle("home_sections"),
+        wide("announcement_text", "text"),
+        f("announcement_link"),
+        f("announcement_link_label"),
+        f("hero_heading"),
+        wide("hero_line"),
+        f("hero_picture", { control: "image" }),
+        f("hero_alt"),
+        f("story_title"),
+        wide("story_text"),
+        f("story_picture", { control: "image" }),
+        f("story_alt"),
+      ],
       // B0: the legal texts the shop's pages and order e-mails carry, and the EU switch (empty: the studio's country).
       [f("home_country"), toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
     ),

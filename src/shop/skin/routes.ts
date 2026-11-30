@@ -7,10 +7,11 @@
  * wherever it is mounted.
  */
 import type { Place } from "../route.ts";
-import { FIXED_ROUTES, type FixedRoute, type RouteId } from "./props.ts";
+import { FIXED_ROUTES, type FixedRoute, type RouteId, type Target } from "./props.ts";
 
 const FIXED: Record<FixedRoute, Place> = {
   shop: { view: "shop", code: null },
+  pieces: { view: "pieces", code: null },
   search: { view: "search", code: null },
   basket: { view: "basket", code: null },
   order: { view: "order", code: null },
@@ -44,6 +45,28 @@ export function placeOfRoute(id: string): Place | null {
 /** The route id of a fixed place, or null for one a slot cannot name. */
 export function routeOfView(view: Place["view"]): FixedRoute | null {
   return (Object.entries(FIXED) as [FixedRoute, Place][]).find(([, place]) => place.view === view)?.[0] ?? null;
+}
+
+/** The pages an owner's link may name (the announcement's): the catalogue and the pages a shopper reads. */
+export const OWNER_ROUTES = ["shop", "pieces", "postage", "care", "about", "ask", "order", "again", "wrong"] as const satisfies readonly FixedRoute[];
+
+/**
+ * An owner-typed link, checked: one of `OWNER_ROUTES` by name, or an
+ * `https:` address with a host and nothing that could hide where it goes
+ * (no spaces, no user or password). Null for anything else.
+ */
+export function targetOf(typed: string | null | undefined): Target | null {
+  const raw = (typed ?? "").trim();
+  if (raw === "") return null;
+  if ((OWNER_ROUTES as readonly string[]).includes(raw)) return raw as FixedRoute;
+  if (!/^https:\/\/[^\s]+$/i.test(raw)) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.hostname === "" || url.username !== "" || url.password !== "") return null;
+    return url.href as Target;
+  } catch {
+    return null;
+  }
 }
 
 /** A piece's route id. */

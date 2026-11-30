@@ -11,6 +11,8 @@ import type { ShopView } from "./store.ts";
 
 /** The screens other parts of the shop draw, by their path, with the manifest's route keys. */
 export const ELSEWHERE = {
+  // The catalogue at its own address: the one "Shop" opens while the home page's sections are on.
+  pieces: "pieces",
   order: "order",
   find: "find",
   ask: "ask",

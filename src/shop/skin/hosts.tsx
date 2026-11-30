@@ -17,6 +17,7 @@ import { hasSavedDesigns } from "../../../vendor/customiser/index.js";
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { searchFor } from "../after.ts";
 import { count } from "../format.ts";
+import { useCatalogueView } from "../home.ts";
 import { goView, useShop, type ShopView } from "../store.ts";
 import type { HostId } from "./props.ts";
 
@@ -75,15 +76,20 @@ function ThemeHost() {
 function NavHost() {
   const { t } = useI18n();
   const view = useShop((s) => s.view);
+  // "Shop" is the catalogue: the home page while it is only that, `/pieces` while its sections are on.
+  const catalogue = useCatalogueView();
   // "Your designs" shows only when this device holds a design's link.
   const designs = useShop((s) => hasSavedDesigns(s.held));
   return (
     <nav className="sh-nav" aria-label={t("shop.nav.label")}>
-      {NAV.map(([target, key]) => (
-        <button key={target} type="button" className="sh-nav-item" aria-current={view === target ? "page" : undefined} onClick={() => goView(target)}>
-          {t(key)}
-        </button>
-      ))}
+      {NAV.map(([item, key]) => {
+        const target = item === "shop" ? catalogue : item;
+        return (
+          <button key={item} type="button" className="sh-nav-item" aria-current={view === target ? "page" : undefined} onClick={() => goView(target)}>
+            {t(key)}
+          </button>
+        );
+      })}
       {designs && (
         <button type="button" className="sh-nav-item" aria-current={view === "design" ? "page" : undefined} onClick={() => goView("design")}>
           <FolderHeart size={15} aria-hidden="true" />

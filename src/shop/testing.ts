@@ -8,7 +8,7 @@
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPayments, type ShopPort } from "./port.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
 
 const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "category" | "unit" | "price" | "leadDays">): Product => ({
   materialId: null,
@@ -31,6 +31,24 @@ const option = (o: Partial<Option> & Pick<Option, "id" | "productId" | "kind" | 
 
 const breaks = (productId: Id, from: number, steps: [number, number][]): Option[] =>
   steps.map(([qty, off], i) => option({ id: from + i, productId, kind: "break", code: `from-${qty}`, name: `${qty} or more`, minQty: qty, percentOff: `${off}.00` }));
+
+/** Birch Row's home page with every section on and every word written, and its announcement with a link. */
+export function sampleHome(): StudioHome {
+  return {
+    sections: true,
+    announcement: "Order by 17:00 and we start it the same studio day.",
+    announcementLink: "postage",
+    announcementLinkLabel: "Postage and the calendar",
+    heroHeading: "Made after you order it",
+    heroLine: "Two of us, a laser, two small printers and a kiln, in a yard behind the station.",
+    heroPicture: null,
+    heroAlt: null,
+    storyTitle: "The studio",
+    storyText: "Birch Row is Ada and Nell.\n\nWe work Tuesday to Saturday.",
+    storyPicture: null,
+    storyAlt: null,
+  };
+}
 
 export function sampleCatalogue(): Catalogue {
   return {

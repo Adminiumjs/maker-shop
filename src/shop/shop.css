@@ -619,6 +619,224 @@
   margin: 0;
 }
 
+/* ── the announcement and the home page ─────────────────────────────────── */
+/* The owner's one line above the header, on the accent: its link and the focus ring in the accent's own text colour. */
+.sh-announce {
+  background: var(--accent);
+  color: var(--accent-fg);
+  padding-block: 9px;
+  padding-inline: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  /* On the accent, the ring is the accent's own text colour: the accent itself would not show. */
+  --focus-ring: var(--accent-fg);
+}
+.sh-announce-link {
+  color: var(--accent-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-block-size: 24px;
+  display: inline-flex;
+  align-items: center;
+}
+.sh-announce-link:hover {
+  color: var(--accent-fg);
+}
+.sh-home {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.sh-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 40px;
+  align-items: center;
+}
+.sh-hero--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sh-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.sh-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.032em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.sh-hero-sub {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--fg-muted);
+  max-inline-size: 460px;
+  text-wrap: pretty;
+}
+.sh-hero-cta {
+  margin-block-start: 6px;
+  min-block-size: 48px;
+  gap: 9px;
+}
+.sh-hero-picture {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  background: var(--surface-3);
+}
+.sh-home-part {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sh-home-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.sh-home-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-xl) + 2px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.022em;
+}
+.sh-home-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 0;
+  min-block-size: 24px;
+}
+.sh-featured {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sh-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.sh-benefit {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sh-benefit-figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sh-benefit-figure-value {
+  font-size: calc(var(--text-3xl) - 2px);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.sh-benefit-figure-unit {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--fg-muted);
+}
+.sh-benefit-label {
+  font-size: var(--text-base);
+  font-weight: var(--weight-heavy);
+}
+.sh-benefit-text {
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+.sh-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.sh-story--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sh-story-picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 320px;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.sh-story-body {
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.sh-story-text {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+@media (max-width: 720px) {
+  .sh-home {
+    gap: 44px;
+  }
+  .sh-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .sh-hero-text {
+    order: 2;
+  }
+  .sh-hero-title {
+    font-size: calc(var(--text-3xl) + 3px);
+  }
+  .sh-hero-picture {
+    aspect-ratio: 4 / 3;
+  }
+  .sh-featured {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sh-benefits,
+  .sh-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sh-story-picture {
+    min-block-size: 220px;
+  }
+  .sh-story-body {
+    padding: 20px;
+  }
+}
+
 /* ── tiles ──────────────────────────────────────────────────────────────── */
 .sh-tile {
   position: relative;

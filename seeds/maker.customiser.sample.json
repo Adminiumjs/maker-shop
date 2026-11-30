@@ -3448,6 +3448,7 @@
             "@asset": "photo:coast-wal"
           },
           "published": true,
+          "featured": true,
           "position": 1
         },
         {
@@ -3482,6 +3483,7 @@
             "@asset": "photo:coast-ply"
           },
           "published": true,
+          "featured": false,
           "position": 2
         },
         {
@@ -3518,6 +3520,7 @@
             "@asset": "photo:sign-house"
           },
           "published": true,
+          "featured": true,
           "position": 3
         },
         {
@@ -3552,6 +3555,7 @@
             "@asset": "photo:mark-slate"
           },
           "published": true,
+          "featured": false,
           "position": 4
         },
         {
@@ -3586,6 +3590,7 @@
             "@asset": "photo:key-acr"
           },
           "published": true,
+          "featured": false,
           "position": 5
         },
         {
@@ -3620,6 +3625,7 @@
             "@asset": "photo:tag-pet"
           },
           "published": true,
+          "featured": false,
           "position": 6
         },
         {
@@ -3654,6 +3660,7 @@
             "@asset": "photo:tray-3d"
           },
           "published": true,
+          "featured": false,
           "position": 7
         },
         {
@@ -3688,6 +3695,7 @@
             "@asset": "photo:pot-3d"
           },
           "published": true,
+          "featured": false,
           "position": 8
         },
         {
@@ -3722,6 +3730,7 @@
             "@asset": "photo:mug-stone"
           },
           "published": true,
+          "featured": true,
           "position": 9
         },
         {
@@ -3756,6 +3765,7 @@
             "@asset": "photo:cake-top"
           },
           "published": true,
+          "featured": false,
           "position": 10
         },
         {
@@ -3792,6 +3802,7 @@
             "@asset": "photo:board-cut"
           },
           "published": true,
+          "featured": true,
           "position": 11
         },
         {
@@ -3826,6 +3837,7 @@
             "@asset": "photo:sign-wed"
           },
           "published": true,
+          "featured": false,
           "position": 12
         },
         {
@@ -3860,6 +3872,7 @@
             "@asset": "photo:book-wal"
           },
           "published": true,
+          "featured": false,
           "position": 13
         },
         {
@@ -3894,6 +3907,7 @@
             "@asset": "photo:block-photo"
           },
           "published": true,
+          "featured": false,
           "position": 14
         },
         {
@@ -3930,6 +3944,7 @@
             "@asset": "photo:nook"
           },
           "published": true,
+          "featured": false,
           "position": 15
         },
         {
@@ -3966,6 +3981,7 @@
             "@asset": "photo:key-name"
           },
           "published": true,
+          "featured": false,
           "position": 16
         },
         {
@@ -4002,6 +4018,7 @@
             "@asset": "photo:box-keep"
           },
           "published": true,
+          "featured": false,
           "position": 17
         },
         {
@@ -4038,6 +4055,7 @@
             "@asset": "photo:sign-layer"
           },
           "published": true,
+          "featured": false,
           "position": 18
         },
         {
@@ -4074,6 +4092,7 @@
             "@asset": "photo:pot-hex"
           },
           "published": true,
+          "featured": false,
           "position": 19
         },
         {
@@ -4110,6 +4129,7 @@
             "@asset": "photo:stand-phone"
           },
           "published": true,
+          "featured": false,
           "position": 20
         },
         {
@@ -4144,6 +4164,7 @@
             "@asset": "photo:fox-flexi"
           },
           "published": true,
+          "featured": false,
           "position": 21
         }
       ]

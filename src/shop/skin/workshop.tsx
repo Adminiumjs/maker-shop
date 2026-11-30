@@ -10,16 +10,18 @@
  * for what only it draws: which page is current (a link's `aria-current`),
  * and a piece's material colour and icon for its painted stand-in.
  */
-import { TreePine } from "lucide-react";
-import type { ComponentType } from "react";
+import { ArrowRight, TreePine } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { Mono, PieceIcon, Tile } from "../parts.tsx";
+import { hrefOf } from "../route.ts";
 import { goView, openProduct, useShop } from "../store.ts";
 import { rich } from "../words.tsx";
 import { Host } from "./hosts.tsx";
-import type { SlotId, SlotProps } from "./props.ts";
+import type { HomeFigure, SlotId, SlotProps } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
+import { Slot } from "./slot.tsx";
 
 /** Follow a route id with the shop's own router. */
 export function follow(to: string): void {
@@ -108,8 +110,141 @@ function Card({ item, t: words }: SlotProps["product.card"]) {
   );
 }
 
+/**
+ * A link to a route id or a checked `https:` address: an anchor a shopper may
+ * open in a new tab, followed by the shop's own router on a plain click.
+ */
+export function RouteLink({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+  if (to.startsWith("https://")) {
+    return (
+      <a className={className} href={to} rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  }
+  const place = placeOfRoute(to);
+  return (
+    <a
+      className={className}
+      href={place === null ? undefined : hrefOf(place)}
+      onClick={(e) => {
+        if (place === null || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        follow(to);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function Announcement({ text, link, t }: SlotProps["announcement"]) {
+  return (
+    <div className="sh-announce" role="region" aria-label={t.label}>
+      <span>{text}</span>
+      {link !== null && (
+        <RouteLink to={link.to} className="sh-announce-link">
+          {link.label}
+        </RouteLink>
+      )}
+    </div>
+  );
+}
+
+/** A worked-out figure in the shop's mono face, with its words after it. */
+function FigureWords({ figure, className }: { figure: HomeFigure; className: string }) {
+  return (
+    <span className={className}>
+      <Mono className={`${className}-value`}>{figure.value}</Mono>
+      {figure.unit !== null && <span className={`${className}-unit`}>{figure.unit}</span>}
+    </span>
+  );
+}
+
+function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
+  return (
+    <section className={picture === null ? "sh-hero sh-hero--plain" : "sh-hero"} aria-labelledby="sh-hero-title">
+      <div className="sh-hero-text">
+        <h1 id="sh-hero-title" className="sh-hero-title">
+          {title}
+        </h1>
+        {sub !== null && <p className="sh-hero-sub">{sub}</p>}
+        <RouteLink to={cta.to} className="sh-button sh-button--accent sh-button--big sh-hero-cta">
+          {cta.label}
+          <ArrowRight size={16} aria-hidden="true" className="sh-flip" />
+        </RouteLink>
+      </div>
+      {picture !== null && <img className="sh-hero-picture" src={picture.url} alt={picture.alt} />}
+    </section>
+  );
+}
+
+function Featured({ items, seeAll, t }: SlotProps["home.featured"]) {
+  return (
+    <section className="sh-home-part" aria-labelledby="sh-featured-title">
+      <div className="sh-home-head">
+        <h2 id="sh-featured-title" className="sh-home-title">
+          {t.title}
+        </h2>
+        <RouteLink to={seeAll.to} className="sh-link sh-home-more">
+          {seeAll.label}
+          <ArrowRight size={14} aria-hidden="true" className="sh-flip" />
+        </RouteLink>
+      </div>
+      <ul className="sh-grid sh-featured" aria-labelledby="sh-featured-title">
+        {items.map((item) => (
+          <li key={item.to}>
+            <Slot id="product.card" props={{ item }} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Benefits({ items, t }: SlotProps["home.benefits"]) {
+  return (
+    <section className="sh-benefits" aria-label={t.title}>
+      {items.map((b) => (
+        <div key={b.label} className="sh-benefit">
+          {b.figure !== null && <FigureWords figure={b.figure} className="sh-benefit-figure" />}
+          <span className="sh-benefit-label">{b.label}</span>
+          <span className="sh-benefit-text">{b.text}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Story({ title, text, more, picture }: SlotProps["home.story"]) {
+  return (
+    <section className={picture === null ? "sh-story sh-story--plain" : "sh-story"} aria-labelledby="sh-story-title">
+      {picture !== null && <img className="sh-story-picture" src={picture.url} alt={picture.alt} />}
+      <div className="sh-story-body">
+        <h2 id="sh-story-title" className="sh-home-title">
+          {title}
+        </h2>
+        {text.map((block, i) => (
+          <p key={i} className="sh-story-text">
+            {block.p.map((run) => run.text).join("")}
+          </p>
+        ))}
+        <RouteLink to={more.to} className="sh-link sh-home-more">
+          {more.label}
+          <ArrowRight size={14} aria-hidden="true" className="sh-flip" />
+        </RouteLink>
+      </div>
+    </section>
+  );
+}
+
 export const WORKSHOP: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
   header: Header,
   footer: Footer,
   "product.card": Card,
+  announcement: Announcement,
+  "home.hero": Hero,
+  "home.featured": Featured,
+  "home.benefits": Benefits,
+  "home.story": Story,
 };

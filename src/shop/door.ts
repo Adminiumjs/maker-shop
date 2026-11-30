@@ -14,7 +14,7 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Held
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort } from "./port.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 
 export interface ShopServed {
@@ -123,6 +123,7 @@ function product(row: Row, photo: string | null): Product {
     letteringPrompt: text(row["lettering_prompt"]),
     letteringHint: text(row["lettering_hint"]),
     baseId: id(row["base_id"]),
+    featured: yes(row["featured"]),
   };
 }
 
@@ -154,8 +155,31 @@ export interface CatalogueRows {
   settings: Row[];
 }
 
-/** The catalogue the pages read, from its rows as the public API answers them, with each product's photo address and the studio's logo's. */
-export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null, logo: (row: Row) => string | null = () => null): Catalogue {
+/** The home page's settings, as the shop reads them: each word trimmed, an empty one null. */
+function homeOf(studio: Row, picture: (row: Row, column: string) => string | null): StudioHome {
+  const words = (column: string) => text(studio[column])?.trim() || null;
+  const pic = (column: string) => (words(column) === null ? null : picture(studio, column));
+  return {
+    sections: yes(studio["home_sections"]),
+    announcement: words("announcement_text"),
+    announcementLink: words("announcement_link"),
+    announcementLinkLabel: words("announcement_link_label"),
+    heroHeading: words("hero_heading"),
+    heroLine: words("hero_line"),
+    heroPicture: pic("hero_picture"),
+    heroAlt: words("hero_alt"),
+    storyTitle: words("story_title"),
+    storyText: words("story_text"),
+    storyPicture: pic("story_picture"),
+    storyAlt: words("story_alt"),
+  };
+}
+
+/**
+ * The catalogue the pages read, from its rows as the public API answers them, with each product's photo address and
+ * the address of each of the studio's pictures (its logo, the home page's two), by column.
+ */
+export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null, picture: (row: Row, column: string) => string | null = () => null): Catalogue {
   const studio = rows.settings[0] ?? {};
   const sorted = (list: Row[]) => [...list].sort(byPosition);
   const homeCountry = text(studio["home_country"])?.toUpperCase() ?? null;
@@ -173,7 +197,7 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
     abroad,
     studio: {
       name: String(studio["studio_name"] ?? ""), homeCountry, email: text(studio["email"]), address: text(studio["address"]), about: text(studio["about"]), aboutPage: text(studio["about_page"]), materialsNote: text(studio["materials_note"]), refPrefix: text(studio["ref_prefix"]), takingOrders: studio["taking_orders"] === undefined ? true : yes(studio["taking_orders"]),
-      logo: rows.settings[0] === undefined ? null : logo(studio),
+      logo: rows.settings[0] === undefined ? null : picture(studio, "logo"),
       look: text(studio["look"]),
       tagline: text(studio["tagline"])?.trim() || null,
       accent: text(studio["accent"]),
@@ -185,6 +209,7 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
       terms: text(studio["terms"]),
       privacy: text(studio["privacy"]),
       withdrawalInfo: text(studio["withdrawal_info"]),
+      home: homeOf(studio, picture),
     },
   };
 }
@@ -267,8 +292,8 @@ export class AdminiumShop implements ShopPort {
       );
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.products, String(row["id"]), "photo", row["photo"]);
-      const logo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), "logo", row["logo"]);
-      return catalogueFrom({ products: products!, options: options!, materials: materials!, services: services!, settings: settings! }, photo, logo);
+      const picture = (row: Row, column: string) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]);
+      return catalogueFrom({ products: products!, options: options!, materials: materials!, services: services!, settings: settings! }, photo, picture);
     });
   }
 

@@ -146,6 +146,7 @@ export const PRODUCT_SELECT = [
   "lettering_prompt",
   "lettering_hint",
   "base_id",
+  "featured",
   "position",
 ];
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "price", "material_id", "swatch", "feature_code", "feature_id", "min_qty", "percent_off", "position"];
@@ -153,7 +154,10 @@ export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "price
 /** B0: the legal texts the shop's pages draw, and whether its EU parts show (worked out by Adminium: `eu_on`). */
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "terms", "privacy", "withdrawal_info"];
 
-export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "look", "logo", "tagline", "accent", "accent_dark", "font", ...LEGAL_SELECT];
+/** The home page and its announcement, the owner's words and pictures (`HOME_SETTINGS`). */
+export const HOME_SELECT = ["home_sections", "announcement_text", "announcement_link", "announcement_link_label", "hero_heading", "hero_line", "hero_picture", "hero_alt", "story_title", "story_text", "story_picture", "story_alt"];
+
+export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "look", "logo", "tagline", "accent", "accent_dark", "font", ...HOME_SELECT, ...LEGAL_SELECT];
 
 /** The order key: one order, by its own link. */
 export const ORDER_KEY = "order";
@@ -271,7 +275,7 @@ export const PUBLIC_ACCESS = [
   },
   { table: "materials", methods: ["GET"], select: ["id", "code", "name", "family", "thickness_mm", "tint", "care"], filters: [{ column: "active", op: "eq", value: true }] },
   // The studio's own look comes with it: its logo is a picture every visitor's browser loads, as a product's photo is.
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo"] },
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "hero_picture", "story_picture"] },
   // The machines the About page names, each with the studio's sentence about it.
   { table: "machines", methods: ["GET"], select: ["id", "name", "kind", "icon", "shop_note", "position"], filters: [{ column: "active", op: "eq", value: true }] },
 

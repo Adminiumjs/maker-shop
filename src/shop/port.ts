@@ -34,6 +34,8 @@ export interface Product {
   letteringHint: string | null;
   /** The Customiser's base it is made on: set, the page offers "Make it yours". */
   baseId: Id | null;
+  /** The owner picked it for the home page's featured pieces. */
+  featured?: boolean;
 }
 
 export type OptionKind = "material" | "size" | "finish" | "feature" | "break";
@@ -77,6 +79,27 @@ export interface AbroadService extends Service {
   country: string;
 }
 
+/**
+ * The home page as the owner set it (Settings): whether its sections are on,
+ * and their words and pictures, each null until written. The announcement's
+ * link is kept as typed; the shop checks it before it draws it.
+ */
+export interface StudioHome {
+  sections: boolean;
+  announcement: string | null;
+  announcementLink: string | null;
+  announcementLinkLabel: string | null;
+  heroHeading: string | null;
+  heroLine: string | null;
+  /** A picture's address, or null. */
+  heroPicture: string | null;
+  heroAlt: string | null;
+  storyTitle: string | null;
+  storyText: string | null;
+  storyPicture: string | null;
+  storyAlt: string | null;
+}
+
 export interface Studio {
   name: string;
   address: string | null;
@@ -109,6 +132,8 @@ export interface Studio {
   terms?: string | null;
   privacy?: string | null;
   withdrawalInfo?: string | null;
+  /** The home page and the announcement; absent is the catalogue-only home with no announcement. */
+  home?: StudioHome;
 }
 
 export interface Catalogue {

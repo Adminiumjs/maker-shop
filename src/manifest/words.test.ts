@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import { bundleOffences } from "../testing/lexicon.ts";
 import type { Translation } from "./labels.ts";
+import { HOME_WORDS } from "./words-home.ts";
 import { WORDS } from "./words.ts";
 
 type Tag = keyof Translation;
@@ -25,7 +26,7 @@ const SAME_AS_ENGLISH: Partial<Record<Tag, string[]>> = {
   "cs-CZ": ["E-mail", "Filament", "Laser", "Logo", "Online"],
 };
 
-const ENTRIES = Object.entries(WORDS);
+const ENTRIES = Object.entries({ ...WORDS, ...HOME_WORDS });
 const placeholders = (text: string) => [...text.matchAll(/\{\{?[^{}]+\}?\}/g)].map((m) => m[0]).sort();
 
 describe("the manifest's words", () => {

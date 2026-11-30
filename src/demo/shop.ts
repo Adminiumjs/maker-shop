@@ -79,6 +79,7 @@ export class DemoShop implements ShopPort {
         settings: [copy(w.settings())],
       },
       (row) => fileUrl(row["photo"]),
+      (row, column) => fileUrl(row[column]),
     );
   }
 

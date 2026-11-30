@@ -22,6 +22,8 @@ import { ConfirmScreen } from "./screens/Confirm.tsx";
 import { CustomiseScreen } from "./screens/Customise.tsx";
 import { ProductScreen } from "./screens/Product.tsx";
 import { ShopScreen } from "./screens/Shop.tsx";
+import { HomeScreen } from "./screens/Home.tsx";
+import { sectionsOn } from "./home.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { OrderScreen } from "./screens/Order.tsx";
 import { AboutScreen, CareScreen, DesignsScreen, MissingScreen, PostageScreen, SearchScreen, SignInScreen } from "./screens/Pages.tsx";
@@ -31,7 +33,7 @@ import { LegalBand } from "./LegalBand.tsx";
 import { lookFor, lookOf } from "./looks/index.ts";
 import { LookContext } from "./skin/hosts.tsx";
 import { isRulesScreen, ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
-import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
+import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
 const THEME_SLOT = () => browserKey(KEYS.theme);
@@ -55,9 +57,11 @@ export function openPlace(place: Place): void {
   else goView(place.view);
 }
 
-function Screen({ view }: { view: ShopView }): ReactNode {
+function Screen({ view, home }: { view: ShopView; home: boolean }): ReactNode {
   switch (view) {
     case "shop":
+      return home ? <HomeScreen /> : <ShopScreen />;
+    case "pieces":
       return <ShopScreen />;
     case "product":
       return <ProductScreen />;
@@ -251,12 +255,13 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     <LookContext.Provider value={look}>
       <ShopSkin view={view}>
         <div className="sh-app">
+          <AnnouncementPoint />
           <HeaderPoint />
 
           <main ref={main} id="main" className="sh-main">
             {/* On a rules screen the main content keeps the shop's own text faces, whatever a skin's. */}
             <div className="sh-page" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
-              {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
+              {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} home={sectionsOn(studio)} />}
             </div>
           </main>
 

@@ -1,8 +1,8 @@
 /**
  * THE SHOP'S SKIN SLOTS AND THEIR PROPS, AS TYPES.
  *
- * The shop's chrome is cut into slots a look may draw: the header, the footer
- * and the piece card. Each slot is given exactly the props below and nothing
+ * The shop's chrome is cut into slots a look may draw: the announcement, the
+ * header, the footer, the piece card and the home page's sections. Each slot is given exactly the props below and nothing
  * else, so a skin sees what the shop chooses to show and never the store
  * behind it. Workshop (`workshop.tsx`) is the built-in drawing of each, from
  * the same props. `public/skin-contract.json` says the same as data, and
@@ -18,6 +18,9 @@
  *   bool    yes or no
  *   image   `{ url, alt } | null`, only ever drawn through `src`
  *   route   a route id the shop's router resolves (`shop`, `product:<code>`)
+ *   target  an owner-typed link the shop checked: a fixed route id, or an
+ *           `https:` address
+ *   rich    paragraphs of plain runs, drawn by the kit as text
  *   enum    one of a fixed set of words
  * The shop's words for a slot come as `t`, each already in the shopper's
  * language.
@@ -26,6 +29,7 @@
 /** The fixed routes a slot may link to; `product:<code>` names one piece. */
 export const FIXED_ROUTES = [
   "shop",
+  "pieces",
   "search",
   "basket",
   "order",
@@ -58,6 +62,31 @@ export type Figure = string;
 export interface Link {
   label: string;
   to: RouteId;
+}
+
+/** An owner-typed link, checked by the shop: one of its own pages by name, or an `https:` address. */
+export type Target = FixedRoute | `https:${string}`;
+
+/**
+ * A figure the shop works out for the home page, never typed: the quickest
+ * piece's studio days (`lead-days`), or the day it would be posted by if it
+ * were ordered now (`post-by`).
+ */
+export interface HomeFigure {
+  kind: "lead-days" | "post-by";
+  value: Figure;
+  /** The words after it, in the shopper's language ("studio days"); null for a date. */
+  unit: string | null;
+}
+
+/** Rich text as the kit draws it: paragraphs of plain runs. */
+export type Rich = { p: { text: string }[] }[];
+
+/** One of the home page's reasons to order. */
+export interface Benefit {
+  label: string;
+  text: string;
+  figure: HomeFigure | null;
 }
 
 /** One piece on a card, as every list that draws cards gives it. */
@@ -96,11 +125,29 @@ export interface SlotProps {
     t: Words<"help">;
   };
   "product.card": { item: CardItem; t: Words<"madeToOrder" | "yours"> };
+  /** The owner's one line above the header, plain text, and its link when it has a good one. */
+  announcement: { text: string; link: { label: string; to: Target } | null; t: Words<"label"> };
+  "home.hero": {
+    /** The owner's heading, or the studio's name. */
+    title: string;
+    sub: string | null;
+    picture: Image;
+    cta: Link;
+    figure: HomeFigure | null;
+    t: Words<"cta">;
+  };
+  /** The owner's picks, else the newest pieces, four at most; each drawn by the `product.card` slot. */
+  "home.featured": { items: CardItem[]; seeAll: Link; t: Words<"title" | "seeAll"> };
+  "home.benefits": { items: Benefit[]; t: Words<"title"> };
+  "home.story": { title: string; text: Rich; more: Link; picture: Image; t: Words<"title" | "readMore"> };
 }
 
 export type SlotId = keyof SlotProps;
 
-export const SLOT_IDS = ["header", "footer", "product.card"] as const satisfies readonly SlotId[];
+export const SLOT_IDS = ["header", "footer", "product.card", "announcement", "home.hero", "home.featured", "home.benefits", "home.story"] as const satisfies readonly SlotId[];
+
+/** The home page's sections, in the order the home draws them. */
+export const HOME_SLOTS = ["home.hero", "home.featured", "home.benefits", "home.story"] as const satisfies readonly SlotId[];
 
 /**
  * The shop's own controls a skin may place in a slot but never change: each

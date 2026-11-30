@@ -1,12 +1,14 @@
 /**
  * The shop: every piece the studio has in the shop, filtered by what it is and
- * what it is made of. The pieces, their prices and their materials are the
+ * what it is made of. It is the shop's home while the home page's sections are
+ * off, and the page at `/pieces` either way. The pieces, their prices and their materials are the
  * catalogue's rows as the studio typed them.
  */
 import { Hammer } from "lucide-react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { Swatch } from "../parts.tsx";
+import { sectionsOn } from "../home.ts";
 import { optionsOf, setFilter, useShop } from "../store.ts";
 import { CardPoint } from "../skin/points.tsx";
 import type { Material, Product } from "../port.ts";
@@ -33,16 +35,23 @@ export function ShopScreen() {
 
   return (
     <section className="sh-screen" aria-labelledby="sh-shop-title">
-      <div className="sh-intro">
-        <span className="sh-badge">
-          <Hammer size={14} aria-hidden="true" />
-          {t("shop.home.badge")}
-        </span>
-        <h1 id="sh-shop-title" className="sh-h1">
-          {catalogue.studio.name}
+      {sectionsOn(catalogue.studio) ? (
+        // The studio's introduction is on the home page; here the catalogue is named for what it is.
+        <h1 id="sh-shop-title" className="sh-h1 sh-h1--page">
+          {t("shop.pieces.title")}
         </h1>
-        {catalogue.studio.about !== null && <p className="sh-lede">{catalogue.studio.about}</p>}
-      </div>
+      ) : (
+        <div className="sh-intro">
+          <span className="sh-badge">
+            <Hammer size={14} aria-hidden="true" />
+            {t("shop.home.badge")}
+          </span>
+          <h1 id="sh-shop-title" className="sh-h1">
+            {catalogue.studio.name}
+          </h1>
+          {catalogue.studio.about !== null && <p className="sh-lede">{catalogue.studio.about}</p>}
+        </div>
+      )}
 
       <div className="sh-filters">
         <div className="sh-filter-row" role="group" aria-labelledby="sh-filter-what">
