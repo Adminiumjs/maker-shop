@@ -227,6 +227,17 @@ export class FakeDoor implements StudioDoor {
     return this.data.settings;
   }
 
+  /** A new version: each text its draft, numbered next, as Adminium fills it. */
+  async publishLegal(): Promise<Row> {
+    this.record("publishLegal", {});
+    const versions = (this.data.legalVersions ??= []);
+    const next = Math.max(0, ...versions.map((v) => Number(v["version"]))) + 1;
+    const s: Row = this.data.settings ?? { id: 0 };
+    const row: Row = { id: this.nextId++, version: next, status: "published", legal_notice: s["legal_notice"] ?? null, terms: s["terms"] ?? null, privacy: s["privacy"] ?? null, withdrawal_info: s["withdrawal_info"] ?? null, published_at: "2026-08-06T16:42:00Z", published_by: "Sam" };
+    versions.unshift(row);
+    return row;
+  }
+
   /** The calls made, as `method id→to` lines, for a short assertion. */
   trail(): string[] {
     return this.calls.map((c) => {

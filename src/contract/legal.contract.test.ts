@@ -17,8 +17,15 @@
  * - the EU switch: left alone it follows the studio's country (in the EU: on;
  *   in Great Britain: off), and the owner's yes or no wins; the shop reads
  *   `eu_on` and the legal texts, never the switch itself;
- * - an order's confirmation carries the studio's terms, and while EU is on
- *   its withdrawal information and the model withdrawal form.
+ * - the legal texts as published: an install starts at version 1; publishing
+ *   locks the drafts as they stand as the next version, stamped when and by
+ *   whom, never changed or deleted after; the shop draws the newest, and a
+ *   draft reaches it only once published;
+ * - an order records the version its checkout showed (a real one, or it is
+ *   refused) and Adminium stamps when it was accepted; its confirmation
+ *   carries that version's terms, and while EU is on its withdrawal
+ *   information and the model withdrawal form, even once a newer version is
+ *   published.
  *
  * It runs with `CONTRACT=1` where a built Adminium and a built add-ons checkout
  * are, and says why it skipped otherwise.
@@ -48,6 +55,8 @@ const KEYS = { first: freshClientKey(), second: freshClientKey(), order: freshCl
 const SHOPPER = { name: "Jana Novák", email: "jana.novak@birch-row-shoppers.dev", address_line1: "12 Mill Lane", town: "Settle", postcode: "BD24 9AA", may_email: false, language: "de-DE" };
 const STRANGER = "kai.berg@birch-row-shoppers.dev";
 const TERMS = "Every piece is made to order. These are the studio's own terms.";
+/** A draft written after the order: published once the order is in, it never reaches that order's confirmation. */
+const NEWER = "These terms came later, and no order before them agreed to them.";
 const WITHDRAWAL = "You may withdraw within fourteen days. These are the studio's own words.";
 
 describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
@@ -71,6 +80,9 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
       const rows = async (ref: string): Promise<Row[]> => ok(await staff.get<{ data: Row[] }>(`/api/v1/data/${connectionId}/${table(ref)}?limit=200`)).data;
       const change = (ref: string, id: unknown, values: Row) => staff.patch(`/api/v1/data/${connectionId}/${table(ref)}/${String(id)}`, { values });
       const settings = async () => (await rows("settings"))[0]!;
+      /** Publishing: a version made with nothing in it but its state (a create names a column), each text filled by Adminium from its draft. */
+      const publish = async () => ok(await staff.post<{ data: Row }>(`/api/v1/data/${connectionId}/${table("legal_versions")}`, { values: { status: "published" } }), 201).data;
+      const versions = async () => (await rows("legal_versions")).sort((a, b) => Number(a["version"]) - Number(b["version"]));
       const mailTo = (address: string, match: RegExp) =>
         until(async () => (await sinkMail(server.sink)).filter((m: Mail) => m.to.includes(address) && match.test(`${m.subject}\n${m.text}`)).at(-1), `an e-mail to ${address} matching ${String(match)}`, 90_000);
       const withdraw = (values: Row, key: string) =>
@@ -132,10 +144,44 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
           ok(await change("settings", settingsId, { sells_eu: true, home_country: "GB", terms: TERMS, withdrawal_info: WITHDRAWAL, legal_notice: "Birch Row, Settle" }));
           expect(Number((await settings())["eu_on"])).toBe(1);
 
+          // The drafts reach the shop once published.
+          await publish();
           const catalogue = await browser().catalogue();
           expect(catalogue.studio).toMatchObject({ euOn: true, terms: TERMS, withdrawalInfo: WITHDRAWAL, legalNotice: "Birch Row, Settle" });
           const raw = ok(await new Caller(server.base, { origin: server.base, authorization: `Bearer ${served.publishableKey}` }).get<{ data: Row[] }>(`/api/v1/public/records/${tables()["settings"] ?? "maker_settings"}`));
           expect(raw.data[0]).not.toHaveProperty("sells_eu");
+        });
+      });
+
+      describe("the legal texts as published", () => {
+        it("start at version 1 at the install, and each publish locks the drafts as they stand as the next, stamped", async () => {
+          const all = await versions();
+          expect(all.map((v) => Number(v["version"]))).toEqual([1, 2]);
+          // The install wrote version 1 before the studio had any text.
+          expect([all[0]!["terms"] ?? null, all[0]!["withdrawal_info"] ?? null]).toEqual([null, null]);
+          expect(all[1]).toMatchObject({ terms: TERMS, withdrawal_info: WITHDRAWAL, legal_notice: "Birch Row, Settle", status: "published" });
+          expect(new Date(String(all[1]!["published_at"])).getTime()).toBeGreaterThan(THURSDAY - 120_000);
+          expect(all[1]!["published_by"]).toBeTruthy();
+        });
+
+        it("are locked: a version is never changed or deleted, and what a writer sends for its stamps is dropped", async () => {
+          const v2 = (await versions())[1]!;
+          const changed = await change("legal_versions", v2["id"], { terms: "Changed afterwards." });
+          expect(changed.status).toBe(409);
+          const removed = await staff.send("DELETE", `/api/v1/data/${connectionId}/${table("legal_versions")}/${String(v2["id"])}`);
+          expect(removed.status).toBeGreaterThanOrEqual(400);
+          expect((await versions())[1]!["terms"]).toBe(TERMS);
+        });
+
+        it("reach the shop only once published: a draft is the owner's until then", async () => {
+          ok(await change("settings", settingsId, { terms: NEWER }));
+          const catalogue = await browser().catalogue();
+          expect(catalogue.studio.terms).toBe(TERMS);
+          expect(catalogue.studio.legalVersion).toBe(2);
+          expect(String(catalogue.studio.legalVersionId)).toBe(String((await versions())[1]!["id"]));
+          // The shop never reads who published a version.
+          const raw = ok(await new Caller(server.base, { origin: server.base, authorization: `Bearer ${served.publishableKey}` }).get<{ data: Row[] }>(`/api/v1/public/records/${tables()["legal_versions"] ?? "maker_legal_versions"}`));
+          expect(raw.data[0]).not.toHaveProperty("published_by");
         });
       });
 
@@ -183,7 +229,7 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
       });
 
       describe("the order's confirmation", () => {
-        it("carries the studio's terms, its withdrawal information and the model form while EU is on", async () => {
+        it("carries the terms of the version the order accepted, its withdrawal information and the model form while EU is on, after a newer version is published", async () => {
           const shop = browser();
           const catalogue = await shop.catalogue();
           useShop.setState({ catalogue });
@@ -193,13 +239,33 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
           const service = catalogue.services[0]!.id;
           const body = orderBody({ ...SHOPPER, service_id: service }, [line]);
           const quoted = await shop.quote(body);
-          await shop.place(body, KEYS.order, String(quoted.order["total"])).catch((error: unknown) => {
+          expect(String(body.values["legal_version_id"])).toBe(String(catalogue.studio.legalVersionId));
+          const placed = await shop.place(body, KEYS.order, String(quoted.order["total"])).catch((error: unknown) => {
             throw new Error(`refused: ${JSON.stringify((error as { refused?: unknown }).refused ?? String(error)).slice(0, 800)}`);
           });
+          // The owner publishes the newer draft at once: the order keeps the version it was shown.
+          const v3 = await publish();
+          expect(v3["terms"]).toBe(NEWER);
+          const order = (await rows("orders")).find((o) => String(o["id"]) === String(placed.order["id"]))!;
+          expect(String(order["legal_version_id"])).toBe(String(catalogue.studio.legalVersionId));
+          expect(new Date(String(order["terms_accepted_at"])).getTime()).toBeGreaterThan(THURSDAY - 120_000);
           const confirmation = await mailTo(SHOPPER.email, /Muster-Widerrufsformular/);
           expect(confirmation.text).toContain(TERMS);
+          expect(confirmation.text).not.toContain(NEWER);
           expect(confirmation.text).toContain(WITHDRAWAL);
           expect(confirmation.text).toContain("Hiermit widerrufe(n) ich/wir");
+        });
+
+        it("is refused for an order that names no published version", async () => {
+          const shop = browser();
+          const catalogue = await shop.catalogue();
+          useShop.setState({ catalogue });
+          const p = catalogue.products.find((x) => !x.takesLettering && x.baseId === null) ?? catalogue.products[0]!;
+          const first = (kind: string) => catalogue.options.filter((o) => String(o.productId) === String(p.id) && o.kind === kind)[0]?.id ?? null;
+          const line: BasketLine = { id: "l1", productId: p.id, qty: 1, materialId: first("material"), sizeId: first("size"), finishId: first("finish"), lettering: null, design: null, features: [] };
+          // The same order naming the version the shop shows is priced; naming one that is not there, it is refused.
+          await shop.quote(orderBody({ ...SHOPPER, service_id: catalogue.services[0]!.id }, [line]));
+          await expect(shop.quote(orderBody({ ...SHOPPER, service_id: catalogue.services[0]!.id, legal_version_id: 987654 }, [line]))).rejects.toBeTruthy();
         });
       });
     });

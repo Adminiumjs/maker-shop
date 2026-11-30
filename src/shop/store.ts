@@ -353,7 +353,10 @@ function withFeatures(values: LineValues, features: readonly Id[]): OrderBody["c
 
 /** The order as it would be sent: the shopper's values, then each basket line with its features. */
 export function orderBody(values: Row, lines: readonly BasketLine[]): OrderBody {
-  return { values, children: { order_lines: lines.map((line) => withFeatures(lineValues(line), line.features)) } };
+  // The legal texts the checkout shows, by their published version: the order button accepts them, and the order keeps it.
+  const shown = get().catalogue?.studio.legalVersionId ?? null;
+  const accepted = shown === null || values["legal_version_id"] !== undefined ? values : { ...values, legal_version_id: shown };
+  return { values: accepted, children: { order_lines: lines.map((line) => withFeatures(lineValues(line), line.features)) } };
 }
 
 function language(): string {

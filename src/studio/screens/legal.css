@@ -25,6 +25,16 @@
 .lg-st-where {
   font-weight: 700;
 }
+.lg-st-go {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 .lg-st-card {
   margin-block-end: 16px;

@@ -25,6 +25,8 @@ export interface Product {
   madeFrom: string | null;
   finishedWith: string | null;
   care: string | null;
+  /** Product safety: who made it and how to use it safely, in the studio's words (GPSR); null where it says nothing. */
+  safety?: string | null;
   icon: string | null;
   /** The address of its photo, or null. */
   photo: string | null;
@@ -107,6 +109,14 @@ export interface Studio {
   terms?: string | null;
   privacy?: string | null;
   withdrawalInfo?: string | null;
+  /**
+   * The legal texts' version the four texts above are from (`legal_versions`), once one is published and readable:
+   * the checkout names it on the order. Null where none is (the texts above are then the settings' own).
+   */
+  legalVersionId?: Id | null;
+  legalVersion?: number | null;
+  /** When each text last changed, as the versions say it (ISO); null for a text never published. */
+  legalChanged?: Partial<Record<"legalNotice" | "terms" | "privacy" | "withdrawalInfo", string | null>>;
 }
 
 export interface Catalogue {

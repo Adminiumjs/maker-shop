@@ -161,6 +161,18 @@ const legalDoor = () =>
     d.receipts = [{ id: 7, kind: "withdrawal-receipt", withdrawal_id: 2, status: "failed" }];
   });
 
+/** Terms published twice (version 2 still shown, version 3 changed only the privacy text), and a newer draft of them. */
+const versionsDoor = () =>
+  doorWith((d) => {
+    const terms2 = "# Making\nEvery piece is made to order.\n\n# Delivery\nWe post within two studio days.";
+    Object.assign(d.settings!, { eu_on: 1, legal_notice: "Birch Row, Settle", terms: `${terms2}\n\n# Returns\n- Unused pieces within 14 days`, privacy: "We keep what we need.", withdrawal_info: "Write to us." });
+    d.legalVersions = [
+      { id: 3, version: 3, legal_notice: "Birch Row, Settle", terms: terms2, privacy: "We keep what we need.", withdrawal_info: "Write to us.", published_at: "2026-08-05T10:00:00Z", published_by: "Ada Whitlow" },
+      { id: 2, version: 2, legal_notice: "Birch Row, Settle", terms: terms2, privacy: null, withdrawal_info: "Write to us.", published_at: "2026-07-02T10:00:00Z", published_by: "Ada Whitlow" },
+      { id: 1, version: 1, legal_notice: null, terms: "Old terms.", privacy: null, withdrawal_info: null, published_at: "2026-06-01T10:00:00Z", published_by: null },
+    ];
+  });
+
 // ── the states ────────────────────────────────────────────────────────────
 
 interface Row {
@@ -332,6 +344,12 @@ const STATES: Row[] = [
   { view: "shipments", state: "no carrier attached: an address the studio has no screen for", door: paying, shows: "h1", says: "Nothing on this bench" },
   { view: "settings", state: "payments on", door: paying, shows: ".st-switch[role='switch']", says: "Take payment before making" },
   { view: "settings", state: "take payment before making, on", door: paying, go: () => click(".st-switch[role='switch']"), shows: ".st-switch[aria-checked='true']", says: "When it's on, nothing is cut until the order is paid." },
+  // The legal pages: the EU switch, the texts, a published version viewed, the draft's preview
+  { view: "legal", state: "the texts, nothing published yet", door: legalDoor, shows: ".lt-switch[role='switch']", says: "Sells to consumers in the EU" },
+  { view: "legal", state: "terms with versions and a draft", door: versionsDoor, go: () => click(".lt-item", 1), shows: ".lt-vlist .lt-v", says: "Shown to customers" },
+  { view: "legal", state: "a published version viewed", door: versionsDoor, go: async () => { await click(".lt-item", 1); await click(".lt-v button", 1); }, shows: ".lt-note[role='note']", says: "can’t be changed" },
+  { view: "legal", state: "the draft's preview", door: versionsDoor, go: async () => { await click(".lt-item", 1); await click(".lt-modes button", 1); }, shows: ".lt-preview .lt-part-h", says: "Delivery" },
+  { view: "legal", state: "a packer at the legal pages: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
   // The 404
   { view: "notfound", state: "an address with no screen", shows: "h1", says: "Nothing on this bench" },
   { view: "notfound", state: "a packer at an address with no screen", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
@@ -354,6 +372,7 @@ const VIEWS = {
   cutlist: true,
   settings: true,
   shipments: true,
+  legal: true,
   notfound: true,
 } as const satisfies Record<View, true>;
 

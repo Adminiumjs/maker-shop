@@ -58,7 +58,9 @@ export type Table =
   | "payments"
   // B0: "Cancel a contract", as typed, and the outbox its receipts go through (the owner's).
   | "withdrawals"
-  | "messages";
+  | "messages"
+  // The legal texts as published, each version locked: the owner publishes them from the settings' drafts.
+  | "legal_versions";
 
 /** The add-ons' tables the studio reads: the Customiser's design a line names and its versions, and Holiday calendars' days. */
 export type AddOnTable = "designs" | "design_versions" | "version_files" | "holidays";
@@ -98,6 +100,8 @@ export interface StudioData {
   withdrawals?: Row[];
   /** B0: the receipts those sent, as the outbox keeps them: "Receipt not delivered" reads their state. */
   receipts?: Row[];
+  /** The legal texts' published versions, newest first; empty for a role that reads none. */
+  legalVersions?: Row[];
   products: Row[];
   options: Row[];
   materials: Row[];
@@ -299,6 +303,12 @@ export interface StudioDoor {
   payLink(order: Row): Promise<{ url: string; expiresAt: number }>;
   /** The studio's own settings row (its "Take payment before making"): the app's admin's to change. */
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
+  /**
+   * Publishes the legal texts: a new version, numbered next, made with nothing in it, each of its four texts filled
+   * by Adminium from its draft in the settings as it stands, and stamped when and by whom. Locked from then on.
+   * Absent where nothing keeps versions.
+   */
+  publishLegal?(): Promise<Row>;
   /** B0: a cancellation linked to an order, or checked. What the shopper typed is never written. */
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** Corrects the phone number a carrier is given for an order going abroad. */

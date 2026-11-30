@@ -1,0 +1,358 @@
+/*
+ * The studio's Legal pages (comp P5 B1–B4): the EU switch, the arbitration
+ * line, the list of the four texts and the editor with its versions, its
+ * draft, its preview and Publish. The studio's own tokens, logical
+ * properties only.
+ */
+
+.lt {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lt-lead {
+  margin: 0;
+  max-inline-size: 70ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+/* ── the EU switch ── */
+.lt-eu {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-block: 16px;
+  padding-inline: 18px;
+}
+.lt-eu-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+.lt-eu-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lt-eu-help {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+.lt-linkbtn {
+  padding-block: 6px 0;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lt-switch {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-start;
+  inline-size: 44px;
+  block-size: 26px;
+  margin-block-start: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--border-strong);
+  cursor: pointer;
+}
+.lt-switch[aria-checked="true"] {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+.lt-switch-knob {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* ── notes ── */
+.lt-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lt-note > span {
+  flex: 1 1 220px;
+}
+.lt-note > svg {
+  flex: 0 0 auto;
+  color: var(--fg-muted);
+}
+.lt-note--info {
+  background: var(--info-soft);
+}
+.lt-note--info > svg {
+  color: var(--info);
+}
+.lt-note--plain {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* ── the list and the editor ── */
+.lt-grid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.lt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+}
+.lt-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-block-size: 44px;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.lt-item:hover,
+.lt-item[aria-current="page"] {
+  background: var(--surface-3);
+}
+.lt-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.lt-item-sub {
+  font-size: 11.5px;
+  color: var(--fg-subtle);
+}
+.lt-chip {
+  padding-block: 1px;
+  padding-inline: 7px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.lt-chip--warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.lt-chip--info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.lt-chip--pos {
+  padding-block: 2px;
+  padding-inline: 9px;
+  background: var(--pos-soft);
+  color: var(--pos);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lt-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: 18px;
+}
+.lt-ed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.lt-ed-title {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+.lt-ed-changed {
+  font-size: 12px;
+  color: var(--fg-subtle);
+}
+.lt-path {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-subtle);
+}
+.lt-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.lt-versions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lt-vlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.lt-v {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+.lt-v:last-child {
+  border-block-end: 0;
+}
+.lt-v[data-viewing] {
+  background: var(--surface-3);
+}
+.lt-v-n {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.lt-v-line {
+  flex: 1 1 160px;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+.lt-v-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--fg-subtle);
+}
+.lt-modes {
+  display: flex;
+  gap: 8px;
+}
+.lt-modes .st-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lt-textarea {
+  min-block-size: 220px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.lt-preview {
+  min-block-size: 120px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.lt-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lt-part {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.lt-part-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.lt-n {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.lt-doc h3:not(.lt-part-h) {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.lt-doc p,
+.lt-doc li {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.lt-doc ul,
+.lt-doc ol {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.lt-doc a {
+  color: var(--accent);
+}
+.lt-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fg-subtle);
+}
+.lt-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--border);
+}
+.lt-foot-note {
+  flex: 1 1 220px;
+}
+.lt-needed {
+  margin: 0;
+  color: var(--warn);
+}
+
+@media (max-width: 760px) {
+  .lt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
