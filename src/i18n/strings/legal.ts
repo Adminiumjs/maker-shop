@@ -170,6 +170,8 @@ const en = {
   "studio.lt.draft": "Draft",
   "studio.lt.unpublishedWarn": "Your legal texts have changes customers don’t see yet.",
   "studio.lt.open": "Open Legal pages",
+  "studio.lt.firstVersion": "Written when the app was installed or updated, from the texts as they were.",
+  "studio.lt.sinceVersion": "Unchanged since version {n}",
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -322,6 +324,8 @@ const de: Record<keyof typeof en, string> = {
   "studio.lt.draft": "Entwurf",
   "studio.lt.unpublishedWarn": "Ihre Rechtstexte haben Änderungen, die Kunden noch nicht sehen.",
   "studio.lt.open": "Rechtstexte öffnen",
+  "studio.lt.firstVersion": "Beim Installieren oder Aktualisieren der App aus den damaligen Texten geschrieben.",
+  "studio.lt.sinceVersion": "Unverändert seit Version {n}",
 };
 
 const fr: Record<keyof typeof en, string> = {
@@ -474,6 +478,8 @@ const fr: Record<keyof typeof en, string> = {
   "studio.lt.draft": "Brouillon",
   "studio.lt.unpublishedWarn": "Vos textes juridiques ont des changements que les clients ne voient pas encore.",
   "studio.lt.open": "Ouvrir les pages légales",
+  "studio.lt.firstVersion": "Écrite à l’installation ou à la mise à jour de l’app, à partir des textes d’alors.",
+  "studio.lt.sinceVersion": "Inchangée depuis la version {n}",
 };
 
 const da: Record<keyof typeof en, string> = {
@@ -626,6 +632,8 @@ const da: Record<keyof typeof en, string> = {
   "studio.lt.draft": "Kladde",
   "studio.lt.unpublishedWarn": "Dine juridiske tekster har ændringer, som kunderne ikke ser endnu.",
   "studio.lt.open": "Åbn juridiske sider",
+  "studio.lt.firstVersion": "Skrevet, da appen blev installeret eller opdateret, ud fra teksterne, som de var.",
+  "studio.lt.sinceVersion": "Uændret siden version {n}",
 };
 
 const cs: Record<keyof typeof en, string> = {
@@ -778,6 +786,8 @@ const cs: Record<keyof typeof en, string> = {
   "studio.lt.draft": "Koncept",
   "studio.lt.unpublishedWarn": "Vaše právní texty mají změny, které zákazníci zatím nevidí.",
   "studio.lt.open": "Otevřít právní stránky",
+  "studio.lt.firstVersion": "Zapsáno při instalaci nebo aktualizaci aplikace z tehdejších textů.",
+  "studio.lt.sinceVersion": "Beze změny od verze {n}",
 };
 
 const ar: Record<keyof typeof en, string> = {
@@ -930,6 +940,8 @@ const ar: Record<keyof typeof en, string> = {
   "studio.lt.draft": "مسودة",
   "studio.lt.unpublishedWarn": "في نصوصك القانونية تغييرات لا يراها العملاء بعد.",
   "studio.lt.open": "فتح الصفحات القانونية",
+  "studio.lt.firstVersion": "كُتب عند تثبيت التطبيق أو تحديثه، من النصوص كما كانت.",
+  "studio.lt.sinceVersion": "بلا تغيير منذ الإصدار {n}",
 };
 
 const zhCN: Record<keyof typeof en, string> = {
@@ -1082,6 +1094,8 @@ const zhCN: Record<keyof typeof en, string> = {
   "studio.lt.draft": "草稿",
   "studio.lt.unpublishedWarn": "您的法律文本有顾客尚未看到的更改。",
   "studio.lt.open": "打开法律页面",
+  "studio.lt.firstVersion": "在安装或更新应用时，根据当时的文本写入。",
+  "studio.lt.sinceVersion": "自版本 {n} 起未更改",
 };
 
 const zhTW: Record<keyof typeof en, string> = {
@@ -1234,6 +1248,8 @@ const zhTW: Record<keyof typeof en, string> = {
   "studio.lt.draft": "草稿",
   "studio.lt.unpublishedWarn": "您的法律文字有顧客尚未看到的變更。",
   "studio.lt.open": "開啟法律頁面",
+  "studio.lt.firstVersion": "在安裝或更新應用程式時，依當時的文字寫入。",
+  "studio.lt.sinceVersion": "自版本 {n} 起未變更",
 };
 
 export const legal = {

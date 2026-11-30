@@ -148,7 +148,7 @@ function Editor({ which, settings, versions, eu }: { which: LegalText; settings:
         <h2 id="lt-ed-h" className="lt-ed-title">
           {t(meta.name)}
         </h2>
-        <span className="lt-ed-changed">{since !== null && written(newest?.texts[which]) ? t("studio.lt.changed", { date: day(since) }) : t("studio.lt.never")}</span>
+        <span className="lt-ed-changed">{since === null || !written(newest?.texts[which]) ? t("studio.lt.never") : since.publishedAt === null ? t("studio.lt.sinceVersion", { n: String(since.version) }) : t("studio.lt.changed", { date: day(since) })}</span>
       </div>
       <span className="lt-path">{meta.path}</span>
 
@@ -162,7 +162,8 @@ function Editor({ which, settings, versions, eu }: { which: LegalText; settings:
               return (
                 <li key={v.version} className="lt-v" data-current={current || undefined} data-viewing={on || undefined}>
                   <span className="lt-v-n">{t("studio.lt.version", { n: String(v.version) })}</span>
-                  <span className="lt-v-line">{v.publishedBy === null ? t("studio.lt.publishedOn", { date: day(v) }) : t("studio.lt.publishedBy", { date: day(v), who: v.publishedBy })}</span>
+                  {/* The first version an install or an update wrote, from the texts as they stood, has no moment of its own. */}
+                  <span className="lt-v-line">{v.publishedAt === null ? t("studio.lt.firstVersion") : v.publishedBy === null ? t("studio.lt.publishedOn", { date: day(v) }) : t("studio.lt.publishedBy", { date: day(v), who: v.publishedBy })}</span>
                   {current && <span className="lt-chip lt-chip--pos">{t("studio.lt.shown")}</span>}
                   <span className="lt-v-lock">
                     <Lock size={12} aria-hidden="true" />
@@ -287,7 +288,14 @@ export function LegalTextsScreen() {
             const empty = !written(published);
             const needed = TEXTS[key].needed(eu);
             const since = lastChanged(versions, key);
-            const sub = !empty && since !== null && since.publishedAt !== null ? t("studio.lt.changed", { date: fmt.dayYear(fmt.today(Date.parse(since.publishedAt))) }) : needed ? t("studio.lt.needed") : t("studio.lt.notNeeded");
+            const sub =
+              !empty && since !== null
+                ? since.publishedAt === null
+                  ? t("studio.lt.sinceVersion", { n: String(since.version) })
+                  : t("studio.lt.changed", { date: fmt.dayYear(fmt.today(Date.parse(since.publishedAt))) })
+                : needed
+                  ? t("studio.lt.needed")
+                  : t("studio.lt.notNeeded");
             return (
               <button key={key} type="button" className="lt-item" aria-current={which === key ? "page" : undefined} onClick={() => setWhich(key)}>
                 <span className="lt-item-name">

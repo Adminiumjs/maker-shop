@@ -347,7 +347,7 @@ const STATES: Row[] = [
   // The legal pages: the EU switch, the texts, a published version viewed, the draft's preview
   { view: "legal", state: "the texts, nothing published yet", door: legalDoor, shows: ".lt-switch[role='switch']", says: "Sells to consumers in the EU" },
   { view: "legal", state: "terms with versions and a draft", door: versionsDoor, go: () => click(".lt-item", 1), shows: ".lt-vlist .lt-v", says: "Shown to customers" },
-  { view: "legal", state: "a published version viewed", door: versionsDoor, go: async () => { await click(".lt-item", 1); await click(".lt-v button", 1); }, shows: ".lt-note[role='note']", says: "can’t be changed" },
+  { view: "legal", state: "a published version viewed", door: versionsDoor, go: async () => { await click(".lt-item", 1); await click(".lt-v button", 1); }, shows: ".lt-editor .lt-note[role='note']", says: "can’t be changed" },
   { view: "legal", state: "the draft's preview", door: versionsDoor, go: async () => { await click(".lt-item", 1); await click(".lt-modes button", 1); }, shows: ".lt-preview .lt-part-h", says: "Delivery" },
   { view: "legal", state: "a packer at the legal pages: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
   // The 404

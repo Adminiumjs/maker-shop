@@ -98,7 +98,19 @@ describe("the warnings", () => {
   it("show on Today for the owner, with where to write them, and say orders still go through", async () => {
     await mount(legalDoor());
     expect($$("[data-legal-gap]").map((n) => n.dataset["legalGap"])).toEqual(["legalNotice", "terms", "withdrawal"]);
-    expect($("[data-legal-gap='legalNotice']")?.textContent).toBe("Your legal notice is empty. Every shop needs one. Orders still go through. In Adminium: Maker Shop › Settings.");
+    expect($("[data-legal-gap='legalNotice']")?.textContent).toBe("Your legal notice is empty. Every shop needs one. Orders still go through. Open Legal pages");
+    // The way to write it: the studio's own Legal pages.
+    await press($("[data-legal-gap='legalNotice'] .lg-st-go"));
+    expect(useStudio.getState().view).toBe("legal");
+    expect($("#lt-title")?.textContent).toBe("Legal pages");
+  });
+
+  it("read what customers see once versions are read: the newest published text, and say when a draft is not published", () => {
+    const settings = { id: 1, home_country: "DE", eu_on: 1, legal_notice: "Birch Row", terms: "Ours, changed.", withdrawal_info: "Write to us." };
+    const versions = [{ id: 2, version: 2, legal_notice: "Birch Row", terms: "Ours.", withdrawal_info: null, published_at: "2026-08-05T10:00:00Z" }];
+    expect(legalGaps(settings, versions)).toEqual(["withdrawal", "unpublished"]);
+    expect(legalGaps({ ...settings, terms: "Ours.", withdrawal_info: null }, versions)).toEqual(["withdrawal"]);
+    expect(legalGaps(settings, [])).toEqual(["legalNotice", "terms", "withdrawal", "unpublished"]);
   });
 
   it("are not the maker's or the packer's", async () => {
@@ -162,5 +174,90 @@ describe("the hints", () => {
     const data = legalDoor().data;
     expect(candidates(data, { id: 0, order_ref: "XX-0000", email: "nobody@example.com", name: "Nobody" }, "")).toEqual([]);
     expect(candidates(data, { id: 0, order_ref: "XX-0000", email: "nobody@example.com", name: "Nobody" }, "BR-22").length).toBeGreaterThan(0);
+  });
+});
+
+// ── the Legal pages ────────────────────────────────────────────────────────
+
+describe("the Legal pages", () => {
+  const TERMS = "# Making\nEvery piece is made to order.\n\n# Delivery\nWe post within two studio days.";
+  function pagesDoor(roles: string[] = ["owner"]): FakeDoor {
+    const door = legalDoor(roles, { eu_on: 1, sells_eu: null, home_country: "DE", legal_notice: "Birch Row, Settle", terms: TERMS, privacy: null, withdrawal_info: "Write to us." });
+    door.data.legalVersions = [{ id: 1, version: 1, status: "published", legal_notice: "Birch Row, Settle", terms: "Old terms.", privacy: null, withdrawal_info: "Write to us.", published_at: "2026-06-01T10:00:00Z", published_by: "Ada Whitlow" }];
+    return door;
+  }
+  const open = async (door: FakeDoor) => {
+    await mount(door);
+    await act(async () => useStudio.setState({ view: "legal" }));
+    await settle();
+  };
+  const close = () => {
+    act(() => root?.unmount());
+    root = null;
+  };
+
+  it("list the four texts with what is empty and what is a draft, and edit the legal notice first", async () => {
+    await open(pagesDoor());
+    expect($$(".lt-item .lt-item-name").map((n) => n.textContent)).toEqual(["Legal notice", "Terms of saleDraft", "PrivacyEmpty · needed", "Withdrawal information"]);
+    expect($("#lt-ed-h")?.textContent).toBe("Legal notice");
+    expect($(".lt-switch")?.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("save a draft to the settings, and publish every changed draft as the next version", async () => {
+    const door = pagesDoor();
+    await open(door);
+    await press($$(".lt-item")[1]);
+    expect($(".lt-note--info")?.textContent).toContain("customers see the published text");
+    const area = $("#lt-text") as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(area, `${TERMS}\n\n# Returns\n- Unused pieces within 14 days`);
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await press($$(".lt-foot .st-btn")[0]);
+    expect(door.trail()).toEqual(["saveSettings 1"]);
+    expect(door.data.settings!["terms"]).toContain("# Returns");
+    const publish = $$(".lt-foot .st-btn")[1]!;
+    expect(publish.textContent).toBe("Publish as version 2");
+    await press(publish);
+    expect(door.trail()).toEqual(["saveSettings 1", "publishLegal undefined"]);
+    expect(door.data.legalVersions!.map((v) => v["version"])).toEqual([2, 1]);
+    expect(door.data.legalVersions![0]!["terms"]).toContain("# Returns");
+  });
+
+  it("show a text's versions, the one customers see, and a published one read-only", async () => {
+    const door = pagesDoor();
+    await door.publishLegal();
+    await open(door);
+    await press($$(".lt-item")[1]);
+    expect($$(".lt-v .lt-v-n").map((n) => n.textContent)).toEqual(["Version 2", "Version 1"]);
+    expect($(".lt-v[data-current] .lt-v-n")?.textContent).toBe("Version 2");
+    await press($$(".lt-v button")[1]);
+    expect($(".lt-editor .lt-note[role='note']")?.textContent).toContain("Version 1 is published.");
+    expect($("#lt-text")).toBeNull();
+    expect($(".lt-preview")?.textContent).toBe("Old terms.");
+  });
+
+  it("preview the draft as the shop draws it: its parts numbered at their headings", async () => {
+    await open(pagesDoor());
+    await press($$(".lt-item")[1]);
+    await press($$(".lt-modes button")[1]);
+    expect($$(".lt-preview .lt-part-h").map((n) => n.textContent)).toEqual(["1Making", "2Delivery"]);
+  });
+
+  it("turn the EU switch off", async () => {
+    const door = pagesDoor();
+    await open(door);
+    await press($(".lt-switch"));
+    expect(door.calls.at(-1)).toEqual({ method: "saveSettings", args: { id: 1, values: { sells_eu: false } } });
+  });
+
+  it("are not the maker's or the packer's", async () => {
+    for (const role of ["maker", "packer"]) {
+      await open(pagesDoor([role]));
+      expect($("#lt-title"), role).toBeNull();
+      expect($$(".st-nav-item").some((n) => n.textContent === "Legal pages"), role).toBe(false);
+      close();
+    }
   });
 });

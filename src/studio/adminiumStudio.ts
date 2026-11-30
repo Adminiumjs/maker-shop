@@ -38,7 +38,7 @@ const PAGE = 200;
 /** The moments each table holds: SQLite hands them back without a zone. */
 export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly string[]>>> = {
   customers: ["forgotten_at", "created_at"],
-  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at"],
+  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at", "terms_accepted_at"],
   order_lines: ["placed_at", "started_at", "finishing_at", "made_at"],
   proofs: ["sent_at", "answered_at", "reminded_at"],
   batches: ["started_at", "done_at"],
