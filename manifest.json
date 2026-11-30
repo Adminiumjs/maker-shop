@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "maker",
   "name": "Maker Shop",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.80",
+    "minAdminiumVersion": "0.3.82",
     "engines": [
       "sqlite",
       "postgres",
@@ -84,7 +84,10 @@
         "withdraw": "/withdraw",
         "customiserDesign": "/design"
       },
-      "instances": true
+      "instances": true,
+      "skin": {
+        "contract": "1.0"
+      }
     }
   ],
   "settings": [

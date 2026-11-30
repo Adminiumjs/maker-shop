@@ -27,7 +27,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.3.81
+  ADMINIUM_REF: v0.3.82
   ADD_ONS_REF: v1.0.36
 
 jobs:
@@ -107,6 +107,14 @@ jobs:
       - name: Types
         run: npx tsc -b
 
+      # The skins contract serves the built customer side and its skin contract,
+      # and draws it in a real Chromium.
+      - name: Both hosted sides
+        run: npm run build:surface
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: The contract, on three engines
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
@@ -117,8 +125,7 @@ jobs:
         # One file at a time: each boots a server on every engine.
         run: npx vitest run src/contract --no-file-parallelism
 
-      - name: Both hosted sides, and the website's demo
+      - name: The website's demo
         run: |
-          npm run build:surface
           npm run build:demo
           test -f dist/demo.json

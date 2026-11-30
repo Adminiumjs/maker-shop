@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.2.11 (1 December 2026)
+
+Needs Adminium **0.3.82**, the engine release that serves an install's own
+skin package to its shop and checks the package against the shop's skin
+contract. The update adds no table and no column.
+
+- **A studio can give its shop a look of its own.** The shop's header, footer
+  and piece cards are now drawn through skin slots, the parts a skin package
+  may draw, from plain values the shop hands them (the studio's name and logo,
+  a piece's name, price, size and days to make). The search, the basket, the
+  nav and the theme switch stay the shop's own controls, which a skin only
+  places. A package is uploaded in Adminium (Studio › Add-ons) as data and CSS
+  only, never code, and Adminium checks it before the shop wears it; anything
+  it cannot draw, the shop draws in its own look. `?skin=off` on the address
+  shows the shop without it. The checkout never takes a skin; the basket,
+  your order, the request pages and the legal pages keep the shop's own
+  faces in their content.
+- **The legal band stays the shop's**, after the footer on every page, in
+  every look.
+- **The shop's skin contract 1.0** is published with the shop
+  (`skin-contract.json`): the slots, their values, the controls and the
+  routes a skin may use. Fernlight, a made-up studio's skin, ships in the
+  repository as the example.
+- **Two shops opened on the dashboard's address keep their baskets apart.**
+  Served for one install at `/apps/maker/<name>/customer/`, the shop now keeps
+  its basket, its signed-in session, its language and its theme under that
+  install's name. The shop on its own address keeps what it kept.
+- **The studio's own colour and typeface follow the look the shop wears.** The
+  accent from Settings is darkened or lightened until it reads on the worn
+  look's surfaces, and the typeface from Settings is the shop's text and
+  headings again (it had stopped reaching them); prices, sizes and dates stay
+  in the shop's own mono face.
+- The shop's sizes and corners are on one scale, each moved by at most 2 px;
+  the green, amber and red of status chips are 3% darker in the light theme,
+  so they read at AA on their chips.
+- The fonts' licence texts ship beside the fonts.
+
 ## 0.2.10 (30 November 2026)
 
 Needs Adminium **0.3.80**, as 0.2.9 does. The update adds one table

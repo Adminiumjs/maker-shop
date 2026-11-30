@@ -22,6 +22,7 @@ import { freshClientKey } from "./door.ts";
 import type { Elsewhere } from "./route.ts";
 import { isShopError, type AbroadService, type Catalogue, type Figures, type Id, type LineValues, type Option, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort } from "./port.ts";
 import { checkBack, goPay, keptConfirmation, loadOffer } from "./pay.ts";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
 export type ShopView = "shop" | "product" | "customise" | "basket" | "checkout" | "confirm" | "missing" | Elsewhere;
 
@@ -148,8 +149,8 @@ export interface ShopState {
   held: HeldDesign[];
 }
 
-const BASKET_SLOT = "maker.shop.basket";
-const HELD_SLOT = "maker.shop.designs";
+const BASKET_SLOT = () => browserKey(KEYS.basket);
+const HELD_SLOT = () => browserKey(KEYS.designs);
 
 function tab(): Storage | null {
   try {
@@ -180,7 +181,7 @@ const NO_DETAILS: Details = { name: "", email: "", line1: "", line2: "", town: "
 const NO_CHOICE: Choice = { materialId: null, sizeId: null, finishId: null, qty: 1, lettering: "" };
 
 function initial(): Omit<ShopState, "port"> {
-  const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; serviceId: Id | null }>(BASKET_SLOT, { lines: [], clientKey: null, serviceId: null });
+  const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; serviceId: Id | null }>(BASKET_SLOT(), { lines: [], clientKey: null, serviceId: null });
   return {
     config: { timezone: "UTC", currency: null },
     catalogue: null,
@@ -211,7 +212,7 @@ function initial(): Omit<ShopState, "port"> {
     confirmed: null,
     limitWarn: false,
     toasts: [],
-    held: readSlot<HeldDesign[]>(HELD_SLOT, []),
+    held: readSlot<HeldDesign[]>(HELD_SLOT(), []),
   };
 }
 
@@ -222,7 +223,7 @@ const set = (patch: Partial<ShopState>) => useShop.setState(patch);
 
 function keepBasket(): void {
   const s = get();
-  writeSlot(BASKET_SLOT, { lines: s.basket, clientKey: s.clientKey, serviceId: s.serviceId });
+  writeSlot(BASKET_SLOT(), { lines: s.basket, clientKey: s.clientKey, serviceId: s.serviceId });
 }
 
 /** For tests: back to a fresh page, with this port. */
@@ -583,7 +584,7 @@ export function keepHeld(design: SavedDesign, email: string | null): void {
   if (held === null) return;
   const rest = get().held.filter((one) => String(one.id) !== String(held.id));
   set({ held: [held, ...rest] });
-  writeSlot(HELD_SLOT, get().held);
+  writeSlot(HELD_SLOT(), get().held);
 }
 
 export function basketQty(id: string, by: number): void {

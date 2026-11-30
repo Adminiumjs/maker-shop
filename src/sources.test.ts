@@ -243,6 +243,10 @@ const ALLOWED_MODULES: readonly AllowedModule[] = [
   },
   { name: "zustand", why: "the in-memory store. It holds state and makes no request" },
   {
+    name: "@adminiumjs/skin-kit",
+    why: "the engine\u2019s skin kit: it reads this install\u2019s own skin package from the folder Adminium\u2019s config names (`skin.base`, on the address that served the shop), checks every file against its pin before using it, and loads nothing else; the demo and `?skin=off` load none",
+  },
+  {
     name: "@adminiumjs/public-client",
     why: "the connected mode\u2019s client for this studio\u2019s own Adminium instance. It DOES issue requests, which is what it is for, and the address it may reach is not forgiven here \u2014 it is `connectedBackend`\u2019s single declared origin, checked over every file and over the built output",
   },

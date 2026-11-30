@@ -93,6 +93,13 @@ const config: ViteWithVitest = {
            * when a shopper turns the piece round.
            */
           if (id.endsWith("/vendor/customiser/index.js")) return "customiser";
+          /*
+           * The skin kit in a chunk of its own, for the same reason: it is the
+           * engine's published code (its own words name kinds of screen, such
+           * as "free"), and the vocabulary sweep tells it from this app's by
+           * the chunk's provenance.
+           */
+          if (id.includes("node_modules/@adminiumjs/skin-kit")) return "skin-kit";
           return undefined;
         },
       },

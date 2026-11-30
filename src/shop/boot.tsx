@@ -12,6 +12,7 @@ import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import { resolveShop } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
+import { bootSkin } from "./skin/kit.tsx";
 import { useShop } from "./store.ts";
 
 function notConnected(mount: HTMLElement): void {
@@ -34,6 +35,8 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     return;
   }
   useShop.setState({ port: new AdminiumShop(served) });
+  // The install's own look, when it has one: loaded within the kit's budget or not at all, before the first paint.
+  await bootSkin(served.skin, async () => (await resolveShop())?.skin ?? null);
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>

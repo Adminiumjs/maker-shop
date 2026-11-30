@@ -86,6 +86,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       ...(publicKeys === null ? {} : { publicKeys }),
       ...(settings !== null && typeof settings === "object" && !Array.isArray(settings) ? { settings: settings as Record<string, unknown> } : {}),
       ...(rehearsalToken === undefined ? {} : { rehearsalToken }),
+      ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

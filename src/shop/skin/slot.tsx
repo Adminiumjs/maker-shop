@@ -1,0 +1,39 @@
+/**
+ * A SLOT POINT: where the shop hands a part of its chrome to its look.
+ *
+ * The shop gives a slot its props (`props.ts`) and the slot's own words in
+ * the shopper's language (`t`, filled here from the shop's messages), and the
+ * look draws it: the shop's own skin package when it wears one (`kit.tsx`),
+ * with Workshop as the fallback, and Workshop otherwise.
+ *
+ * The wrapper is `display: contents` (`.sh-slot`), so it draws no box and the
+ * page lays out as it always did; it marks where a slot's DOM begins and ends
+ * (`data-slot`).
+ */
+import { SkinSlot } from "@adminiumjs/skin-kit/react";
+import type { ComponentType } from "react";
+
+import { useI18n, type TFunction } from "../../i18n/index.tsx";
+import type { SlotId, SlotProps } from "./props.ts";
+import { WORKSHOP } from "./workshop.tsx";
+
+/** Each slot's own words, from the shop's messages. */
+export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
+  header: (t) => ({ home: t("shop.nav.shop") }),
+  footer: (t) => ({ help: t("shop.footer.label") }),
+  "product.card": (t) => ({ madeToOrder: t("shop.home.tile.madeToOrder"), yours: t("shop.home.tile.yours") }),
+};
+
+export type SlotInput<K extends SlotId> = Omit<SlotProps[K], "t">;
+
+export function Slot<K extends SlotId>({ id, props }: { id: K; props: SlotInput<K> }) {
+  const { t } = useI18n();
+  const Draw = WORKSHOP[id] as ComponentType<SlotProps[K]>;
+  const all = { ...props, t: WORDS[id](t) } as SlotProps[K];
+  return (
+    <div className="sh-slot" data-slot={id}>
+      {/* A skin package's drawing of the slot when the shop wears one; Workshop otherwise, and wherever the kit refuses. */}
+      <SkinSlot name={id} props={all as unknown as Record<string, unknown>} fallback={<Draw {...all} />} />
+    </div>
+  );
+}

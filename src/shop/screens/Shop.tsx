@@ -6,11 +6,11 @@
 import { Hammer } from "lucide-react";
 
 import { useI18n } from "../../i18n/index.tsx";
-import { count, money } from "../format.ts";
-import { Mono, PieceIcon, Swatch, Tile } from "../parts.tsx";
-import { openProduct, optionsOf, setFilter, useShop } from "../store.ts";
+import { Swatch } from "../parts.tsx";
+import { optionsOf, setFilter, useShop } from "../store.ts";
+import { CardPoint } from "../skin/points.tsx";
 import type { Material, Product } from "../port.ts";
-import { categoryKey, rich } from "../words.tsx";
+import { categoryKey } from "../words.tsx";
 
 /** The material families a piece can be had in: its own, and its material options'. */
 function familiesOf(product: Product, materials: readonly Material[]): string[] {
@@ -19,9 +19,8 @@ function familiesOf(product: Product, materials: readonly Material[]): string[] 
 }
 
 export function ShopScreen() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const catalogue = useShop((s) => s.catalogue);
-  const currency = useShop((s) => s.config.currency);
   const category = useShop((s) => s.category);
   const family = useShop((s) => s.family);
   if (catalogue === null) return null;
@@ -76,35 +75,11 @@ export function ShopScreen() {
         </div>
       ) : (
         <ul className="sh-grid" aria-label={t("shop.home.list")}>
-          {list.map((p) => {
-            const material = materials.find((m) => String(m.id) === String(p.materialId));
-            return (
-              <li key={String(p.id)}>
-                <button type="button" className="sh-piece" onClick={() => openProduct(p.code)}>
-                  <Tile tint={material?.tint ?? null} photo={p.photo} className="sh-piece-tile">
-                    {p.photo === null && (
-                      <span className="sh-tile-icon">
-                        <PieceIcon name={p.icon} size={52} />
-                      </span>
-                    )}
-                    {p.sizeText !== null && <Mono className="sh-tile-chip sh-tile-chip--start">{p.sizeText}</Mono>}
-                    {(p.takesLettering || p.baseId !== null) && <span className="sh-tile-chip sh-tile-chip--end">{t("shop.home.tile.yours")}</span>}
-                  </Tile>
-                  <span className="sh-piece-body">
-                    <span className="sh-piece-head">
-                      <span className="sh-piece-name">{p.name}</span>
-                      <Mono className="sh-piece-price">{money(p.price, currency, locale)}</Mono>
-                    </span>
-                    <span className="sh-piece-material">{t("shop.home.tile.made", { material: material?.family ?? "", unit: p.unit })}</span>
-                    <span className="sh-piece-chips">
-                      <span className="sh-pill sh-pill--accent">{t("shop.home.tile.madeToOrder")}</span>
-                      <span className="sh-pill">{rich(t, "shop.home.tile.lead", { days: <Mono>{count(p.leadDays, locale)}</Mono> })}</span>
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+          {list.map((p) => (
+            <li key={String(p.id)}>
+              <CardPoint product={p} />
+            </li>
+          ))}
         </ul>
       )}
     </section>

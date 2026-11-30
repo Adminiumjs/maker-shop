@@ -6,17 +6,14 @@
  * footer's pages, search) are routed here and drawn by their own modules
  * (`ELSEWHERE` in `route.ts`).
  */
-import { CircleCheck, FolderHeart, Info, Moon, Search, ShoppingBag, Sun, TreePine, TriangleAlert } from "lucide-react";
-
-import { hasSavedDesigns } from "../../vendor/customiser/index.js";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CircleCheck, Info, TriangleAlert } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import "./shop.css";
 import "./after.css";
 
-import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import { useI18n } from "../i18n/index.tsx";
 import { applyBrand } from "./brand.ts";
-import { count } from "./format.ts";
 import { attachShopUrl, type Place } from "./route.ts";
 import { backFromPaying, goView, loadShop, onShopNavigate, openProduct, useShop, type ShopView } from "./store.ts";
 import { BasketScreen } from "./screens/Basket.tsx";
@@ -25,33 +22,22 @@ import { ConfirmScreen } from "./screens/Confirm.tsx";
 import { CustomiseScreen } from "./screens/Customise.tsx";
 import { ProductScreen } from "./screens/Product.tsx";
 import { ShopScreen } from "./screens/Shop.tsx";
-import { searchFor } from "./after.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { OrderScreen } from "./screens/Order.tsx";
 import { AboutScreen, CareScreen, DesignsScreen, MissingScreen, PostageScreen, SearchScreen, SignInScreen } from "./screens/Pages.tsx";
 import { AskScreen, ProblemScreen } from "./screens/Requests.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
+import { LookContext } from "./skin/hosts.tsx";
+import { isRulesScreen, ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
+import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
-const NAV: [ShopView, MessageKey][] = [
-  ["shop", "shop.nav.shop"],
-  ["order", "shop.nav.order"],
-  ["about", "shop.nav.about"],
-];
-
-const FOOTER: [ShopView, MessageKey][] = [
-  ["postage", "shop.footer.postage"],
-  ["care", "shop.footer.care"],
-  ["find", "shop.footer.again"],
-  ["ask", "shop.footer.ask"],
-  ["problem", "shop.footer.wrong"],
-];
-
-const THEME_SLOT = "maker-shop-theme";
+const THEME_SLOT = () => browserKey(KEYS.theme);
 
 function initialTheme(): "light" | "dark" {
   try {
-    const kept = localStorage.getItem(THEME_SLOT);
+    const kept = localStorage.getItem(THEME_SLOT());
     if (kept === "light" || kept === "dark") return kept;
   } catch {
     // no storage: follow the device
@@ -206,26 +192,27 @@ export interface ShopAppProps {
 }
 
 export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopAppProps = {}) {
-  const { t, locale } = useI18n();
   const view = useShop((s) => s.view);
   const loading = useShop((s) => s.loading);
   const studio = useShop((s) => s.catalogue?.studio ?? null);
-  const pieces = useShop((s) => s.basket.length);
-  // "Your designs" shows only when this device holds a design's link.
-  const designs = useShop((s) => hasSavedDesigns(s.held));
   const [own, setOwn] = useState(initialTheme);
   const theme = held ?? own;
-  const setTheme = (next: "light" | "dark") => {
-    setOwn(next);
-    onTheme?.(next);
-  };
-  const [query, setQuery] = useState("");
+  const look = useMemo(
+    () => ({
+      theme,
+      setTheme: (next: "light" | "dark") => {
+        setOwn(next);
+        onTheme?.(next);
+      },
+    }),
+    [theme, onTheme],
+  );
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {
-      localStorage.setItem(THEME_SLOT, theme);
+      localStorage.setItem(THEME_SLOT(), theme);
     } catch {
       // not remembered, still shown
     }
@@ -242,8 +229,10 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     };
   }, []);
 
-  // The studio's own look (Maker Shop › Settings): its colours and typeface, and the tab's title and icon.
-  useEffect(() => applyBrand(studio, { tab: ownTab }), [studio, ownTab]);
+  // The studio's own look (Maker Shop › Settings): its colours and typeface, and the tab's title and icon. A worn
+  // skin's grounds are what the owner's accent is held to.
+  const skinTokens = useLoadedSkin((s) => s.skin?.tokens ?? null);
+  useEffect(() => applyBrand(studio, { tab: ownTab, ...(skinTokens === null ? {} : { skin: skinTokens }) }), [studio, ownTab, skinTokens]);
 
   // A new screen starts at its top, with the reader's place at its heading.
   useEffect(() => {
@@ -251,81 +240,25 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   }, [view]);
 
   return (
-    <div className="sh-app">
-      <header className="sh-header">
-        <div className="sh-header-row">
-          <button type="button" className="sh-brand" onClick={() => goView("shop")}>
-            {studio?.logo != null ? (
-              // The name beside it says who it is, so the picture is not read out twice.
-              <img className="sh-brand-logo" src={studio.logo} alt="" />
-            ) : (
-              <span className="sh-brand-mark">
-                <TreePine size={18} aria-hidden="true" />
-              </span>
-            )}
-            <span className="sh-brand-text">
-              <span className="sh-brand-name">{studio !== null && studio.name.trim() !== "" ? studio.name : t("shop.brand")}</span>
-              <span className="sh-brand-tag">{studio?.tagline ?? t("shop.brand.tag")}</span>
-            </span>
-          </button>
-          <form
-            className="sh-search"
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (query.trim() !== "") searchFor(query);
-            }}
-          >
-            <Search size={15} aria-hidden="true" className="sh-search-icon" />
-            <input className="sh-search-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("shop.search")} aria-label={t("shop.search")} />
-          </form>
-          <div className="sh-header-tools">
-            <button type="button" className="sh-basket-button" onClick={() => goView("basket")}>
-              <ShoppingBag size={16} aria-hidden="true" />
-              {t("shop.nav.basket")}
-              <span className={pieces > 0 ? "sh-count sh-count--full" : "sh-count"}>
-                <span className="sh-sr">{t("shop.nav.basketCount")} </span>
-                {count(pieces, locale)}
-              </span>
-            </button>
-            <button type="button" className="sh-icon-button" aria-label={t("shop.theme")} title={theme === "dark" ? t("shop.theme.toLight") : t("shop.theme.toDark")} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-              {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-            </button>
-          </div>
-          <nav className="sh-nav" aria-label={t("shop.nav.label")}>
-            {NAV.map(([target, key]) => (
-              <button key={target} type="button" className="sh-nav-item" aria-current={view === target ? "page" : undefined} onClick={() => goView(target)}>
-                {t(key)}
-              </button>
-            ))}
-            {designs && (
-              <button type="button" className="sh-nav-item" aria-current={view === "design" ? "page" : undefined} onClick={() => goView("design")}>
-                <FolderHeart size={15} aria-hidden="true" />
-                {t("after.designs.label")}
-              </button>
-            )}
-          </nav>
+    <LookContext.Provider value={look}>
+      <ShopSkin view={view}>
+        <div className="sh-app">
+          <HeaderPoint />
+
+          <main ref={main} id="main" className="sh-main">
+            {/* On a rules screen the main content keeps the shop's own text faces, whatever a skin's. */}
+            <div className="sh-page" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
+              {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
+            </div>
+          </main>
+
+          <FooterPoint />
+          <LegalBand />
+
+          <LimitSheet />
+          <Toasts />
         </div>
-      </header>
-
-      <main ref={main} className="sh-main">
-        <div className="sh-page">{loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}</div>
-      </main>
-
-      <footer className="sh-footer">
-        <nav className="sh-footer-links" aria-label={t("shop.footer.label")}>
-          {FOOTER.map(([target, key]) => (
-            <button key={target} type="button" className="sh-footer-link" aria-current={view === target ? "page" : undefined} onClick={() => goView(target)}>
-              {t(key)}
-            </button>
-          ))}
-        </nav>
-        {studio !== null && <span className="sh-footer-line">{t("shop.footer.line", { studio: studio.name, address: studio.address ?? "" })}</span>}
-      </footer>
-      <LegalBand />
-
-      <LimitSheet />
-      <Toasts />
-    </div>
+      </ShopSkin>
+    </LookContext.Provider>
   );
 }

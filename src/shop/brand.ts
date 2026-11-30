@@ -52,6 +52,22 @@ export const AA = 4.5;
 const LIGHT = { fg: "#ffffff", surfaces: ["#ffffff", "#f6f6f8", "#fafafa", "#f1f1f4"], soft: 0.1 };
 const DARK = { fg: "#0f0f14", surfaces: ["#0a0a0d", "#141419", "#1a1a20", "#24242c"], soft: 0.2 };
 
+/** A theme's grounds as a skin sets them: its accent's text colour and its four surfaces, each `#rrggbb` where it set one. */
+export type Grounds = Partial<Record<"--accent-fg" | "--bg" | "--surface" | "--surface-2" | "--surface-3", string>>;
+
+/**
+ * The grounds the accent is held to in a theme: a worn skin's own, where it
+ * sets them, and Workshop's for the rest. The owner's accent sits on the
+ * skin's surfaces, so it must read on those, not on Workshop's.
+ */
+function groundsOf(base: typeof LIGHT, skin: Grounds | undefined): typeof LIGHT {
+  if (skin === undefined) return base;
+  const hex = (v: string | undefined) => (v !== undefined && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
+  const fg = hex(skin["--accent-fg"]) ?? base.fg;
+  const surfaces = (["--surface", "--bg", "--surface-2", "--surface-3"] as const).map((k, i) => hex(skin[k]) ?? base.surfaces[i]!);
+  return { fg, surfaces, soft: base.soft };
+}
+
 function worst(accent: string, theme: typeof LIGHT): number {
   const deepest = rgb(theme.surfaces[theme.surfaces.length - 1]!);
   const backdrops = [theme.fg, ...theme.surfaces, hexOf(mix(rgb(accent), deepest, theme.soft))];
@@ -66,11 +82,11 @@ function untilItReads(hex: string, theme: typeof LIGHT, to: Rgb): string {
 }
 
 /** The accent pair from what the owner typed: null when the light one is no colour, so the shop keeps its own. */
-export function accentPair(light: string | null | undefined, dark?: string | null): { light: string; dark: string } | null {
+export function accentPair(light: string | null | undefined, dark?: string | null, skin?: { light?: Grounds; dark?: Grounds }): { light: string; dark: string } | null {
   const base = parseHex(light);
   if (base === null) return null;
   const own = parseHex(dark) ?? base;
-  return { light: untilItReads(base, LIGHT, [0, 0, 0]), dark: untilItReads(own, DARK, [255, 255, 255]) };
+  return { light: untilItReads(base, groundsOf(LIGHT, skin?.light), [0, 0, 0]), dark: untilItReads(own, groundsOf(DARK, skin?.dark), [255, 255, 255]) };
 }
 
 /** The typefaces an owner may choose: stacks every device has, so nothing is fetched from anywhere. Manrope is the shop's own. */
@@ -82,15 +98,20 @@ export const FONTS: Record<string, string | null> = {
 };
 
 /** The CSS properties the studio's look sets on the page's root; empty when it has none of its own. */
-export function brandVars(studio: Pick<Studio, "accent" | "accentDark" | "font"> | null): Record<string, string> {
+export function brandVars(studio: Pick<Studio, "accent" | "accentDark" | "font"> | null, skin?: { light?: Grounds; dark?: Grounds }): Record<string, string> {
   const out: Record<string, string> = {};
-  const pair = accentPair(studio?.accent, studio?.accentDark);
+  const pair = accentPair(studio?.accent, studio?.accentDark, skin);
   if (pair !== null) {
     out["--accent-light"] = pair.light;
     out["--accent-dark"] = pair.dark;
   }
+  // The owner's typeface is the shop's text and headings; figures stay in the shop's own mono face.
   const font = studio?.font == null ? null : (FONTS[studio.font] ?? null);
-  if (font !== null) out["--font-sans"] = font;
+  if (font !== null) {
+    out["--font-display"] = font;
+    out["--font-heading"] = font;
+    out["--font-text"] = font;
+  }
   return out;
 }
 
@@ -99,8 +120,8 @@ export function brandVars(studio: Pick<Studio, "accent" | "accentDark" | "font">
  * value is a colour `accentPair` wrote or a stack from `FONTS`, never what
  * was typed, so nothing but these properties can reach the page.
  */
-export function brandCss(studio: Pick<Studio, "accent" | "accentDark" | "font"> | null): string | null {
-  const vars = Object.entries(brandVars(studio));
+export function brandCss(studio: Pick<Studio, "accent" | "accentDark" | "font"> | null, skin?: { light?: Grounds; dark?: Grounds }): string | null {
+  const vars = Object.entries(brandVars(studio, skin));
   // Doubled so it outweighs `tokens.css`'s own `:root` wherever the sheets land in the cascade.
   return vars.length === 0 ? null : `:root:root { ${vars.map(([name, value]) => `${name}: ${value};`).join(" ")} }`;
 }
@@ -133,9 +154,9 @@ function putCss(css: string): () => void {
  * its logo as the tab's icon. Gives back what puts the page as it was (the
  * demo draws the studio's own screens in the same page after the shop).
  */
-export function applyBrand(studio: Studio | null, options: { tab: boolean }): () => void {
+export function applyBrand(studio: Studio | null, options: { tab: boolean; skin?: { light?: Grounds; dark?: Grounds } }): () => void {
   if (typeof document === "undefined") return () => {};
-  const css = brandCss(studio);
+  const css = brandCss(studio, options.skin);
   const takeCss = css === null ? () => {} : putCss(css);
 
   const title = document.title;

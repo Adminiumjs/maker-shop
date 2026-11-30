@@ -16,6 +16,7 @@ import { freshClientKey } from "./door.ts";
 import type { AfterPort, CodeAnswer, Extras, OrderRead, ProofAnswer, Via } from "./after-port.ts";
 import { isShopError, type Id, type Row } from "./port.ts";
 import { addLinesToBasket, goView, keepHeld, optionById, productById, toast, useShop, type BasketLine } from "./store.ts";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
 // ── finding an order: its number and the e-mail, then the code ─────────────
 
@@ -188,18 +189,18 @@ function language(): string {
 }
 
 /** The number the page last looked for, kept for the tab: a sign-in link opened later opens that order. */
-const LOOKED_FOR = "maker.shop.lookedFor";
+const LOOKED_FOR = () => browserKey(KEYS.lookedFor);
 function remember(ref: string | null): void {
   try {
-    if (ref === null) sessionStorage.removeItem(LOOKED_FOR);
-    else sessionStorage.setItem(LOOKED_FOR, ref);
+    if (ref === null) sessionStorage.removeItem(LOOKED_FOR());
+    else sessionStorage.setItem(LOOKED_FOR(), ref);
   } catch {
     // not kept
   }
 }
 function remembered(): string | null {
   try {
-    return sessionStorage.getItem(LOOKED_FOR);
+    return sessionStorage.getItem(LOOKED_FOR());
   } catch {
     return null;
   }

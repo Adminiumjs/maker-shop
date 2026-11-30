@@ -22,7 +22,10 @@ import { SETTINGS } from "./settings.ts";
 import { SHIPPING } from "./shipping.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.10";
+/** The skin contract the customer side speaks (`public/skin-contract.json`). */
+export const SKIN_CONTRACT = "1.0";
+
+export const VERSION = "0.2.11";
 
 /**
  * The Adminium release that first reads everything below: quantity breaks
@@ -64,9 +67,12 @@ export const VERSION = "0.2.10";
  * buy a label (`shipping:@:book`). 0.3.74 reads where an order's goods are for
  * a customs form (`shipping.orders[].customs`). 0.3.80 draws a `page-settings`
  * bound to a table as that table's one row (the studio's settings); an older
- * one draws it as the person's notification settings.
+ * one draws it as the person's notification settings. 0.3.82 reads the skin
+ * contract the customer side speaks (`frontends[].skin`), serves an
+ * install's own skin package to it and checks the package against it; an
+ * older one refuses the manifest.
  */
-export const MIN_ADMINIUM = "0.3.80";
+export const MIN_ADMINIUM = "0.3.82";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -123,7 +129,7 @@ export function buildManifest(): Record<string, unknown> {
     capabilities: ["email-delivery", "file-storage"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "external", routes: STAFF_ROUTES, instances: true },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true, skin: { contract: SKIN_CONTRACT } },
     ],
     settings: SETTINGS,
     addOns: ADD_ONS,
