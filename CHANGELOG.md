@@ -162,6 +162,31 @@ studio's own, and the app writes none of them.
   lists (the home page's order, the footer's links, the pages in the nav),
   all empty, and opens them to the shop's key: nothing a shopper sees changes
   until the owner sets them.
+- **Several customer surfaces** (Adminium 0.3.83): the shop knows which of
+  the install's surfaces it is drawn on (its own, or one the owner added in
+  Studio, such as a trade shop on a domain of its own) and keeps it where
+  later per-surface content and looks can read it. A surface may keep the
+  shop from a visitor, and the shop then draws why, in the visitor's
+  language, in place of the screen they asked for:
+  - **switched off, or its key taken back**: "This shop is closed";
+  - **open to customers who sign in, or only to those the studio invited**:
+    the shop's own sign-in, an e-mail address and then the 6-digit code (or
+    the link) Adminium e-mails to it; once in, the shop opens;
+  - **signed in with an address the studio has not invited**: "This shop is
+    for invited customers", with a link to write to the studio when it gives
+    an address, and a way to sign in with another.
+  Whatever the surface, the legal notice, terms, privacy, withdrawal
+  information and "Cancel a contract" still open without signing in, and the
+  legal band under every page is unchanged; the search, the basket and the
+  nav draw nothing while the shop is kept from the visitor. A sign-in link
+  opened on another surface's domain sends the shopper to the surface it
+  belongs to.
+- The manifest keeps the studio's settings, the legal texts as published and
+  "Cancel a contract" open on every surface (`everySurface`), and so needs
+  Adminium 0.3.83. The settings carry the legal texts as drafted and the
+  studio's name and look, which a closed shop is drawn with.
+- **Skin contract 1.1** names the gate as a rules screen (`gate`): the shop
+  draws it, never a skin.
 
 ## 0.2.11 (1 December 2026)
 
