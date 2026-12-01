@@ -272,21 +272,33 @@ describe.each(["en-US", "ar-EG"] as const)("a customer surface's gate in %s", (l
 });
 
 describe("a sign-in link on a gated surface", () => {
-  it("goes to the surface the link opened a session on, when Adminium names another's address", async () => {
+  it("goes to the same link on its own surface's address when Adminium says it opens there, having spent nothing", async () => {
     const port = surfacePort(TRADE, (p) => (p.afterFake.session === null ? "sign-in" : null));
-    Object.assign(port.afterFake, { homeAfterSignIn: () => "https://trade.example.test" });
+    let elsewhere: string | null = null;
+    Object.assign(port.afterFake, {
+      openSignInLink: async (token: string) => {
+        port.afterFake.calls.push({ call: "openSignInLink", args: [token] });
+        elsewhere = "https://trade.example.test";
+        throw new Error("SURFACE_ELSEWHERE");
+      },
+      linkElsewhere: () => {
+        const home = elsewhere;
+        elsewhere = null;
+        return home;
+      },
+    });
     resetShop(port);
     await mount("en-US", "/c#SIGNINLINK000000");
     // The link's own page stays open past the gate.
     expect(document.querySelector("[data-gate]")).toBeNull();
     await press("Continue");
-    expect(went).toEqual(["https://trade.example.test/"]);
+    expect(went).toEqual(["https://trade.example.test/c#SIGNINLINK000000"]);
+    expect(port.afterFake.session).toBeNull();
     expect(port.afterFake.calls.map((c) => c.call)).toEqual(["peekSignInLink", "openSignInLink"]);
   });
 
-  it("reads the shop again here, open, when the session is this surface's", async () => {
+  it("reads the shop again here, open, when the link is this surface's", async () => {
     const port = surfacePort(TRADE, (p) => (p.afterFake.session === null ? "sign-in" : null));
-    Object.assign(port.afterFake, { homeAfterSignIn: () => null });
     resetShop(port);
     await mount("en-US", "/c#SIGNINLINK000000");
     expect(useShop.getState().gate).toBe("sign-in");
@@ -304,6 +316,27 @@ describe("a sign-in link on a gated surface", () => {
     expect(useShop.getState().gate).toBe("not-member");
     expect(gateTitle()).toBe("This shop is for invited customers");
     expect(port.afterFake.calls.map((c) => c.call)).not.toContain("myOrders");
+  });
+});
+
+describe("a typed code for another surface", () => {
+  it("sends the shopper to that surface's address, where the code still works", async () => {
+    const port = surfacePort(TRADE, (p) => (p.afterFake.session === null ? "sign-in" : null));
+    let elsewhere: string | null = null;
+    Object.assign(port.afterFake, {
+      verifyCode: async () => {
+        elsewhere = "https://trade.example.test";
+        throw new Error("SURFACE_ELSEWHERE");
+      },
+      linkElsewhere: () => elsewhere,
+    });
+    resetShop(port);
+    await mount("en-US", "/");
+    await type("#sh-gate-email", "ana@example.com");
+    await press("Send me a sign-in link");
+    await type("#sh-gate-code", "123456");
+    await press("Sign in");
+    expect(went).toEqual(["https://trade.example.test/"]);
   });
 });
 

@@ -97,7 +97,7 @@ describe("what the door hears of the surface", () => {
   it("passes an answer it cannot read on untouched", async () => {
     const odd = { ok: false, status: 403, headers: new Headers(), json: async () => ({}) } as unknown as Response;
     const heard: string[] = [];
-    const listened = listenForSurface((async () => odd) as typeof fetch, { refused: (g) => heard.push(g), home: () => undefined });
+    const listened = listenForSurface((async () => odd) as typeof fetch, { refused: (g) => heard.push(g), elsewhere: () => undefined });
     expect(await listened("https://shop.example.test/api/v1/public/config")).toBe(odd);
     expect(heard).toEqual([]);
   });
@@ -122,26 +122,41 @@ describe("what the door hears of the surface", () => {
     expect(new AdminiumShop({ baseUrl: "https://shop.example.test", publishableKey: "pk" }).surface()).toBeNull();
   });
 
-  it("keeps the `home` a sign-in link's answer names, and hands it over once", async () => {
-    const { fetchImpl } = wire({
-      "POST /api/v1/public/claim/link/verify": { body: { data: { session: "S1", expiresAt: 4102444800000, level: "verified", surface: "trade", home: "https://trade.example.test" } } },
-    });
+  const ELSEWHERE = { status: 409, body: { error: { code: "SURFACE_ELSEWHERE", message: "This link opens on another of the shop's addresses.", params: { surface: "trade", home: "https://trade.example.test" } } } };
+
+  it("hears a link for another surface refused here (`409 SURFACE_ELSEWHERE`), and hands its address over once", async () => {
+    const { fetchImpl } = wire({ "POST /api/v1/public/claim/link/verify": ELSEWHERE });
     const shop = new AdminiumShop({ baseUrl: "https://shop.example.test", publishableKey: "adm_pub_shop" }, { fetch: fetchImpl, humanCheck: false });
     const after = shop.after();
-    expect(await after.openSignInLink("SIGNINLINK0000000000000000000000000000000000")).toBe(true);
-    expect(after.homeAfterSignIn?.()).toBe("https://trade.example.test");
-    expect(after.homeAfterSignIn?.()).toBeNull();
+    await expect(after.openSignInLink("SIGNINLINK0000000000000000000000000000000000")).rejects.toThrow();
+    expect(after.linkElsewhere?.()).toBe("https://trade.example.test");
+    expect(after.linkElsewhere?.()).toBeNull();
+    // The typed code, refused the same way.
+    await expect(after.verifyCode("ana@example.test", "123456")).rejects.toThrow();
+    expect(after.linkElsewhere?.()).toBe("https://trade.example.test");
   });
 
-  it("hears no `home` when the link's surface is this one", async () => {
+  it("takes the address from a client that knows the code (`error.elsewhere`, Adminium 0.3.83's client)", async () => {
+    const shop = new AdminiumShop({ baseUrl: "https://shop.example.test", publishableKey: "adm_pub_shop" }, { humanCheck: false });
+    const refused = Object.assign(new Error("elsewhere"), { code: "SURFACE_ELSEWHERE", elsewhere: { surface: "trade", home: "https://trade.example.test" } });
+    Object.assign(shop.client, { openLink: async () => Promise.reject(refused) });
+    await expect(shop.after().openSignInLink("SIGNINLINK0000000000000000000000000000000000")).rejects.toThrow();
+    expect(shop.after().linkElsewhere?.()).toBe("https://trade.example.test");
+  });
+
+  it("opens a link for this surface, whether the client answers true or the surface it opened on", async () => {
     const { fetchImpl } = wire({ "POST /api/v1/public/claim/link/verify": { body: { data: { session: "S1", expiresAt: 4102444800000, level: "verified", surface: "main" } } } });
     const shop = new AdminiumShop({ baseUrl: "https://shop.example.test", publishableKey: "adm_pub_shop" }, { fetch: fetchImpl, humanCheck: false });
-    await shop.after().openSignInLink("SIGNINLINK0000000000000000000000000000000000");
-    expect(shop.after().homeAfterSignIn?.()).toBeNull();
+    expect(await shop.after().openSignInLink("SIGNINLINK0000000000000000000000000000000000")).toBe(true);
+    expect(shop.after().linkElsewhere?.()).toBeNull();
+    Object.assign(shop.client, { openLink: async () => ({ surface: "main", home: null }) });
+    expect(await shop.after().openSignInLink("SIGNINLINK0000000000000000000000000000000000")).toBe(true);
+    Object.assign(shop.client, { openLink: async () => false });
+    expect(await shop.after().openSignInLink("SIGNINLINK0000000000000000000000000000000000")).toBe(false);
   });
 });
 
-describe("going to the surface a sign-in link opened a session on", () => {
+describe("going to the surface a sign-in link belongs to", () => {
   const was = leaving.to;
   let went: string[] = [];
   beforeEach(() => {
@@ -152,16 +167,22 @@ describe("going to the surface a sign-in link opened a session on", () => {
     leaving.to = was;
   });
 
-  it("goes when it is another origin's, to its root", () => {
-    expect(leaveForHome("https://trade.example.test", "https://shop.example.test")).toBe(true);
-    expect(leaveForHome("https://studio.example.test/apps/maker/customer", "https://shop.example.test")).toBe(true);
-    expect(went).toEqual(["https://trade.example.test/", "https://studio.example.test/apps/maker/customer/"]);
+  const HERE = { origin: "https://shop.example.test", pathname: "/c" };
+
+  it("goes to another surface's address, with the link after it", () => {
+    expect(leaveForHome("https://trade.example.test", "c#SIGNINLINK000000", HERE)).toBe(true);
+    expect(leaveForHome("https://studio.example.test/apps/maker/customer", "c#SIGNINLINK000000", HERE)).toBe(true);
+    // A mount on the same origin that is not this one: another install's or another surface's.
+    expect(leaveForHome("https://shop.example.test/apps/maker/trade/customer", "", { origin: "https://shop.example.test", pathname: "/apps/maker/customer/c" })).toBe(true);
+    expect(leaveForHome("https://trade.example.test/", "", HERE)).toBe(true);
+    expect(went).toEqual(["https://trade.example.test/c#SIGNINLINK000000", "https://studio.example.test/apps/maker/customer/c#SIGNINLINK000000", "https://shop.example.test/apps/maker/trade/customer/", "https://trade.example.test/"]);
   });
 
-  it("stays for this origin, none, and anything that is not a web address", () => {
-    for (const home of [null, undefined, "", "https://shop.example.test/", "javascript:alert(1)", "not a url", "https://user:pw@trade.example.test/", "data:text/html,x"]) {
-      expect(leaveForHome(home, "https://shop.example.test"), String(home)).toBe(false);
+  it("stays where it already is, for none, and for anything that is not a web address", () => {
+    for (const home of [null, undefined, "", "https://shop.example.test", "https://shop.example.test/", "javascript:alert(1)", "not a url", "https://user:pw@trade.example.test/", "data:text/html,x"]) {
+      expect(leaveForHome(home, "c#SIGNINLINK000000", HERE), String(home)).toBe(false);
     }
+    expect(leaveForHome("https://shop.example.test/apps/maker/customer", "", { origin: "https://shop.example.test", pathname: "/apps/maker/customer/c" })).toBe(false);
     expect(went).toEqual([]);
   });
 });
@@ -209,8 +230,9 @@ describe("the gate in the shop's store", () => {
     const { port, asked } = surfacePort({ ...TRADE, open: false });
     resetShop(port);
     await loadShop();
-    expect(asked).toEqual(["essentials"]);
-    expect(useShop.getState()).toMatchObject({ gate: "closed", loading: "ok" });
+    // What stays open, and the config a closed surface answers reduced (Adminium 0.3.83): the studio's own clock.
+    expect(asked.sort()).toEqual(["config", "essentials"]);
+    expect(useShop.getState()).toMatchObject({ gate: "closed", loading: "ok", config: { timezone: "Europe/London" } });
     expect(useShop.getState().catalogue?.studio.name).toBe(sampleCatalogue().studio.name);
   });
 

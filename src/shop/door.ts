@@ -98,14 +98,17 @@ function addressOf(input: RequestInfo | URL): string {
 export interface SurfaceEars {
   /** A request refused for the surface's own reason. */
   refused(gate: SurfaceGate): void;
-  /** A sign-in link opened for another surface: where that surface is (`home` of `/public/claim/link/verify`). */
-  home(url: string): void;
+  /**
+   * A sign-in link (or its code) for another customer surface, refused here having spent nothing
+   * (`409 SURFACE_ELSEWHERE` of `/public/claim/link/verify`): that surface's address, where the same link opens.
+   */
+  elsewhere(home: string): void;
 }
 
 /**
  * The shop's fetch, listening for what Adminium says of the surface: a refusal for the surface's own reason (read
- * from the answer itself, so it is heard whatever the client makes of a code it does not know) and the `home` a
- * sign-in link's answer names. The answer goes on to the client untouched.
+ * from the answer itself, so it is heard whatever the client makes of a code it does not know) and the address a
+ * sign-in link for another surface is refused with. The answer goes on to the client untouched.
  */
 export function listenForSurface(base: typeof fetch | undefined, ears: SurfaceEars): typeof fetch {
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -118,10 +121,10 @@ export function listenForSurface(base: typeof fetch | undefined, ears: SurfaceEa
         const code = body?.error?.code;
         const gate = typeof code === "string" ? SURFACE_REFUSALS[code] : undefined;
         if (gate !== undefined) ears.refused(gate);
-      } else if (copy !== null && res.ok && /\/public\/claim\/link\/verify(?:[?#]|$)/.test(addressOf(input))) {
-        const body = (await copy.json()) as { data?: { home?: unknown } } | null;
-        const home = body?.data?.home;
-        if (typeof home === "string" && home !== "") ears.home(home);
+      } else if (copy !== null && res.status === 409 && /\/public\/claim\/link\/verify(?:[?#]|$)/.test(addressOf(input))) {
+        const body = (await copy.json()) as { error?: { code?: unknown; params?: { home?: unknown } } } | null;
+        const home = body?.error?.params?.home;
+        if (body?.error?.code === "SURFACE_ELSEWHERE" && typeof home === "string" && home !== "") ears.elsewhere(home);
       }
     } catch {
       // not an answer the shop can read: the client says what it was
@@ -397,8 +400,8 @@ export class AdminiumShop implements ShopPort {
   private afterDoor: AfterPort | null = null;
   /** Who is told of a refusal for the surface's own reason. */
   private refused: ((gate: SurfaceGate) => void) | null = null;
-  /** The surface a sign-in link last said it belongs to, when that is not this one; taken once. */
-  private home: string | null = null;
+  /** Where the last sign-in link or code said it opens, when that is another surface; taken once. */
+  private readonly said: { elsewhere: string | null } = { elsewhere: null };
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
@@ -407,8 +410,8 @@ export class AdminiumShop implements ShopPort {
     // Every answer is listened to for what it says of the surface, before the client reads it.
     const listening = listenForSurface(options.fetch, {
       refused: (gate) => this.refused?.(gate),
-      home: (url) => {
-        this.home = url;
+      elsewhere: (home) => {
+        this.said.elsewhere = home;
       },
     });
     // Each client keeps its session for the tab: a reload of the order's page is still signed in.
@@ -590,11 +593,7 @@ export class AdminiumShop implements ShopPort {
   }
 
   after(): AfterPort {
-    this.afterDoor ??= new AdminiumAfter({ client: this.client, orderClient: this.orderClient }, this.served.tables, this.served.settings, () => {
-      const home = this.home;
-      this.home = null;
-      return home;
-    });
+    this.afterDoor ??= new AdminiumAfter({ client: this.client, orderClient: this.orderClient }, this.served.tables, this.served.settings, this.said);
     return this.afterDoor;
   }
 

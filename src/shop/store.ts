@@ -305,11 +305,12 @@ export function drawnView(s: Pick<ShopState, "view" | "gate" | "catalogue">): Dr
 
 /**
  * What every surface keeps open, read for a gated shop: the studio's name, look and legal texts, so its legal pages
- * draw beside the gate. Never throws: a shop that cannot read them draws the gate on its own.
+ * draw beside the gate, and the config's zone and currency, so their dates and prices are the studio's. Never throws: a shop that cannot read them draws the gate on its own.
  */
 async function loadEssentials(port: ShopPort): Promise<void> {
-  const catalogue = await port.essentials?.().catch(() => null);
-  set({ catalogue: catalogue ?? get().catalogue, loading: "ok" });
+  // The config too: a closed surface answers it reduced (Adminium 0.3.83), so its pages keep the studio's clock.
+  const [catalogue, config] = await Promise.all([port.essentials?.().catch(() => null), port.config().catch(() => null)]);
+  set({ catalogue: catalogue ?? get().catalogue, ...(config === null ? {} : { config }), loading: "ok" });
 }
 
 /** The shop read again from the start, its gate lifted: after the visitor signed in. */

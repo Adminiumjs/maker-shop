@@ -11,8 +11,9 @@
  *     "ask the studio", with its address where the studio gives one, and a
  *     way to sign in with another address.
  *
- * A sign-in link opened on another surface's domain names that surface's
- * address (`home`): the shop goes there.
+ * A sign-in link (or its code) for another surface, used on this one, is
+ * refused having spent nothing (`SURFACE_ELSEWHERE`) with that surface's
+ * address: the shop goes there, to the same link.
  */
 import { create } from "zustand";
 
@@ -62,11 +63,12 @@ export const leaving = {
 };
 
 /**
- * Leave for the surface a sign-in link opened a session on, when it is not this one (Adminium's `home`, on another
- * origin): true when the page is leaving. An address the shop cannot read, or on this origin, is stayed on. The
- * address is Adminium's own answer, never one typed or read from the page's address.
+ * Go to another customer surface's address (`home`, as Adminium refused a sign-in link with it, having spent nothing),
+ * with `path` after it (`c#<token>`, where the same link opens): true when the page is leaving. An address the shop
+ * cannot read, or the very place the page already is, is stayed on. The address is Adminium's own answer, never one
+ * typed or read from the page's address.
  */
-export function leaveForHome(home: string | null | undefined, origin: string = window.location.origin): boolean {
+export function leaveForHome(home: string | null | undefined, path = "", here: Pick<Location, "origin" | "pathname"> = window.location): boolean {
   if (typeof home !== "string" || home === "") return false;
   let url: URL;
   try {
@@ -74,14 +76,15 @@ export function leaveForHome(home: string | null | undefined, origin: string = w
   } catch {
     return false;
   }
-  if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username !== "" || url.password !== "" || url.origin === origin) return false;
-  leaving.to(url.href.endsWith("/") ? url.href : `${url.href}/`);
+  if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username !== "" || url.password !== "") return false;
+  const base = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
+  if (url.origin === here.origin && `${here.pathname}/`.startsWith(base)) return false;
+  leaving.to(`${url.origin}${base}${path}`);
   return true;
 }
 
-/** Signed in: on to the surface the session is for, or the shop read again here with its gate lifted. */
+/** Signed in: the shop read again here with its gate lifted. */
 export async function signedIn(): Promise<void> {
-  if (leaveForHome(door()?.homeAfterSignIn?.() ?? null)) return;
   resetGate();
   await reopenShop();
 }
@@ -126,6 +129,8 @@ export async function enterCode(): Promise<"in" | "fix" | "failed"> {
   try {
     answered = await after.verifyCode(form.email.trim().toLowerCase(), code);
   } catch {
+    // A code for another customer surface: refused here, spent nothing; the shopper signs in there.
+    if (leaveForHome(after.linkElsewhere?.() ?? null)) return "failed";
     set({ busy: false, err: "unreachable" });
     return "failed";
   }

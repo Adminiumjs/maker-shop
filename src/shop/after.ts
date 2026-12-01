@@ -660,8 +660,6 @@ export async function continueSignIn(): Promise<boolean> {
       return false;
     }
     set({ signIn: { ...get().signIn, state: "done" } });
-    // The link opened a session on another customer surface: the shopper goes there (Adminium's `home`).
-    if (leaveForHome(door.homeAfterSignIn?.() ?? null)) return true;
     // A surface that asked them to sign in is read again, as them; one that still keeps them out draws its gate.
     if (useShop.getState().gate !== null) {
       await reopenShop();
@@ -683,6 +681,8 @@ export async function continueSignIn(): Promise<boolean> {
     }
     return true;
   } catch {
+    // A link for another customer surface: refused here having spent nothing; the same link opens there.
+    if (leaveForHome(door.linkElsewhere?.() ?? null, `c#${token}`)) return true;
     set({ signIn: { ...get().signIn, state: "used" } });
     return false;
   }

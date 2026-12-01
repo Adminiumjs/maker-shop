@@ -17,8 +17,12 @@
  *   and still reads the studio and its legal texts;
  * - signed in with an address not on Trade's list: `403 SURFACE_NOT_MEMBER`;
  *   with an invited address: the shop;
- * - on Shut the catalogue is refused `403 SURFACE_CLOSED`, and the legal
- *   texts as published still read.
+ * - a sign-in link for Trade opened on the shop's own address is refused
+ *   `409 SURFACE_ELSEWHERE` with Trade's address, spending nothing, and the
+ *   same link then opens once on Trade's domain;
+ * - on Shut the catalogue is refused `403 SURFACE_CLOSED`; the legal texts as
+ *   published, Shipping and payment's data and a reduced config still read,
+ *   and "Cancel a contract" is taken.
  *
  * It runs with `CONTRACT=1` where a built Adminium and a built add-ons
  * checkout are, and says why it skipped otherwise.
@@ -31,7 +35,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
-import type { Row, ShopSurface, SurfaceGate } from "../shop/port.ts";
+import { isShopError, type Row, type ShopSurface, type SurfaceGate } from "../shop/port.ts";
 import { readShop } from "../shop/served.ts";
 import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
@@ -207,22 +211,29 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
         expect(outsider.heard).toContain("not-member");
       });
 
-      it("opens the trade shop to an invited address, whose link opened elsewhere names the trade shop's address as `home`", { timeout: 240_000 }, async () => {
-        // The invitation's link, opened on the shop's own address rather than the trade shop's domain.
+      it("refuses an invited address's link on another surface's address, spending nothing, and opens it on the trade shop's", { timeout: 240_000 }, async () => {
         const invite = await mailTo(MEMBER, /\/c#[A-Za-z0-9_-]{43}/);
         const token = /\/c#([A-Za-z0-9_-]{43})/.exec(`${invite.text}\n${invite.html}`)![1]!;
         expect(`${invite.text}\n${invite.html}`).toContain(`https://${TRADE}/c#`);
-        const elsewhere = await shopOn("127.0.0.1", "/apps/maker/customer/");
-        expect(await elsewhere.shop.after().openSignInLink(token)).toBe(true);
-        // The session is the trade shop's: Adminium says where that is, and the shop goes there.
-        expect(elsewhere.shop.after().homeAfterSignIn?.()).toBe(`https://${TRADE}`);
 
-        // Carried to the trade shop's domain (a browser does not carry it across origins: see the report), it opens the shop.
+        // Opened on the shop's own address: 409 SURFACE_ELSEWHERE, the trade shop's address said, nobody signed in.
+        const raw = await on(server.base, "127.0.0.1", "https://127.0.0.1")(`${server.base}/api/v1/public/claim/link/verify`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ token }) });
+        expect(raw.status, await raw.clone().text()).toBe(409);
+        expect(((await raw.json()) as { error: unknown }).error).toMatchObject({ code: "SURFACE_ELSEWHERE", params: { surface: "trade", home: `https://${TRADE}` } });
+        const elsewhere = await shopOn("127.0.0.1", "/apps/maker/customer/");
+        await expect(elsewhere.shop.after().openSignInLink(token)).rejects.toThrow();
+        expect(elsewhere.shop.after().linkElsewhere?.()).toBe(`https://${TRADE}`);
+        expect(elsewhere.shop.after().signedIn()).toBe(false);
+
+        // The same link, where the shop sends it (`<home>/c#<token>`): it opens once, signed in on the trade shop.
         const member = await shopOn(TRADE);
-        member.shop.client.adoptSession(elsewhere.shop.client.session()!);
+        expect(await member.shop.after().openSignInLink(token)).toBe(true);
+        expect(member.shop.after().signedIn()).toBe(true);
         const catalogue = await member.shop.catalogue();
         expect(catalogue.products.length).toBeGreaterThan(0);
         expect(member.heard).toEqual([]);
+        // Once: a second opening spends nothing more.
+        expect(await (await shopOn(TRADE)).shop.after().openSignInLink(token)).toBe(false);
       });
 
       it("keeps the legal texts as published on the switched-off surface, and nothing else", async () => {
@@ -248,18 +259,20 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
         expect(extras.machines).toEqual([]);
       });
 
-      /*
-       * ENGINE GAP, held here so it is seen the day it closes: "Cancel a contract" is marked `everySurface` and
-       * Adminium lets its create through on a switched-off surface, but the create asks for the human check, and a
-       * switched-off surface refuses `/public/challenge` (a sign-in door) with SURFACE_CLOSED before anything else.
-       * So nobody can send a cancellation on a closed surface (measured on all three engines: `GET
-       * /public/challenge` on the switched-off domain answers `403 SURFACE_CLOSED`). When Adminium opens the challenge for an entry kept
-       * open everywhere, this starts passing, `it.fails` turns red, and the `.fails` comes off.
-       */
-      it.fails("takes a cancellation on the switched-off surface", async () => {
+      it("answers the switched-off surface's config reduced to what stays open, with the studio's clock", async () => {
         const { shop } = await shopOn(SHUT);
+        expect(await shop.config()).toEqual({ timezone: "Europe/London", currency: "GBP" });
+      });
+
+      it("takes a cancellation on the switched-off surface, its human check good only there", { timeout: 120_000 }, async () => {
+        const { shop, heard } = await shopOn(SHUT);
         const sent = await shop.after().withdraw({ name: "Jana Novák", order_ref: "BR-2291", scope: "all", email: OUTSIDER, language: "en-US", client_key: freshClientKey() });
         expect(sent["number"]).toBeTruthy();
+        expect(sent["received_at"]).toBeTruthy();
+        // Any other write the shop makes stays shut there.
+        const asked = await shop.after().ask({ idea: "A slate sign", name: "Jana Novák", email: OUTSIDER, language: "en-US", client_key: freshClientKey() }).catch((error: unknown) => error);
+        expect(isShopError(asked) && asked.refused.status).toBe(403);
+        expect(heard).toContain("closed");
       });
     });
   });

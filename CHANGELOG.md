@@ -182,8 +182,8 @@ studio's own, and the app writes none of them.
   Shipping and payment then shows the post's services, their rates and the
   days the studio is closed, but not how long each piece takes, since the
   pieces stay closed. A sign-in link
-  opened on another surface's domain sends the shopper to the surface it
-  belongs to.
+  (or its code) used on another surface's domain spends nothing there and
+  sends the shopper to the surface it belongs to, where the same link opens.
 - The manifest keeps the studio's settings, the legal texts as published,
   the post's services, their rates, the studio's closures and "Cancel a
   contract" open on every surface (`everySurface`), and so needs Adminium
