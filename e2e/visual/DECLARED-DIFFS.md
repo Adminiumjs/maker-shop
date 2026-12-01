@@ -99,3 +99,19 @@ each starter category one of its pieces' photos) and opening `/pieces?category=<
 `page.text` (Workshop's drawing is the same markup, the Print button the
 shop's `print` host, the model form the shop's block after the text): every
 legal state matched the merge's baselines.
+
+## 5. The owner's pages, and the hero heading at P4's size
+
+**States added:** `page-story` (REDUCED, 5): "Our story", a live Landing page
+of the demo's, drawn at `/p/our-story` inside the shop's header and footer.
+
+**States moved (28):** every state that opens as the website's demo does
+(`home` ×8, `announcement` ×5, `pieces` ×5, `home-catalogue` ×5) now names
+"Our story" in the nav and the footer; the `home` states also draw the hero's
+heading at 56 px at 1280, P4's size, as an allowed offset in
+`src/styles/sheets.test.ts` (`calc(var(--text-4xl) + 12px)`, the one display
+size above the scale's last step). `?home=off` serves no pages, as an update
+from 0.2.x without a pages add-on leaves the shop: **every state from before
+the home page matched** (132). Several of the moves are under the run's
+threshold (one nav word on a long phone page); their baselines were written
+again all the same, so each says what the page is now.

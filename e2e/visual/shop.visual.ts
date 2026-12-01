@@ -41,13 +41,14 @@
  *            again, ask us, something's wrong, postage, care, about, your
  *            designs, the legal notice, terms, privacy, withdrawal, cancel a
  *            contract, 404; the overlay: a line too long to cut; the
- *            announcement over a piece, the catalogue at `/pieces`, and the
- *            catalogue-only home under the announcement
+ *            announcement over a piece, the catalogue at `/pieces`, the
+ *            catalogue-only home under the announcement, and the owner's page
+ *            "Our story" at `/p/our-story`
  *
  * THE HOME PAGE. The website's demo opens on Birch Row's home page, its
  * sections on and its announcement above the header. Every state that is not
  * about the home opens with `?home=off`: the shop as an update leaves it (the
- * catalogue-only home, no announcement), so its baseline is the one it had
+ * catalogue-only home, no announcement, no pages), so its baseline is the one it had
  * before the home page existed. `?home=catalogue` is the catalogue-only home
  * under the announcement. The demo reads it once, as the page opens.
  *
@@ -178,6 +179,11 @@ async function checkoutFilled(page: Page): Promise<void> {
   await expect(page.locator(".sh-summary .sh-sum-total")).toBeVisible();
 }
 
+/** Every picture on the page loaded. */
+async function picturesIn(page: Page): Promise<void> {
+  await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0));
+}
+
 /** The home page whole: the post-by date the dry run gives, and both of the studio's pictures in. */
 async function homeDrawn(page: Page): Promise<void> {
   await expect(page.locator(".sh-benefit-figure")).toHaveCount(2);
@@ -242,6 +248,8 @@ const STATES: State[] = [
   { id: "announcement", path: "piece/coast-wal", proof: ".sh-announce", looks: REDUCED },
   { id: "pieces", path: "pieces", proof: ".sh-grid .sh-piece", looks: REDUCED },
   { id: "home-catalogue", path: "./", proof: ".sh-intro", looks: REDUCED, home: "catalogue" },
+  // The owner's page "Our story", a Landing page drawn inside the shop.
+  { id: "page-story", path: "p/our-story", drive: picturesIn, proof: ".kit-page h1", looks: REDUCED },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
