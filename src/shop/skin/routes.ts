@@ -34,9 +34,14 @@ const CODE = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,119}$/;
 
 const isFixed = (id: string): id is FixedRoute => (FIXED_ROUTES as readonly string[]).includes(id);
 
-/** The place a route id names, or null when it names nothing the shop has. */
+/** A category's slug as a route carries it: no space and nothing that could leave the query (`/ ? # &`). */
+const SLUG = /^[^\s/?#&]{1,64}$/;
+
+/** The place a route id names, or null when it names nothing the shop has. A category is the catalogue standing on it. */
 export function placeOfRoute(id: string): Place | null {
   if (isFixed(id)) return FIXED[id];
+  const category = /^category:(.+)$/.exec(id);
+  if (category !== null) return SLUG.test(category[1]!) ? { view: "pieces", code: category[1]! } : null;
   const m = /^product:(.+)$/.exec(id);
   if (m === null || !CODE.test(m[1]!)) return null;
   return { view: "product", code: m[1]! };
@@ -68,6 +73,9 @@ export function targetOf(typed: string | null | undefined): Target | null {
     return null;
   }
 }
+
+/** A category's route id: the catalogue, standing on it. */
+export const categoryRoute = (slug: string): RouteId => `category:${slug}`;
 
 /** A piece's route id. */
 export const productRoute = (code: string): RouteId => `product:${code}`;

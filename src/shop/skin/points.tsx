@@ -11,11 +11,13 @@ import { useContext, useEffect } from "react";
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
 import { loadExamples, useAfter } from "../after.ts";
 import { count, dayShort, money } from "../format.ts";
-import type { Material, Product, Studio, StudioHome } from "../port.ts";
+import { shopCategories } from "../categories.ts";
+import type { Catalogue, Material, Product, Studio, StudioHome } from "../port.ts";
+import type { Block, Inline, Section } from "../../legal/markdown.ts";
 import { useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
-import type { Benefit, CardItem, HomeFigure, Image, Link, Rich } from "./props.ts";
-import { productRoute, targetOf } from "./routes.ts";
+import type { Benefit, CardItem, HomeFigure, Image, Link, Rich, RichBlock, RichRun, TextSection } from "./props.ts";
+import { categoryRoute, productRoute, targetOf } from "./routes.ts";
 import { Slot, type SlotInput } from "./slot.tsx";
 
 /** The studio's logo as a picture, named by the studio. */
@@ -229,4 +231,40 @@ export function StoryPoint() {
   const home = useShop((s) => s.catalogue?.studio.home ?? null);
   const props = storyProps(home, t);
   return props === null ? null : <Slot id="home.story" props={props} />;
+}
+
+/** The categories section's props: the studio's categories with a piece in the shop, in its order; null with none. */
+export function categoriesProps(catalogue: Pick<Catalogue, "categories" | "products">): SlotInput<"home.categories"> | null {
+  const items = shopCategories(catalogue).map((c) => ({
+    name: c.name,
+    to: categoryRoute(c.slug),
+    // The name is beside it, so the picture is not read out twice.
+    picture: c.picture === null ? null : { url: c.picture, alt: "" },
+  }));
+  return items.length === 0 ? null : { items };
+}
+
+export function CategoriesPoint() {
+  const catalogue = useShop((s) => s.catalogue);
+  const props = catalogue === null ? null : categoriesProps(catalogue);
+  return props === null ? null : <Slot id="home.categories" props={props} />;
+}
+
+// ── a text page ─────────────────────────────────────────────────────────────
+
+const runsOf = (parts: readonly Inline[]): RichRun[] => parts.map((part) => (part.kind === "link" ? { text: part.text, to: part.href } : { text: part.text }));
+
+/** A legal text's blocks as rich text: a sub-heading kept as one, in strong words for a look that draws paragraphs only. */
+export function richOfBlocks(blocks: readonly Block[]): Rich {
+  return blocks.map((block): RichBlock => {
+    if (block.kind === "heading") return { p: [{ text: block.text, strong: true }], heading: true };
+    if (block.kind === "para") return { p: runsOf(block.text) };
+    return block.ordered ? { ol: block.items.map(runsOf) } : { ul: block.items.map(runsOf) };
+  });
+}
+
+/** A text page's props: its parts as the shop cut them, numbered, and their list from five headed parts on. */
+export function textPageProps(title: string, changed: string, sections: readonly Section[], tocFrom: number): SlotInput<"page.text"> {
+  const parts: TextSection[] = sections.map((s) => ({ id: s.id, n: s.n === null ? "" : String(s.n), heading: s.heading, paragraphs: richOfBlocks(s.blocks) }));
+  return { title, changed: changed === "" ? null : changed, sections: parts, toc: parts.filter((p) => p.heading !== null).length >= tocFrom };
 }

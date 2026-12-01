@@ -97,10 +97,10 @@ describe("the shop's skin contract", () => {
     for (const id of SLOT_IDS) expect(Object.keys(WORDS[id](t)).sort(), id).toEqual([...(contract.slots[id]?.words ?? [])].sort());
     expect(HOME_SLOTS.every((id) => id in contract.slots)).toBe(true);
     expect(contract.routes).toContain("pieces");
-    // 1.1 only adds to 1.0: the new slots, and the route to the catalogue.
+    // 1.1 only adds to 1.0: the new slots, the route to the catalogue and the text page's Print button.
     const changes = diffContracts(read("skin-contracts/1.0.json") as SkinContract, contract);
     expect(changes.filter((c) => c.kind === "breaking")).toEqual([]);
-    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
+    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
   });
 
   it("is the contract the manifest says the customer side speaks", () => {

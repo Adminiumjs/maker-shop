@@ -2,7 +2,7 @@
  * THE SHOP'S OWN CONTROLS A SLOT MAY PLACE, IN ONE PLACE.
  *
  * A skin draws its header from data, but it never draws the search, the
- * basket, the nav or the theme switch: those are the shop's, with their
+ * basket, the nav, the theme switch or a text page's Print button: those are the shop's, with their
  * behaviour, their words and their accessibility, and a slot only says where
  * each one goes (`<Host id="basket" />`). Workshop places them where they
  * always were.
@@ -16,6 +16,7 @@ import { createContext, useContext, useState } from "react";
 import { hasSavedDesigns } from "../../../vendor/customiser/index.js";
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { searchFor } from "../after.ts";
+import { PrintButton } from "../print.tsx";
 import { count } from "../format.ts";
 import { useCatalogueView } from "../home.ts";
 import { goView, useShop, type ShopView } from "../store.ts";
@@ -100,7 +101,14 @@ function NavHost() {
   );
 }
 
+/** A text page's Print button: the page as it is, the rest of the shop kept off the paper. */
+function PrintHost() {
+  const { t } = useI18n();
+  return <PrintButton label={t("legal.print")} />;
+}
+
 const HOSTS: Record<HostId, () => React.ReactNode> = {
+  print: () => <PrintHost />,
   search: () => <SearchHost />,
   basket: () => <BasketHost />,
   theme: () => <ThemeHost />,

@@ -11,15 +11,15 @@
  * and a piece's material colour and icon for its painted stand-in.
  */
 import { ArrowRight, TreePine } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import { createContext, useContext, type ComponentType, type ReactNode } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { Mono, PieceIcon, Tile } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
-import { goView, openProduct, useShop } from "../store.ts";
+import { goView, openCatalogue, openProduct, useShop } from "../store.ts";
 import { rich } from "../words.tsx";
 import { Host } from "./hosts.tsx";
-import type { HomeFigure, SlotId, SlotProps } from "./props.ts";
+import type { HomeFigure, Rich, RichRun, SlotId, SlotProps } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
 
@@ -28,6 +28,8 @@ export function follow(to: string): void {
   const place = placeOfRoute(to);
   if (place === null) return;
   if (place.view === "product") openProduct(place.code);
+  // The catalogue from a link: on the category it names, or on everything.
+  else if (place.view === "pieces") openCatalogue(place.code);
   else goView(place.view);
 }
 
@@ -229,17 +231,153 @@ function Story({ title, text, more, picture }: SlotProps["home.story"]) {
         <h2 id="sh-story-title" className="sh-home-title" dir="auto">
           {title}
         </h2>
-        {text.map((block, i) => (
-          <p key={i} className="sh-story-text" dir="auto">
-            {block.p.map((run) => run.text).join("")}
-          </p>
-        ))}
+        {text.map((block, i) =>
+          "p" in block ? (
+            <p key={i} className="sh-story-text" dir="auto">
+              {block.p.map((run) => run.text).join("")}
+            </p>
+          ) : null,
+        )}
         <RouteLink to={more.to} className="sh-link sh-home-more">
           {more.label}
           <ArrowRight size={14} aria-hidden="true" className="sh-flip" />
         </RouteLink>
       </div>
     </section>
+  );
+}
+
+function Categories({ items, t }: SlotProps["home.categories"]) {
+  return (
+    <section className="sh-home-part" aria-labelledby="sh-categories-title">
+      <h2 id="sh-categories-title" className="sh-home-title">
+        {t.title}
+      </h2>
+      <ul className="sh-cats">
+        {items.map((item) => (
+          <li key={item.to}>
+            <RouteLink to={item.to} className="sh-cat">
+              {item.picture !== null ? <img className="sh-cat-picture" src={item.picture.url} alt={item.picture.alt} /> : <span className="sh-cat-picture" />}
+              <span className="sh-cat-name">
+                {item.name}
+                <ArrowRight size={15} aria-hidden="true" className="sh-flip sh-cat-arrow" />
+              </span>
+            </RouteLink>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Where a text page sits, which only the shop's own looks read: its heading's
+ * id, which legal page it is, and the shop's block after the text (the EU's
+ * model form, and the way back to the shop). A skin never draws on the legal
+ * pages (rules screens), so nothing the shop must show depends on a skin.
+ */
+export const TextPagePlace = createContext<{ titleId: string; which: string | null; after: ReactNode }>({ titleId: "lg-text-title", which: null, after: null });
+
+/** Moves to a part of the page and gives its heading the focus, without touching the address. */
+function goToPart(id: string): void {
+  const heading = typeof document === "undefined" ? null : document.getElementById(id);
+  if (heading === null) return;
+  heading.scrollIntoView?.({ block: "start" });
+  heading.focus({ preventScroll: true });
+}
+
+function Runs({ runs }: { runs: readonly RichRun[] }): ReactNode {
+  return runs.map((run, i) =>
+    run.to !== undefined ? (
+      <a key={i} href={run.to} rel="noopener noreferrer" target={run.to.startsWith("http") ? "_blank" : undefined}>
+        {run.text}
+      </a>
+    ) : (
+      <span key={i}>{run.text}</span>
+    ),
+  );
+}
+
+/** Rich text as the shop draws its legal texts: a sub-heading as one, every word a text node. */
+function RichText({ blocks }: { blocks: Rich }) {
+  return (
+    <>
+      {blocks.map((block, i) => {
+        if ("p" in block) {
+          if (block.heading === true) return <h3 key={i}>{block.p.map((run) => run.text).join("")}</h3>;
+          return (
+            <p key={i}>
+              <Runs runs={block.p} />
+            </p>
+          );
+        }
+        const ordered = "ol" in block;
+        const items = (ordered ? block.ol : block.ul).map((runs, j) => (
+          <li key={j}>
+            <Runs runs={runs} />
+          </li>
+        ));
+        return ordered ? <ol key={i}>{items}</ol> : <ul key={i}>{items}</ul>;
+      })}
+    </>
+  );
+}
+
+function PageText({ title, changed, sections, toc, t }: SlotProps["page.text"]) {
+  const { t: words } = useI18n();
+  const place = useContext(TextPagePlace);
+  const headed = sections.filter((s) => s.heading !== null);
+  return (
+    <article className={`sh-screen lg-page lg-doc${toc ? " lg-doc--toc" : ""}`} aria-labelledby={place.titleId} data-legal-page={place.which ?? undefined}>
+      {toc && (
+        <nav className="lg-toc" data-noprint="" aria-label={t.toc}>
+          <span className="sh-kicker lg-toc-kicker">{t.toc}</span>
+          {headed.map((s) => (
+            <a
+              key={s.id}
+              className="lg-toc-link"
+              href={`#${s.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                goToPart(s.id);
+              }}
+            >
+              <Mono className="lg-toc-n">{s.n}</Mono>
+              {s.heading}
+            </a>
+          ))}
+        </nav>
+      )}
+      <div className="lg-body sa-page">
+        <div className="lg-head">
+          <h1 id={place.titleId} className="sh-h1 sh-h1--page sa-h1">
+            {title}
+          </h1>
+          <div className="lg-meta">
+            {changed !== null && <span className="lg-changed">{rich(words, "legal.changed", { date: <Mono className="lg-date">{changed}</Mono> })}</span>}
+            <Host id="print" />
+          </div>
+        </div>
+        <div className="lg-text">
+          {sections.length === 0 ? (
+            <p className="lg-empty">{t.notWritten}</p>
+          ) : (
+            sections.map((s) => (
+              <section key={s.id} className="lg-part" aria-labelledby={s.heading === null ? undefined : s.id}>
+                {s.heading !== null && (
+                  <h2 id={s.id} tabIndex={-1} className="lg-part-h">
+                    <Mono className="lg-part-n">{s.n}</Mono>
+                    {s.heading}
+                  </h2>
+                )}
+                <RichText blocks={s.paragraphs} />
+              </section>
+            ))
+          )}
+        </div>
+        {place.after}
+      </div>
+    </article>
   );
 }
 
@@ -252,4 +390,6 @@ export const WORKSHOP: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
   "home.featured": Featured,
   "home.benefits": Benefits,
   "home.story": Story,
+  "home.categories": Categories,
+  "page.text": PageText,
 };

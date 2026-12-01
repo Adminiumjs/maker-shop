@@ -83,6 +83,9 @@ export function pathOf(place: Place): string {
       return "checkout";
     case "missing":
       return "";
+    // The catalogue standing on a category carries it in the query: `pieces?category=coasters`.
+    case "pieces":
+      return place.code === null ? "pieces" : `pieces?category=${encodeURIComponent(place.code)}`;
     default:
       return ELSEWHERE[place.view];
   }
@@ -112,14 +115,19 @@ export function hrefOf(place: Place): string {
 
 export function attachShopUrl(go: (place: Place) => void): { push: (place: Place) => void; current: () => Place; detach: () => void } {
   const base = () => liveBase(window.location.pathname, mountBase());
-  const current = () => placeOf(relativePath(window.location.pathname, mountBase()));
+  const current = () => {
+    const place = placeOf(relativePath(window.location.pathname, mountBase()));
+    // `/pieces?category=<slug>`: the catalogue, standing on that category.
+    const category = place.view === "pieces" ? new URLSearchParams(window.location.search).get("category") : null;
+    return category === null || category === "" ? place : { ...place, code: category };
+  };
   const onPop = () => go(current());
   window.addEventListener("popstate", onPop);
   return {
     current,
     push(place) {
       const path = `${base()}${pathOf(place)}`;
-      if (path === window.location.pathname) return;
+      if (path === `${window.location.pathname}${window.location.search}` || (place.view !== "pieces" && path === window.location.pathname)) return;
       window.history.pushState(window.history.state, "", path);
     },
     detach: () => window.removeEventListener("popstate", onPop),

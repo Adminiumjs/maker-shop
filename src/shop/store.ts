@@ -312,6 +312,12 @@ export function setFilter(patch: { category?: string; family?: string }): void {
   set(patch);
 }
 
+/** The catalogue, standing on a category (its slug), or on everything: what a category's link and the address open. */
+export function openCatalogue(category: string | null): void {
+  set({ category: category ?? "all", family: "all" });
+  goView("pieces", category);
+}
+
 export function choose(patch: Partial<Choice>): void {
   const before = get().choice;
   const qty = patch.qty === undefined ? before.qty : Math.max(1, Math.min(50, patch.qty));

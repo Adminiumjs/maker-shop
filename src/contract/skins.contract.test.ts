@@ -230,13 +230,15 @@ describe.skipIf(why !== null)(`a studio's own skin on a built Adminium${why === 
           expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim())).toBe("#1f4b36");
           expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-kit-slot="header"]')!).contain)).toContain("paint");
           // The home page and the announcement are the 1.1 skin's, the featured pieces its reused card.
-          for (const slot of ["announcement", "home.hero", "home.featured", "home.benefits", "home.story"]) {
+          for (const slot of ["announcement", "home.hero", "home.categories", "home.featured", "home.benefits", "home.story"]) {
             await page.waitForSelector(`[data-kit-slot="${slot}"]`, { timeout: 15_000 });
           }
           expect(await page.locator('[data-kit-slot="home.featured"] [data-kit-slot="product.card"]').count()).toBe(4);
           expect(await page.locator('[data-kit-slot="home.hero"] h1').textContent()).toBe("Made after you order it");
           expect(await page.locator('[data-kit-slot="announcement"]').textContent()).toContain("Order by 17:00 and we start it the same studio day.");
           expect(await page.locator('[data-kit-slot="announcement"] a').getAttribute("href")).toMatch(/\/postage$/);
+          // A category's tile opens the catalogue standing on it.
+          expect(await page.locator('[data-kit-slot="home.categories"] a').first().getAttribute("href")).toMatch(/\/pieces\?category=coasters$/);
           // Every piece's card is the skin's, at the catalogue's own address.
           await page.goto(`${server.base}${at("fern")}pieces`);
           await page.waitForSelector('[data-kit-slot="product.card"]', { timeout: 15_000 });
@@ -246,6 +248,10 @@ describe.skipIf(why !== null)(`a studio's own skin on a built Adminium${why === 
           await page.goto(`${server.base}${at("fern")}?skin=off`);
           await page.waitForSelector(".sh-header", { timeout: 15_000 });
           expect(await page.locator("[data-kit-slot]").count()).toBe(0);
+          // A legal page is a rules screen: the skin's own text page never draws there, the shop's does, Print and all.
+          await page.goto(`${server.base}${at("fern")}terms`);
+          await page.waitForSelector(".lg-page .lg-print", { timeout: 15_000 });
+          expect(await page.locator('[data-kit-slot="page.text"]').count()).toBe(0);
           // The basket is a rules screen: only the header and footer draw from the skin; the announcement is the shop's own.
           await page.goto(`${server.base}${at("fern")}basket`);
           await page.waitForSelector('[data-kit-slot="header"]', { timeout: 15_000 });

@@ -47,7 +47,7 @@ export const FIXED_ROUTES = [
   "withdraw",
 ] as const;
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
-export type RouteId = FixedRoute | `product:${string}`;
+export type RouteId = FixedRoute | `product:${string}` | `category:${string}`;
 
 /** A picture: drawn only through its address, with its words for a reader. */
 export interface Picture {
@@ -79,8 +79,28 @@ export interface HomeFigure {
   unit: string | null;
 }
 
-/** Rich text as the kit draws it: paragraphs of plain runs. */
-export type Rich = { p: { text: string }[] }[];
+/** One run of rich text: plain words, strong, or a link (a route id, or an address the shop checked). */
+export interface RichRun {
+  text: string;
+  strong?: boolean;
+  to?: string;
+}
+/**
+ * One block of rich text, as the kit draws it: a paragraph or a list. A
+ * paragraph marked `heading` is a sub-heading in the text: the shop's own
+ * looks draw it as one, a skin as a paragraph of strong words.
+ */
+export type RichBlock = { p: RichRun[]; heading?: true } | { ul: RichRun[][] } | { ol: RichRun[][] };
+export type Rich = RichBlock[];
+
+/** One part of a legal text: its number, its heading (none for the words before the first), its words. */
+export interface TextSection {
+  /** The anchor its heading carries, for the list of parts. */
+  id: string;
+  n: Figure;
+  heading: string | null;
+  paragraphs: Rich;
+}
 
 /** One of the home page's reasons to order. */
 export interface Benefit {
@@ -140,25 +160,35 @@ export interface SlotProps {
   "home.featured": { items: CardItem[]; seeAll: Link; t: Words<"title" | "seeAll"> };
   "home.benefits": { items: Benefit[]; t: Words<"title"> };
   "home.story": { title: string; text: Rich; more: Link; picture: Image; t: Words<"title" | "readMore"> };
+  /** The studio's categories with a piece in the shop, in its order: each opens the catalogue on it. */
+  "home.categories": { items: { name: string; to: RouteId; picture: Image }[]; t: Words<"title"> };
+  /**
+   * A text page: the studio's legal texts. Its title, the day it last changed (a date, in the shop's mono face),
+   * its numbered parts and whether to list them ("On this page", from five headed parts). The legal pages are
+   * rules screens: a skin's drawing never draws there, the chosen built-in look's does. The print button is the
+   * shop's own (`print`), and the EU's model form, when the page carries it, is the shop's block after the text.
+   */
+  "page.text": { title: string; changed: Figure | null; sections: TextSection[]; toc: boolean; t: Words<"toc" | "changed" | "notWritten"> };
 }
 
 export type SlotId = keyof SlotProps;
 
-export const SLOT_IDS = ["header", "footer", "product.card", "announcement", "home.hero", "home.featured", "home.benefits", "home.story"] as const satisfies readonly SlotId[];
+export const SLOT_IDS = ["header", "footer", "product.card", "announcement", "home.hero", "home.categories", "home.featured", "home.benefits", "home.story", "page.text"] as const satisfies readonly SlotId[];
 
 /** The home page's sections, in the order the home draws them. */
-export const HOME_SLOTS = ["home.hero", "home.featured", "home.benefits", "home.story"] as const satisfies readonly SlotId[];
+export const HOME_SLOTS = ["home.hero", "home.categories", "home.featured", "home.benefits", "home.story"] as const satisfies readonly SlotId[];
 
 /**
  * The shop's own controls a skin may place in a slot but never change: each
  * is drawn by the shop (`hosts.tsx`).
  */
-export const HOST_IDS = ["search", "basket", "nav", "theme"] as const;
+export const HOST_IDS = ["search", "basket", "nav", "theme", "print"] as const;
 export type HostId = (typeof HOST_IDS)[number];
 
 /** Which hosts each slot may place, as the contract lists them. */
 export const SLOT_HOSTS: Partial<Record<SlotId, readonly HostId[]>> = {
   header: ["search", "basket", "nav", "theme"],
+  "page.text": ["print"],
 };
 
 /** Screens where only these slots draw (the rules screens); the checkout draws none. */

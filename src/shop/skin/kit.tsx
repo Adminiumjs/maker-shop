@@ -77,8 +77,18 @@ export function dropSkin(): void {
 /** A view's name as the contract writes screens. */
 const kebab = (view: string): string => view.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-/** A skin's link: an anchor to the shop's own address for the route, followed by the shop's router. */
-function renderLink({ to, className, label, children }: SkinLinkProps): ReactNode {
+/**
+ * A skin's link: an anchor to the shop's own address for a route id, followed by the shop's router; an address the
+ * shop checked (an owner's `https:` link) or a part of the page (`#sk-…`) as it is.
+ */
+function renderLink({ to, external, className, label, children }: SkinLinkProps): ReactNode {
+  if (external || to.startsWith("#")) {
+    return (
+      <a href={to} className={className} aria-label={label} {...(external ? { rel: "noopener noreferrer" } : {})}>
+        {children}
+      </a>
+    );
+  }
   const place = placeOfRoute(to);
   const href = place === null ? undefined : hrefOf(place);
   return (

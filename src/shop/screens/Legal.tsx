@@ -21,14 +21,13 @@
  *
  * Product research, not legal advice (`workplan/83-research/D-outside.md`).
  */
-import { ArrowLeft, Check, CircleAlert, Printer } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "../legal.css";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
 import { parse, sectionsOf, TOC_FROM, written } from "../../legal/markdown.ts";
-import { LegalBlocks } from "../../legal/render.tsx";
 import { MODEL_FORM } from "../../legal/texts.ts";
 import type { Tag } from "../../manifest/labels.ts";
 import { freshClientKey } from "../door.ts";
@@ -36,28 +35,12 @@ import { isShopError, type Row, type Studio } from "../port.ts";
 import { goView, useShop, type ShopView } from "../store.ts";
 import { Mono } from "../parts.tsx";
 import { rich } from "../words.tsx";
+import { textPageProps } from "../skin/points.tsx";
+import { Slot } from "../skin/slot.tsx";
+import { TextPagePlace } from "../skin/workshop.tsx";
+import { PrintButton, printPart } from "../print.tsx";
 
-/** Print the page, or only its model form (`legal.css` keeps the rest off the paper). */
-export function printPart(part: "page" | "form"): void {
-  if (typeof window === "undefined" || typeof window.print !== "function") return;
-  document.body.dataset["print"] = part;
-  try {
-    window.print();
-  } catch {
-    // a browser that prints nothing (a test's) says nothing
-  } finally {
-    delete document.body.dataset["print"];
-  }
-}
-
-function PrintButton({ part = "page", label }: { part?: "page" | "form"; label: string }) {
-  return (
-    <button type="button" className="sh-button lg-print" data-noprint="" onClick={() => printPart(part)}>
-      <Printer size={15} aria-hidden="true" />
-      {label}
-    </button>
-  );
-}
+export { printPart };
 
 type LegalKey = "legalNotice" | "terms" | "privacy" | "withdrawalInfo";
 
@@ -75,85 +58,33 @@ function useChangedOn(at: string | null | undefined): string {
   }
 }
 
-/** Moves to a part of the page and gives its heading the focus, without touching the address. */
-function goToPart(id: string): void {
-  const heading = typeof document === "undefined" ? null : document.getElementById(id);
-  if (heading === null) return;
-  heading.scrollIntoView?.({ block: "start" });
-  heading.focus({ preventScroll: true });
-}
-
 /**
  * One of the studio's legal texts as published (P4 B): its title, when it last changed and Print; then its parts,
  * cut at its headings and numbered, with "On this page" listing them from five parts on. The text is the studio's
- * small Markdown (`../../legal/markdown.ts`), drawn as text. "Not written yet" while it is empty (CD4).
+ * small Markdown (`../../legal/markdown.ts`), drawn as text through the `page.text` slot: by the chosen built-in look,
+ * never by a skin (the legal pages are rules screens, CD5). "Not written yet" while it is empty (CD4). What follows
+ * the text (the model form, the way back) is the shop's own.
  */
-function TextPage({ id, title, which, print = true, children }: { id: string; title: MessageKey; which: LegalKey; print?: boolean; children?: ReactNode }) {
+function TextPage({ id, title, which, children }: { id: string; title: MessageKey; which: LegalKey; children?: ReactNode }) {
   const { t } = useI18n();
   const studio = useStudio();
   const source = studio?.[which] ?? null;
   const changed = useChangedOn(studio?.legalChanged?.[which] ?? null);
   const sections = written(source) ? sectionsOf(parse(source), `${id}-part`) : [];
-  const headed = sections.filter((s) => s.heading !== null);
-  const toc = headed.length >= TOC_FROM;
-  return (
-    <article className={`sh-screen lg-page lg-doc${toc ? " lg-doc--toc" : ""}`} aria-labelledby={id} data-legal-page={which}>
-      {toc && (
-        <nav className="lg-toc" data-noprint="" aria-label={t("legal.toc")}>
-          <span className="sh-kicker lg-toc-kicker">{t("legal.toc")}</span>
-          {headed.map((s) => (
-            <a
-              key={s.id}
-              className="lg-toc-link"
-              href={`#${s.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                goToPart(s.id);
-              }}
-            >
-              <Mono className="lg-toc-n">{String(s.n)}</Mono>
-              {s.heading}
-            </a>
-          ))}
-        </nav>
-      )}
-      <div className="lg-body sa-page">
-        <div className="lg-head">
-          <h1 id={id} className="sh-h1 sh-h1--page sa-h1">
-            {t(title)}
-          </h1>
-          {(changed !== "" || print) && (
-            <div className="lg-meta">
-              {changed !== "" && <span className="lg-changed">{rich(t, "legal.changed", { date: <Mono className="lg-date">{changed}</Mono> })}</span>}
-              {print && <PrintButton label={t("legal.print")} />}
-            </div>
-          )}
-        </div>
-        <div className="lg-text">
-          {sections.length === 0 ? (
-            <p className="lg-empty">{t("legal.notWritten")}</p>
-          ) : (
-            sections.map((s) => (
-              <section key={s.id} className="lg-part" aria-labelledby={s.heading === null ? undefined : s.id}>
-                {s.heading !== null && (
-                  <h2 id={s.id} tabIndex={-1} className="lg-part-h">
-                    <Mono className="lg-part-n">{String(s.n)}</Mono>
-                    {s.heading}
-                  </h2>
-                )}
-                <LegalBlocks blocks={s.blocks} />
-              </section>
-            ))
-          )}
-        </div>
-        {children}
-        <div data-noprint="">
-          <button type="button" className="sh-link-button" onClick={() => goView("shop")}>
-            {t("shop.back.shop")}
-          </button>
-        </div>
+  const after = (
+    <>
+      {children}
+      <div data-noprint="">
+        <button type="button" className="sh-link-button" onClick={() => goView("shop")}>
+          {t("shop.back.shop")}
+        </button>
       </div>
-    </article>
+    </>
+  );
+  return (
+    <TextPagePlace.Provider value={{ titleId: id, which, after }}>
+      <Slot id="page.text" props={textPageProps(t(title), changed, sections, TOC_FROM)} />
+    </TextPagePlace.Provider>
   );
 }
 

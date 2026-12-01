@@ -36,16 +36,32 @@ const HOME_ASKED = typeof window === "undefined" ? null : new URLSearchParams(wi
 
 /**
  * The website's demo shows Birch Row's home page: the sample's words (`src/sample/birch-row.ts`), its sections
- * switched on, and the studio's two pictures, which the demo carries as the Customiser's sample files.
+ * switched on, the studio's two pictures and a picture for each category, which the demo carries as the
+ * Customiser's sample files.
  */
-export function demoHome(settings: Row, asked: string | null = HOME_ASKED): void {
+export function demoHome(settings: Row, categories: Row[] = [], asked: string | null = HOME_ASKED): void {
   if (asked === "off") {
     Object.assign(settings, { announcement_text: null, announcement_link: null, announcement_link_label: null });
     return;
   }
   if (asked === "catalogue") return;
   Object.assign(settings, { home_sections: true, hero_picture: assetUrl("photo:sign-house"), story_picture: assetUrl("photo:nook") });
+  // Each starter category's picture, one of its own pieces' photos.
+  for (const category of categories) {
+    const photo = CATEGORY_PHOTOS[String(category["slug"])];
+    if (photo !== undefined) category["picture"] = assetUrl(photo);
+  }
 }
+
+/** The photo each starter category shows on the demo's home page. */
+const CATEGORY_PHOTOS: Readonly<Record<string, string>> = {
+  coasters: "photo:coast-wal",
+  signs: "photo:sign-layer",
+  keyrings: "photo:key-acr",
+  desk: "photo:book-wal",
+  pots: "photo:pot-3d",
+  mugs: "photo:mug-stone",
+};
 
 const same = (a: unknown, b: unknown) => a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
 const pad = (n: number, width: number) => String(n).padStart(width, "0");
@@ -70,7 +86,7 @@ export class DemoWorld {
     for (const table of EMPTY) this.tables[table] ??= [];
     for (const [table, rows] of Object.entries(this.tables)) this.nextIds[table] = Math.max(0, ...rows.map((r) => r.id)) + 1;
     this.addOns = new Set(START_ADD_ONS);
-    demoHome(this.settings());
+    demoHome(this.settings(), this.all("categories"));
     deriveAll(this.tables);
     // The legal texts' first version, as an install writes it: the texts the settings start with, published.
     if (this.all("legal_versions").length === 0) {

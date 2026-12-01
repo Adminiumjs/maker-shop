@@ -24,7 +24,8 @@ import { pathOf, placeOf } from "../route.ts";
 import ShopApp from "../ShopApp.tsx";
 import { goView, resetShop, useShop } from "../store.ts";
 import { fakePort, sampleCatalogue, sampleHome } from "../testing.ts";
-import { announcementProps, benefitsOf, featuredPieces, heroProps, leadFigure, plainLine, postByFigure, richOf, storyProps } from "./points.tsx";
+import { parse, sectionsOf } from "../../legal/markdown.ts";
+import { announcementProps, benefitsOf, categoriesProps, featuredPieces, heroProps, leadFigure, plainLine, postByFigure, richOf, storyProps, textPageProps } from "./points.tsx";
 import { placeOfRoute, targetOf } from "./routes.ts";
 
 vi.mock("../../../vendor/customiser/index.js", () => ({
@@ -142,6 +143,51 @@ describe("the catalogue's own address", () => {
     expect(pathOf({ view: "pieces", code: null })).toBe("pieces");
     expect(placeOfRoute("pieces")).toEqual({ view: "pieces", code: null });
   });
+
+  it("stands on a category by its route, `category:<slug>`, written in the query", () => {
+    expect(placeOfRoute("category:coasters")).toEqual({ view: "pieces", code: "coasters" });
+    expect(pathOf({ view: "pieces", code: "desk pieces" })).toBe("pieces?category=desk%20pieces");
+    for (const bad of ["category:", "category:a/b", "category:a?b", "category:a b", `category:${"x".repeat(65)}`]) expect(placeOfRoute(bad), bad).toBeNull();
+  });
+});
+
+describe("the categories' props", () => {
+  it("are the studio's categories with a piece in the shop, in its order, each a route to the catalogue on it", () => {
+    const catalogue = sampleCatalogue();
+    catalogue.categories[1] = { ...catalogue.categories[1]!, picture: "https://x.test/p/c1" };
+    const props = categoriesProps(catalogue)!;
+    expect(props).toEqual({ items: [{ name: "Coasters", to: "category:coasters", picture: { url: "https://x.test/p/c1", alt: "" } }, { name: "Signs", to: "category:signs", picture: null }] });
+    plain(props);
+  });
+
+  it("are no section while no category has a piece in the shop", () => {
+    expect(categoriesProps({ ...sampleCatalogue(), products: [] })).toBeNull();
+    expect(categoriesProps({ ...sampleCatalogue(), categories: [] })).toBeNull();
+  });
+});
+
+describe("a text page's props", () => {
+  const source = "Before any part.\n\n## Making\nWe make it.\n\n### Words\n- one\n- [two](https://birchrow.example)\n\n## Delivery\n1. post";
+  it("are its parts, numbered, with their words as rich text and a sub-heading kept as one", () => {
+    const props = textPageProps("Terms of sale", "2 October 2026", sectionsOf(parse(source), "t-part"), 5);
+    expect(props.title).toBe("Terms of sale");
+    expect(props.changed).toBe("2 October 2026");
+    expect(props.toc).toBe(false);
+    expect(props.sections.map((p) => [p.n, p.heading])).toEqual([
+      ["", null],
+      ["1", "Making"],
+      ["2", "Delivery"],
+    ]);
+    expect(props.sections[1]!.paragraphs).toEqual([{ p: [{ text: "We make it." }] }, { p: [{ text: "Words", strong: true }], heading: true }, { ul: [[{ text: "one" }], [{ text: "two", to: "https://birchrow.example" }]] }]);
+    expect(props.sections[2]!.paragraphs).toEqual([{ ol: [[{ text: "post" }]] }]);
+    plain(props);
+  });
+
+  it("list their parts from five headed ones, and say no date while none is known", () => {
+    const five = Array.from({ length: 5 }, (_, i) => `## Part ${String(i + 1)}\nWords.`).join("\n\n");
+    expect(textPageProps("Privacy", "", sectionsOf(parse(five), "p"), 5)).toMatchObject({ changed: null, toc: true });
+    expect(textPageProps("Privacy", "", [], 5).sections).toEqual([]);
+  });
 });
 
 // ── drawn ────────────────────────────────────────────────────────────────
@@ -198,7 +244,9 @@ afterEach(() => {
 describe("the home page, drawn", () => {
   it("opens on the hero, the featured pieces, the benefits and the story, in that order", async () => {
     await open("/", home());
-    expect(slots()).toEqual(["home.hero", "home.featured", "home.benefits", "home.story"]);
+    expect(slots()).toEqual(["home.hero", "home.categories", "home.featured", "home.benefits", "home.story"]);
+    // The categories with a piece in the shop, in the studio's order: Mugs has none yet.
+    expect([...host.querySelectorAll(".sh-cat-name")].map((n) => n.textContent)).toEqual(["Coasters", "Signs"]);
     expect(host.querySelector("h1")!.textContent).toBe("Made after you order it");
     // Three pieces in the shop, none picked: all three, newest first.
     expect([...host.querySelectorAll(".sh-featured .sh-piece-name")].map((n) => n.textContent)).toEqual(["Slate house sign", "Birch ply coasters", "Engraved walnut coasters"]);
@@ -208,9 +256,32 @@ describe("the home page, drawn", () => {
     expect(host.querySelectorAll(".sh-benefit-figure-value")[0]!.textContent).toBe("3");
   });
 
-  it("leaves out the story with none written, and the featured pieces with none in the shop", async () => {
+  it("leaves out the story with none written, and the categories and featured pieces with none in the shop", async () => {
     await open("/", home({ storyText: null }), () => []);
     expect(slots()).toEqual(["home.hero", "home.benefits"]);
+  });
+
+  it("opens the catalogue on a category from its tile, at its own address", async () => {
+    await open("/", home());
+    const tile = [...host.querySelectorAll<HTMLAnchorElement>(".sh-cat")].find((a) => a.textContent === "Signs")!;
+    expect(tile.getAttribute("href")).toBe("/pieces?category=signs");
+    await act(async () => tile.click());
+    await settle();
+    expect([useShop.getState().view, useShop.getState().category]).toEqual(["pieces", "signs"]);
+    expect(`${window.location.pathname}${window.location.search}`).toBe("/pieces?category=signs");
+    expect([...host.querySelectorAll(".sh-grid .sh-piece-name")].map((n) => n.textContent)).toEqual(["Slate house sign"]);
+    // "Shop the pieces" is every piece again.
+    await act(async () => host.querySelector<HTMLButtonElement>(".sh-brand")!.click());
+    await settle();
+    await act(async () => host.querySelector<HTMLAnchorElement>(".sh-hero-cta")!.click());
+    await settle();
+    expect(useShop.getState().category).toBe("all");
+  });
+
+  it("reads a category from the address", async () => {
+    await open("/pieces?category=coasters", home());
+    expect([useShop.getState().view, useShop.getState().category]).toEqual(["pieces", "coasters"]);
+    expect(host.querySelectorAll(".sh-grid .sh-piece").length).toBe(2);
   });
 
   it("moves the catalogue to /pieces, where Shop goes", async () => {
@@ -273,5 +344,18 @@ describe("the announcement, drawn", () => {
     await open("/", home({ announcementLink: "javascript:alert(1)" }));
     expect(host.querySelector(".sh-announce")).not.toBeNull();
     expect(host.querySelector(".sh-announce a")).toBeNull();
+  });
+});
+
+describe("a legal text page, drawn", () => {
+  it("is the page.text slot, with the shop's Print button placed in it and the model form after the text", async () => {
+    await open("/withdrawal", undefined);
+    await act(async () => useShop.setState((st) => ({ catalogue: { ...st.catalogue!, studio: { ...st.catalogue!.studio, euOn: true, withdrawalInfo: "## Your right\nFourteen days." } } })));
+    await settle();
+    const slot = host.querySelector('[data-slot="page.text"]')!;
+    expect(slot.querySelector("article.lg-page h1")!.textContent).not.toBe("");
+    expect(slot.querySelector(".lg-meta .lg-print")).not.toBeNull();
+    expect(slot.querySelector(".lg-part-h")!.textContent).toBe("1Your right");
+    expect(slot.querySelector(".lg-text")!.compareDocumentPosition(slot.querySelector("[data-model-form]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

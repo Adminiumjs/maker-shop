@@ -1,6 +1,8 @@
 /**
  * FERNLIGHT FOR SKIN CONTRACT 1.1: the example skin with the home page's
- * slots and the announcement drawn, as a studio's own package would add them.
+ * slots, the announcement and a text page drawn, as a studio's own package
+ * would add them. Its text page draws on its own pages only: the legal pages
+ * are rules screens, where the shop draws its own.
  *
  * `skins/fernlight` stays a 1.0 skin (the kit fits it to 1.1, and the shop
  * draws the new slots in Workshop for it); this is the copy a test makes of
@@ -33,6 +35,57 @@ export const HOME_SLOTS: Record<string, Json> = {
       { t: "text", when: "figure", cls: "fig", text: "{figure.value}" },
       { t: "link", cls: "cta", to: "{cta.to}", text: "{cta.label}" },
       { t: "image", when: "picture", cls: "pic", src: "{picture}" },
+    ],
+  },
+  "home.categories": {
+    t: "stack",
+    tag: "section",
+    cls: "cats",
+    label: "{t.title}",
+    c: [
+      { t: "heading", level: 2, cls: "h", text: "{t.title}" },
+      {
+        t: "grid",
+        cls: "grid",
+        each: "items",
+        as: "c",
+        item: {
+          t: "link",
+          cls: "cat",
+          to: "{c.to}",
+          c: [
+            { t: "image", when: "c.picture", cls: "pic", src: "{c.picture}" },
+            { t: "text", inline: true, cls: "nm", text: "{c.name}" },
+          ],
+        },
+      },
+    ],
+  },
+  "page.text": {
+    t: "stack",
+    tag: "article",
+    cls: "doc",
+    label: "{title}",
+    c: [
+      { t: "heading", level: 1, cls: "h", text: "{title}" },
+      { t: "text", when: "changed", cls: "ch", parts: [{ text: "{t.changed} " }, { text: "{changed}", mono: true }] },
+      { t: "host", name: "print" },
+      { t: "text", when: "!sections", cls: "none", text: "{t.notWritten}" },
+      {
+        t: "stack",
+        cls: "parts",
+        each: "sections",
+        as: "s",
+        item: {
+          t: "stack",
+          tag: "section",
+          cls: "part",
+          c: [
+            { t: "heading", level: 2, when: "s.heading", id: "{s.id}", cls: "ph", text: "{s.heading}" },
+            { t: "text", cls: "pt", text: "{s.paragraphs}" },
+          ],
+        },
+      },
     ],
   },
   "home.featured": {
@@ -86,6 +139,14 @@ export const HOME_CSS: Record<string, { slot: string; css: string }> = {
   "css/home-hero.css": {
     slot: "home.hero",
     css: ".hero{display:grid;gap:16px;padding-block:24px}\n.h{margin:0;font-family:var(--font-display);font-size:48px;line-height:1.05;color:var(--fg)}\n.sub{margin:0;color:var(--fg-muted)}\n.fig{color:var(--accent)}\n.cta{background-color:var(--accent);color:var(--accent-fg);padding-block:12px;padding-inline:20px;border-radius:999px;justify-self:start}\n.pic{inline-size:100%;border-radius:20px}\n",
+  },
+  "css/home-categories.css": {
+    slot: "home.categories",
+    css: ".cats{display:flex;flex-direction:column;gap:16px}\n.h{margin:0;font-family:var(--font-display);font-size:32px;color:var(--fg)}\n.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}\n.cat{display:flex;flex-direction:column;gap:8px;color:var(--fg)}\n.pic{inline-size:100%;border-radius:12px}\n.nm{font-weight:700}\n",
+  },
+  "css/page-text.css": {
+    slot: "page.text",
+    css: ".doc{display:flex;flex-direction:column;gap:16px;max-inline-size:760px}\n.h{margin:0;font-family:var(--font-display);font-size:40px;color:var(--fg)}\n.ch{color:var(--fg-muted)}\n.parts{display:flex;flex-direction:column;gap:20px}\n.ph{margin:0;font-size:20px}\n.pt{color:var(--fg)}\n",
   },
   "css/home-featured.css": {
     slot: "home.featured",

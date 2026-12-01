@@ -30,6 +30,9 @@ export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
   "home.featured": (t) => ({ title: t("shop.featured.title"), seeAll: t("shop.featured.seeAll") }),
   "home.benefits": (t) => ({ title: t("shop.benefits.title") }),
   "home.story": (t) => ({ title: t("shop.story.title"), readMore: t("shop.story.more") }),
+  "home.categories": (t) => ({ title: t("shop.categories.title") }),
+  // "Last changed", the words before the date in every language the shop speaks.
+  "page.text": (t) => ({ toc: t("legal.toc"), changed: t("legal.changed", { date: "" }).trim(), notWritten: t("legal.notWritten") }),
 };
 
 export type SlotInput<K extends SlotId> = Omit<SlotProps[K], "t">;
