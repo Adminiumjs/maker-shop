@@ -43,3 +43,32 @@ describe("each look's grounds", () => {
     }
   });
 });
+
+describe("each look's theme facts", () => {
+  it("are the colours and accent pair its tokens.css sets, so the theme layer holds an owner's colours to what the page draws", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { LOOK_THEMES, THEME_TOKENS } = await import("../../theme/looks.ts");
+    const blocks = (path: string) => {
+      const css = readFileSync(join(process.cwd(), path), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      const out = new Map<string, Record<string, string>>();
+      for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const at = out.get(m[1]!.trim()) ?? {};
+        for (const d of m[2]!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) at[d[1]!] = d[2]!.trim();
+        out.set(m[1]!.trim(), at);
+      }
+      return out;
+    };
+    for (const id of LOOK_IDS) {
+      const [path, light, dark] = id === "workshop" ? ["src/styles/tokens.css", ":root", ':root[data-theme="dark"]'] : [`src/shop/looks/${id}/tokens.css`, `:root[data-look="${id}"]`, `:root[data-look="${id}"][data-theme="dark"]`];
+      const b = blocks(path);
+      const l = b.get(light)!;
+      const d = { ...l, ...b.get(dark) };
+      const pick = (t: Record<string, string>) => Object.fromEntries(THEME_TOKENS.map((k) => [k, t[k]]));
+      expect(LOOK_THEMES[id].tokens, id).toEqual({ light: pick(l), dark: pick(d) });
+      const pair = { ...b.get(":root"), ...b.get(`:root:where([data-look="${id}"])`), ...l };
+      expect(LOOK_THEMES[id].accent, id).toEqual({ light: pair["--accent-light"], dark: pair["--accent-dark"] });
+      expect(lookFor(id).faces, id).toBe(LOOK_THEMES[id].faces);
+    }
+  });
+});
