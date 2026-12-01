@@ -169,11 +169,12 @@ describe.skipIf(why !== null)(`a studio's own skin on a built Adminium${why === 
           }),
         );
         expect(climb.status).toBe(422);
-        // A second skin on a shop that wears one: refused.
+        // A second skin on a shop that wears one (from Adminium 0.3.83, one per customer surface): attached, and the
+        // shop keeps wearing the first one attached until a surface picks the second.
         ok(await upload(skinBundle("skins/fernlight", renamed("local-second-skin", "Second"))));
         const second = await installSkin("local-second-skin", db["fern"]!);
-        expect(second.status).toBe(422);
-        expect(second.details["code"] ?? JSON.stringify(second.body)).toContain("SKIN_ALREADY_ATTACHED");
+        expect(second.status).toBe(200);
+        expect((await config(`${at("fern")}surface-config.json`)).skin?.key).toBe("local-fernlight-skin");
         // A skin for another major: refused at attach, by the contract the shop speaks.
         await shop("inputs");
         ok(

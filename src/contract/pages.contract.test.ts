@@ -70,9 +70,9 @@ describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Admi
         await upload(pages, "add-ons");
         ok(await staff.post("/api/v1/add-ons", { key: pages.key, version: pages.version, attachTo: ["maker"], connectionId }));
         ok(await staff.put("/api/v1/privacy/notice", { businessName: "Birch Row", noticeUrl: "https://birchrow.example/privacy" }));
-        // Its pages table, as the database has it.
+        // Its pages table, as the database has it (never one of the shop's own `maker_` tables, such as `maker_nav_pages`).
         const schema = JSON.stringify(ok(await staff.get<unknown>(`/api/v1/connections/${connectionId}/schema`)));
-        pagesTable = [...new Set([...schema.matchAll(/"([a-z0-9_]*pages)"/g)].map((m) => m[1]!))].find((name) => name !== "maker_pages" && !name.startsWith("adminium")) ?? "";
+        pagesTable = [...new Set([...schema.matchAll(/"([a-z0-9_]*pages)"/g)].map((m) => m[1]!))].find((name) => !name.startsWith("maker_") && !name.startsWith("adminium")) ?? "";
         if (pagesTable === "") throw new Error(`no pages table in ${schema.slice(0, 1500)}`);
         // A page starts as a draft; "Our story" is then published and switched live, as its editor does.
         const add = async (values: Row) => ok(await staff.post<{ data: Row }>(`/api/v1/data/${connectionId}/${pagesTable}`, { values }), 201).data;
