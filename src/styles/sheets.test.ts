@@ -20,7 +20,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
-const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css"];
+/** A built-in look's own sheets, each in its folder under `src/shop/looks/`; its `tokens.css` is where its values live, so not scanned. */
+const LOOK_SHEETS = readdirSync(join(ROOT, "src/shop/looks"), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .flatMap((d) => readdirSync(join(ROOT, "src/shop/looks", d.name)).filter((f) => f.endsWith(".css") && f !== "tokens.css").map((f) => `src/shop/looks/${d.name}/${f}`));
+const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css", ...LOOK_SHEETS];
 
 interface Allowed {
   file: string;
@@ -36,6 +40,18 @@ const ALLOWED: Allowed[] = [
     prop: "font-size",
     value: "calc(var(--text-4xl) + 12px)",
     why: "the home page's hero heading at its widest: P4 draws it at 56 px, one display size above the scale's last step; written on that step so a skin's scale still moves it",
+  },
+  {
+    file: "src/shop/looks/poster/poster.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 2)",
+    why: "Poster's hero heading at its widest: P3 draws it at 88 px, twice the scale's last step; written on that step so the scale still moves it",
+  },
+  {
+    file: "src/shop/looks/poster/poster.css",
+    prop: "font-size",
+    value: "min(19vw, calc(var(--text-4xl) * 5.6))",
+    why: "Poster's footer prints the studio's name across the card's whole width (P3: 248 px at 1280, 74 at 390): a width, not a step of the scale, capped on the scale's last step",
   },
 ];
 
@@ -95,7 +111,7 @@ function problem(d: Declaration): string | null {
 
 describe("the customer sheets", () => {
   it("are all scanned", () => {
-    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css"]));
+    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css", "src/shop/looks/poster/poster.css"]));
   });
 
   for (const file of SHEETS) {
