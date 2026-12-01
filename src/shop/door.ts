@@ -14,7 +14,8 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Held
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
-import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort, type Studio, type StudioHome } from "./port.ts";
+import { PAGE_ADDRESS } from "./route.ts";
+import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
 
@@ -33,6 +34,8 @@ export interface ShopServed {
   rehearsalToken?: string;
   /** This install's own skin package, as the config's `skin` entry hands it; the kit checks it before anything is drawn. */
   skin?: unknown;
+  /** Where this install's live Landing pages are read (`_pages/`), while Adminium serves any to it. */
+  pages?: { base: string; list: string };
 }
 
 export interface ShopDoorOptions {
@@ -246,6 +249,35 @@ function legalTexts(studio: Row, rows: Row[] | null | undefined): Pick<Studio, "
   };
 }
 
+/** One entry of the pages list, or nothing for one that isn't. */
+function pageEntry(value: unknown): PageEntry[] {
+  if (value === null || typeof value !== "object") return [];
+  const { address, title, language } = value as Record<string, unknown>;
+  if (typeof address !== "string" || !PAGE_ADDRESS.test(address) || typeof title !== "string" || title.trim() === "") return [];
+  return [{ address, title, language: typeof language === "string" ? language : "" }];
+}
+
+/** A served page's fields, as the shop reads them; null for anything else. The kit checks its blocks again before drawing. */
+export function servedPage(value: unknown): ServedPage | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const doc = value as Record<string, unknown>;
+  const { address, title, description, language, blocks } = doc;
+  if (typeof address !== "string" || typeof title !== "string" || typeof description !== "string" || typeof language !== "string" || !Array.isArray(blocks)) return null;
+  const map = <T,>(raw: unknown, ok: (v: unknown) => v is T): Record<string, T> =>
+    raw !== null && typeof raw === "object" && !Array.isArray(raw) ? Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter((e): e is [string, T] => ok(e[1]))) : {};
+  return {
+    address,
+    title,
+    description,
+    language,
+    dir: doc["dir"] === "rtl" ? "rtl" : "ltr",
+    ...(doc["picture"] === undefined ? {} : { picture: doc["picture"] }),
+    blocks,
+    pictures: map(doc["pictures"], (v): v is string => typeof v === "string"),
+    links: map(doc["links"], (v): v is string | null => v === null || typeof v === "string"),
+  };
+}
+
 export class AdminiumShop implements ShopPort {
   private readonly served: ShopServed;
   private readonly refs: ShopRefs;
@@ -382,6 +414,35 @@ export class AdminiumShop implements ShopPort {
         payUrl: made.payUrl ?? null,
       };
     });
+  }
+
+  /** The owner's live Landing pages, read beside the shop (`_pages/`) as plain data with the shop's own cookies only. */
+  pages(): ShopPages | null {
+    const where = this.served.pages;
+    if (where === undefined) return null;
+    const get = (url: string) => (this.fetchImpl ?? fetch)(url, { credentials: "same-origin", cache: "no-store" });
+    return {
+      list: async () => {
+        try {
+          const res = await get(where.list);
+          if (!res.ok) return [];
+          const doc = (await res.json()) as { pages?: unknown };
+          return Array.isArray(doc.pages) ? doc.pages.flatMap(pageEntry) : [];
+        } catch {
+          return [];
+        }
+      },
+      page: async (address) => {
+        if (!PAGE_ADDRESS.test(address)) return null;
+        try {
+          const res = await get(`${where.base}${encodeURIComponent(address)}`);
+          if (!res.ok) return null;
+          return servedPage(await res.json());
+        } catch {
+          return null;
+        }
+      },
+    };
   }
 
   payments(): ShopPayments | null {

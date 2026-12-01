@@ -8,7 +8,7 @@
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
 
 const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "unit" | "price" | "leadDays">): Product => ({
   categoryId: null,
@@ -32,6 +32,25 @@ const option = (o: Partial<Option> & Pick<Option, "id" | "productId" | "kind" | 
 
 const breaks = (productId: Id, from: number, steps: [number, number][]): Option[] =>
   steps.map(([qty, off], i) => option({ id: from + i, productId, kind: "break", code: `from-${qty}`, name: `${qty} or more`, minQty: qty, percentOff: `${off}.00` }));
+
+/** A live Landing page as the shop's read serves it: "Our story", a hero, a heading and some words. */
+export function samplePage(address = "our-story", title = "Our story"): ServedPage {
+  return {
+    address,
+    title,
+    description: "How two people, a laser and a kiln ended up in a yard behind the station.",
+    language: "en-GB",
+    dir: "ltr",
+    blocks: [
+      { id: "hero", kind: "hero", heading: title, text: "How it started.", picture: { file: "f_nook", alt: "A book nook" } },
+      { id: "h", kind: "heading", text: "It started with a house sign" },
+      { id: "t", kind: "text", text: "Ada cut the first one.\n\nNell had a wheel and a kiln." },
+      { id: "b", kind: "button", label: "Visiting", link: { kind: "page", key: "row-2" } },
+    ],
+    pictures: { f_nook: "/p-pictures/nook.jpg" },
+    links: { "row-2": "visiting" },
+  };
+}
 
 /** Birch Row's home page with every section on and every word written, and its announcement with a link. */
 export function sampleHome(): StudioHome {
@@ -131,6 +150,8 @@ export interface FakePort extends ShopPort {
   starts: { via: "link" | "mine"; orderId: Id }[];
   /** Refuse the next "Pay now" with this code (paid meanwhile, payments off). */
   refuseStart: (code: string, status?: number) => void;
+  /** The owner's live Landing pages Adminium serves this install; null (no pages add-on) unless a test sets them. */
+  served: ServedPage[] | null;
   /** Answer a payment's own state (Adminium 0.3.61); none while it is null. */
   paymentState: "none" | "open" | "confirming" | "paid" | "failed" | "expired" | undefined;
 }
@@ -190,6 +211,14 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
     offer: { online: false, test: false } as PayOffer,
     starts: [] as { via: "link" | "mine"; orderId: Id }[],
     paymentState: undefined as FakePort["paymentState"],
+    served: null as ServedPage[] | null,
+    pages: (): ShopPages | null =>
+      port.served === null
+        ? null
+        : {
+            list: async () => port.served!.map((p) => ({ address: p.address, title: p.title, language: p.language })),
+            page: async (address: string) => structuredClone(port.served!.find((p) => p.address === address) ?? null),
+          },
     refuseStart: (code: string, status = 409) => {
       startRefusal = { code, status };
     },

@@ -11,7 +11,8 @@ import type { CustomiserApi, DesignData, DesignValues, HeldSession, SavedDesign 
 import type { AfterPort, CodeAnswer, Extras, OrderRead, ProofAnswer, Via } from "../shop/after-port.ts";
 import { catalogueFrom } from "../shop/door.ts";
 import { fileUrl } from "./files.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type OrderBody, type Placed, type Refused, type ShopConfig, type ShopPayments, type ShopPort } from "../shop/port.ts";
+import { demoPage, demoPageList } from "./pages.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type OrderBody, type Placed, type Refused, type ShopConfig, type ShopPages, type ShopPayments, type ShopPort } from "../shop/port.ts";
 import { deriveLine, deriveOrder, postBy, closuresIn, CUTOFF, STUDIO_DAYS } from "./rules.ts";
 import type { Row } from "./sample.ts";
 import type { DemoWorld } from "./world.ts";
@@ -140,6 +141,12 @@ export class DemoShop implements ShopPort {
   }
 
   /** The demo takes payments online, and no money moves: its pay page is a moment of the page itself. */
+  /** The studio's live Landing pages: "Our story". */
+  pages(): ShopPages | null {
+    if (!this.world.pagesOn) return null;
+    return { list: async () => demoPageList(), page: async (address) => demoPage(address) };
+  }
+
   payments(): ShopPayments {
     const w = this.world;
     return {

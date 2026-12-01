@@ -15,7 +15,8 @@ import "./after.css";
 import { useI18n } from "../i18n/index.tsx";
 import { applyBrand } from "./brand.ts";
 import { attachShopUrl, type Place } from "./route.ts";
-import { backFromPaying, goView, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type ShopView } from "./store.ts";
+import { backFromPaying, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type ShopView } from "./store.ts";
+import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
 import { BasketScreen } from "./screens/Basket.tsx";
 import { CheckoutScreen } from "./screens/Checkout.tsx";
 import { ConfirmScreen } from "./screens/Confirm.tsx";
@@ -23,6 +24,7 @@ import { CustomiseScreen } from "./screens/Customise.tsx";
 import { ProductScreen } from "./screens/Product.tsx";
 import { ShopScreen } from "./screens/Shop.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
+import { PageScreen } from "./screens/Page.tsx";
 import { sectionsOn } from "./home.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { OrderScreen } from "./screens/Order.tsx";
@@ -54,6 +56,7 @@ export function openPlace(place: Place): void {
   if (place.view === "order" && window.location.hash === "" && backFromPaying()) return;
   if (place.view === "product" || place.view === "customise") openProduct(place.code, place.view);
   else if (place.view === "pieces" && place.code !== null) openCatalogue(place.code);
+  else if (place.view === "page") goView("page", place.code);
   else if (place.view === "confirm") goView("checkout");
   else goView(place.view);
 }
@@ -96,6 +99,8 @@ function Screen({ view, home }: { view: ShopView; home: boolean }): ReactNode {
       return <SignInScreen />;
     case "missing":
       return <MissingScreen />;
+    case "page":
+      return <PageScreen />;
     // B0: the legal band's pages and "Cancel a contract".
     case "legalNotice":
       return <LegalNoticeScreen />;
@@ -210,8 +215,9 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
         setOwn(next);
         onTheme?.(next);
       },
+      ownTab,
     }),
-    [theme, onTheme],
+    [theme, onTheme, ownTab],
   );
   const main = useRef<HTMLElement>(null);
 
@@ -235,8 +241,11 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     const url = attachShopUrl(openPlace);
     openPlace(url.current());
     onShopNavigate((next, code) => url.push({ view: next, code }));
-    void loadShop();
+    void loadShop().then(() => loadPages());
+    // The owner's pages are asked again when the tab is shown again: one switched off drops out of the nav.
+    const stopPages = onVisibleAgain(() => void loadPages());
     return () => {
+      stopPages();
       onShopNavigate(null);
       url.detach();
     };

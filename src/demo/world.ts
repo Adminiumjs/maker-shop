@@ -29,7 +29,7 @@ export type CardAddOn = (typeof CARD_ADD_ONS)[number];
 
 /**
  * How the demo's home page is asked for, read once as the page opens (a move inside the shop drops the address's
- * query): `?home=off` is the shop as an update leaves it (the catalogue-only home, no announcement), and
+ * query): `?home=off` is the shop as an update leaves it (the catalogue-only home, no announcement, no pages), and
  * `?home=catalogue` the catalogue-only home under the announcement. Anything else is the home page with its sections.
  */
 const HOME_ASKED = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("home");
@@ -72,6 +72,8 @@ export class DemoWorld {
   readonly currency = "GBP";
   readonly tables: Tables;
   readonly addOns: Set<string>;
+  /** Whether the studio's Landing pages are served to the shop ("Our story"): not as an update leaves it (`?home=off`). */
+  readonly pagesOn: boolean;
   /** The codes "e-mailed" to an address, newest last: the demo has no post office, so the card types them. */
   readonly codes = new Map<string, string[]>();
   /** Pictures the studio drew for a proof, by the proof's key: the shop's "Your order" shows the same one. */
@@ -87,6 +89,7 @@ export class DemoWorld {
     for (const [table, rows] of Object.entries(this.tables)) this.nextIds[table] = Math.max(0, ...rows.map((r) => r.id)) + 1;
     this.addOns = new Set(START_ADD_ONS);
     demoHome(this.settings(), this.all("categories"));
+    this.pagesOn = HOME_ASKED !== "off";
     deriveAll(this.tables);
     // The legal texts' first version, as an install writes it: the texts the settings start with, published.
     if (this.all("legal_versions").length === 0) {

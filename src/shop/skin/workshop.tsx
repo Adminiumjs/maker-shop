@@ -18,7 +18,7 @@ import { Mono, PieceIcon, Tile } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
 import { goView, openCatalogue, openProduct, useShop } from "../store.ts";
 import { rich } from "../words.tsx";
-import { Host } from "./hosts.tsx";
+import { Host, NavHost } from "./hosts.tsx";
 import type { HomeFigure, Rich, RichRun, SlotId, SlotProps } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
@@ -30,10 +30,11 @@ export function follow(to: string): void {
   if (place.view === "product") openProduct(place.code);
   // The catalogue from a link: on the category it names, or on everything.
   else if (place.view === "pieces") openCatalogue(place.code);
+  else if (place.view === "page") goView("page", place.code);
   else goView(place.view);
 }
 
-function Header({ brand }: SlotProps["header"]) {
+function Header({ brand, pages }: SlotProps["header"]) {
   return (
     <header className="sh-header">
       <div className="sh-header-row">
@@ -56,21 +57,23 @@ function Header({ brand }: SlotProps["header"]) {
           <Host id="basket" />
           <Host id="theme" />
         </div>
-        <Host id="nav" />
+        {/* The shop's own nav, with the owner's pages after its places. */}
+        <NavHost pages={pages} />
       </div>
     </header>
   );
 }
 
-function Footer({ line, help, t }: SlotProps["footer"]) {
+function Footer({ line, help, pages, t }: SlotProps["footer"]) {
   const view = useShop((s) => s.view);
+  const code = useShop((s) => s.productCode);
   return (
     <footer className="sh-footer">
       <nav className="sh-footer-links" aria-label={t.help}>
-        {help.map((link) => {
+        {[...pages, ...help].map((link) => {
           const place = placeOfRoute(link.to);
           return (
-            <button key={link.to} type="button" className="sh-footer-link" aria-current={place !== null && view === place.view ? "page" : undefined} onClick={() => follow(link.to)}>
+            <button key={link.to} type="button" className="sh-footer-link" aria-current={place !== null && view === place.view && (place.view !== "page" || code === place.code) ? "page" : undefined} onClick={() => follow(link.to)}>
               {link.label}
             </button>
           );

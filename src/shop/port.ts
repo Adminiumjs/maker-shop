@@ -249,6 +249,38 @@ export interface Refused {
   raw: unknown;
 }
 
+/** One of the owner's live Landing pages, as the shop's list of them names it (Adminium 0.3.83). */
+export interface PageEntry {
+  address: string;
+  title: string;
+  language: string;
+}
+
+/**
+ * A live Landing page as the shop's own read serves it: the page's document
+ * (the Landing blocks without the form), its pictures' addresses by file and
+ * each linked page's address among this install's live pages.
+ */
+export interface ServedPage {
+  address: string;
+  title: string;
+  description: string;
+  language: string;
+  dir: "ltr" | "rtl";
+  picture?: unknown;
+  blocks: unknown[];
+  pictures: Record<string, string>;
+  links: Record<string, string | null>;
+}
+
+/** The owner's Landing pages the shop may show; absent where Adminium serves none to this install. */
+export interface ShopPages {
+  /** The live pages, by address. Never throws: no answer is none. */
+  list(): Promise<PageEntry[]>;
+  /** One live page, or null for any page that isn't (a draft, switched off, never made: one same answer). */
+  page(address: string): Promise<ServedPage | null>;
+}
+
 export interface ShopPort {
   config(): Promise<ShopConfig>;
   catalogue(): Promise<Catalogue>;
@@ -262,6 +294,8 @@ export interface ShopPort {
   after(): AfterPort;
   /** Paying online; null where the shop's Adminium has no payments to ask (an older one). */
   payments(): ShopPayments | null;
+  /** The owner's Landing pages; null (or absent) where Adminium serves none to this install. */
+  pages?(): ShopPages | null;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

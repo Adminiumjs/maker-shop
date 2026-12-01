@@ -671,7 +671,7 @@
 .sh-hero-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-4xl);
+  font-size: calc(var(--text-4xl) + 12px);
   font-weight: var(--weight-heavy);
   letter-spacing: -0.032em;
   line-height: 1.03;

@@ -29,7 +29,7 @@ const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path)
 const contract = read("public/skin-contract.json") as SkinContract;
 
 /** The screens the shop draws as free ones: its catalogue, a piece, its own pages, and the 404. */
-const FREE = ["shop", "pieces", "product", "search", "postage", "care", "about", "design", "missing"];
+const FREE = ["shop", "pieces", "page", "product", "search", "postage", "care", "about", "design", "missing"];
 
 describe("the shop's skin contract", () => {
   it("is a contract the kit reads", () => {
@@ -54,7 +54,7 @@ describe("the shop's skin contract", () => {
   });
 
   it("says what kind every routed screen is", () => {
-    const views = ["shop", "pieces", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"];
+    const views = ["shop", "pieces", "page", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"];
     const kebab = (v: string) => v.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
     const named = new Set([...contract.screens.rules, ...contract.screens.bare]);
     expect(views.filter((v) => !named.has(kebab(v)) && !FREE.includes(v))).toEqual([]);
@@ -97,10 +97,18 @@ describe("the shop's skin contract", () => {
     for (const id of SLOT_IDS) expect(Object.keys(WORDS[id](t)).sort(), id).toEqual([...(contract.slots[id]?.words ?? [])].sort());
     expect(HOME_SLOTS.every((id) => id in contract.slots)).toBe(true);
     expect(contract.routes).toContain("pieces");
-    // 1.1 only adds to 1.0: the new slots, the route to the catalogue and the text page's Print button.
+    // 1.1 only adds to 1.0: the new slots, the route to the catalogue, the text page's Print button, and the owner's
+    // pages (shown at /p/, and given to the header and footer).
     const changes = diffContracts(read("skin-contracts/1.0.json") as SkinContract, contract);
     expect(changes.filter((c) => c.kind === "breaking")).toEqual([]);
-    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
+    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", "pages shows pages at /p/", "slots.header.props.pages added", "slots.footer.props.pages added", ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
+  });
+
+  it("shows the owner's pages at /p/, as kit 1.1 reads it, and resolves a page's route id", () => {
+    expect(parseContract(contract).pages).toEqual({ prefix: "/p/" });
+    expect(contract.kit).toBe("1.1");
+    expect(placeOfRoute("page:our-story")).toEqual({ view: "page", code: "our-story" });
+    for (const bad of ["page:", "page:Our-Story", "page:a/b", "page:-a", `page:${"a".repeat(81)}`]) expect(placeOfRoute(bad), bad).toBeNull();
   });
 
   it("is the contract the manifest says the customer side speaks", () => {

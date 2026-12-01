@@ -20,10 +20,12 @@ import { PrintButton } from "../print.tsx";
 import { count } from "../format.ts";
 import { useCatalogueView } from "../home.ts";
 import { goView, useShop, type ShopView } from "../store.ts";
-import type { HostId } from "./props.ts";
+import type { HostId, Link } from "./props.ts";
+import { placeOfRoute } from "./routes.ts";
+import { follow } from "./workshop.tsx";
 
 /** The look the page is drawn in, and how to change it. */
-export const LookContext = createContext<{ theme: "light" | "dark"; setTheme: (next: "light" | "dark") => void }>({ theme: "light", setTheme: () => {} });
+export const LookContext = createContext<{ theme: "light" | "dark"; setTheme: (next: "light" | "dark") => void; ownTab?: boolean }>({ theme: "light", setTheme: () => {}, ownTab: true });
 
 export const NAV: [ShopView, MessageKey][] = [
   ["shop", "shop.nav.shop"],
@@ -74,9 +76,11 @@ function ThemeHost() {
   );
 }
 
-function NavHost() {
+/** The shop's nav: its own places, then the owner's pages where the shop's own look draws them (`pages`). */
+export function NavHost({ pages = [] }: { pages?: readonly Link[] }) {
   const { t } = useI18n();
   const view = useShop((s) => s.view);
+  const code = useShop((s) => s.productCode);
   // "Shop" is the catalogue: the home page while it is only that, `/pieces` while its sections are on.
   const catalogue = useCatalogueView();
   // "Your designs" shows only when this device holds a design's link.
@@ -88,6 +92,14 @@ function NavHost() {
         return (
           <button key={item} type="button" className="sh-nav-item" aria-current={view === target ? "page" : undefined} onClick={() => goView(target)}>
             {t(key)}
+          </button>
+        );
+      })}
+      {pages.map((page) => {
+        const place = placeOfRoute(page.to);
+        return (
+          <button key={page.to} type="button" className="sh-nav-item" aria-current={place !== null && view === place.view && code === place.code ? "page" : undefined} onClick={() => follow(page.to)}>
+            {page.label}
           </button>
         );
       })}

@@ -6,18 +6,19 @@
  * `{ url, alt }`) and never a product row, a settings row or the store, so
  * what a skin can show is exactly what is built here.
  */
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useMemo } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
 import { loadExamples, useAfter } from "../after.ts";
 import { count, dayShort, money } from "../format.ts";
 import { shopCategories } from "../categories.ts";
-import type { Catalogue, Material, Product, Studio, StudioHome } from "../port.ts";
+import type { Catalogue, Material, PageEntry, Product, Studio, StudioHome } from "../port.ts";
 import type { Block, Inline, Section } from "../../legal/markdown.ts";
 import { useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
+import { SkinPagesContext } from "./kit.tsx";
 import type { Benefit, CardItem, HomeFigure, Image, Link, Rich, RichBlock, RichRun, TextSection } from "./props.ts";
-import { categoryRoute, productRoute, targetOf } from "./routes.ts";
+import { categoryRoute, pageRoute, productRoute, targetOf } from "./routes.ts";
 import { Slot, type SlotInput } from "./slot.tsx";
 
 /** The studio's logo as a picture, named by the studio. */
@@ -48,12 +49,28 @@ export function cardItem(product: Product, materials: readonly Material[], from:
   };
 }
 
+/**
+ * The owner's pages for the nav and the footer: its live Landing pages in the list's order, then the worn skin's own
+ * at any other address (a Landing page wins an address both have).
+ */
+export function ownerPages(landing: readonly PageEntry[], skin: readonly { address: string; title: string }[]): Link[] {
+  const made = new Set(landing.map((p) => p.address));
+  return [...landing, ...skin.filter((p) => !made.has(p.address))].map((p) => ({ label: p.title, to: pageRoute(p.address) }));
+}
+
+function useOwnerPages(): Link[] {
+  const landing = useShop((s) => s.landingPages);
+  const skin = useContext(SkinPagesContext);
+  return useMemo(() => ownerPages(landing, skin), [landing, skin]);
+}
+
 export function HeaderPoint() {
   const { t } = useI18n();
   const studio = useShop((s) => s.catalogue?.studio ?? null);
   const { theme } = useContext(LookContext);
+  const pages = useOwnerPages();
   const name = nameOf(studio, t);
-  return <Slot id="header" props={{ brand: { name, logo: logoOf(studio, name), tagline: studio?.tagline ?? t("shop.brand.tag") }, theme }} />;
+  return <Slot id="header" props={{ brand: { name, logo: logoOf(studio, name), tagline: studio?.tagline ?? t("shop.brand.tag") }, theme, pages }} />;
 }
 
 /** The footer's five help pages, in the order they always had. */
@@ -70,6 +87,7 @@ export function FooterPoint() {
   const studio = useShop((s) => s.catalogue?.studio ?? null);
   const euOn = studio?.euOn === true;
   const { theme } = useContext(LookContext);
+  const pages = useOwnerPages();
   const name = nameOf(studio, t);
   const legal: Link[] = [
     { label: t("legal.band.legalNotice"), to: "legal-notice" },
@@ -86,6 +104,7 @@ export function FooterPoint() {
         brand: { name, logo: logoOf(studio, name) },
         line: studio === null ? null : t("shop.footer.line", { studio: studio.name, address: studio.address ?? "" }),
         help: HELP.map(([to, key]) => ({ label: t(key), to })),
+        pages,
         legal,
         theme,
       }}

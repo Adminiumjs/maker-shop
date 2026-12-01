@@ -20,11 +20,11 @@ import type { MessageKey } from "../i18n/index.tsx";
 import { heldDesign, type DesignForBasket, type HeldDesign, type SavedDesign } from "../../vendor/customiser/index.js";
 import { freshClientKey } from "./door.ts";
 import type { Elsewhere } from "./route.ts";
-import { isShopError, type AbroadService, type Catalogue, type Figures, type Id, type LineValues, type Option, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort } from "./port.ts";
+import { isShopError, type AbroadService, type Catalogue, type Figures, type Id, type LineValues, type Option, type OrderBody, type PageEntry, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort } from "./port.ts";
 import { checkBack, goPay, keptConfirmation, loadOffer } from "./pay.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
-export type ShopView = "shop" | "product" | "customise" | "basket" | "checkout" | "confirm" | "missing" | Elsewhere;
+export type ShopView = "shop" | "product" | "customise" | "basket" | "checkout" | "confirm" | "missing" | "page" | Elsewhere;
 
 /** A line in the basket: what the shopper chose, never a price. */
 export interface BasketLine {
@@ -112,6 +112,8 @@ export interface ShopState {
   port: ShopPort | null;
   config: ShopConfig;
   catalogue: Catalogue | null;
+  /** The owner's live Landing pages, by address: none where Adminium serves none to this install. */
+  landingPages: PageEntry[];
   loading: "loading" | "ok" | "failed";
   view: ShopView;
   productCode: string | null;
@@ -185,6 +187,7 @@ function initial(): Omit<ShopState, "port"> {
   return {
     config: { timezone: "UTC", currency: null },
     catalogue: null,
+    landingPages: [],
     loading: "loading",
     view: "shop",
     productCode: null,
@@ -273,6 +276,12 @@ export async function loadShop(): Promise<void> {
   } catch {
     set({ loading: "failed" });
   }
+}
+
+/** The owner's live Landing pages, read again whenever asked (at the start, and when the tab is shown again). */
+export async function loadPages(): Promise<void> {
+  const pages = get().port?.pages?.() ?? null;
+  set({ landingPages: pages === null ? [] : await pages.list() });
 }
 
 // ── moving about ──────────────────────────────────────────────────────────

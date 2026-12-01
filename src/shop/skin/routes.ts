@@ -6,7 +6,7 @@
  * and the shop's own router resolves it, so a skin's links follow the shop
  * wherever it is mounted.
  */
-import type { Place } from "../route.ts";
+import { PAGE_ADDRESS, type Place } from "../route.ts";
 import { FIXED_ROUTES, type FixedRoute, type RouteId, type Target } from "./props.ts";
 
 const FIXED: Record<FixedRoute, Place> = {
@@ -40,6 +40,8 @@ const SLUG = /^[^\s/?#&]{1,64}$/;
 /** The place a route id names, or null when it names nothing the shop has. A category is the catalogue standing on it. */
 export function placeOfRoute(id: string): Place | null {
   if (isFixed(id)) return FIXED[id];
+  const page = /^page:(.+)$/.exec(id);
+  if (page !== null) return PAGE_ADDRESS.test(page[1]!) ? { view: "page", code: page[1]! } : null;
   const category = /^category:(.+)$/.exec(id);
   if (category !== null) return SLUG.test(category[1]!) ? { view: "pieces", code: category[1]! } : null;
   const m = /^product:(.+)$/.exec(id);
@@ -73,6 +75,9 @@ export function targetOf(typed: string | null | undefined): Target | null {
     return null;
   }
 }
+
+/** One of the owner's pages' route id. */
+export const pageRoute = (address: string): RouteId => `page:${address}`;
 
 /** A category's route id: the catalogue, standing on it. */
 export const categoryRoute = (slug: string): RouteId => `category:${slug}`;

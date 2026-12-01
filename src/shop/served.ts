@@ -40,6 +40,17 @@ function strings(value: unknown): Record<string, string> | null {
   return Object.keys(out).length === 0 ? null : out;
 }
 
+/** A path on this site (`/…`, never `//…`): the only place the shop reads its pages from. */
+const SITE_PATH = /^\/(?!\/)[^\s?#]*$/;
+
+/** The config's `pages` entry (Adminium 0.3.83): where this install's live Landing pages are read, when it serves any. */
+function pagesOf(value: unknown): { pages?: { base: string; list: string } } {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
+  const { base, list } = value as Record<string, unknown>;
+  if (typeof base !== "string" || typeof list !== "string" || !SITE_PATH.test(base) || !base.endsWith("/") || !SITE_PATH.test(list)) return {};
+  return { pages: { base, list } };
+}
+
 export interface ResolveOptions {
   baked?: { baseUrl?: string; publishableKey?: string; orderKey?: string; designKey?: string };
   hosted?: boolean;
@@ -87,6 +98,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       ...(settings !== null && typeof settings === "object" && !Array.isArray(settings) ? { settings: settings as Record<string, unknown> } : {}),
       ...(rehearsalToken === undefined ? {} : { rehearsalToken }),
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
+      ...pagesOf(doc["pages"]),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

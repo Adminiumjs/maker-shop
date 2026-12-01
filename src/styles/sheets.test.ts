@@ -30,7 +30,14 @@ interface Allowed {
 }
 
 /** Every literal the sheets may keep, each with why. Never widen one to let a new value through. */
-const ALLOWED: Allowed[] = [];
+const ALLOWED: Allowed[] = [
+  {
+    file: "src/shop/shop.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) + 12px)",
+    why: "the home page's hero heading at its widest: P4 draws it at 56 px, one display size above the scale's last step; written on that step so a skin's scale still moves it",
+  },
+];
 
 const TOKEN = {
   radius: /^var\(--radius-(card|control|chip|pill)\)$/,

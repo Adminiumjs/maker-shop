@@ -9,6 +9,9 @@
  */
 import type { ShopView } from "./store.ts";
 
+/** A page's address after `/p/`: the Landing slug rule. */
+export const PAGE_ADDRESS = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
+
 /** The screens other parts of the shop draw, by their path, with the manifest's route keys. */
 export const ELSEWHERE = {
   // The catalogue at its own address: the one "Shop" opens while the home page's sections are on.
@@ -54,6 +57,8 @@ export function placeOf(relative: string): Place {
   const [first, code, more] = parts;
   // `/piece` alone (the manifest's product route, with no piece named): the shop's pieces.
   if (first === "piece" && code === undefined) return { view: "shop", code: null };
+  // `/p/<address>`: one of the owner's pages (a Landing page, or the worn skin's own); a bad address is no page.
+  if (first === "p" && parts.length === 2) return PAGE_ADDRESS.test(code!) ? { view: "page", code: code! } : { view: "missing", code: null };
   if (first === "piece" && code !== undefined) {
     if (more === undefined) return { view: "product", code };
     if (more === "customise" && parts.length === 3) return { view: "customise", code };
@@ -83,6 +88,8 @@ export function pathOf(place: Place): string {
       return "checkout";
     case "missing":
       return "";
+    case "page":
+      return `p/${encodeURIComponent(place.code ?? "")}`;
     // The catalogue standing on a category carries it in the query: `pieces?category=coasters`.
     case "pieces":
       return place.code === null ? "pieces" : `pieces?category=${encodeURIComponent(place.code)}`;

@@ -47,7 +47,7 @@ export const FIXED_ROUTES = [
   "withdraw",
 ] as const;
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
-export type RouteId = FixedRoute | `product:${string}` | `category:${string}`;
+export type RouteId = FixedRoute | `product:${string}` | `category:${string}` | `page:${string}`;
 
 /** A picture: drawn only through its address, with its words for a reader. */
 export interface Picture {
@@ -133,12 +133,20 @@ export interface CardItem {
 type Words<K extends string> = { readonly [k in K]: string };
 
 export interface SlotProps {
-  header: { brand: { name: string; logo: Image; tagline: string | null }; theme: "light" | "dark"; t: Words<"home"> };
+  header: {
+    brand: { name: string; logo: Image; tagline: string | null };
+    theme: "light" | "dark";
+    /** The owner's pages, in order: its live Landing pages, then the worn skin's own (`page:<address>`). */
+    pages: Link[];
+    t: Words<"home">;
+  };
   footer: {
     brand: { name: string; logo: Image };
     /** The studio's line, its name and address as the shop says them ("© 2026 Birch Row · Unit 4, …"); null before the shop has loaded. */
     line: string | null;
     help: Link[];
+    /** The owner's pages, as the header has them. */
+    pages: Link[];
     /** The legal band's links, read-only: a footer may repeat them, the band is drawn after it all the same. */
     legal: Link[];
     theme: "light" | "dark";

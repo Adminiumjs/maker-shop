@@ -14,9 +14,9 @@
  * changes them.
  */
 import { applySkin, loadSkin, onVisibleAgain, skinChange, type LoadedSkin } from "@adminiumjs/skin-kit/loader";
-import { screenKind, SkinProvider, type SkinLinkProps, type SkinRuntime } from "@adminiumjs/skin-kit/react";
+import { screenKind, skinPages, SkinProvider, type SkinLinkProps, type SkinRuntime } from "@adminiumjs/skin-kit/react";
 import type { SkinContract } from "@adminiumjs/skin-kit";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { createContext, useEffect, useMemo, type ReactNode } from "react";
 import { create } from "zustand";
 
 import CONTRACT_JSON from "../../../public/skin-contract.json";
@@ -81,7 +81,7 @@ const kebab = (view: string): string => view.replace(/[A-Z]/g, (c) => `-${c.toLo
  * A skin's link: an anchor to the shop's own address for a route id, followed by the shop's router; an address the
  * shop checked (an owner's `https:` link) or a part of the page (`#sk-…`) as it is.
  */
-function renderLink({ to, external, className, label, children }: SkinLinkProps): ReactNode {
+export function renderLink({ to, external, className, label, children }: SkinLinkProps): ReactNode {
   if (external || to.startsWith("#")) {
     return (
       <a href={to} className={className} aria-label={label} {...(external ? { rel: "noopener noreferrer" } : {})}>
@@ -107,7 +107,7 @@ function renderLink({ to, external, className, label, children }: SkinLinkProps)
   );
 }
 
-function renderIcon(name: string, className: string | undefined): ReactNode {
+export function renderIcon(name: string, className: string | undefined): ReactNode {
   return (
     <span className={className}>
       <PieceIcon name={name} size={20} />
@@ -122,6 +122,9 @@ export function isRulesScreen(view: ShopView): boolean {
   const kind = screenKind(CONTRACT, kebab(view));
   return kind === "rules" || kind === "bare";
 }
+
+/** The worn skin's own pages, by address with each one's title: none with no skin, or a skin with none. */
+export const SkinPagesContext = createContext<readonly { address: string; title: string }[]>([]);
 
 /** Give every slot below the loaded skin, for this screen. */
 export function ShopSkin({ view, children }: { view: ShopView; children: ReactNode }) {
@@ -149,9 +152,10 @@ export function ShopSkin({ view, children }: { view: ShopView; children: ReactNo
           },
     [skin, view, t, locale],
   );
+  const pages = useMemo(() => skinPages(runtime), [runtime]);
   return (
     <SkinProvider runtime={runtime} viewKey={view}>
-      {children}
+      <SkinPagesContext.Provider value={pages}>{children}</SkinPagesContext.Provider>
     </SkinProvider>
   );
 }

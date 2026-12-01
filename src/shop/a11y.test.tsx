@@ -29,7 +29,7 @@ import { SHOP_NAV } from "./nav.ts";
 import { ELSEWHERE } from "./route.ts";
 import ShopApp from "./ShopApp.tsx";
 import { goView, resetShop, useShop, type ShopView } from "./store.ts";
-import { fakePort, sampleHome, type FakePort } from "./testing.ts";
+import { fakePort, sampleHome, samplePage, type FakePort } from "./testing.ts";
 
 vi.mock("../../vendor/customiser/index.js", () => ({
   CustomiserEditor: (props: CustomiserEditorProps) => (
@@ -219,6 +219,10 @@ const STATES: Row[] = [
   { view: "shop", state: "filtered to nothing", go: () => set(() => useShop.setState({ category: "signs", family: "Walnut" })), shows: ".sh-empty .sh-empty-title" },
   { view: "shop", state: "the home page, its sections on", go: homeOn, shows: ".sh-hero" },
   { view: "shop", state: "the announcement over the catalogue", go: announcementOn, shows: ".sh-announce a" },
+  // The owner's pages at /p/<address>
+  { view: "page", state: "a live Landing page, named in the nav", path: "/p/our-story", before: () => void (port.served = [samplePage(), samplePage("visiting", "Visiting")]), shows: ".kit-page .kit-page-block" },
+  { view: "page", state: "a page that isn't live", path: "/p/draft-one", before: () => void (port.served = [samplePage()]), shows: "#sa-missing-title" },
+  { view: "page", state: "no pages served at all", path: "/p/our-story", shows: "#sa-missing-title" },
   // The catalogue at its own address
   { view: "pieces", state: "the home page's sections on", path: "/pieces", go: homeOn, shows: ".sh-piece" },
   { view: "pieces", state: "the catalogue-only home", path: "/pieces", shows: ".sh-intro" },
@@ -389,6 +393,7 @@ const STATES: Row[] = [
 /** Every screen the shop draws. A new one is a type error here until it is listed, and a failure below until it has a row. */
 const VIEWS = {
   shop: true,
+  page: true,
   pieces: true,
   product: true,
   customise: true,
