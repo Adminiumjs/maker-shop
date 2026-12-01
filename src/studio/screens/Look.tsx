@@ -360,7 +360,8 @@ export function LookScreen() {
               rel="opener"
               onClick={() => {
                 issued.current.add(nonce);
-                setNonce(newClientKey());
+                // A fresh number for the next tab, once this one is on its way (the link must open with this one).
+                setTimeout(() => setNonce(newClientKey()), 0);
               }}
             >
               <ExternalLink size={14} aria-hidden="true" />
