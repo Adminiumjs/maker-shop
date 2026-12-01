@@ -28,9 +28,17 @@ studio's own, and the app writes none of them.
   (`postage`, `pieces`, `about`, `care`, `ask`, `order`, `again`, `wrong`,
   `shop`) or an `https:` address. A link the shop cannot check is left out; the
   line itself still shows. Empty, there is no bar.
-- **Skin contract 1.1.** A skin may now draw the announcement and the home
-  page's sections, and link to `pieces`; a 1.0 skin still fits and the shop
-  draws the new parts in its own look. Fernlight stays a 1.0 skin.
+- **The home page shows the studio's categories**, second after the heading:
+  those with a piece in the shop, in the studio's order, each with its picture
+  and opening the catalogue standing on it (`/pieces?category=<slug>`, an
+  address a shopper can share). With no category in use the section is left out.
+- **Skin contract 1.1.** A skin may now draw the announcement, the home page's
+  sections (categories among them, each linking as `category:<slug>`) and a
+  text page (`page.text`, with the shop's own Print button), and link to
+  `pieces`; a 1.0 skin still fits and the shop draws the new parts in its own
+  look. The legal pages draw through the text page in the shop's own look,
+  never a skin's, and the EU's model form stays the shop's. Fernlight stays a
+  1.0 skin.
 - The website's demo opens on Birch Row's home page; the sample carries its
   words and four featured pieces, with the home page left off.
 - **As many categories as the studio wants.** Maker Shop › Categories lists
