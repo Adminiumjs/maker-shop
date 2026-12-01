@@ -70,9 +70,12 @@ export const VERSION = "0.2.11";
  * one draws it as the person's notification settings. 0.3.82 reads the skin
  * contract the customer side speaks (`frontends[].skin`), serves an
  * install's own skin package to it and checks the package against it; an
- * older one refuses the manifest.
+ * older one refuses the manifest. 0.3.83 serves an install several customer
+ * surfaces and reads `publicAccess[].everySurface` (the legal texts and
+ * "Cancel a contract" stay open on every one); an older one refuses the
+ * manifest.
  */
-export const MIN_ADMINIUM = "0.3.82";
+export const MIN_ADMINIUM = "0.3.83";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

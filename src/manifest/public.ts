@@ -253,6 +253,8 @@ const WITHDRAW = {
   table: "withdrawals",
   methods: ["POST"],
   humanCheck: true,
+  // Open on every customer surface, one switched off or for invited customers only too (Adminium 0.3.83).
+  everySurface: true,
   select: ["id", "number", "scope", "received_at"],
   writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
   requires: ["name", "order_ref", "scope", "email"],
@@ -292,7 +294,9 @@ export const PUBLIC_ACCESS = [
   },
   { table: "materials", methods: ["GET"], select: ["id", "code", "name", "family", "thickness_mm", "tint", "care"], filters: [{ column: "active", op: "eq", value: true }] },
   // The studio's own look comes with it: its logo is a picture every visitor's browser loads, as a product's photo is.
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "hero_picture", "story_picture"] },
+  // On every customer surface (Adminium 0.3.83), a closed one too: they carry the legal texts as drafted and whether
+  // the EU parts show, and the name and look the closed shop is drawn in beside them.
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "hero_picture", "story_picture"], everySurface: true },
   // The owner's theme layer's lists: the home page's order, the footer's links, the pages in the nav and the footer.
   { table: "look_sections", methods: ["GET"], select: LOOK_SECTION_SELECT },
   { table: "footer_links", methods: ["GET"], select: FOOTER_LINK_SELECT },
@@ -348,7 +352,8 @@ export const PUBLIC_ACCESS = [
   placeOrder("on"),
 
   // ── the legal texts as published: the shop draws the newest, and its checkout names the one it showed ──
-  { table: "legal_versions", methods: ["GET"], select: LEGAL_VERSION_SELECT },
+  // Open on every customer surface, a closed one too (Adminium 0.3.83): the legal pages never shut.
+  { table: "legal_versions", methods: ["GET"], select: LEGAL_VERSION_SELECT, everySurface: true },
 ];
 
 /**

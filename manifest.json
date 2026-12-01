@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.82",
+    "minAdminiumVersion": "0.3.83",
     "engines": [
       "sqlite",
       "postgres",
@@ -16066,7 +16066,8 @@
         "logo",
         "hero_picture",
         "story_picture"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "look_sections",
@@ -16443,6 +16444,7 @@
         "POST"
       ],
       "humanCheck": true,
+      "everySurface": true,
       "select": [
         "id",
         "number",
@@ -16858,7 +16860,8 @@
         "privacy",
         "withdrawal_info",
         "published_at"
-      ]
+      ],
+      "everySurface": true
     }
   ],
   "outbox": {
