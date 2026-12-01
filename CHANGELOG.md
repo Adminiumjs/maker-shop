@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.12 (1 December 2026)
 
 Needs the Adminium release that turns a retired column into links (0.3.83).
 The update adds two tables (categories, and the legal texts' versions), two
