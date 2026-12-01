@@ -113,6 +113,13 @@ export interface AfterPort {
   settings(): Readonly<Record<string, unknown>>;
   /** The server's clock now. */
   now(): Promise<Date>;
+  /**
+   * Where the last sign-in link or code said it opens, when that is another customer surface's address (Adminium
+   * refused it here with `SURFACE_ELSEWHERE`, having spent nothing); taken once. Null: nothing said. Absent: never.
+   */
+  linkElsewhere?(): string | null;
+  /** Sign the shopper out on this device and on Adminium. Absent: the shop cannot. */
+  signOut?(): Promise<void>;
 }
 
 const PAGE = 200;
@@ -144,12 +151,39 @@ export class AdminiumAfter implements AfterPort {
   private readonly orderClient: PublicClient | null;
   private readonly refs: AfterRefs;
   private readonly served: Readonly<Record<string, unknown>>;
+  /** What the shop's fetch heard of a link for another surface (`listenForSurface`), shared with the door. */
+  private readonly said: { elsewhere: string | null };
 
-  constructor(clients: { client: PublicClient; orderClient: PublicClient | null }, tables: Readonly<Record<string, string>> = {}, settings: Readonly<Record<string, unknown>> = {}) {
+  constructor(
+    clients: { client: PublicClient; orderClient: PublicClient | null },
+    tables: Readonly<Record<string, string>> = {},
+    settings: Readonly<Record<string, unknown>> = {},
+    said: { elsewhere: string | null } = { elsewhere: null },
+  ) {
     this.client = clients.client;
     this.orderClient = clients.orderClient;
     this.refs = afterRefs(tables);
     this.served = settings;
+    this.said = said;
+  }
+
+  /**
+   * A refusal of a link for another surface, as either client says it: one that knows `SURFACE_ELSEWHERE` hands
+   * `error.elsewhere`; with one that does not, the shop's fetch heard the answer itself.
+   */
+  private heardElsewhere(error: unknown): void {
+    const home = (error as { elsewhere?: { home?: unknown } | null } | null)?.elsewhere?.home;
+    if (typeof home === "string" && home !== "") this.said.elsewhere = home;
+  }
+
+  linkElsewhere(): string | null {
+    const home = this.said.elsewhere;
+    this.said.elsewhere = null;
+    return home;
+  }
+
+  signOut(): Promise<void> {
+    return answer(() => this.client.signOut());
   }
 
   private on(via: Via): PublicClient {
@@ -172,13 +206,22 @@ export class AdminiumAfter implements AfterPort {
       } catch (error) {
         if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_EXPIRED") return { ok: false, reason: "spent" };
         if (error instanceof PublicApiError && error.code === "PUBLIC_CLAIM_LOCKED") return { ok: false, reason: "locked" };
+        this.heardElsewhere(error);
         throw error;
       }
     });
   }
 
   openSignInLink(token: string): Promise<boolean> {
-    return answer(() => this.client.openLink(token));
+    return answer(async () => {
+      try {
+        // False for a link used, expired or taken back; the surface it opened on otherwise (a boolean before 0.3.83).
+        return (await this.client.openLink(token)) !== false;
+      } catch (error) {
+        this.heardElsewhere(error);
+        throw error;
+      }
+    });
   }
 
   peekSignInLink(token: string): Promise<string | null> {
@@ -253,7 +296,9 @@ export class AdminiumAfter implements AfterPort {
 
   extras(): Promise<Extras> {
     return answer(async () => {
-      const [closures, rates, machines] = await Promise.all([all(this.client, this.refs.closures), all(this.client, this.refs.rates), all(this.client, this.refs.machines)]);
+      // The machines are About us's, never kept open on every surface: where the surface keeps them, About draws none,
+      // and the closures and the rates ("Shipping and payment") still read.
+      const [closures, rates, machines] = await Promise.all([all(this.client, this.refs.closures), all(this.client, this.refs.rates), all(this.client, this.refs.machines).catch(() => [])]);
       const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
       return { closures, rates, machines: machines.sort(byPosition) };
     });

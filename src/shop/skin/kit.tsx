@@ -23,7 +23,7 @@ import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
 import { hrefOf } from "../route.ts";
 import { PieceIcon } from "../parts.tsx";
-import type { ShopView } from "../store.ts";
+import type { DrawnView } from "../store.ts";
 import { Host } from "./hosts.tsx";
 import { HOST_IDS } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
@@ -118,7 +118,7 @@ export function renderIcon(name: string, className: string | undefined): ReactNo
 const HOST_DRAWERS: SkinRuntime["hosts"] = Object.fromEntries(HOST_IDS.map((id) => [id, () => <Host id={id} />]));
 
 /** Whether this screen's main content keeps the shop's own text faces (a rules or bare screen). */
-export function isRulesScreen(view: ShopView): boolean {
+export function isRulesScreen(view: DrawnView): boolean {
   const kind = screenKind(CONTRACT, kebab(view));
   return kind === "rules" || kind === "bare";
 }
@@ -127,7 +127,7 @@ export function isRulesScreen(view: ShopView): boolean {
 export const SkinPagesContext = createContext<readonly { address: string; title: string }[]>([]);
 
 /** Give every slot below the loaded skin, for this screen. */
-export function ShopSkin({ view, children }: { view: ShopView; children: ReactNode }) {
+export function ShopSkin({ view, children }: { view: DrawnView; children: ReactNode }) {
   const { t, locale } = useI18n();
   const skin = useLoadedSkin((s) => s.skin);
   const newer = useLoadedSkin((s) => s.newer);

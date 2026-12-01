@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.82",
+    "minAdminiumVersion": "0.3.83",
     "engines": [
       "sqlite",
       "postgres",
@@ -15950,7 +15950,8 @@
           "op": "eq",
           "value": true
         }
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "postage_rates",
@@ -15963,7 +15964,8 @@
         "min_grams",
         "max_grams",
         "price"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "closures",
@@ -15986,7 +15988,8 @@
           "column": "to_date",
           "op": "from-today"
         }
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "materials",
@@ -16066,7 +16069,8 @@
         "logo",
         "hero_picture",
         "story_picture"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "look_sections",
@@ -16443,6 +16447,7 @@
         "POST"
       ],
       "humanCheck": true,
+      "everySurface": true,
       "select": [
         "id",
         "number",
@@ -16858,7 +16863,8 @@
         "privacy",
         "withdrawal_info",
         "published_at"
-      ]
+      ],
+      "everySurface": true
     }
   ],
   "outbox": {

@@ -16,7 +16,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { applyBrand } from "./brand.ts";
 import { PreviewBanner } from "./preview.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
-import { backFromPaying, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type ShopView } from "./store.ts";
+import { backFromPaying, drawnView, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type DrawnView } from "./store.ts";
 import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
 import { BasketScreen } from "./screens/Basket.tsx";
 import { CheckoutScreen } from "./screens/Checkout.tsx";
@@ -31,6 +31,7 @@ import { AgainScreen } from "./screens/Again.tsx";
 import { OrderScreen } from "./screens/Order.tsx";
 import { AboutScreen, CareScreen, DesignsScreen, MissingScreen, PostageScreen, SearchScreen, SignInScreen } from "./screens/Pages.tsx";
 import { AskScreen, ProblemScreen } from "./screens/Requests.tsx";
+import { GateScreen } from "./screens/Gate.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
 import { lookFor, lookOf } from "./looks/index.ts";
@@ -62,8 +63,11 @@ export function openPlace(place: Place): void {
   else goView(place.view);
 }
 
-function Screen({ view, home }: { view: ShopView; home: boolean }): ReactNode {
+function Screen({ view, home }: { view: DrawnView; home: boolean }): ReactNode {
   switch (view) {
+    // The customer surface keeps the shop from this visitor: closed, sign in, or not invited.
+    case "gate":
+      return <GateScreen />;
     case "shop":
       return home ? <HomeScreen /> : <ShopScreen />;
     case "pieces":
@@ -204,7 +208,8 @@ export interface ShopAppProps {
 }
 
 export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopAppProps = {}) {
-  const view = useShop((s) => s.view);
+  // The screen the address names, or the surface's gate in its place.
+  const view = useShop(drawnView);
   const loading = useShop((s) => s.loading);
   const studio = useShop((s) => s.catalogue?.studio ?? null);
   const [own, setOwn] = useState(initialTheme);

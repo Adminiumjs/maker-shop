@@ -15,7 +15,7 @@ import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type Customise
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
 import { PAGE_ADDRESS } from "./route.ts";
-import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
+import { ShopError, type ShopSurface, type SurfaceGate, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
 
@@ -36,6 +36,8 @@ export interface ShopServed {
   skin?: unknown;
   /** Where this install's live Landing pages are read (`_pages/`), while Adminium serves any to it. */
   pages?: { base: string; list: string };
+  /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
+  surface?: ShopSurface;
 }
 
 export interface ShopDoorOptions {
@@ -77,6 +79,59 @@ const num = (value: unknown): number | null => (value === null || value === unde
 const yes = (value: unknown): boolean => value === true || value === 1 || value === "1" || value === "true";
 const id = (value: unknown): Id | null => (value === null || value === undefined || value === "" ? null : (value as Id));
 const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
+
+/** The public API's refusals for a customer surface's own reasons, and what the shop draws for each. */
+export const SURFACE_REFUSALS: Readonly<Record<string, SurfaceGate>> = {
+  SURFACE_SIGN_IN_REQUIRED: "sign-in",
+  SURFACE_NOT_MEMBER: "not-member",
+  SURFACE_CLOSED: "closed",
+};
+
+/** The address of a request, however it was asked for. */
+function addressOf(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
+/** What the shop hears of its surface from Adminium's answers. */
+export interface SurfaceEars {
+  /** A request refused for the surface's own reason. */
+  refused(gate: SurfaceGate): void;
+  /**
+   * A sign-in link (or its code) for another customer surface, refused here having spent nothing
+   * (`409 SURFACE_ELSEWHERE` of `/public/claim/link/verify`): that surface's address, where the same link opens.
+   */
+  elsewhere(home: string): void;
+}
+
+/**
+ * The shop's fetch, listening for what Adminium says of the surface: a refusal for the surface's own reason (read
+ * from the answer itself, so it is heard whatever the client makes of a code it does not know) and the address a
+ * sign-in link for another surface is refused with. The answer goes on to the client untouched.
+ */
+export function listenForSurface(base: typeof fetch | undefined, ears: SurfaceEars): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    // The page's own, asked for at the moment of sending (a test may stand in for it).
+    const res = await (base ?? fetch)(input, init);
+    try {
+      const copy = typeof res.clone === "function" ? res.clone() : null;
+      if (copy !== null && (res.status === 401 || res.status === 403)) {
+        const body = (await copy.json()) as { error?: { code?: unknown } } | null;
+        const code = body?.error?.code;
+        const gate = typeof code === "string" ? SURFACE_REFUSALS[code] : undefined;
+        if (gate !== undefined) ears.refused(gate);
+      } else if (copy !== null && res.status === 409 && /\/public\/claim\/link\/verify(?:[?#]|$)/.test(addressOf(input))) {
+        const body = (await copy.json()) as { error?: { code?: unknown; params?: { home?: unknown } } } | null;
+        const home = body?.error?.params?.home;
+        if (body?.error?.code === "SURFACE_ELSEWHERE" && typeof home === "string" && home !== "") ears.elsewhere(home);
+      }
+    } catch {
+      // not an answer the shop can read: the client says what it was
+    }
+    return res;
+  }) as typeof fetch;
+}
 
 /** The client's refusal as the pages read one. */
 export function refusalOf(error: unknown): Refused | null {
@@ -343,18 +398,29 @@ export class AdminiumShop implements ShopPort {
   private paying = false;
   private api: CustomiserApi | null = null;
   private afterDoor: AfterPort | null = null;
+  /** Who is told of a refusal for the surface's own reason. */
+  private refused: ((gate: SurfaceGate) => void) | null = null;
+  /** Where the last sign-in link or code said it opens, when that is another surface; taken once. */
+  private readonly said: { elsewhere: string | null } = { elsewhere: null };
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
     this.refs = shopRefs(served.tables);
     this.fetchImpl = options.fetch;
+    // Every answer is listened to for what it says of the surface, before the client reads it.
+    const listening = listenForSurface(options.fetch, {
+      refused: (gate) => this.refused?.(gate),
+      elsewhere: (home) => {
+        this.said.elsewhere = home;
+      },
+    });
     // Each client keeps its session for the tab: a reload of the order's page is still signed in.
     const make = (publishableKey: string, humanCheck: ShopDoorOptions["humanCheck"], purpose: string) => {
       const held = keptSession(purpose);
       return createPublicClient({
         baseUrl: served.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: listening,
         ...(humanCheck === undefined ? {} : { humanCheck }),
         ...(held === undefined ? {} : { session: held }),
         ...(served.rehearsalToken === undefined ? {} : { csrfToken: served.rehearsalToken }),
@@ -527,8 +593,30 @@ export class AdminiumShop implements ShopPort {
   }
 
   after(): AfterPort {
-    this.afterDoor ??= new AdminiumAfter({ client: this.client, orderClient: this.orderClient }, this.served.tables, this.served.settings);
+    this.afterDoor ??= new AdminiumAfter({ client: this.client, orderClient: this.orderClient }, this.served.tables, this.served.settings, this.said);
     return this.afterDoor;
+  }
+
+  surface(): ShopSurface | null {
+    return this.served.surface ?? null;
+  }
+
+  onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {
+    this.refused = listener;
+  }
+
+  /**
+   * The studio's settings, its legal texts as published and the post's services, through the entries every surface
+   * keeps open: what the shop draws beside "closed" or "sign in", and on "Shipping and payment". Nothing else is read; a picture's address only where the config answers
+   * (a switched-off surface answers no config).
+   */
+  essentials(): Promise<Catalogue> {
+    return answer(async () => {
+      const [settings, legalVersions, services] = await Promise.all([this.list(this.refs.settings), this.list(this.refs.legalVersions).catch(() => null), this.list(this.refs.postageServices).catch(() => [])]);
+      const config = await this.clientConfig().catch(() => null);
+      const picture = (row: Row, column: string) => (config === null ? null : pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]));
+      return catalogueFrom({ products: [], options: [], materials: [], services, settings, legalVersions }, () => null, picture);
+    });
   }
 
   customiser(): CustomiserApi {

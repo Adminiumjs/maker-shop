@@ -319,6 +319,32 @@ export interface ShopPages {
   page(address: string): Promise<ServedPage | null>;
 }
 
+/**
+ * Which of the install's customer surfaces this shop is drawn on, as Adminium
+ * hands it in `surface-config.json` (0.3.83): `main` is the shop's own and
+ * the default; another is one the owner added (a trade shop on its own
+ * domain). Its id is what anything the shop keeps per surface is keyed by.
+ */
+export interface ShopSurface {
+  id: string;
+  /** The owner's name for it; null for `main`, which is the app's own. */
+  name: string | null;
+  /** Who may open it: anyone, a customer who signs in, or the customers the studio invited. */
+  audience: "open" | "signed-in" | "group";
+  /** False while the owner has it switched off: only the legal pages and "Cancel a contract" answer. */
+  open: boolean;
+  /** The domain its e-mail links name, or null where it has none. */
+  primary: string | null;
+}
+
+/**
+ * Why Adminium keeps the shop from this visitor, as its public API refuses
+ * (`SURFACE_SIGN_IN_REQUIRED`, `SURFACE_NOT_MEMBER`, `SURFACE_CLOSED`): they
+ * must sign in, they signed in with an address the studio has not invited,
+ * or the surface is switched off.
+ */
+export type SurfaceGate = "sign-in" | "not-member" | "closed";
+
 export interface ShopPort {
   config(): Promise<ShopConfig>;
   catalogue(): Promise<Catalogue>;
@@ -334,6 +360,15 @@ export interface ShopPort {
   payments(): ShopPayments | null;
   /** The owner's Landing pages; null (or absent) where Adminium serves none to this install. */
   pages?(): ShopPages | null;
+  /** The customer surface the shop is drawn on; null (or absent) where Adminium names none (before 0.3.83, a build of its own). */
+  surface?(): ShopSurface | null;
+  /**
+   * What every surface keeps open, read when the shop itself is not: the studio's settings and its legal texts as
+   * published, so its name, its look and its legal pages draw beside "closed" or "sign in". Absent: none.
+   */
+  essentials?(): Promise<Catalogue>;
+  /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
+  onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

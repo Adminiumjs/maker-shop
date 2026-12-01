@@ -568,7 +568,8 @@
       "terms",
       "privacy",
       "withdrawal-info",
-      "withdraw"
+      "withdraw",
+      "gate"
     ],
     "bare": [
       "checkout"
