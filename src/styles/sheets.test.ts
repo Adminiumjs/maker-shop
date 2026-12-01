@@ -47,6 +47,24 @@ const ALLOWED: Allowed[] = [
     value: "calc(var(--text-4xl) + 24px)",
     why: "Soft's hero: the studio's name in the script face at 68 px on a wide screen, as the comp draws it; written on the scale's last step so a skin's scale still moves it",
   },
+  {
+    file: "src/shop/looks/editorial/editorial.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 1.625)",
+    why: "Editorial's headline under the hero picture: the comp draws it at 72 px, a magazine cover's size, beyond the scale's last step; written on that step so a scale still moves it",
+  },
+  {
+    file: "src/shop/looks/editorial/editorial.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 2.5)",
+    why: "Editorial's colophon: the studio's name across the footer, which the comp draws at 112 px on a wide screen; on the scale's last step",
+  },
+  {
+    file: "src/shop/looks/editorial/editorial.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 1.25)",
+    why: "the same colophon on a phone, 56 px in the comp; on the scale's last step",
+  },
 ];
 
 const TOKEN = {
@@ -105,7 +123,7 @@ function problem(d: Declaration): string | null {
 
 describe("the customer sheets", () => {
   it("are all scanned", () => {
-    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css", "src/shop/looks/soft/soft.css"]));
+    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css", "src/shop/looks/soft/soft.css", "src/shop/looks/editorial/editorial.css"]));
   });
 
   for (const file of SHEETS) {
