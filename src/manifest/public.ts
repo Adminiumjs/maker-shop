@@ -281,8 +281,10 @@ export const PUBLIC_ACCESS = [
   // The shop's own categories, each with its picture: the filter lists the ones with a product in the shop.
   { table: "categories", methods: ["GET"], select: CATEGORY_SELECT, pictures: ["picture"] },
   { table: "options", methods: ["GET"], select: OPTION_SELECT, filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "postage_services", methods: ["GET"], select: ["id", "code", "name", "detail", "tracked", "position", "country"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "postage_rates", methods: ["GET"], select: ["id", "service_id", "min_grams", "max_grams", "price"] },
+  // "Shipping and payment" is information a shop owes everyone, so what it draws stays open on every customer surface,
+  // a closed one too (Adminium 0.3.83): the post's services, their rates, and the days the studio is closed.
+  { table: "postage_services", methods: ["GET"], select: ["id", "code", "name", "detail", "tracked", "position", "country"], filters: [{ column: "active", op: "eq", value: true }], everySurface: true },
+  { table: "postage_rates", methods: ["GET"], select: ["id", "service_id", "min_grams", "max_grams", "price"], everySurface: true },
   {
     table: "closures",
     methods: ["GET"],
@@ -291,6 +293,7 @@ export const PUBLIC_ACCESS = [
       { column: "active", op: "eq", value: true },
       { column: "to_date", op: "from-today" },
     ],
+    everySurface: true,
   },
   { table: "materials", methods: ["GET"], select: ["id", "code", "name", "family", "thickness_mm", "tint", "care"], filters: [{ column: "active", op: "eq", value: true }] },
   // The studio's own look comes with it: its logo is a picture every visitor's browser loads, as a product's photo is.

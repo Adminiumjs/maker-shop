@@ -102,17 +102,19 @@ describe("what the door hears of the surface", () => {
     expect(heard).toEqual([]);
   });
 
-  it("reads what every surface keeps open, and nothing else: the settings and the legal texts as published", async () => {
+  it("reads what every surface keeps open, and nothing else: the settings, the legal texts as published and the post's services", async () => {
     const { fetchImpl, asked } = wire({
       "GET /api/v1/public/records/maker_settings": { body: { data: [{ id: 1, studio_name: "Birch Row", email: "hello@birchrow.example", eu_on: 1, terms: "Drafted terms." }] } },
       "GET /api/v1/public/records/maker_legal_versions": { body: { data: [{ id: 4, version: 2, terms: "Published terms.", published_at: "2026-08-01T09:00:00Z" }] } },
+      "GET /api/v1/public/records/maker_postage_services": { body: { data: [{ id: 1, code: "second", name: "Second class", detail: null, tracked: 0, position: 1, country: null }] } },
       "GET /api/v1/public/config": refusal(403, "SURFACE_CLOSED"),
     });
     const shop = new AdminiumShop({ baseUrl: "https://shop.example.test", publishableKey: "adm_pub_shop" }, { fetch: fetchImpl, humanCheck: false });
     const read = await shop.essentials();
     expect(read.studio).toMatchObject({ name: "Birch Row", email: "hello@birchrow.example", euOn: true, terms: "Published terms.", legalVersion: 2, logo: null });
     expect(read.products).toEqual([]);
-    expect(asked.filter((a) => a.includes("/records/")).sort()).toEqual(["GET /api/v1/public/records/maker_legal_versions", "GET /api/v1/public/records/maker_settings"]);
+    expect(read.services.map((one) => one.name)).toEqual(["Second class"]);
+    expect(asked.filter((a) => a.includes("/records/")).sort()).toEqual(["GET /api/v1/public/records/maker_legal_versions", "GET /api/v1/public/records/maker_postage_services", "GET /api/v1/public/records/maker_settings"]);
   });
 
   it("names the surface the config handed it", () => {
@@ -240,13 +242,13 @@ describe("the gate in the shop's store", () => {
     expect(useShop.getState().gate).toBe("not-member");
   });
 
-  it("draws the gate in place of every screen but the legal pages, and the link's own page where one may sign in", () => {
+  it("draws the gate in place of every screen but the legal pages and Shipping and payment, and the link's own page where one may sign in", () => {
     const catalogue = sampleCatalogue();
     expect(drawnView({ view: "basket", gate: null, catalogue })).toBe("basket");
-    for (const view of ["shop", "basket", "checkout", "product", "order", "find", "postage", "about"] as const) {
+    for (const view of ["shop", "basket", "checkout", "product", "order", "find", "about", "care", "search"] as const) {
       expect(drawnView({ view, gate: "sign-in", catalogue }), view).toBe("gate");
     }
-    for (const view of ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"] as const) {
+    for (const view of ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "postage"] as const) {
       expect(drawnView({ view, gate: "closed", catalogue }), view).toBe(view);
       expect(drawnView({ view, gate: "not-member", catalogue }), view).toBe(view);
     }

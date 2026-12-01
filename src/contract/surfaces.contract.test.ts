@@ -175,9 +175,9 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
         await server?.stop();
       });
 
-      it("installs the manifest that keeps the legal texts and Cancel a contract on every surface", () => {
+      it("installs the manifest that keeps the legal texts, Shipping and payment and Cancel a contract on every surface", () => {
         const manifest = JSON.parse(MANIFEST_TEXT) as { publicAccess: { table: string; methods: string[]; everySurface?: true }[] };
-        expect(manifest.publicAccess.filter((e) => e.everySurface === true).map((e) => `${e.methods.join()} ${e.table}`).sort()).toEqual(["GET legal_versions", "GET settings", "POST withdrawals"]);
+        expect(manifest.publicAccess.filter((e) => e.everySurface === true).map((e) => `${e.methods.join()} ${e.table}`).sort()).toEqual(["GET closures", "GET legal_versions", "GET postage_rates", "GET postage_services", "GET settings", "POST withdrawals"]);
       });
 
       it("names each surface in its config, and serves the switched-off one so the shop can say closed beside its legal pages", async () => {
@@ -232,6 +232,20 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
         expect(heard).toContain("closed");
         const open = await shop.essentials();
         expect(open.studio).toMatchObject({ terms: TERMS, legalNotice: "Birch Row, Settle", legalVersion: 2 });
+      });
+
+      it("serves the Shipping and payment page's data on the switched-off surface: the services, their rates, the closures", async () => {
+        const ref = (name: string) => `${tables[name] ?? `maker_${name}`}`;
+        for (const name of ["postage_services", "postage_rates", "closures"]) expect(await readOn(SHUT, ref(name), key), name).toMatchObject({ status: 200 });
+        // What the page does not need stays shut: the pieces, About us's machines.
+        expect(await readOn(SHUT, ref("machines"), key)).toEqual({ status: 403, code: "SURFACE_CLOSED" });
+        const { shop } = await shopOn(SHUT);
+        const open = await shop.essentials();
+        expect(open.services.map((one) => one.code)).toContain("second");
+        const extras = await shop.after().extras();
+        expect(extras.rates.map((r) => Number(r["price"])).sort()).toEqual([3.95, 7.5]);
+        expect(extras.closures.map((c) => [String(c["from_date"]).slice(0, 10), c["reason"]])).toEqual([["2026-08-15", "Closed — we're at the Whitby craft fair"]]);
+        expect(extras.machines).toEqual([]);
       });
 
       /*

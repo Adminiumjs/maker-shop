@@ -607,16 +607,16 @@ export class AdminiumShop implements ShopPort {
   }
 
   /**
-   * The studio's settings and its legal texts as published, through the entries every surface keeps open: what the
-   * shop draws beside "closed" or "sign in". Nothing else is read; a picture's address only where the config answers
+   * The studio's settings, its legal texts as published and the post's services, through the entries every surface
+   * keeps open: what the shop draws beside "closed" or "sign in", and on "Shipping and payment". Nothing else is read; a picture's address only where the config answers
    * (a switched-off surface answers no config).
    */
   essentials(): Promise<Catalogue> {
     return answer(async () => {
-      const [settings, legalVersions] = await Promise.all([this.list(this.refs.settings), this.list(this.refs.legalVersions).catch(() => null)]);
+      const [settings, legalVersions, services] = await Promise.all([this.list(this.refs.settings), this.list(this.refs.legalVersions).catch(() => null), this.list(this.refs.postageServices).catch(() => [])]);
       const config = await this.clientConfig().catch(() => null);
       const picture = (row: Row, column: string) => (config === null ? null : pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]));
-      return catalogueFrom({ products: [], options: [], materials: [], services: [], settings, legalVersions }, () => null, picture);
+      return catalogueFrom({ products: [], options: [], materials: [], services, settings, legalVersions }, () => null, picture);
     });
   }
 

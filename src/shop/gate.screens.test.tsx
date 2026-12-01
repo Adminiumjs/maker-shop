@@ -160,7 +160,7 @@ afterEach(async () => {
 describe.each(["en-US", "ar-EG"] as const)("a customer surface's gate in %s", (locale) => {
   const english = locale === "en-US";
 
-  it("closed: says so, asks for nothing else, and keeps the legal pages and Cancel a contract open", async () => {
+  it("closed: says so, asks for nothing else, and keeps the legal pages, Shipping and payment and Cancel a contract open", async () => {
     const port = surfacePort({ ...TRADE, open: false }, () => "closed");
     resetShop(port);
     await mount(locale, "/basket");
@@ -186,8 +186,19 @@ describe.each(["en-US", "ar-EG"] as const)("a customer surface's gate in %s", (l
     await click("[data-band-cancel]");
     expect(document.querySelector("[data-gate]")).toBeNull();
     expect(useShop.getState().view).toBe("withdraw");
-    // Shipping and payment is the shop's own page, not a legal one: the gate.
+    // Shipping and payment, information owed to everyone: the post's services and their rates, the studio's
+    // closures; and no lead times, since a closed shop's pieces are not read.
     await click(".lg-band-link", 4);
+    expect(document.querySelector("[data-gate]")).toBeNull();
+    expect(useShop.getState().view).toBe("postage");
+    expect(text()).toContain("Second class");
+    expect(text()).toContain("Closed — we're at the Whitby craft fair");
+    expect(document.querySelector(".sa-table")).toBeNull();
+    await sweep(`${locale} · closed, shipping and payment`);
+    // Any other page of the shop's: the gate.
+    await act(async () => window.history.pushState(null, "", "/about"));
+    await act(async () => window.dispatchEvent(new PopStateEvent("popstate")));
+    await settle();
     expect(document.querySelector("[data-gate]")).not.toBeNull();
   });
 

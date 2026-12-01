@@ -15950,7 +15950,8 @@
           "op": "eq",
           "value": true
         }
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "postage_rates",
@@ -15963,7 +15964,8 @@
         "min_grams",
         "max_grams",
         "price"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "closures",
@@ -15986,7 +15988,8 @@
           "column": "to_date",
           "op": "from-today"
         }
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "materials",

@@ -108,15 +108,20 @@ export function PostageScreen() {
         </ol>
       )}
 
-      <h2 className="sa-h2">{t("after.postage.leads")}</h2>
-      <ul className="sa-table">
-        {leadRows.map((row) => (
-          <li key={row.lead} className="sa-table-row">
-            <span>{row.list}</span>
-            <Mono className="sa-strong">{t("after.postage.lead", { count: row.lead }, row.lead)}</Mono>
-          </li>
-        ))}
-      </ul>
+      {/* The pieces' own times, where the shop may read its pieces (a closed or invited-only shop keeps them). */}
+      {leadRows.length > 0 && (
+        <>
+          <h2 className="sa-h2">{t("after.postage.leads")}</h2>
+          <ul className="sa-table">
+            {leadRows.map((row) => (
+              <li key={row.lead} className="sa-table-row">
+                <span>{row.list}</span>
+                <Mono className="sa-strong">{t("after.postage.lead", { count: row.lead }, row.lead)}</Mono>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {quick !== null && (
         <div className="sa-example">
           <CalendarDays size={17} aria-hidden="true" />

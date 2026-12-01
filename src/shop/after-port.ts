@@ -275,7 +275,9 @@ export class AdminiumAfter implements AfterPort {
 
   extras(): Promise<Extras> {
     return answer(async () => {
-      const [closures, rates, machines] = await Promise.all([all(this.client, this.refs.closures), all(this.client, this.refs.rates), all(this.client, this.refs.machines)]);
+      // The machines are About us's, never kept open on every surface: where the surface keeps them, About draws none,
+      // and the closures and the rates ("Shipping and payment") still read.
+      const [closures, rates, machines] = await Promise.all([all(this.client, this.refs.closures), all(this.client, this.refs.rates), all(this.client, this.refs.machines).catch(() => [])]);
       const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
       return { closures, rates, machines: machines.sort(byPosition) };
     });

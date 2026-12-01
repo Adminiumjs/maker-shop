@@ -31,13 +31,13 @@ export type ShopView = "shop" | "product" | "customise" | "basket" | "checkout" 
 export type DrawnView = ShopView | "gate";
 
 /**
- * The screens a gated shop still draws: the legal pages and "Cancel a contract" on every surface, a closed one
- * too; and where the visitor may yet sign in, the sign-in link's own page (`/c#…`).
+ * The screens a gated shop still draws: the legal pages, "Shipping and payment" and "Cancel a contract" on every
+ * surface, a closed one too; and where the visitor may yet sign in, the sign-in link's own page (`/c#…`).
  */
 export const OPEN_PAST_GATE: Readonly<Record<SurfaceGate, readonly ShopView[]>> = {
-  closed: ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"],
-  "sign-in": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "link"],
-  "not-member": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "link"],
+  closed: ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "postage"],
+  "sign-in": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "postage", "link"],
+  "not-member": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "postage", "link"],
 };
 
 /** A line in the basket: what the shopper chose, never a price. */
