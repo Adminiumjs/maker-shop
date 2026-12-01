@@ -69,6 +69,8 @@ const SPECS: PageSpec[] = [
       [f("customer_id", { control: "reference" }), f("link_expires", { control: "datetime" }), toggle("link_stopped")],
       // Paying online: asked at checkout, what was paid and given back, what is left.
       [toggle("pay_online"), toggle("waits_pay"), f("paid", { control: "currency" }), f("refunded", { control: "currency" }), f("pay_due", { control: "currency" }), f("paid_at", { control: "datetime" }), f("paid_post_by", { control: "date" })],
+      // The legal texts the checkout showed and the shopper accepted, and when.
+      [f("legal_version_id", { control: "reference" }), f("terms_accepted_at", { control: "datetime" })],
     ),
   },
   {
@@ -171,19 +173,29 @@ const SPECS: PageSpec[] = [
     order: 1,
     table: "products",
     config: form(
-      [title("name"), f("code"), f("category", { control: "select" }), f("unit"), f("pieces", { control: "stepper" }), f("price", { control: "currency" })],
+      [title("name"), f("code"), f("category_id", { control: "reference" }), f("unit"), f("pieces", { control: "stepper" }), f("price", { control: "currency" })],
       [f("lead_days", { control: "stepper" }), f("machine_kind", { control: "segmented" }), f("material_id", { control: "reference" }), f("stock_per_unit", { control: "number" }), f("grams", { control: "number" }), f("size_text"), f("width_mm", { control: "number" }), f("height_mm", { control: "number" })],
-      [f("photo", { control: "image" }), f("icon"), f("finish_label"), wide("made_from"), wide("finished_with"), wide("care")],
+      [f("photo", { control: "image" }), f("icon"), f("finish_label"), wide("made_from"), wide("finished_with"), wide("care"), wide("safety")],
       [toggle("takes_lettering"), f("lettering_limit", { control: "stepper" }), f("lettering_prompt"), wide("lettering_hint")],
-      [toggle("published"), f("position", { control: "stepper" })],
+      [toggle("published"), toggle("featured"), f("position", { control: "stepper" })],
     ),
+  },
+  // The shop's own categories: what its filter lists, in this order.
+  {
+    ref: "maker-categories",
+    title: "Categories",
+    group: "catalogue",
+    icon: "tags",
+    order: 2,
+    table: "categories",
+    config: form([title("name"), f("slug"), f("position", { control: "stepper" }), f("picture", { control: "image" })]),
   },
   {
     ref: "maker-options",
     title: "Options",
     group: "catalogue",
     icon: "list-checks",
-    order: 2,
+    order: 3,
     table: "options",
     config: form(
       [title("name"), f("product_id", { control: "reference" }), f("kind", { control: "segmented" }), f("code"), f("price", { control: "currency" })],
@@ -196,7 +208,7 @@ const SPECS: PageSpec[] = [
     title: "Postage",
     group: "catalogue",
     icon: "mail",
-    order: 3,
+    order: 4,
     table: "postage_services",
     config: form([title("name"), f("code"), wide("detail", "text"), toggle("tracked"), f("dhl_product"), toggle("active"), f("position", { control: "stepper" })]),
   },
@@ -205,7 +217,7 @@ const SPECS: PageSpec[] = [
     title: "Postage rates",
     group: "catalogue",
     icon: "scale",
-    order: 4,
+    order: 5,
     table: "postage_rates",
     config: form([f("service_id", { control: "reference" }), f("min_grams", { control: "number" }), f("max_grams", { control: "number" }), f("price", { control: "currency" })]),
   },
@@ -328,9 +340,55 @@ const SPECS: PageSpec[] = [
       [title("studio_name"), f("phone", { control: "phone" }), f("email", { control: "email" }), wide("address", "text"), wide("about")],
       [f("ref_prefix"), f("first_order_number", { control: "number" }), f("proof_reminder_days", { control: "stepper" }), f("packaging_grams", { control: "number" }), toggle("taking_orders"), toggle("pay_first")],
       // The shop's look: what the customer pages show in place of the tree, the tagline, walnut and Manrope.
-      [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
+      [f("look", { control: "select" }), f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
+      // The theme layer, as plain fields: the studio's Look screen edits the same values with its thumbnails,
+      // "Shown as" and Preview. The shop holds every colour to AA and checks every face, link and page itself.
+      [
+        f("accent_2", { control: "mono" }),
+        f("accent_2_dark", { control: "mono" }),
+        f("page_bg", { control: "mono" }),
+        f("page_bg_dark", { control: "mono" }),
+        f("surface_bg", { control: "mono" }),
+        f("surface_bg_dark", { control: "mono" }),
+        f("heading_face", { control: "select" }),
+        f("text_face", { control: "select" }),
+        f("shape", { control: "segmented" }),
+        wide("footer_contact", "textarea"),
+        toggle("announcement_shown"),
+        rows("look_sections", [{ column: "section", width: "2fr" }, { column: "shown", width: "80px" }, { column: "position", width: "80px" }]),
+        rows("footer_links", [{ column: "label", width: "1fr" }, { column: "url", width: "2fr" }, { column: "position", width: "80px" }]),
+        rows("nav_pages", [{ column: "page", width: "2fr" }, { column: "in_nav", width: "80px" }, { column: "in_footer", width: "80px" }, { column: "position", width: "80px" }]),
+      ],
+      // The home page: its sections switched on, the announcement above the header, the hero and the studio's story.
+      [
+        toggle("home_sections"),
+        wide("announcement_text", "text"),
+        f("announcement_link"),
+        f("announcement_link_label"),
+        f("hero_heading"),
+        wide("hero_line"),
+        f("hero_picture", { control: "image" }),
+        f("hero_alt"),
+        f("story_title"),
+        wide("story_text"),
+        f("story_picture", { control: "image" }),
+        f("story_alt"),
+      ],
       // B0: the legal texts the shop's pages and order e-mails carry, and the EU switch (empty: the studio's country).
       [f("home_country"), toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
+    ),
+  },
+  {
+    // The legal texts as published, each version locked: the studio's Legal pages publish them from the drafts above.
+    ref: "maker-legal-versions",
+    title: "Legal texts versions",
+    group: "manage",
+    icon: "scroll-text",
+    order: 3,
+    table: "legal_versions",
+    config: form(
+      [title("version"), f("published_at", { control: "datetime" }), f("published_by")],
+      [wide("legal_notice", "text"), wide("terms", "text"), wide("privacy", "text"), wide("withdrawal_info", "text")],
     ),
   },
 ];

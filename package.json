@@ -5,6 +5,14 @@
   "type": "module",
   "description": "Maker Shop — an open-source made-to-order shop and workshop example app for Adminium.",
   "license": "AGPL-3.0-only",
+  "adminium": {
+    "packSource": {
+      "also": [
+        "vendor",
+        "demo-emit.ts"
+      ]
+    }
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -26,7 +34,7 @@
   },
   "dependencies": {
     "@adminiumjs/public-client": "^0.3.61",
-    "@adminiumjs/skin-kit": "^0.3.82",
+    "@adminiumjs/skin-kit": "^0.3.83",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

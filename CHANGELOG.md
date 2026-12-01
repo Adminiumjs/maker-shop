@@ -1,5 +1,199 @@
 # Changelog
 
+## 0.2.12 (1 December 2026)
+
+Needs the Adminium release that turns a retired column into links (0.3.83).
+The update adds two tables (categories, and the legal texts' versions), two
+pages, twelve columns to the studio's settings, three to its products and
+two to an order, all empty or filled from what was there: nothing a shopper
+sees changes until the owner switches the home page on, and every product
+stays filed as it was. It asks to open the legal versions to the shop's key:
+allow it, or the shop keeps drawing the settings' texts and its orders name
+no version. Product research, not legal advice: the legal texts are the
+studio's own, and the app writes none of them.
+
+- **The shop can open on a home page.** Switch on "Home sections" in Maker
+  Shop › Settings, and the shop's address opens on a heading and a line of
+  your own with a picture, four featured pieces, three reasons to order from
+  you and your studio's story with its picture. Tick "Featured on the home
+  page" on up to four products to choose them; with none ticked the home shows
+  the newest four. The quickest piece's studio days and the date it would be
+  posted by if ordered today are worked out by the shop, never typed. A section
+  you leave empty is not shown.
+- **The catalogue has its own address, `/pieces`.** While the home page is on,
+  "Shop" in the menu and "All pieces" on a piece go there; while it is off, the
+  shop's address is the catalogue, as before, and `/pieces` shows the same.
+- **An announcement above the header.** One line of your own words, on every
+  page but the checkout, with an optional link: one of the shop's pages by name
+  (`postage`, `pieces`, `about`, `care`, `ask`, `order`, `again`, `wrong`,
+  `shop`) or an `https:` address. A link the shop cannot check is left out; the
+  line itself still shows. Empty, there is no bar.
+- **The home page shows the studio's categories**, second after the heading:
+  those with a piece in the shop, in the studio's order, each with its picture
+  and opening the catalogue standing on it (`/pieces?category=<slug>`, an
+  address a shopper can share). With no category in use the section is left out.
+- **Skin contract 1.1.** A skin may now draw the announcement, the home page's
+  sections (categories among them, each linking as `category:<slug>`) and a
+  text page (`page.text`, with the shop's own Print button), and link to
+  `pieces`; it shows the owner's pages at `/p/` (kit 1.1), and the header and
+  footer are given them. A 1.0 skin still fits and the shop draws the new parts
+  in its own look. The legal pages draw through the text page in the shop's own look,
+  never a skin's, and the EU's model form stays the shop's. Fernlight stays a
+  1.0 skin.
+- **The owner's Landing pages inside the shop.** With a Landing pages add-on
+  attached to the shop (Adminium 0.3.83 serves it to the shop's own address),
+  each live page shows at `/p/<address>` inside the shop's header and footer,
+  in the look the shop wears, its title in the browser tab; the menu and the
+  footer name every live page. A page that is a draft, switched off or never
+  made shows the shop's "That page isn't here". A form on a Landing page is
+  left out inside the shop: a page whose point is its form stays at its own
+  address. A skin written for kit 1.1 may bring pages of its own; where the
+  owner made a Landing page at the same address, the owner's wins.
+- The home page's heading is drawn at 56 px on a wide screen, as designed.
+- The website's demo opens on Birch Row's home page; the sample carries its
+  words and four featured pieces, with the home page left off.
+- **As many categories as the studio wants.** Maker Shop › Categories lists
+  the shop's own categories: a name, the name it has in the shop's address
+  (`?category=bags`), a position and an optional picture. The owner adds,
+  renames, reorders and deletes them; a maker reads them, as they read the
+  products. A product is filed under one of them on its own page, or under
+  none.
+- **The shop's filter lists the studio's categories**, in their order, and
+  only those with a piece in the shop: a new category is offered as soon as a
+  product is filed under it. A piece filed under none is shown under
+  "Everything". A category is shown by the name the studio gave it, the same
+  in every language the shop speaks.
+- **The update files every product as it was.** The six crafts of the closed
+  list (Coasters, Signs, Keyrings, Desk pieces, Pots, Mugs) become the shop's
+  first six categories, named in the language of the person who runs the
+  update and in the order the shop showed them, and each product is filed
+  under the one it had. The old column stays in the database, no longer
+  required. A new install starts with the same six, which the owner may
+  rename or delete; Birch Row's sample files its pieces under them.
+- **The legal texts are published as locked versions.** The four texts in
+  Settings (legal notice, terms of sale, privacy, withdrawal information)
+  are now drafts. Publishing makes the next version, numbered 1, 2, 3: Adminium
+  fills it from the drafts as they stand, stamps when and by whom, and never
+  lets it be changed or deleted after. The update publishes the texts a
+  studio already had as version 1, so the shop shows what it showed.
+- **An order keeps the version it was shown.** The checkout names the
+  version on the order, Adminium refuses one that is not there and stamps when
+  the terms were accepted. The order's confirmation carries that version's
+  terms and withdrawal information, whatever is published after.
+- **Legal pages in the studio** (for whoever may write the settings): each
+  text written in a small Markdown (headings, paragraphs, lists, links) with a
+  preview, saved as a draft and published, its versions listed with the one
+  customers see; the switch "Sells to consumers in the EU" with "Back to the
+  default"; and a reminder that a shop with more than ten staff must say
+  whether it takes part in consumer arbitration (VSBG § 36). Today says when
+  a draft is not published yet, and opens the Legal pages.
+- **The shop's legal pages** draw the published text in parts at its
+  headings, numbered, with "On this page" from five parts on, when it last
+  changed, and Print on every one of them (the shop's header and footer stay
+  off the paper).
+- **Safety and maker** (GPSR): one optional text per product, shown on its
+  page under the care text.
+- **Soft, a built-in look for gift and keepsake shops.** Choose "Soft" as the
+  Look in Maker Shop › Settings: a cream page with a rose accent and a sage
+  second one, rounded cards and round-ended buttons and fields, the studio's
+  name centred in Pacifico and every other word in Nunito (Baloo Bhaijaan 2 on
+  Arabic pages); prices, dates and sizes stay in JetBrains Mono. Soft draws
+  its own header (on a phone the search, the menu and the light or dark switch
+  sit behind a menu button, which keeps the keyboard inside until it is
+  closed), a footer in three columns, the piece card, the announcement on the
+  sage, the home page (the heading on a scrim over its photograph, the
+  categories as circles, the reasons to order on the sage, the story beside a
+  round picture) and the legal texts on one rounded sheet; every other screen
+  wears its colours and faces. Its faces ship with the shop under the SIL Open
+  Font License, their texts beside them in `fonts/soft/`, and load only while
+  the shop wears Soft.
+- **Editorial, a built-in look**: a magazine about the work, for the studio
+  that sells on pictures and story. Paper grounds, an oxblood accent with a
+  navy second one, square corners and rules instead of boxes; Fraunces for
+  headings, Libre Franklin for text and Markazi Text for Arabic, served from
+  the shop's own files (OFL 1.1, licences beside them), with every price, count
+  and date still in the shop's mono face. The header is a masthead, the
+  footer a colophon with the studio's name across it, a piece's card runs edge
+  to edge, and the home page reads as a spread: the picture to the window's
+  edges over the headline, a numbered list of what the studio makes, one large
+  piece beside three small, the reasons to order between rules, and the story
+  in two columns with a pull quote. The legal texts read as a long read with
+  their parts listed. Every pair of colours reads at AA in both themes, and an
+  owner's own accent from Settings still takes the place of the look's. The
+  demo shows it at `?look=editorial`.
+
+- **A built-in look: Poster.** Loud and modern, screen-printed, for signs,
+  stickers and young brands: electric blue on a warm white page with a tomato
+  second accent, 2 px ink outlines, hard offset shadows that press in, sticker
+  badges and colour-block category tiles; Bricolage Grotesque for headings and
+  DM Sans for text, with Changa for Arabic, all served by the shop itself
+  (SIL Open Font Licence, each licence beside its files). It draws its own
+  header, footer, piece card, home sections (the hero carries the quickest
+  piece's studio days on a sticker) and legal text pages, with the shop's
+  search, basket, menu, theme switch and Print where they always are; every
+  other screen takes its colours. Every text, border and focus pair reads at
+  AA in both themes, and the shadows mirror right to left.
+- **A Look screen in the studio** (for whoever may write the settings), to
+  set what customers see without touching any code: the skin (Workshop, Soft,
+  Editorial or Poster, each thumbnail drawn in your colours); an accent, a
+  second accent, the page background and the surface, each a light value and
+  an optional dark one; a heading face and a text face from the chosen skin's
+  own list; square, slightly rounded or round corners; the home page's
+  sections in your order, each shown or not, with its words; the
+  announcement (now with an on/off switch that keeps the line); contact lines
+  and social links in the footer; and which live Landing pages the nav and
+  the footer list, in your order. Nothing changes for customers until "Make
+  it live". The dashboard's Settings page still edits the same values.
+- **Colours stay readable whatever is typed.** Each colour is held to AA
+  against every text colour of the skin it sits under, in both themes: one
+  that would make text hard to read is shown as the nearest colour that
+  reads, and the Look screen says "Shown as #… so text stays readable". The
+  words on the accents are worked out too. A value that is not a six-digit
+  hex colour can't be saved, and a script face is never offered for text.
+- **Preview before it is live.** Preview opens the shop in a new tab with your
+  unsaved choices, marked "Preview: not live", with its own "Make it live".
+  The values go from the studio to that tab inside your browser only: nothing
+  is saved or sent, and a customer opening the same address sees the live
+  shop.
+- **Skin contract 1.2.** The footer slot is also given the studio's contact
+  lines (`contact`) and its links (`links`, each checked: a page of the
+  shop's, an `https:` or a `mailto:` address). A 1.0 or 1.1 skin still fits.
+- The update adds eleven columns to the studio's settings and three small
+  lists (the home page's order, the footer's links, the pages in the nav),
+  all empty, and opens them to the shop's key: nothing a shopper sees changes
+  until the owner sets them.
+- **Several customer surfaces** (Adminium 0.3.83): the shop knows which of
+  the install's surfaces it is drawn on (its own, or one the owner added in
+  Studio, such as a trade shop on a domain of its own) and keeps it where
+  later per-surface content and looks can read it. A surface may keep the
+  shop from a visitor, and the shop then draws why, in the visitor's
+  language, in place of the screen they asked for:
+  - **switched off, or its key taken back**: "This shop is closed";
+  - **open to customers who sign in, or only to those the studio invited**:
+    the shop's own sign-in, an e-mail address and then the 6-digit code (or
+    the link) Adminium e-mails to it; once in, the shop opens;
+  - **signed in with an address the studio has not invited**: "This shop is
+    for invited customers", with a link to write to the studio when it gives
+    an address, and a way to sign in with another.
+  Whatever the surface, the legal notice, terms, privacy, withdrawal
+  information, shipping and payment and "Cancel a contract" still open without
+  signing in, and the legal band under every page is unchanged; the search,
+  the basket and the nav draw nothing while the shop is kept from the visitor.
+  Shipping and payment then shows the post's services, their rates and the
+  days the studio is closed, but not how long each piece takes, since the
+  pieces stay closed. A sign-in link
+  (or its code) used on another surface's domain spends nothing there and
+  sends the shopper to the surface it belongs to, where the same link opens.
+- The manifest keeps the studio's settings, the legal texts as published,
+  the post's services, their rates, the studio's closures and "Cancel a
+  contract" open on every surface (`everySurface`), and so needs Adminium
+  0.3.83. The settings carry the legal texts as drafted and the studio's name
+  and look, which a closed shop is drawn with.
+- The shop's name, logo and look show on a closed or invited-only surface
+  too, as they do on the shop's own.
+- **Skin contract 1.1** names the gate as a rules screen (`gate`): the shop
+  draws it, never a skin.
+
 ## 0.2.11 (1 December 2026)
 
 Needs Adminium **0.3.82**, the engine release that serves an install's own

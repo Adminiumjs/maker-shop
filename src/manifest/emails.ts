@@ -254,17 +254,22 @@ const payBlocks = (all: EmailWords): Block[] => [
 /** The piece a proof is of: its label code ("BR-2291/1") and what it is, as the catalogue names it. */
 const PIECE = (all: EmailWords) => ({ label: all.piece, amount: "{{proof.line_code}} · {{proof.line.product_name}}" });
 
+/** The terms of the version the order accepted, read through its link (`legal_version_id`). */
+const ACCEPTED_TERMS = "order.legal_version.terms";
+
 /**
- * B0: what an order e-mail carries below the order, as the studio's current texts: its terms (left out while it has
- * none), and while its EU parts are on (`practice.eu_on`) the made-to-design line, its withdrawal information (a
- * placeholder line while it is empty) and the EU's model withdrawal form. Product research, not legal advice.
+ * What an order e-mail carries below the order: the legal texts the order accepted at checkout, as that version was
+ * published (`order.legal_version`, locked), never the studio's current drafts nor a version published since. Its
+ * terms (left out while that version has none), and while its EU parts are on (`practice.eu_on`) the made-to-design
+ * line, its withdrawal information (a placeholder line while it is empty) and the EU's model withdrawal form. Product
+ * research, not legal advice.
  */
 const legalParts = (all: AllWords): Block[] => [
   only(text("made-to-design", all.madeToDesign), "practice.eu_on"),
-  only({ block: "email.heading", id: "terms-title", data: { text: all.termsTitle, level: 2 } }, "practice.terms"),
-  only(text("terms", "{{practice.terms}}"), "practice.terms"),
+  only({ block: "email.heading", id: "terms-title", data: { text: all.termsTitle, level: 2 } }, ACCEPTED_TERMS),
+  only(text("terms", `{{${ACCEPTED_TERMS}}}`), ACCEPTED_TERMS),
   only({ block: "email.heading", id: "withdraw-title", data: { text: all.withdrawTitle, level: 2 } }, "practice.eu_on"),
-  only(text("withdraw", `{{practice.withdrawal_info|${all.notWritten}}}`), "practice.eu_on"),
+  only(text("withdraw", `{{order.legal_version.withdrawal_info|${all.notWritten}}}`), "practice.eu_on"),
   only({ block: "email.heading", id: "form-title", data: { text: all.form.title, level: 2 } }, "practice.eu_on"),
   only(text("form", all.form.intro, all.form.to, ...all.form.lines, all.form.note), "practice.eu_on"),
 ];

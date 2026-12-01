@@ -24,6 +24,7 @@
  * axis) is named in `ALLOWED` with the reason, by file, selector and
  * property; an entry that matches nothing fails too, so the list stays true.
  */
+import { createRequire } from "node:module";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,11 +66,16 @@ const codeOf = (sides: readonly Side[]) => sides.flatMap((side) => walk(join(SRC
 const CODE = codeOf(SIDES);
 
 /** Every stylesheet a side ships: its own, and each one its code or its sheets import, followed. */
+/** A file a package exports, by its specifier, where the shop's build finds it. */
+const packageFile = (spec: string): string => createRequire(join(ROOT, "package.json")).resolve(spec);
+
 function stylesheets(sides: readonly Side[] = SIDES): { sheets: string[]; missing: string[] } {
   const found = new Set<string>(sides.flatMap((side) => readdirSync(join(SRC, side)).filter((n) => n.endsWith(".css")).map((n) => join(SRC, side, n))));
   const missing: string[] = [];
   for (const file of codeOf(sides)) {
-    for (const [, spec] of readFileSync(file, "utf8").matchAll(/import\s+["']([^"']+\.css)["']/g)) found.add(resolve(dirname(file), spec!));
+    // A package's sheet (the skin kit's `page.css`) is read where the package keeps it: it ships with the shop too.
+    // A sheet imported when it is needed (a built-in look's, `import("./soft/soft.css")`) ships too.
+    for (const [, spec] of readFileSync(file, "utf8").matchAll(/import\s*\(?\s*["']([^"']+\.css)["']/g)) found.add(spec!.startsWith(".") ? resolve(dirname(file), spec!) : packageFile(spec!));
   }
   const queue = [...found];
   while (queue.length > 0) {

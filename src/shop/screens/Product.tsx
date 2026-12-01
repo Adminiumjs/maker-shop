@@ -15,6 +15,7 @@ import "../legal.css";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { count, dayShort, money, percent, signedMoney } from "../format.ts";
+import { catalogueOf } from "../home.ts";
 import { Mono, PieceIcon, Swatch, Tile } from "../parts.tsx";
 import { addChoiceToBasket, breaksOf, choose, figuresFor, goView, openProduct, optionById, optionsOf, productOf, requoteProduct, toast, useShop } from "../store.ts";
 import { rich } from "../words.tsx";
@@ -46,6 +47,8 @@ export function ProductScreen() {
   }
 
   const m = (value: unknown) => money(value, currency, locale);
+  // "All pieces" is the catalogue, wherever it is: the home page, or `/pieces` while the home page has its sections.
+  const catalogueView = catalogueOf(catalogue.studio);
   const materials = optionsOf(product.id, "material");
   const sizes = optionsOf(product.id, "size");
   const finishes = optionsOf(product.id, "finish");
@@ -70,6 +73,8 @@ export function ProductScreen() {
     [t("shop.product.fact.finished"), product.finishedWith],
     [t("shop.product.fact.howLong"), t("shop.product.fact.howLongValue", { days: product.leadDays })],
     [t("shop.product.fact.care"), product.care],
+    // Product safety (GPSR): who made it and how to use it safely, under the care text, as the studio wrote it.
+    [t("legal.safety"), product.safety ?? null],
   ];
 
   const add = () => {
@@ -80,7 +85,7 @@ export function ProductScreen() {
 
   return (
     <section className="sh-screen" aria-labelledby="sh-product-title">
-      <button type="button" className="sh-back" onClick={() => goView("shop")}>
+      <button type="button" className="sh-back" onClick={() => goView(catalogueView)}>
         <ArrowLeft size={15} aria-hidden="true" className="sh-flip" />
         {t("shop.product.back")}
       </button>
@@ -293,7 +298,7 @@ export function ProductScreen() {
               .map(([k, v]) => (
                 <div key={k} className="sh-fact">
                   <dt className="sh-kicker">{k}</dt>
-                  <dd>{v}</dd>
+                  <dd data-lines="">{v}</dd>
                 </div>
               ))}
           </dl>

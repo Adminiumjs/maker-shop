@@ -1,17 +1,10 @@
 /**
- * Words the shop's screens share: a category's name, and a sentence with a
- * figure set in mono inside it.
+ * Words the shop's screens share: a sentence with a figure set in mono
+ * inside it. A category's name is the studio's own (`categories.ts`).
  */
 import { Fragment, type ReactNode } from "react";
 
 import type { MessageKey, TFunction } from "../i18n/index.tsx";
-
-const CATEGORIES = ["coasters", "signs", "keyrings", "pots", "desk", "mugs"] as const;
-
-/** A product's category, as the shop's filter names it. */
-export function categoryKey(category: string): MessageKey {
-  return ((CATEGORIES as readonly string[]).includes(category) ? `shop.category.${category}` : "shop.category.other") as MessageKey;
-}
 
 /**
  * A sentence with parts that are not plain words: the template is the

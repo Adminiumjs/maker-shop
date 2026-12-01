@@ -3418,7 +3418,9 @@
           "@label": "product:coast-wal",
           "code": "coast-wal",
           "name": "Engraved walnut coasters",
-          "category": "coasters",
+          "category_id": {
+            "@ref": "category-coasters"
+          },
           "unit": "set of 4",
           "pieces": 4,
           "price": 34,
@@ -3448,13 +3450,16 @@
             "@asset": "photo:coast-wal"
           },
           "published": true,
+          "featured": true,
           "position": 1
         },
         {
           "@label": "product:coast-ply",
           "code": "coast-ply",
           "name": "Birch ply coasters",
-          "category": "coasters",
+          "category_id": {
+            "@ref": "category-coasters"
+          },
           "unit": "set of 4",
           "pieces": 4,
           "price": 24,
@@ -3482,13 +3487,16 @@
             "@asset": "photo:coast-ply"
           },
           "published": true,
+          "featured": false,
           "position": 2
         },
         {
           "@label": "product:sign-house",
           "code": "sign-house",
           "name": "Slate house sign",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 48,
@@ -3518,13 +3526,16 @@
             "@asset": "photo:sign-house"
           },
           "published": true,
+          "featured": true,
           "position": 3
         },
         {
           "@label": "product:mark-slate",
           "code": "mark-slate",
           "name": "Slate garden markers",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "set of 6",
           "pieces": 6,
           "price": 22,
@@ -3552,13 +3563,16 @@
             "@asset": "photo:mark-slate"
           },
           "published": true,
+          "featured": false,
           "position": 4
         },
         {
           "@label": "product:key-acr",
           "code": "key-acr",
           "name": "Acrylic keyring",
-          "category": "keyrings",
+          "category_id": {
+            "@ref": "category-keyrings"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 9,
@@ -3586,13 +3600,16 @@
             "@asset": "photo:key-acr"
           },
           "published": true,
+          "featured": false,
           "position": 5
         },
         {
           "@label": "product:tag-pet",
           "code": "tag-pet",
           "name": "Engraved pet tag",
-          "category": "keyrings",
+          "category_id": {
+            "@ref": "category-keyrings"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 12,
@@ -3620,13 +3637,16 @@
             "@asset": "photo:tag-pet"
           },
           "published": true,
+          "featured": false,
           "position": 6
         },
         {
           "@label": "product:tray-3d",
           "code": "tray-3d",
           "name": "3D-printed desk tray",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 38,
@@ -3654,13 +3674,16 @@
             "@asset": "photo:tray-3d"
           },
           "published": true,
+          "featured": false,
           "position": 7
         },
         {
           "@label": "product:pot-3d",
           "code": "pot-3d",
           "name": "3D-printed herb pot",
-          "category": "pots",
+          "category_id": {
+            "@ref": "category-pots"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 26,
@@ -3688,13 +3711,16 @@
             "@asset": "photo:pot-3d"
           },
           "published": true,
+          "featured": false,
           "position": 8
         },
         {
           "@label": "product:mug-stone",
           "code": "mug-stone",
           "name": "Stoneware mug",
-          "category": "mugs",
+          "category_id": {
+            "@ref": "category-mugs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 32,
@@ -3722,13 +3748,16 @@
             "@asset": "photo:mug-stone"
           },
           "published": true,
+          "featured": true,
           "position": 9
         },
         {
           "@label": "product:cake-top",
           "code": "cake-top",
           "name": "Two-layer cake topper",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 28,
@@ -3756,13 +3785,16 @@
             "@asset": "photo:cake-top"
           },
           "published": true,
+          "featured": false,
           "position": 10
         },
         {
           "@label": "product:board-cut",
           "code": "board-cut",
           "name": "Walnut cutting board",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 68,
@@ -3792,13 +3824,16 @@
             "@asset": "photo:board-cut"
           },
           "published": true,
+          "featured": true,
           "position": 11
         },
         {
           "@label": "product:sign-wed",
           "code": "sign-wed",
           "name": "Wedding sign",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 58,
@@ -3826,13 +3861,16 @@
             "@asset": "photo:sign-wed"
           },
           "published": true,
+          "featured": false,
           "position": 12
         },
         {
           "@label": "product:book-wal",
           "code": "book-wal",
           "name": "Walnut bookmark",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 14,
@@ -3860,13 +3898,16 @@
             "@asset": "photo:book-wal"
           },
           "published": true,
+          "featured": false,
           "position": 13
         },
         {
           "@label": "product:block-photo",
           "code": "block-photo",
           "name": "Photo block",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 42,
@@ -3894,13 +3935,16 @@
             "@asset": "photo:block-photo"
           },
           "published": true,
+          "featured": false,
           "position": 14
         },
         {
           "@label": "product:nook",
           "code": "nook",
           "name": "The Little Bookshop",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "kit of 14 pieces",
           "pieces": 1,
           "price": 64,
@@ -3930,13 +3974,16 @@
             "@asset": "photo:nook"
           },
           "published": true,
+          "featured": false,
           "position": 15
         },
         {
           "@label": "product:key-name",
           "code": "key-name",
           "name": "Name keyring",
-          "category": "keyrings",
+          "category_id": {
+            "@ref": "category-keyrings"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 12,
@@ -3966,13 +4013,16 @@
             "@asset": "photo:key-name"
           },
           "published": true,
+          "featured": false,
           "position": 16
         },
         {
           "@label": "product:box-keep",
           "code": "box-keep",
           "name": "Keepsake box",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "kit of 7 pieces",
           "pieces": 1,
           "price": 58,
@@ -4002,13 +4052,16 @@
             "@asset": "photo:box-keep"
           },
           "published": true,
+          "featured": false,
           "position": 17
         },
         {
           "@label": "product:sign-layer",
           "code": "sign-layer",
           "name": "Layered name sign",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 46,
@@ -4038,13 +4091,16 @@
             "@asset": "photo:sign-layer"
           },
           "published": true,
+          "featured": false,
           "position": 18
         },
         {
           "@label": "product:pot-hex",
           "code": "pot-hex",
           "name": "Hexagonal name pot",
-          "category": "pots",
+          "category_id": {
+            "@ref": "category-pots"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 24,
@@ -4074,13 +4130,16 @@
             "@asset": "photo:pot-hex"
           },
           "published": true,
+          "featured": false,
           "position": 19
         },
         {
           "@label": "product:stand-phone",
           "code": "stand-phone",
           "name": "Phone stand",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 18,
@@ -4110,13 +4169,16 @@
             "@asset": "photo:stand-phone"
           },
           "published": true,
+          "featured": false,
           "position": 20
         },
         {
           "@label": "product:fox-flexi",
           "code": "fox-flexi",
           "name": "Print-in-place fox",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 16,
@@ -4144,6 +4206,7 @@
             "@asset": "photo:fox-flexi"
           },
           "published": true,
+          "featured": false,
           "position": 21
         }
       ]

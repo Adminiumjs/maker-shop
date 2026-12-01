@@ -58,11 +58,19 @@ afterAll(() => {
 });
 
 describe("the demo, with no server", () => {
-  it("opens on Birch Row's shop, its catalogue read from the sample", () => {
+  it("opens on Birch Row's home page, its featured pieces and words read from the sample", () => {
     expect(useDemo.getState().persona).toBe("shopper");
     expect(useShop.getState().loading).toBe("ok");
+    expect(host.textContent).toContain("Made after you order it");
+    expect(host.textContent).toContain("Order by 17:00 and we start it the same studio day.");
+    expect([...host.querySelectorAll(".sh-featured .sh-piece-name")].map((n) => n.textContent)).toEqual(["Engraved walnut coasters", "Slate house sign", "Stoneware mug", "Walnut cutting board"]);
+  });
+
+  it("has every piece of the catalogue at its own address", async () => {
+    await act(async () => goView("pieces"));
+    await settle();
     expect(host.textContent).toContain("Birch ply coasters");
-    expect(host.textContent).toContain("Engraved walnut coasters");
+    expect(host.textContent).toContain("Everything we make");
   });
 
   it("places an order in the shop as BR-2291, at the total the checkout showed", async () => {

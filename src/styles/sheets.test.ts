@@ -20,7 +20,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
-const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css"];
+/** The built-in looks' own sheets (`src/shop/looks/<look>/`), their tokens files apart as `tokens.css` is. */
+const LOOK_SHEETS = readdirSync(join(ROOT, "src/shop/looks"), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .flatMap((d) => readdirSync(join(ROOT, "src/shop/looks", d.name)).filter((f) => f.endsWith(".css") && f !== "tokens.css").map((f) => `src/shop/looks/${d.name}/${f}`));
+const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css", ...LOOK_SHEETS];
 
 interface Allowed {
   file: string;
@@ -30,7 +34,50 @@ interface Allowed {
 }
 
 /** Every literal the sheets may keep, each with why. Never widen one to let a new value through. */
-const ALLOWED: Allowed[] = [];
+const ALLOWED: Allowed[] = [
+  {
+    file: "src/shop/shop.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) + 12px)",
+    why: "the home page's hero heading at its widest: P4 draws it at 56 px, one display size above the scale's last step; written on that step so a skin's scale still moves it",
+  },
+  {
+    file: "src/shop/looks/soft/soft.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) + 24px)",
+    why: "Soft's hero: the studio's name in the script face at 68 px on a wide screen, as the comp draws it; written on the scale's last step so a skin's scale still moves it",
+  },
+  {
+    file: "src/shop/looks/editorial/editorial.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 1.625)",
+    why: "Editorial's headline under the hero picture: the comp draws it at 72 px, a magazine cover's size, beyond the scale's last step; written on that step so a scale still moves it",
+  },
+  {
+    file: "src/shop/looks/editorial/editorial.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 2.5)",
+    why: "Editorial's colophon: the studio's name across the footer, which the comp draws at 112 px on a wide screen; on the scale's last step",
+  },
+  {
+    file: "src/shop/looks/editorial/editorial.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 1.25)",
+    why: "the same colophon on a phone, 56 px in the comp; on the scale's last step",
+  },
+  {
+    file: "src/shop/looks/poster/poster.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 2)",
+    why: "Poster's hero heading at its widest: P3 draws it at 88 px, twice the scale's last step; written on that step so the scale still moves it",
+  },
+  {
+    file: "src/shop/looks/poster/poster.css",
+    prop: "font-size",
+    value: "min(19vw, calc(var(--text-4xl) * 5.6))",
+    why: "Poster's footer prints the studio's name across the card's whole width (P3: 248 px at 1280, 74 at 390): a width, not a step of the scale, capped on the scale's last step",
+  },
+];
 
 const TOKEN = {
   radius: /^var\(--radius-(card|control|chip|pill)\)$/,
@@ -88,7 +135,7 @@ function problem(d: Declaration): string | null {
 
 describe("the customer sheets", () => {
   it("are all scanned", () => {
-    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css"]));
+    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css", "src/shop/looks/soft/soft.css", "src/shop/looks/editorial/editorial.css", "src/shop/looks/poster/poster.css"]));
   });
 
   for (const file of SHEETS) {

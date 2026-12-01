@@ -44,6 +44,7 @@
  * Adminium never mails.
  */
 import CUSTOMISER_ROWS from "./customiser-rows.json" with { type: "json" };
+import { categoryLabel } from "../manifest/categories.ts";
 import { showcaseAssets, withShowcase } from "./showcase.ts";
 
 type Value = unknown;
@@ -162,7 +163,22 @@ const SETTINGS: Row = {
   packaging_grams: 120,
   home_country: "GB",
   taking_orders: true,
+  // The home page's words (P4's Birch Row): the owner switches its sections on; the sample leaves them off, as an
+  // update does. The announcement is the owner's own plain line, the cut-off written out as they would write it.
+  announcement_text: "Order by 17:00 and we start it the same studio day.",
+  announcement_link: "postage",
+  announcement_link_label: "Postage and the calendar",
+  hero_heading: "Made after you order it",
+  hero_line: "Two of us, a laser, two small printers and a kiln, in a yard behind the station.",
+  hero_alt: "A slate house sign from the studio, lettering filled white",
+  story_title: "The studio",
+  story_text:
+    "Birch Row is Ada and Nell. Ada came from a joinery shop and does the cutting and the wood; Nell throws the mugs and runs the kiln. We work from a unit behind the station, Tuesday to Saturday, and everything here is made after you order it.",
+  story_alt: "A book nook from the studio, standing between linen-bound books",
 };
+
+/** The four pieces the studio features on its home page. */
+export const FEATURED = ["board-cut", "coast-wal", "sign-house", "mug-stone"];
 
 /** The machines, and how long one run keeps each: a sheet on the laser (the comp's walnut sheet, 09:00–11:15), a print, a firing. */
 const MACHINES = [
@@ -800,7 +816,8 @@ export function customiserSection(): SampleBundle {
           "@label": `product:${p.id}`,
           code: p.id,
           name: p.name,
-          category: p.cat,
+          // Filed under the starter category the install wrote (`seeds`), found by its label.
+          category_id: { "@ref": categoryLabel(p.cat) },
           unit: p.unit,
           pieces: p.pieces,
           price: p.price,
@@ -824,6 +841,7 @@ export function customiserSection(): SampleBundle {
           base_id: p.base === undefined ? null : { "@ref": p.base },
           photo: { "@asset": `photo:${p.id}` },
           published: true,
+          featured: FEATURED.includes(p.id),
           position: i + 1,
         })),
       },

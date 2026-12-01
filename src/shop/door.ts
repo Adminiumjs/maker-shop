@@ -14,8 +14,10 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Held
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort } from "./port.ts";
+import { PAGE_ADDRESS } from "./route.ts";
+import { ShopError, type ShopSurface, type SurfaceGate, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
+import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
 
 export interface ShopServed {
   baseUrl: string;
@@ -32,6 +34,10 @@ export interface ShopServed {
   rehearsalToken?: string;
   /** This install's own skin package, as the config's `skin` entry hands it; the kit checks it before anything is drawn. */
   skin?: unknown;
+  /** Where this install's live Landing pages are read (`_pages/`), while Adminium serves any to it. */
+  pages?: { base: string; list: string };
+  /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
+  surface?: ShopSurface;
 }
 
 export interface ShopDoorOptions {
@@ -74,6 +80,59 @@ const yes = (value: unknown): boolean => value === true || value === 1 || value 
 const id = (value: unknown): Id | null => (value === null || value === undefined || value === "" ? null : (value as Id));
 const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
 
+/** The public API's refusals for a customer surface's own reasons, and what the shop draws for each. */
+export const SURFACE_REFUSALS: Readonly<Record<string, SurfaceGate>> = {
+  SURFACE_SIGN_IN_REQUIRED: "sign-in",
+  SURFACE_NOT_MEMBER: "not-member",
+  SURFACE_CLOSED: "closed",
+};
+
+/** The address of a request, however it was asked for. */
+function addressOf(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
+/** What the shop hears of its surface from Adminium's answers. */
+export interface SurfaceEars {
+  /** A request refused for the surface's own reason. */
+  refused(gate: SurfaceGate): void;
+  /**
+   * A sign-in link (or its code) for another customer surface, refused here having spent nothing
+   * (`409 SURFACE_ELSEWHERE` of `/public/claim/link/verify`): that surface's address, where the same link opens.
+   */
+  elsewhere(home: string): void;
+}
+
+/**
+ * The shop's fetch, listening for what Adminium says of the surface: a refusal for the surface's own reason (read
+ * from the answer itself, so it is heard whatever the client makes of a code it does not know) and the address a
+ * sign-in link for another surface is refused with. The answer goes on to the client untouched.
+ */
+export function listenForSurface(base: typeof fetch | undefined, ears: SurfaceEars): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    // The page's own, asked for at the moment of sending (a test may stand in for it).
+    const res = await (base ?? fetch)(input, init);
+    try {
+      const copy = typeof res.clone === "function" ? res.clone() : null;
+      if (copy !== null && (res.status === 401 || res.status === 403)) {
+        const body = (await copy.json()) as { error?: { code?: unknown } } | null;
+        const code = body?.error?.code;
+        const gate = typeof code === "string" ? SURFACE_REFUSALS[code] : undefined;
+        if (gate !== undefined) ears.refused(gate);
+      } else if (copy !== null && res.status === 409 && /\/public\/claim\/link\/verify(?:[?#]|$)/.test(addressOf(input))) {
+        const body = (await copy.json()) as { error?: { code?: unknown; params?: { home?: unknown } } } | null;
+        const home = body?.error?.params?.home;
+        if (body?.error?.code === "SURFACE_ELSEWHERE" && typeof home === "string" && home !== "") ears.elsewhere(home);
+      }
+    } catch {
+      // not an answer the shop can read: the client says what it was
+    }
+    return res;
+  }) as typeof fetch;
+}
+
 /** The client's refusal as the pages read one. */
 export function refusalOf(error: unknown): Refused | null {
   if (!(error instanceof PublicApiError)) return null;
@@ -106,7 +165,7 @@ function product(row: Row, photo: string | null): Product {
     id: row["id"] as Id,
     code: String(row["code"] ?? ""),
     name: String(row["name"] ?? ""),
-    category: String(row["category"] ?? ""),
+    categoryId: id(row["category_id"]),
     unit: String(row["unit"] ?? ""),
     price: String(row["price"] ?? "0"),
     leadDays: num(row["lead_days"]) ?? 0,
@@ -116,6 +175,7 @@ function product(row: Row, photo: string | null): Product {
     madeFrom: text(row["made_from"]),
     finishedWith: text(row["finished_with"]),
     care: text(row["care"]),
+    safety: text(row["safety"]),
     icon: text(row["icon"]),
     photo,
     takesLettering: yes(row["takes_lettering"]),
@@ -123,6 +183,7 @@ function product(row: Row, photo: string | null): Product {
     letteringPrompt: text(row["lettering_prompt"]),
     letteringHint: text(row["lettering_hint"]),
     baseId: id(row["base_id"]),
+    featured: yes(row["featured"]),
   };
 }
 
@@ -142,20 +203,109 @@ function option(row: Row): Option {
   };
 }
 
+const category = (row: Row, picture: string | null): Category => ({ id: row["id"] as Id, name: String(row["name"] ?? ""), slug: String(row["slug"] ?? ""), picture });
 const material = (row: Row): Material => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), family: String(row["family"] ?? row["name"] ?? ""), tint: text(row["tint"]), care: text(row["care"]) });
 const service = (row: Row): Service => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), detail: text(row["detail"]), tracked: yes(row["tracked"]) });
 
 /** The rows the catalogue is read from, each table's in its own order. */
 export interface CatalogueRows {
   products: Row[];
+  /** The shop's categories (none where the caller reads none). */
+  categories?: Row[];
   options: Row[];
   materials: Row[];
   services: Row[];
   settings: Row[];
+  /** The legal texts' published versions; null where they cannot be read (the settings' texts are drawn then). */
+  legalVersions?: Row[] | null;
+  /** The theme layer's lists, each in its own order; none where they cannot be read (the shop then draws as it did). */
+  lookSections?: Row[] | null;
+  footerLinks?: Row[] | null;
+  navPages?: Row[] | null;
 }
 
-/** The catalogue the pages read, from its rows as the public API answers them, with each product's photo address and the studio's logo's. */
-export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null, logo: (row: Row) => string | null = () => null): Catalogue {
+/** The home page's settings, as the shop reads them: each word trimmed, an empty one null. */
+function homeOf(studio: Row, picture: (row: Row, column: string) => string | null, sections?: readonly Row[] | null): StudioHome {
+  const words = (column: string) => text(studio[column])?.trim() || null;
+  const pic = (column: string) => (words(column) === null ? null : picture(studio, column));
+  return {
+    sections: yes(studio["home_sections"]),
+    announcement: words("announcement_text"),
+    announcementLink: words("announcement_link"),
+    announcementLinkLabel: words("announcement_link_label"),
+    heroHeading: words("hero_heading"),
+    heroLine: words("hero_line"),
+    heroPicture: pic("hero_picture"),
+    heroAlt: words("hero_alt"),
+    storyTitle: words("story_title"),
+    storyText: words("story_text"),
+    storyPicture: pic("story_picture"),
+    storyAlt: words("story_alt"),
+    // Shown unless the owner switched it off: empty, as an update leaves it, is shown as before.
+    announcementShown: studio["announcement_shown"] === null || studio["announcement_shown"] === undefined ? true : yes(studio["announcement_shown"]),
+    order: sectionOrder(sections),
+  };
+}
+
+/** The home page's sections in the owner's order, each named once and only one the shop has. */
+function sectionOrder(rows: readonly Row[] | null | undefined): HomeSectionRow[] {
+  const seen = new Set<string>();
+  return [...(rows ?? [])].sort(byPosition).flatMap((row) => {
+    const section = text(row["section"]);
+    if (section === null || seen.has(section)) return [];
+    seen.add(section);
+    return [{ section, shown: row["shown"] === null || row["shown"] === undefined ? true : yes(row["shown"]) }];
+  });
+}
+
+/** The owner's theme over the look, each value as stored (the theme layer checks every one before it is drawn). */
+function themeOf(studio: Row): Studio["theme"] {
+  return {
+    accent2: text(studio["accent_2"]),
+    accent2Dark: text(studio["accent_2_dark"]),
+    bg: text(studio["page_bg"]),
+    bgDark: text(studio["page_bg_dark"]),
+    surface: text(studio["surface_bg"]),
+    surfaceDark: text(studio["surface_bg_dark"]),
+    headingFace: text(studio["heading_face"]),
+    textFace: text(studio["text_face"]),
+    shape: text(studio["shape"]),
+  };
+}
+
+/** The footer's own lines: the contact lines as typed, one a line, and the links in the owner's order. */
+function footerOf(studio: Row, links: readonly Row[] | null | undefined): NonNullable<Studio["footer"]> {
+  const contact = (text(studio["footer_contact"]) ?? "").split(/\r?\n/).map((line) => line.replace(/\s+/g, " ").trim()).filter((line) => line !== "").slice(0, 6);
+  const rows = [...(links ?? [])].sort(byPosition).flatMap((row) => {
+    const label = text(row["label"])?.trim() ?? "";
+    const url = text(row["url"])?.trim() ?? "";
+    return label === "" || url === "" ? [] : [{ label, url }];
+  });
+  return { contact, links: rows.slice(0, 8) };
+}
+
+/** The owner's Landing pages in the nav and the footer, in their order, each address once. */
+function navPagesOf(rows: readonly Row[] | null | undefined): NavPageRow[] {
+  const seen = new Set<string>();
+  return [...(rows ?? [])].sort(byPosition).flatMap((row) => {
+    const address = text(row["page"])?.trim() ?? "";
+    if (!PAGE_ADDRESS.test(address) || seen.has(address)) return [];
+    seen.add(address);
+    const flag = (v: unknown) => (v === null || v === undefined ? true : yes(v));
+    return [{ address, nav: flag(row["in_nav"]), footer: flag(row["in_footer"]) }];
+  });
+}
+
+/**
+ * The catalogue the pages read, from its rows as the public API answers them, with each product's photo address and
+ * the address of each of the studio's pictures (its logo, the home page's two), by column, and each category's picture.
+ */
+export function catalogueFrom(
+  rows: CatalogueRows,
+  photo: (row: Row) => string | null,
+  picture: (row: Row, column: string) => string | null = () => null,
+  categoryPicture: (row: Row) => string | null = () => null,
+): Catalogue {
   const studio = rows.settings[0] ?? {};
   const sorted = (list: Row[]) => [...list].sort(byPosition);
   const homeCountry = text(studio["home_country"])?.toUpperCase() ?? null;
@@ -167,25 +317,67 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
   });
   return {
     products: sorted(rows.products).map((row) => product(row, photo(row))),
+    categories: sorted(rows.categories ?? []).map((row) => category(row, categoryPicture(row))),
     options: sorted(rows.options).map(option),
     materials: sorted(rows.materials).map(material),
     services: posts.filter((row) => text(row["country"]) === null).map(service),
     abroad,
     studio: {
       name: String(studio["studio_name"] ?? ""), homeCountry, email: text(studio["email"]), address: text(studio["address"]), about: text(studio["about"]), aboutPage: text(studio["about_page"]), materialsNote: text(studio["materials_note"]), refPrefix: text(studio["ref_prefix"]), takingOrders: studio["taking_orders"] === undefined ? true : yes(studio["taking_orders"]),
-      logo: rows.settings[0] === undefined ? null : logo(studio),
+      logo: rows.settings[0] === undefined ? null : picture(studio, "logo"),
+      look: text(studio["look"]),
       tagline: text(studio["tagline"])?.trim() || null,
       accent: text(studio["accent"]),
       accentDark: text(studio["accent_dark"]),
       font: text(studio["font"]),
-      // B0: the legal texts, and whether the EU parts show (Adminium works it out from the switch and the country).
+      theme: themeOf(studio),
+      footer: footerOf(studio, rows.footerLinks),
+      navPages: navPagesOf(rows.navPages),
+      // B0: whether the EU parts show (Adminium works it out from the switch and the country).
       euOn: yes(studio["eu_on"]),
-      legalNotice: text(studio["legal_notice"]),
-      terms: text(studio["terms"]),
-      privacy: text(studio["privacy"]),
-      withdrawalInfo: text(studio["withdrawal_info"]),
+      ...legalTexts(studio, rows.legalVersions),
+      home: homeOf(studio, picture, rows.lookSections),
     },
   };
+}
+
+/**
+ * The four legal texts the pages draw: the newest published version's, with its key for the order and when each text
+ * last changed; or, where no version can be read (the shop's key was not given the versions), the settings' own.
+ */
+function legalTexts(studio: Row, rows: Row[] | null | undefined): Pick<Studio, "legalNotice" | "terms" | "privacy" | "withdrawalInfo" | "legalVersionId" | "legalVersion" | "legalChanged"> {
+  const versions = versionsOf(rows);
+  const newest = versions[0];
+  if (newest === undefined) {
+    return { legalNotice: text(studio["legal_notice"]), terms: text(studio["terms"]), privacy: text(studio["privacy"]), withdrawalInfo: text(studio["withdrawal_info"]), legalVersionId: null, legalVersion: null, legalChanged: {} };
+  }
+  const changed = (key: LegalText) => (text(newest.texts[key]) === null ? null : (lastChanged(versions, key)?.publishedAt ?? null));
+  return {
+    legalNotice: newest.texts.legal_notice,
+    terms: newest.texts.terms,
+    privacy: newest.texts.privacy,
+    withdrawalInfo: newest.texts.withdrawal_info,
+    legalVersionId: newest.id,
+    legalVersion: newest.version,
+    legalChanged: { legalNotice: changed("legal_notice"), terms: changed("terms"), privacy: changed("privacy"), withdrawalInfo: changed("withdrawal_info") },
+  };
+}
+
+/** One entry of the pages list, or nothing for one that isn't. */
+function pageEntry(value: unknown): PageEntry[] {
+  if (value === null || typeof value !== "object") return [];
+  const { address, title, language } = value as Record<string, unknown>;
+  if (typeof address !== "string" || !PAGE_ADDRESS.test(address) || typeof title !== "string" || title.trim() === "") return [];
+  return [{ address, title, language: typeof language === "string" ? language : "" }];
+}
+
+/** A served page as the shop reads it: the kit's document shape, or null for anything else. The kit checks the rest before drawing. */
+export function servedPage(value: unknown): ServedPage | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const doc = value as Record<string, unknown>;
+  if (doc["v"] !== 1 || typeof doc["title"] !== "string" || typeof doc["description"] !== "string" || !Array.isArray(doc["blocks"])) return null;
+  if (doc["language"] !== undefined && typeof doc["language"] !== "string") return null;
+  return doc as unknown as ServedPage;
 }
 
 export class AdminiumShop implements ShopPort {
@@ -206,18 +398,29 @@ export class AdminiumShop implements ShopPort {
   private paying = false;
   private api: CustomiserApi | null = null;
   private afterDoor: AfterPort | null = null;
+  /** Who is told of a refusal for the surface's own reason. */
+  private refused: ((gate: SurfaceGate) => void) | null = null;
+  /** Where the last sign-in link or code said it opens, when that is another surface; taken once. */
+  private readonly said: { elsewhere: string | null } = { elsewhere: null };
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
     this.refs = shopRefs(served.tables);
     this.fetchImpl = options.fetch;
+    // Every answer is listened to for what it says of the surface, before the client reads it.
+    const listening = listenForSurface(options.fetch, {
+      refused: (gate) => this.refused?.(gate),
+      elsewhere: (home) => {
+        this.said.elsewhere = home;
+      },
+    });
     // Each client keeps its session for the tab: a reload of the order's page is still signed in.
     const make = (publishableKey: string, humanCheck: ShopDoorOptions["humanCheck"], purpose: string) => {
       const held = keptSession(purpose);
       return createPublicClient({
         baseUrl: served.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: listening,
         ...(humanCheck === undefined ? {} : { humanCheck }),
         ...(held === undefined ? {} : { session: held }),
         ...(served.rehearsalToken === undefined ? {} : { csrfToken: served.rehearsalToken }),
@@ -261,13 +464,18 @@ export class AdminiumShop implements ShopPort {
 
   catalogue(): Promise<Catalogue> {
     return answer(async () => {
-      const [products, options, materials, services, settings] = await Promise.all(
-        [this.refs.products, this.refs.options, this.refs.materials, this.refs.postageServices, this.refs.settings].map((ref) => this.list(ref)),
-      );
+      const [[products, categories, options, materials, services, settings], legalVersions] = await Promise.all([
+        Promise.all([this.refs.products, this.refs.categories, this.refs.options, this.refs.materials, this.refs.postageServices, this.refs.settings].map((ref) => this.list(ref))),
+        // Refused where the key was not given them (an update allowed no new entry): the settings' texts are drawn then.
+        this.list(this.refs.legalVersions).catch(() => null),
+      ]);
+      // The theme layer's lists, refused the same way: the shop then draws as it did before the owner set any.
+      const [lookSections, footerLinks, navPages] = await Promise.all([this.refs.lookSections, this.refs.footerLinks, this.refs.navPages].map((ref) => this.list(ref).catch(() => null)));
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.products, String(row["id"]), "photo", row["photo"]);
-      const logo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), "logo", row["logo"]);
-      return catalogueFrom({ products: products!, options: options!, materials: materials!, services: services!, settings: settings! }, photo, logo);
+      const picture = (row: Row, column: string) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]);
+      const categoryPicture = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.categories, String(row["id"]), "picture", row["picture"]);
+      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions, lookSections: lookSections ?? null, footerLinks: footerLinks ?? null, navPages: navPages ?? null }, photo, picture, categoryPicture);
     });
   }
 
@@ -323,6 +531,35 @@ export class AdminiumShop implements ShopPort {
     });
   }
 
+  /** The owner's live Landing pages, read beside the shop (`_pages/`) as plain data with the shop's own cookies only. */
+  pages(): ShopPages | null {
+    const where = this.served.pages;
+    if (where === undefined) return null;
+    const get = (url: string) => (this.fetchImpl ?? fetch)(url, { credentials: "same-origin", cache: "no-store" });
+    return {
+      list: async () => {
+        try {
+          const res = await get(where.list);
+          if (!res.ok) return [];
+          const doc = (await res.json()) as { pages?: unknown };
+          return Array.isArray(doc.pages) ? doc.pages.flatMap(pageEntry) : [];
+        } catch {
+          return [];
+        }
+      },
+      page: async (address) => {
+        if (!PAGE_ADDRESS.test(address)) return null;
+        try {
+          const res = await get(`${where.base}${encodeURIComponent(address)}`);
+          if (!res.ok) return null;
+          return servedPage(await res.json());
+        } catch {
+          return null;
+        }
+      },
+    };
+  }
+
   payments(): ShopPayments | null {
     const pays = (this.client as Partial<PublicClient>).payments;
     if (pays === undefined) return null;
@@ -356,8 +593,30 @@ export class AdminiumShop implements ShopPort {
   }
 
   after(): AfterPort {
-    this.afterDoor ??= new AdminiumAfter({ client: this.client, orderClient: this.orderClient }, this.served.tables, this.served.settings);
+    this.afterDoor ??= new AdminiumAfter({ client: this.client, orderClient: this.orderClient }, this.served.tables, this.served.settings, this.said);
     return this.afterDoor;
+  }
+
+  surface(): ShopSurface | null {
+    return this.served.surface ?? null;
+  }
+
+  onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {
+    this.refused = listener;
+  }
+
+  /**
+   * The studio's settings, its legal texts as published and the post's services, through the entries every surface
+   * keeps open: what the shop draws beside "closed" or "sign in", and on "Shipping and payment". Nothing else is read; a picture's address only where the config answers
+   * (a switched-off surface answers no config).
+   */
+  essentials(): Promise<Catalogue> {
+    return answer(async () => {
+      const [settings, legalVersions, services] = await Promise.all([this.list(this.refs.settings), this.list(this.refs.legalVersions).catch(() => null), this.list(this.refs.postageServices).catch(() => [])]);
+      const config = await this.clientConfig().catch(() => null);
+      const picture = (row: Row, column: string) => (config === null ? null : pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]));
+      return catalogueFrom({ products: [], options: [], materials: [], services, settings, legalVersions }, () => null, picture);
+    });
   }
 
   customiser(): CustomiserApi {

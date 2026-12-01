@@ -27,6 +27,8 @@ import { making } from "../strings/making.ts";
 import { pay } from "../strings/pay.ts";
 import { ship } from "../strings/ship.ts";
 import { legal } from "../strings/legal.ts";
+import { look } from "../strings/look.ts";
+import { gate } from "../strings/gate.ts";
 
 type Area<EN extends Record<string, string>> = { "en-US": EN } & Record<
   Exclude<LocaleTag, "en-US">,
@@ -44,7 +46,11 @@ const AREAS: [
   Area<(typeof ship)["en-US"]>,
   // B0: the legal duties' words, on the shop and the studio's screens.
   Area<(typeof legal)["en-US"]>,
-] = [chrome, bench, shop, studio, making, after, pay, ship, legal];
+  // The shop's look as its owner sets it: the studio's Look screen and the shop's preview band.
+  Area<(typeof look)["en-US"]>,
+  // A customer surface's gate: closed, sign in, not invited.
+  Area<(typeof gate)["en-US"]>,
+] = [chrome, bench, shop, studio, making, after, pay, ship, legal, look, gate];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -60,4 +66,6 @@ export type MessageKey =
   | keyof (typeof after)["en-US"]
   | keyof (typeof pay)["en-US"]
   | keyof (typeof ship)["en-US"]
-  | keyof (typeof legal)["en-US"];
+  | keyof (typeof legal)["en-US"]
+  | keyof (typeof look)["en-US"]
+  | keyof (typeof gate)["en-US"];

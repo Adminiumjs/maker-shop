@@ -104,15 +104,17 @@ describe("the e-mails", () => {
     expect(templateOf("withdrawal-receipt", "de-DE").subject).toBe("Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen");
   });
 
-  it.each(["order-received", "order-unpaid", "order-paid"] as const)("%s carries the studio's terms, and while EU is on the made-to-design line, its withdrawal information and the model form", (kind) => {
+  it.each(["order-received", "order-unpaid", "order-paid"] as const)("%s carries the terms of the version the order accepted, and while EU is on the made-to-design line, its withdrawal information and the model form", (kind) => {
     const b = blocks(kind);
     expect(b.map((x) => x.id).slice(-7)).toEqual(["made-to-design", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form"]);
     const only = (id: string) => b.find((x) => x.id === id)!.data["onlyWith"];
-    expect(only("terms-title")).toBe("practice.terms");
-    expect(only("terms")).toBe("practice.terms");
+    expect(only("terms-title")).toBe("order.legal_version.terms");
+    expect(only("terms")).toBe("order.legal_version.terms");
     for (const id of ["keep-it", "made-to-design", "withdraw-title", "withdraw", "form-title", "form"]) expect(only(id), id).toBe("practice.eu_on");
-    expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{practice.terms}}"]);
-    expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{practice.withdrawal_info|The studio has not written this text yet.}}"]);
+    expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{order.legal_version.terms}}"]);
+    expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"]);
+    // Never the drafts: the settings' texts change after the order, its version does not.
+    expect(JSON.stringify(b)).not.toMatch(/practice\.(terms|withdrawal_info|privacy|legal_notice)/);
     const form = b.find((x) => x.id === "form")!.data["paras"] as string[];
     expect(form[1]).toBe("To {{appName}}, {{practice.address|}}, {{practice.email|}}:");
     expect(form).toContain("Name of consumer(s),");

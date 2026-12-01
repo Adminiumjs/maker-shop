@@ -34,13 +34,23 @@
  *
  *   FULL     the shop (every piece), a piece (the walnut coasters), the
  *            basket (the ply coasters with words on), the checkout (Priya's
- *            details in, postage chosen)
+ *            details in, postage chosen), the home page with its sections
  *   REDUCED  every other routed view: search (results), a piece with words
  *            typed, the checkout with a price that moved, the confirmation,
  *            your order (find it; one open with a proof waiting), order
  *            again, ask us, something's wrong, postage, care, about, your
  *            designs, the legal notice, terms, privacy, withdrawal, cancel a
- *            contract, 404; the overlay: a line too long to cut
+ *            contract, 404; the overlay: a line too long to cut; the
+ *            announcement over a piece, the catalogue at `/pieces`, the
+ *            catalogue-only home under the announcement, and the owner's page
+ *            "Our story" at `/p/our-story`
+ *
+ * THE HOME PAGE. The website's demo opens on Birch Row's home page, its
+ * sections on and its announcement above the header. Every state that is not
+ * about the home opens with `?home=off`: the shop as an update leaves it (the
+ * catalogue-only home, no announcement, no pages), so its baseline is the one it had
+ * before the home page existed. `?home=catalogue` is the catalogue-only home
+ * under the announcement. The demo reads it once, as the page opens.
  *
  * ─── THE AXE ALLOW-LIST ────────────────────────────────────────────────────
  *
@@ -94,7 +104,7 @@ const go = (page: Page, screen: string) => card(page, { type: "adminium:demo:go"
 const shortcut = (page: Page, id: string) => card(page, { type: "adminium:demo:do", dv: 1, shortcut: id });
 
 /** A fresh Birch Row at an address, in a look: the theme and language as the shopper's own saved choices. */
-async function open(page: Page, look: Look, path: string): Promise<void> {
+async function open(page: Page, look: Look, path: string, home?: "off" | "catalogue"): Promise<void> {
   await page.setViewportSize({ width: look.width, height: HEIGHT[look.width] });
   await page.emulateMedia({ colorScheme: look.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
@@ -109,7 +119,7 @@ async function open(page: Page, look: Look, path: string): Promise<void> {
     },
     [look.theme, look.lang] as const,
   );
-  await page.goto(path);
+  await page.goto(home === undefined ? path : `${path}${path.includes("?") ? "&" : "?"}home=${home}`);
   await expect(page.locator(".sh-app")).toBeVisible();
   await expect(page.locator(".sh-loading")).toHaveCount(0);
   // The card says the same theme and language, so the demo's own state agrees with the page's.
@@ -145,6 +155,12 @@ interface State {
   looks: Look[];
   /** An overlay is screenshotted as the viewport shows it; a screen whole. */
   overlay?: boolean;
+  /**
+   * How the demo's home page opens: absent, as the website's demo shows it (its sections on, the
+   * announcement above); `off` as an update leaves the shop; `catalogue` the catalogue-only home
+   * under the announcement. Every state from before the home page opens with `off`.
+   */
+  home?: "off" | "catalogue";
 }
 
 /** The ply coasters with "Iris & Tom" on, put in the basket the way a shopper does. */
@@ -163,10 +179,21 @@ async function checkoutFilled(page: Page): Promise<void> {
   await expect(page.locator(".sh-summary .sh-sum-total")).toBeVisible();
 }
 
+/** Every picture on the page loaded. */
+async function picturesIn(page: Page): Promise<void> {
+  await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0));
+}
+
+/** The home page whole: the post-by date the dry run gives, and both of the studio's pictures in. */
+async function homeDrawn(page: Page): Promise<void> {
+  await expect(page.locator(".sh-benefit-figure")).toHaveCount(2);
+  await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0));
+}
+
 const STATES: State[] = [
   // The routed views (`src/shop/route.ts`).
-  { id: "shop", path: "./", proof: ".sh-grid .sh-piece", looks: FULL },
-  { id: "product", path: "piece/coast-wal", proof: ".sh-total-bar", looks: FULL },
+  { id: "shop", path: "./", proof: ".sh-grid .sh-piece", looks: FULL, home: "off" },
+  { id: "product", path: "piece/coast-wal", proof: ".sh-total-bar", looks: FULL, home: "off" },
   {
     id: "basket",
     path: "./",
@@ -176,10 +203,11 @@ const STATES: State[] = [
     },
     proof: ".sh-summary",
     looks: FULL,
+    home: "off",
   },
-  { id: "checkout", path: "./", drive: checkoutFilled, proof: "[data-legal='order-button']", looks: FULL },
-  { id: "search", path: "./", drive: (p) => go(p, "search"), proof: ".sh-grid .sh-piece", looks: REDUCED },
-  { id: "product-words", path: "./", drive: (p) => shortcut(p, "ply-lettering"), proof: ".sh-words-input", looks: REDUCED },
+  { id: "checkout", path: "./", drive: checkoutFilled, proof: "[data-legal='order-button']", looks: FULL, home: "off" },
+  { id: "search", path: "./", drive: (p) => go(p, "search"), proof: ".sh-grid .sh-piece", looks: REDUCED, home: "off" },
+  { id: "product-words", path: "./", drive: (p) => shortcut(p, "ply-lettering"), proof: ".sh-words-input", looks: REDUCED, home: "off" },
   {
     id: "checkout-moved",
     path: "./",
@@ -193,26 +221,35 @@ const STATES: State[] = [
     },
     proof: ".sh-summary--moved",
     looks: REDUCED,
+    home: "off",
   },
-  { id: "confirm", path: "./", drive: (p) => go(p, "confirm"), proof: ".sh-confirm", looks: REDUCED },
-  { id: "order-find", path: "order", proof: ".sh-form-grid", looks: REDUCED },
-  { id: "order-proof", path: "./", drive: async (p) => { await go(p, "order"); await shortcut(p, "proof-waiting"); }, proof: ".sh-button--big", looks: REDUCED },
-  { id: "again", path: "find", proof: ".sh-form-grid", looks: REDUCED },
-  { id: "ask", path: "ask", proof: ".sh-button--wide", looks: REDUCED },
-  { id: "problem", path: "something-wrong", proof: ".sh-services", looks: REDUCED },
-  { id: "postage", path: "postage", proof: ".sh-service-price", looks: REDUCED },
-  { id: "care", path: "care", proof: ".sh-tile-paint", looks: REDUCED },
-  { id: "about", path: "about", proof: ".sh-card", looks: REDUCED },
-  { id: "designs", path: "design", proof: ".sh-screen", looks: REDUCED },
-  { id: "legal-notice", path: "legal-notice", proof: ".lg-page", looks: REDUCED },
-  { id: "terms", path: "terms", proof: ".lg-page", looks: REDUCED },
-  { id: "privacy", path: "privacy", proof: ".lg-page", looks: REDUCED },
-  { id: "withdrawal", path: "withdrawal", proof: ".lg-form", looks: REDUCED },
-  { id: "withdraw", path: "withdraw", proof: ".lg-wd", looks: REDUCED },
-  { id: "missing", path: "no/such/page", proof: ".sh-h1--confirm", looks: REDUCED },
+  { id: "confirm", path: "./", drive: (p) => go(p, "confirm"), proof: ".sh-confirm", looks: REDUCED, home: "off" },
+  { id: "order-find", path: "order", proof: ".sh-form-grid", looks: REDUCED, home: "off" },
+  { id: "order-proof", path: "./", drive: async (p) => { await go(p, "order"); await shortcut(p, "proof-waiting"); }, proof: ".sh-button--big", looks: REDUCED, home: "off" },
+  { id: "again", path: "find", proof: ".sh-form-grid", looks: REDUCED, home: "off" },
+  { id: "ask", path: "ask", proof: ".sh-button--wide", looks: REDUCED, home: "off" },
+  { id: "problem", path: "something-wrong", proof: ".sh-services", looks: REDUCED, home: "off" },
+  { id: "postage", path: "postage", proof: ".sh-service-price", looks: REDUCED, home: "off" },
+  { id: "care", path: "care", proof: ".sh-tile-paint", looks: REDUCED, home: "off" },
+  { id: "about", path: "about", proof: ".sh-card", looks: REDUCED, home: "off" },
+  { id: "designs", path: "design", proof: ".sh-screen", looks: REDUCED, home: "off" },
+  { id: "legal-notice", path: "legal-notice", proof: ".lg-page", looks: REDUCED, home: "off" },
+  { id: "terms", path: "terms", proof: ".lg-page", looks: REDUCED, home: "off" },
+  { id: "privacy", path: "privacy", proof: ".lg-page", looks: REDUCED, home: "off" },
+  { id: "withdrawal", path: "withdrawal", proof: ".lg-form", looks: REDUCED, home: "off" },
+  { id: "withdraw", path: "withdraw", proof: ".lg-wd", looks: REDUCED, home: "off" },
+  { id: "missing", path: "no/such/page", proof: ".sh-h1--confirm", looks: REDUCED, home: "off" },
 
   // The overlay: a line too long to cut, refused when it goes in the basket.
-  { id: "too-long", path: "./", drive: (p) => shortcut(p, "too-long"), proof: ".sh-dialog", looks: REDUCED, overlay: true },
+  { id: "too-long", path: "./", drive: (p) => shortcut(p, "too-long"), proof: ".sh-dialog", looks: REDUCED, overlay: true, home: "off" },
+
+  // The home page, as the website's demo opens on it, and what it moves.
+  { id: "home", path: "./", drive: homeDrawn, proof: ".sh-story", looks: FULL },
+  { id: "announcement", path: "piece/coast-wal", proof: ".sh-announce", looks: REDUCED },
+  { id: "pieces", path: "pieces", proof: ".sh-grid .sh-piece", looks: REDUCED },
+  { id: "home-catalogue", path: "./", proof: ".sh-intro", looks: REDUCED, home: "catalogue" },
+  // The owner's page "Our story", a Landing page drawn inside the shop.
+  { id: "page-story", path: "p/our-story", drive: picturesIn, proof: ".kit-page h1", looks: REDUCED },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
@@ -258,7 +295,7 @@ for (const state of STATES) {
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, look, state.path);
+        await open(page, look, state.path, state.home);
         await state.drive?.(page);
         await expect(page.locator(state.proof).first(), `never reached ${state.proof}`).toBeVisible({ timeout: 15_000 });
         await still(page, state.overlay !== true);

@@ -12,20 +12,28 @@ import { describe, expect, it } from "vitest";
 
 import { bundleOffences } from "../testing/lexicon.ts";
 import type { Translation } from "./labels.ts";
+import { HOME_WORDS } from "./words-home.ts";
+import { THEME_WORDS } from "./words-theme.ts";
 import { WORDS } from "./words.ts";
 
 type Tag = keyof Translation;
 const TAGS: Tag[] = ["de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"];
 
+/** A typeface's name, the same in every language. */
+const FACE_NAMES = ["Bricolage Grotesque", "DM Sans", "Fraunces", "Libre Franklin", "Manrope", "Nunito", "Pacifico"];
+
 /** Labels that are the same word in English and in the language. */
 const SAME_AS_ENGLISH: Partial<Record<Tag, string[]>> = {
-  "de-DE": ["Budget", "Code", "Filament", "Laser", "Logo", "Material", "Name", "Online", "Option", "Position", "Problem", "Status"],
-  "fr-FR": ["Budget", "Catalogue", "Code", "E-mail", "E-mails", "Filament", "Laser", "Logo", "Machine", "Machines", "Mugs", "Note", "Option", "Options", "Photo", "Position", "Pots", "Total"],
-  "da-DK": ["Budget", "Design", "E-mail", "E-mails", "Filament", "Laser", "Logo", "Note", "Online", "Problem", "Reference", "Status"],
-  "cs-CZ": ["E-mail", "Filament", "Laser", "Logo", "Online"],
+  "ar-EG": FACE_NAMES,
+  "zh-CN": FACE_NAMES,
+  "zh-TW": FACE_NAMES,
+  "de-DE": [...FACE_NAMES, "Budget", "Code", "Filament", "Laser", "Logo", "Material", "Name", "Online", "Option", "Position", "Problem", "Status"],
+  "fr-FR": [...FACE_NAMES, "Section", "Budget", "Catalogue", "Code", "E-mail", "E-mails", "Filament", "Laser", "Logo", "Machine", "Machines", "Mugs", "Note", "Option", "Options", "Photo", "Position", "Pots", "Total"],
+  "da-DK": [...FACE_NAMES, "Budget", "Design", "E-mail", "E-mails", "Filament", "Laser", "Logo", "Note", "Online", "Problem", "Reference", "Status"],
+  "cs-CZ": [...FACE_NAMES, "E-mail", "Filament", "Laser", "Logo", "Online"],
 };
 
-const ENTRIES = Object.entries(WORDS);
+const ENTRIES = Object.entries({ ...WORDS, ...HOME_WORDS, ...THEME_WORDS });
 const placeholders = (text: string) => [...text.matchAll(/\{\{?[^{}]+\}?\}/g)].map((m) => m[0]).sort();
 
 describe("the manifest's words", () => {

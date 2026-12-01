@@ -25,6 +25,7 @@
  * there; without it, `stock_movements` keeps it here, a count among its
  * kinds.
  */
+import { categoryLabel, STARTER_CATEGORIES } from "./categories.ts";
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { DESIGN_POSTING, CUSTOMISER } from "./postings.ts";
@@ -60,6 +61,8 @@ export interface Table {
   check?: Record<string, unknown>;
   keep?: { law: "tax" | "health" | "contract" | "safety" };
   occupies?: Record<string, unknown>;
+  /** Columns the app no longer declares, kept in the table: made optional and turned into links by the update that retires them. */
+  retired?: Record<string, unknown>[];
   columns: Column[];
 }
 
@@ -172,14 +175,28 @@ function language(ref: string): Column {
   };
 }
 
-/** What a product is, as the shop's filters group it. */
-export const CATEGORIES: Record<string, string> = {
-  coasters: "Coasters",
-  signs: "Signs",
-  keyrings: "Keyrings",
-  pots: "Pots",
-  desk: "Desk pieces",
-  mugs: "Mugs",
+/** One starter category as a row: its name in every language the app speaks (written in the installing person's). */
+export function starterRow(category: { slug: string; name: string }, index: number): Record<string, unknown> {
+  return { name: { "@t": l(category.name) }, slug: category.slug, position: index + 1 };
+}
+
+/**
+ * The rows the app's tables start with: the six starter categories, the
+ * owner's own from the first second (renamed, reordered or deleted as they
+ * like; "Remove sample data" never takes one). The sample's products are
+ * filed under them by their labels.
+ */
+export const SEEDS = [{ table: "categories", rows: STARTER_CATEGORIES.map((category, index) => ({ "@label": categoryLabel(category.slug), ...starterRow(category, index) })) }];
+
+/**
+ * The old closed list on `products.category`, retired: the update makes it
+ * optional (nothing fills it any more), writes the six starter categories
+ * while the table is empty, and links each product to the one its old value
+ * names. A fresh install has no such column and never runs it.
+ */
+const CATEGORY_RETIRED = {
+  column: "category",
+  link: { to: "category_id", by: "slug", rows: STARTER_CATEGORIES.map(starterRow) },
 };
 
 /** The studio's machines, by kind: what a batch is cut, printed or fired on. */
@@ -333,6 +350,114 @@ const LEGAL_SETTINGS: Column[] = [
   { ref: "withdrawal_info", type: "text", nullable: true, label: l("Withdrawal information") },
 ];
 
+/**
+ * The shop's home page and its announcement: the owner's own words and pictures, each empty until written. With
+ * `home_sections` off (or empty, as an update leaves it) the shop's address opens on the catalogue, as it always did;
+ * on, it opens on the hero, the featured pieces, the three reasons to order and the studio's story, and the catalogue
+ * moves to `/pieces`. The announcement is one line of plain text above the header on every page but the checkout, with
+ * an optional link: one of the shop's own pages by name (`postage`, `pieces`) or an `https:` address, checked by the
+ * shop before it is drawn.
+ */
+const HOME_SETTINGS: Column[] = [
+  { ref: "home_sections", type: "bool", nullable: true, label: l("Home sections") },
+  text("announcement_text", 160, "Announcement", opt),
+  text("announcement_link", 300, "Announcement link", opt),
+  text("announcement_link_label", 40, "Announcement link label", opt),
+  text("hero_heading", 80, "Home heading", opt),
+  text("hero_line", 200, "Home line", opt),
+  picture("hero_picture", "Home picture"),
+  text("hero_alt", 160, "Home picture description", opt),
+  text("story_title", 60, "Story title", opt),
+  text("story_text", 1000, "Story", opt),
+  picture("story_picture", "Story picture"),
+  text("story_alt", 160, "Story picture description", opt),
+];
+
+/** Every face a look may offer, by the theme layer's id: which a look allows is the shop's to check. */
+const FACE_CHOICES: Record<string, string> = {
+  manrope: "Manrope",
+  system: "The device's own",
+  serif: "Serif",
+  rounded: "Rounded",
+  nunito: "Nunito",
+  pacifico: "Pacifico",
+  fraunces: "Fraunces",
+  "libre-franklin": "Libre Franklin",
+  bricolage: "Bricolage Grotesque",
+  "dm-sans": "DM Sans",
+};
+
+/**
+ * The theme layer over the chosen look (Maker Shop's studio › Look), each empty until the owner sets it, so the look
+ * decides and nothing a shopper sees changes on an update. The colours are `#rrggbb`, a light value and an optional
+ * dark one, each held to AA by the shop against the look's own text before it is drawn (`theme/hold.ts`); a value
+ * that is no colour is no colour. The faces are the look's own list only, never a script face as text; the corners
+ * are square, soft or round. The footer's contact lines are plain lines, one a line. The announcement shows while
+ * written unless the owner switched it off (empty is shown, as before).
+ */
+const THEME_SETTINGS: Column[] = [
+  text("accent_2", 7, "Second accent", opt),
+  text("accent_2_dark", 7, "Second accent, dark theme", opt),
+  text("page_bg", 7, "Page background", opt),
+  text("page_bg_dark", 7, "Page background, dark theme", opt),
+  text("surface_bg", 7, "Surface colour", opt),
+  text("surface_bg_dark", 7, "Surface colour, dark theme", opt),
+  choice("heading_face", "Heading face", FACE_CHOICES, opt),
+  choice("text_face", "Text face", FACE_CHOICES, opt),
+  choice("shape", "Corners", { square: "Square", soft: "Slightly rounded", round: "Round" }, opt),
+  text("footer_contact", 400, "Footer contact lines", { ...opt, rules: { personal: false } }),
+  { ref: "announcement_shown", type: "bool", nullable: true, label: l("Announcement shown") },
+];
+
+/**
+ * The theme layer's lists, each a small child table of the settings row with a typed `position`: the home page's
+ * sections in the owner's order (each shown or not), the footer's links (words and an `https:` or `mailto:`
+ * address, or one of the shop's pages by name, checked by the shop), and the owner's Landing pages in the header
+ * and the footer (by address). An update adds them empty: the shop then draws as it did.
+ */
+const THEME_LISTS: Table[] = [
+  {
+    ref: "look_sections",
+    label: l("Home section"),
+    labelPlural: l("Home sections"),
+    keyField: "section",
+    columns: [
+      id,
+      fk("settings_id", "settings", "Settings"),
+      choice("section", "Section", { hero: "Hero", categories: "Categories", featured: "Featured pieces", benefits: "Reasons to order", story: "Story" }),
+      bool("shown", "Shown", true),
+      int("position", "Position", opt),
+    ],
+  },
+  {
+    ref: "footer_links",
+    label: l("Footer link"),
+    labelPlural: l("Footer links"),
+    keyField: "label",
+    columns: [
+      id,
+      fk("settings_id", "settings", "Settings"),
+      text("label", 40, "Label"),
+      text("url", 300, "Link address", { rules: { personal: false } }),
+      int("position", "Position", opt),
+    ],
+  },
+  {
+    ref: "nav_pages",
+    label: l("Page in the nav"),
+    labelPlural: l("Pages in the nav"),
+    keyField: "page",
+    columns: [
+      id,
+      fk("settings_id", "settings", "Settings"),
+      text("page", 120, "Page address"),
+      bool("in_nav", "In the nav", true),
+      bool("in_footer", "In the footer", true),
+      int("position", "Position", opt),
+    ],
+  },
+];
+
 /** On while the owner says yes, or while they said nothing and the studio's country is in the EU. */
 function euOnFormula(): Record<string, unknown> {
   const chunks: string[][] = [];
@@ -379,6 +504,40 @@ const WITHDRAWALS: Table = {
   ],
 };
 
+/**
+ * The legal texts as published: each row one version of all four (the legal notice, the terms, privacy and the
+ * withdrawal information), numbered 1, 2, 3 without gaps, locked from the moment it is written and never deleted. The
+ * settings' four texts are the drafts; publishing writes a row with nothing in it, and Adminium fills each text from
+ * its draft as it stands at that moment, stamps when and by whom. The shop draws the newest; an order records the one
+ * its checkout showed (`orders.legal_version_id`) and its e-mails read that one, whatever is published after.
+ *
+ * An update gives a studio its first version (`seeds` in `build.ts`): the texts it had, as version 1. A new install
+ * starts at an empty version 1, the texts not written yet.
+ */
+const LEGAL_TEXT_COLUMNS: [string, string][] = [
+  ["legal_notice", "Legal notice"],
+  ["terms", "Terms of sale"],
+  ["privacy", "Privacy"],
+  ["withdrawal_info", "Withdrawal information"],
+];
+const LEGAL_VERSIONS: Table = {
+  ref: "legal_versions",
+  keep: { law: "contract" },
+  label: l("Legal texts version"),
+  labelPlural: l("Legal texts versions"),
+  keyField: "version",
+  states: { column: "status", initial: "published", moves: { published: [] }, lock: { when: ["published"] }, noDelete: { when: "numbered" } },
+  columns: [
+    id,
+    int("version", "Version", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
+    choice("status", "Status", { published: "Published" }, { default: "published" }),
+    // The shop's own words, not a person's: a linked row's text reaches the order e-mails only when it says so.
+    ...LEGAL_TEXT_COLUMNS.map(([ref, label]): Column => ({ ref, type: "text", nullable: true, label: l(label), rules: { personal: false, default: { from: setting(ref) } } })),
+    at("published_at", "Published", { ...opt, rules: { stamp: { set: "now", on: onCreate, strict: true } } }),
+    text("published_by", 80, "Published by", { ...opt, rules: { stamp: { set: "user-name", on: onCreate, strict: true } } }),
+  ],
+};
+
 export const TABLES: Table[] = [
   {
     ref: "settings",
@@ -410,6 +569,8 @@ export const TABLES: Table[] = [
       bool("pay_first", "Take payment before making", false),
       // The shop's look (brand.ts): its logo in the header and the browser tab, the line under its name, its accent
       // colour in each theme and its typeface. Each empty keeps what the shop is drawn with (the tree, Manrope, walnut).
+      // The built-in look the customer pages wear; empty is Workshop, the look the shop was drawn with.
+      choice("look", "Look", { workshop: "Workshop", soft: "Soft", editorial: "Editorial", poster: "Poster" }, opt),
       picture("logo", "Logo"),
       text("tagline", 60, "Tagline", opt),
       // A colour as #rrggbb. The shop darkens it until white text on it reads (AA); the dark theme's, when left empty,
@@ -417,9 +578,12 @@ export const TABLES: Table[] = [
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
       choice("font", "Typeface", { manrope: "Manrope (as shipped)", system: "The device's own", serif: "Serif", rounded: "Rounded" }, opt),
+      ...HOME_SETTINGS,
+      ...THEME_SETTINGS,
       ...LEGAL_SETTINGS,
     ],
   },
+  ...THEME_LISTS,
   {
     ref: "machines",
     label: l("Machine"),
@@ -477,6 +641,21 @@ export const TABLES: Table[] = [
     ],
   },
   {
+    // The shop's own categories, as many as the studio wants: the shop's filter lists them by position, each with a
+    // product in the shop. The slug is the category's name in the shop's address (`?category=coasters`).
+    ref: "categories",
+    label: l("Category"),
+    labelPlural: l("Categories"),
+    keyField: "name",
+    columns: [
+      id,
+      text("name", 80, "Name"),
+      text("slug", 64, "Name in the shop's address", { unique: true, rules: { normalize: "trim" } }),
+      int("position", "Position", opt),
+      picture("picture", "Picture"),
+    ],
+  },
+  {
     ref: "products",
     label: l("Product"),
     labelPlural: l("Products"),
@@ -485,7 +664,8 @@ export const TABLES: Table[] = [
       id,
       text("code", 32, "Code", { unique: true }),
       text("name", 80, "Name"),
-      choice("category", "Category", CATEGORIES),
+      // One of the shop's own categories; a product with none is in the shop under "Everything" only.
+      fk("category_id", "categories", "Category", opt),
       text("unit", 32, "Sold as"),
       // A set of four coasters is four pieces: a customising feature is priced a piece.
       int("pieces", "Pieces a unit", { default: 1, rules: { validation: { min: 1, max: 100 } } }),
@@ -514,8 +694,13 @@ export const TABLES: Table[] = [
       // The Customiser's base this product is made on: set, the product page opens "Customise".
       link("base_id", "bases", "Customiser base"),
       bool("published", "In the shop", true),
+      // The owner's picks for the home page's featured pieces; with none picked the home shows the newest four.
+      { ref: "featured", type: "bool", nullable: true, label: l("Featured on the home page") },
       int("position", "Position", opt),
+      // Product safety (GPSR): who made it and how to use it safely, in the studio's own words, under the care text.
+      text("safety", 1000, "Safety and maker", { ...opt, rules: { personal: false } }),
     ],
+    retired: [CATEGORY_RETIRED],
   },
   {
     // One table for every option of a product: its materials, sizes, finishes, priced customising features and quantity breaks.
@@ -746,6 +931,10 @@ export const TABLES: Table[] = [
           onCreate,
         ),
       }),
+      // The legal texts the checkout showed and the shopper accepted with the order button: a published version (the
+      // foreign key holds it to a real one), and the moment, stamped by Adminium. Written by the shop's checkout only.
+      fk("legal_version_id", "legal_versions", "Terms accepted", opt),
+      at("terms_accepted_at", "Terms accepted at", { ...opt, rules: { stamp: { set: "now", on: { column: "legal_version_id", filled: true }, strict: true } } }),
     ],
   },
   {
@@ -1081,6 +1270,7 @@ export const TABLES: Table[] = [
     ],
   },
   WITHDRAWALS,
+  LEGAL_VERSIONS,
   {
     ref: "messages",
     label: l("E-mail"),

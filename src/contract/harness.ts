@@ -248,8 +248,9 @@ export async function boot(engine: Engine, port: number, now: number, options: B
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     // An add-on packed from a checkout has no catalogue to vouch for its bytes:
-    // a developer's server runs it by name. Ignored in production.
-    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,invoices",
+    // a developer's server runs it by name (the Landing pages add-on serves the shop's pages only once vouched for).
+    // Ignored in production.
+    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,invoices,pages",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),
     E2E_SMTP_PORT: String(port + 1),

@@ -14,6 +14,7 @@
  */
 import { dayIn, momentOf } from "../studio/time.ts";
 import { closuresIn, deriveAll, nextStudioDay, type Tables } from "./rules.ts";
+import { assetUrl } from "./files.ts";
 import { DEMO_START, DEMO_ZONE, sampleTables, type Row } from "./sample.ts";
 
 /** Tables the sample adds no rows to, which the screens still read or write. */
@@ -26,6 +27,57 @@ export const START_ADD_ONS = ["customiser", "invoices"] as const;
 export const CARD_ADD_ONS = ["shipping-dhl", "barcode-labels", "inventory", "invoices", "holiday-calendars"] as const;
 export type CardAddOn = (typeof CARD_ADD_ONS)[number];
 
+/**
+ * How the demo's home page is asked for, read once as the page opens (a move inside the shop drops the address's
+ * query): `?home=off` is the shop as an update leaves it (the catalogue-only home, no announcement, no pages), and
+ * `?home=catalogue` the catalogue-only home under the announcement. Anything else is the home page with its sections.
+ */
+const HOME_ASKED = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("home");
+
+/**
+ * The website's demo shows Birch Row's home page: the sample's words (`src/sample/birch-row.ts`), its sections
+ * switched on, the studio's two pictures and a picture for each category, which the demo carries as the
+ * Customiser's sample files.
+ */
+export function demoHome(settings: Row, categories: Row[] = [], asked: string | null = HOME_ASKED): void {
+  if (asked === "off") {
+    Object.assign(settings, { announcement_text: null, announcement_link: null, announcement_link_label: null });
+    return;
+  }
+  if (asked === "catalogue") return;
+  Object.assign(settings, { home_sections: true, hero_picture: assetUrl("photo:sign-house"), story_picture: assetUrl("photo:nook") });
+  // Each starter category's picture, one of its own pieces' photos.
+  for (const category of categories) {
+    const photo = CATEGORY_PHOTOS[String(category["slug"])];
+    if (photo !== undefined) category["picture"] = assetUrl(photo);
+  }
+}
+
+/**
+ * `?own=sample` dresses the demo in an owner's own theme over its look (the visual run's states): a warm page and
+ * surface, an amber second accent, square corners, serif headings, and the footer's contact line and a link.
+ */
+const OWN_ASKED = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("own");
+
+export function demoOwnLook(world: { settings(): Row; insert(table: string, values: Record<string, unknown>): Row }, asked: string | null = OWN_ASKED): void {
+  if (asked !== "sample") return;
+  const settings = world.settings();
+  Object.assign(settings, { accent: "#1d4ed8", accent_2: "#f59e0b", page_bg: "#f7efe2", surface_bg: "#fffaf2", page_bg_dark: "#16120d", surface_bg_dark: "#211b14", heading_face: "serif", shape: "square", footer_contact: "Unit 4, Station Yard, Settle\nstudio@birchrow.example" });
+  world.insert("footer_links", { settings_id: settings.id, label: "Write to us", url: "mailto:studio@birchrow.example", position: 1 });
+  world.insert("look_sections", { settings_id: settings.id, section: "story", shown: true, position: 1 });
+  world.insert("look_sections", { settings_id: settings.id, section: "hero", shown: true, position: 2 });
+}
+
+/** The photo each starter category shows on the demo's home page. */
+const CATEGORY_PHOTOS: Readonly<Record<string, string>> = {
+  coasters: "photo:coast-wal",
+  signs: "photo:sign-layer",
+  keyrings: "photo:key-acr",
+  desk: "photo:book-wal",
+  pots: "photo:pot-3d",
+  mugs: "photo:mug-stone",
+};
+
 const same = (a: unknown, b: unknown) => a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
 const pad = (n: number, width: number) => String(n).padStart(width, "0");
 
@@ -35,6 +87,8 @@ export class DemoWorld {
   readonly currency = "GBP";
   readonly tables: Tables;
   readonly addOns: Set<string>;
+  /** Whether the studio's Landing pages are served to the shop ("Our story"): not as an update leaves it (`?home=off`). */
+  readonly pagesOn: boolean;
   /** The codes "e-mailed" to an address, newest last: the demo has no post office, so the card types them. */
   readonly codes = new Map<string, string[]>();
   /** Pictures the studio drew for a proof, by the proof's key: the shop's "Your order" shows the same one. */
@@ -49,7 +103,15 @@ export class DemoWorld {
     for (const table of EMPTY) this.tables[table] ??= [];
     for (const [table, rows] of Object.entries(this.tables)) this.nextIds[table] = Math.max(0, ...rows.map((r) => r.id)) + 1;
     this.addOns = new Set(START_ADD_ONS);
+    demoHome(this.settings(), this.all("categories"));
+    demoOwnLook(this);
+    this.pagesOn = HOME_ASKED !== "off";
     deriveAll(this.tables);
+    // The legal texts' first version, as an install writes it: the texts the settings start with, published.
+    if (this.all("legal_versions").length === 0) {
+      const s = this.settings();
+      this.insert("legal_versions", { version: 1, status: "published", legal_notice: s["legal_notice"] ?? null, terms: s["terms"] ?? null, privacy: s["privacy"] ?? null, withdrawal_info: s["withdrawal_info"] ?? null, published_at: this.nowIso(), published_by: null });
+    }
   }
 
   // ── reading ───────────────────────────────────────────────────────────────

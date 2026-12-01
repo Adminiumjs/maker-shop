@@ -2,7 +2,7 @@
  * What the shop's pages may read and write, through two browser keys.
  *
  * The `customer` key is the shop's: the catalogue (products in the shop,
- * their options and quantity breaks, their photos), the postage services and
+ * their categories, options and quantity breaks, their photos), the postage services and
  * their rates, the closures, the materials' names and care notes, the
  * studio's public settings; placing an order with its lines, their features
  * and the shopper's details in one write, priced by Adminium and checked
@@ -124,7 +124,7 @@ export const PRODUCT_SELECT = [
   "id",
   "code",
   "name",
-  "category",
+  "category_id",
   "unit",
   "pieces",
   "price",
@@ -146,14 +146,32 @@ export const PRODUCT_SELECT = [
   "lettering_prompt",
   "lettering_hint",
   "base_id",
+  "featured",
   "position",
+  // Product safety: who made it and how to use it safely, under the care text.
+  "safety",
 ];
+export const CATEGORY_SELECT = ["id", "name", "slug", "position", "picture"];
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "price", "material_id", "swatch", "feature_code", "feature_id", "min_qty", "percent_off", "position"];
 
 /** B0: the legal texts the shop's pages draw, and whether its EU parts show (worked out by Adminium: `eu_on`). */
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "terms", "privacy", "withdrawal_info"];
 
-export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "logo", "tagline", "accent", "accent_dark", "font", ...LEGAL_SELECT];
+/** The home page and its announcement, the owner's words and pictures (`HOME_SETTINGS`). */
+export const HOME_SELECT = ["home_sections", "announcement_text", "announcement_link", "announcement_link_label", "hero_heading", "hero_line", "hero_picture", "hero_alt", "story_title", "story_text", "story_picture", "story_alt"];
+
+/** The theme layer's single values over the look: the colours, the faces, the corners, the footer's lines, the announcement's switch. */
+export const THEME_SELECT = ["accent_2", "accent_2_dark", "page_bg", "page_bg_dark", "surface_bg", "surface_bg_dark", "heading_face", "text_face", "shape", "footer_contact", "announcement_shown"];
+
+/** The theme layer's lists, each read whole by the shop: the home page's sections, the footer's links, the pages in the nav. */
+export const LOOK_SECTION_SELECT = ["id", "section", "shown", "position"];
+export const FOOTER_LINK_SELECT = ["id", "label", "url", "position"];
+export const NAV_PAGE_SELECT = ["id", "page", "in_nav", "in_footer", "position"];
+
+export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "look", "logo", "tagline", "accent", "accent_dark", "font", ...HOME_SELECT, ...THEME_SELECT, ...LEGAL_SELECT];
+
+/** The legal texts' published versions, as the shop reads them: never who published one. */
+export const LEGAL_VERSION_SELECT = ["id", "version", "legal_notice", "terms", "privacy", "withdrawal_info", "published_at"];
 
 /** The order key: one order, by its own link. */
 export const ORDER_KEY = "order";
@@ -183,7 +201,8 @@ function placeOrder(payments: "on" | "off") {
     humanCheck: true,
     level: "verified",
     select: PLACED_SELECT,
-    writable: ["name", "email", "phone", "address_line1", "address_line2", "town", "postcode", "note", "language", "service_id", "client_key", "may_email"],
+    // `legal_version_id`: the legal texts the checkout showed, accepted with the order button (Adminium stamps when).
+    writable: ["name", "email", "phone", "address_line1", "address_line2", "town", "postcode", "note", "language", "service_id", "client_key", "may_email", "legal_version_id"],
     requires: ["name", "email", "address_line1", "town", "postcode", "service_id"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },
@@ -234,6 +253,8 @@ const WITHDRAW = {
   table: "withdrawals",
   methods: ["POST"],
   humanCheck: true,
+  // Open on every customer surface, one switched off or for invited customers only too (Adminium 0.3.83).
+  everySurface: true,
   select: ["id", "number", "scope", "received_at"],
   writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
   requires: ["name", "order_ref", "scope", "email"],
@@ -257,9 +278,13 @@ export const PUBLIC_ACCESS = [
 
   // ── the catalogue, the post and the calendar ─────────────────────────────────
   { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"] },
+  // The shop's own categories, each with its picture: the filter lists the ones with a product in the shop.
+  { table: "categories", methods: ["GET"], select: CATEGORY_SELECT, pictures: ["picture"] },
   { table: "options", methods: ["GET"], select: OPTION_SELECT, filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "postage_services", methods: ["GET"], select: ["id", "code", "name", "detail", "tracked", "position", "country"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "postage_rates", methods: ["GET"], select: ["id", "service_id", "min_grams", "max_grams", "price"] },
+  // "Shipping and payment" is information a shop owes everyone, so what it draws stays open on every customer surface,
+  // a closed one too (Adminium 0.3.83): the post's services, their rates, and the days the studio is closed.
+  { table: "postage_services", methods: ["GET"], select: ["id", "code", "name", "detail", "tracked", "position", "country"], filters: [{ column: "active", op: "eq", value: true }], everySurface: true },
+  { table: "postage_rates", methods: ["GET"], select: ["id", "service_id", "min_grams", "max_grams", "price"], everySurface: true },
   {
     table: "closures",
     methods: ["GET"],
@@ -268,10 +293,17 @@ export const PUBLIC_ACCESS = [
       { column: "active", op: "eq", value: true },
       { column: "to_date", op: "from-today" },
     ],
+    everySurface: true,
   },
   { table: "materials", methods: ["GET"], select: ["id", "code", "name", "family", "thickness_mm", "tint", "care"], filters: [{ column: "active", op: "eq", value: true }] },
   // The studio's own look comes with it: its logo is a picture every visitor's browser loads, as a product's photo is.
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo"] },
+  // On every customer surface (Adminium 0.3.83), a closed one too: they carry the legal texts as drafted and whether
+  // the EU parts show, and the name and look the closed shop is drawn in beside them.
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "hero_picture", "story_picture"], everySurface: true },
+  // The owner's theme layer's lists: the home page's order, the footer's links, the pages in the nav and the footer.
+  { table: "look_sections", methods: ["GET"], select: LOOK_SECTION_SELECT },
+  { table: "footer_links", methods: ["GET"], select: FOOTER_LINK_SELECT },
+  { table: "nav_pages", methods: ["GET"], select: NAV_PAGE_SELECT },
   // The machines the About page names, each with the studio's sentence about it.
   { table: "machines", methods: ["GET"], select: ["id", "name", "kind", "icon", "shop_note", "position"], filters: [{ column: "active", op: "eq", value: true }] },
 
@@ -321,6 +353,10 @@ export const PUBLIC_ACCESS = [
 
   // ── placing an order and paying it online, while the studio takes payments online ──
   placeOrder("on"),
+
+  // ── the legal texts as published: the shop draws the newest, and its checkout names the one it showed ──
+  // Open on every customer surface, a closed one too (Adminium 0.3.83): the legal pages never shut.
+  { table: "legal_versions", methods: ["GET"], select: LEGAL_VERSION_SELECT, everySurface: true },
 ];
 
 /**
@@ -338,12 +374,16 @@ export const PUBLIC_REFS = {
   myFeatures: "maker_order_line_features_verified",
   myProofs: "maker_proofs_verified",
   products: "maker_products",
+  categories: "maker_categories",
   options: "maker_options",
   postageServices: "maker_postage_services",
   postageRates: "maker_postage_rates",
   closures: "maker_closures",
   materials: "maker_materials",
   settings: "maker_settings",
+  lookSections: "maker_look_sections",
+  footerLinks: "maker_footer_links",
+  navPages: "maker_nav_pages",
   machines: "maker_machines",
   placeOrder: "maker_orders_verified_2",
   askUs: "maker_commission_requests",
@@ -354,4 +394,5 @@ export const PUBLIC_REFS = {
   linkFeatures: "maker_order_line_features_verified_2",
   linkProofs: "maker_proofs_verified_2",
   placeOrderPaying: "maker_orders_verified_3",
+  legalVersions: "maker_legal_versions",
 } as const;

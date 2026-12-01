@@ -27,7 +27,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.3.82
+  ADMINIUM_REF: v0.3.83
   ADD_ONS_REF: v1.0.36
 
 jobs:
@@ -91,13 +91,15 @@ jobs:
           pnpm turbo run build --filter="@adminium/e2e..."
 
       # The add-ons the contract installs: the Customiser, which the app
-      # requires, and Invoices & Receipts, which draws an order's receipt.
-      - name: Build the Customiser and Invoices
+      # requires, Invoices & Receipts, which draws an order's receipt, and
+      # Landing pages, whose live pages the shop shows inside itself.
+      - name: Build the Customiser, Invoices and Landing pages
         run: |
           cd .add-ons
           npm ci
           npm run build -w packages/customiser
           npm run build -w packages/invoices
+          npm run build -w packages/pages
 
       - name: Move the checkouts out of the workspace
         run: |

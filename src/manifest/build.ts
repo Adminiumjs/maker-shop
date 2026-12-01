@@ -20,12 +20,12 @@ import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { SHIPPING } from "./shipping.ts";
-import { TABLES } from "./tables.ts";
+import { SEEDS, TABLES } from "./tables.ts";
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
-export const SKIN_CONTRACT = "1.0";
+export const SKIN_CONTRACT = "1.1";
 
-export const VERSION = "0.2.11";
+export const VERSION = "0.2.12";
 
 /**
  * The Adminium release that first reads everything below: quantity breaks
@@ -70,9 +70,12 @@ export const VERSION = "0.2.11";
  * one draws it as the person's notification settings. 0.3.82 reads the skin
  * contract the customer side speaks (`frontends[].skin`), serves an
  * install's own skin package to it and checks the package against it; an
- * older one refuses the manifest.
+ * older one refuses the manifest. 0.3.83 serves an install several customer
+ * surfaces and reads `publicAccess[].everySurface` (the legal texts and
+ * "Cancel a contract" stay open on every one); an older one refuses the
+ * manifest.
  */
-export const MIN_ADMINIUM = "0.3.82";
+export const MIN_ADMINIUM = "0.3.83";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -85,6 +88,8 @@ export const STAFF_ROUTES = { studio: "/" };
 /** The shop's side. An order's own link lands on `/order`, its code in the fragment. */
 export const CUSTOMER_ROUTES = {
   home: "/",
+  // The catalogue: the home page's own address while its sections are off, and the one "Shop" opens while they are on.
+  pieces: "/pieces",
   product: "/piece",
   basket: "/basket",
   checkout: "/checkout",
@@ -136,6 +141,7 @@ export function buildManifest(): Record<string, unknown> {
     documents: DOCUMENTS,
     navGroups: NAV_GROUPS,
     requiredSchema: { prefixed: true, tables: TABLES },
+    seeds: [...SEEDS, ...LEGAL_SEEDS],
     pages: pages(),
     roles: ROLES,
     publicKeys: PUBLIC_KEYS,
@@ -148,6 +154,13 @@ export function buildManifest(): Record<string, unknown> {
     sampleData: { file: "seeds/maker.sample.json", addOns: { customiser: { file: "seeds/maker.customiser.sample.json" } } },
   };
 }
+
+/**
+ * The rows the app's tables start with: the first version of the legal texts, written once into an empty table, at an
+ * install and at the update that brings the table. Each text is filled from its draft in the settings as it stands
+ * then (`default`), so a studio that wrote its texts before keeps them, published as version 1.
+ */
+const LEGAL_SEEDS = [{ table: "legal_versions", rows: [{ version: 1 }] }];
 
 /** The file's text: two-space JSON and a final newline. */
 export function manifestText(): string {

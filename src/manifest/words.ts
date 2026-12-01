@@ -8,6 +8,10 @@
 import type { Translation } from "./labels.ts";
 
 export const WORDS: Record<string, Translation> = {
+  "Look": { "de-DE": "Aussehen", "fr-FR": "Apparence", "da-DK": "Udseende", "cs-CZ": "Vzhled", "ar-EG": "المظهر", "zh-CN": "外观", "zh-TW": "外觀" },
+  "Soft": { "de-DE": "Sanft", "fr-FR": "Doux", "da-DK": "Blød", "cs-CZ": "Jemný", "ar-EG": "ناعم", "zh-CN": "柔和", "zh-TW": "柔和" },
+  "Editorial": { "de-DE": "Magazin", "fr-FR": "Éditorial", "da-DK": "Redaktionel", "cs-CZ": "Redakční", "ar-EG": "تحريري", "zh-CN": "杂志", "zh-TW": "雜誌" },
+  "Poster": { "de-DE": "Plakat", "fr-FR": "Affiche", "da-DK": "Plakat", "cs-CZ": "Plakát", "ar-EG": "ملصق", "zh-CN": "海报", "zh-TW": "海報" },
   "3D printer": { "de-DE": "3D-Drucker", "fr-FR": "Imprimante 3D", "da-DK": "3D-printer", "cs-CZ": "3D tiskárna", "ar-EG": "طابعة ثلاثية الأبعاد", "zh-CN": "3D 打印机", "zh-TW": "3D 印表機" },
   "A later e-mail took its place": { "de-DE": "Eine spätere E-Mail hat sie ersetzt", "fr-FR": "Un e-mail ultérieur l’a remplacé", "da-DK": "En senere e-mail erstattede den", "cs-CZ": "Nahradil ho pozdější e-mail", "ar-EG": "حلّت محلها رسالة لاحقة", "zh-CN": "已被之后的邮件取代", "zh-TW": "已被之後的郵件取代" },
   "A run takes (min)": { "de-DE": "Ein Durchlauf dauert (Min.)", "fr-FR": "Durée d’un passage (min)", "da-DK": "En kørsel tager (min)", "cs-CZ": "Jeden běh trvá (min)", "ar-EG": "مدة التشغيلة (دقيقة)", "zh-CN": "每次运行时长（分钟）", "zh-TW": "每次運行時長（分鐘）" },
@@ -42,6 +46,7 @@ export const WORDS: Record<string, Translation> = {
   "Cancelled": { "de-DE": "Storniert", "fr-FR": "Annulée", "da-DK": "Annulleret", "cs-CZ": "Zrušeno", "ar-EG": "ملغى", "zh-CN": "已取消", "zh-TW": "已取消" },
   "Care": { "de-DE": "Pflege", "fr-FR": "Entretien", "da-DK": "Pleje", "cs-CZ": "Péče", "ar-EG": "العناية", "zh-CN": "保养", "zh-TW": "保養" },
   "Catalogue": { "de-DE": "Katalog", "fr-FR": "Catalogue", "da-DK": "Katalog", "cs-CZ": "Katalog", "ar-EG": "الكتالوج", "zh-CN": "商品目录", "zh-TW": "商品目錄" },
+  "Categories": { "de-DE": "Kategorien", "fr-FR": "Catégories", "da-DK": "Kategorier", "cs-CZ": "Kategorie", "ar-EG": "الفئات", "zh-CN": "分类", "zh-TW": "分類" },
   "Category": { "de-DE": "Kategorie", "fr-FR": "Catégorie", "da-DK": "Kategori", "cs-CZ": "Kategorie", "ar-EG": "الفئة", "zh-CN": "分类", "zh-TW": "分類" },
   "Change asked": { "de-DE": "Änderung erbeten", "fr-FR": "Changement demandé", "da-DK": "Ændring ønsket", "cs-CZ": "Vyžádána změna", "ar-EG": "طُلب تعديل", "zh-CN": "已要求修改", "zh-TW": "已要求修改" },
   "Change asked to a proof": { "de-DE": "Änderung an einem Probeabzug erbeten", "fr-FR": "Changement demandé sur une épreuve", "da-DK": "Ændring ønsket til en prøve", "cs-CZ": "Vyžádána změna náhledu", "ar-EG": "طُلب تعديل على نموذج", "zh-CN": "校样被要求修改", "zh-TW": "校樣被要求修改" },
@@ -153,6 +158,7 @@ export const WORDS: Record<string, Translation> = {
   "Materials": { "de-DE": "Materialien", "fr-FR": "Matières", "da-DK": "Materialer", "cs-CZ": "Materiály", "ar-EG": "الخامات", "zh-CN": "材料", "zh-TW": "材料" },
   "Mugs": { "de-DE": "Becher", "fr-FR": "Mugs", "da-DK": "Krus", "cs-CZ": "Hrnky", "ar-EG": "أكواب", "zh-CN": "马克杯", "zh-TW": "馬克杯" },
   "Name": { "de-DE": "Name", "fr-FR": "Nom", "da-DK": "Navn", "cs-CZ": "Jméno", "ar-EG": "الاسم", "zh-CN": "名称", "zh-TW": "名稱" },
+  "Name in the shop's address": { "de-DE": "Name in der Adresse des Shops", "fr-FR": "Nom dans l’adresse de la boutique", "da-DK": "Navn i butikkens adresse", "cs-CZ": "Název v adrese obchodu", "ar-EG": "الاسم في عنوان المتجر", "zh-CN": "店铺网址中的名称", "zh-TW": "商店網址中的名稱" },
   "New": { "de-DE": "Neu", "fr-FR": "Nouveau", "da-DK": "Ny", "cs-CZ": "Nové", "ar-EG": "جديد", "zh-CN": "新", "zh-TW": "新" },
   "News from the workshop": { "de-DE": "Neuigkeiten aus der Werkstatt", "fr-FR": "Nouvelles de l’atelier", "da-DK": "Nyheder fra værkstedet", "cs-CZ": "Novinky z dílny", "ar-EG": "أخبار الورشة", "zh-CN": "工作室动态", "zh-TW": "工作室動態" },
   "No longer needed": { "de-DE": "Nicht mehr nötig", "fr-FR": "Plus nécessaire", "da-DK": "Ikke længere nødvendig", "cs-CZ": "Už není potřeba", "ar-EG": "لم يعد مطلوبًا", "zh-CN": "已无需发送", "zh-TW": "已無需寄送" },

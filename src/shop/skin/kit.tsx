@@ -14,16 +14,16 @@
  * changes them.
  */
 import { applySkin, loadSkin, onVisibleAgain, skinChange, type LoadedSkin } from "@adminiumjs/skin-kit/loader";
-import { screenKind, SkinProvider, type SkinLinkProps, type SkinRuntime } from "@adminiumjs/skin-kit/react";
+import { screenKind, skinPages, SkinProvider, type SkinLinkProps, type SkinRuntime } from "@adminiumjs/skin-kit/react";
 import type { SkinContract } from "@adminiumjs/skin-kit";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { createContext, useEffect, useMemo, type ReactNode } from "react";
 import { create } from "zustand";
 
 import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
 import { hrefOf } from "../route.ts";
 import { PieceIcon } from "../parts.tsx";
-import type { ShopView } from "../store.ts";
+import type { DrawnView } from "../store.ts";
 import { Host } from "./hosts.tsx";
 import { HOST_IDS } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
@@ -77,8 +77,18 @@ export function dropSkin(): void {
 /** A view's name as the contract writes screens. */
 const kebab = (view: string): string => view.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-/** A skin's link: an anchor to the shop's own address for the route, followed by the shop's router. */
-function renderLink({ to, className, label, children }: SkinLinkProps): ReactNode {
+/**
+ * A skin's link: an anchor to the shop's own address for a route id, followed by the shop's router; an address the
+ * shop checked (an owner's `https:` link) or a part of the page (`#sk-…`) as it is.
+ */
+export function renderLink({ to, external, className, label, children }: SkinLinkProps): ReactNode {
+  if (external || to.startsWith("#")) {
+    return (
+      <a href={to} className={className} aria-label={label} {...(external ? { rel: "noopener noreferrer" } : {})}>
+        {children}
+      </a>
+    );
+  }
   const place = placeOfRoute(to);
   const href = place === null ? undefined : hrefOf(place);
   return (
@@ -97,7 +107,7 @@ function renderLink({ to, className, label, children }: SkinLinkProps): ReactNod
   );
 }
 
-function renderIcon(name: string, className: string | undefined): ReactNode {
+export function renderIcon(name: string, className: string | undefined): ReactNode {
   return (
     <span className={className}>
       <PieceIcon name={name} size={20} />
@@ -108,13 +118,16 @@ function renderIcon(name: string, className: string | undefined): ReactNode {
 const HOST_DRAWERS: SkinRuntime["hosts"] = Object.fromEntries(HOST_IDS.map((id) => [id, () => <Host id={id} />]));
 
 /** Whether this screen's main content keeps the shop's own text faces (a rules or bare screen). */
-export function isRulesScreen(view: ShopView): boolean {
+export function isRulesScreen(view: DrawnView): boolean {
   const kind = screenKind(CONTRACT, kebab(view));
   return kind === "rules" || kind === "bare";
 }
 
+/** The worn skin's own pages, by address with each one's title: none with no skin, or a skin with none. */
+export const SkinPagesContext = createContext<readonly { address: string; title: string }[]>([]);
+
 /** Give every slot below the loaded skin, for this screen. */
-export function ShopSkin({ view, children }: { view: ShopView; children: ReactNode }) {
+export function ShopSkin({ view, children }: { view: DrawnView; children: ReactNode }) {
   const { t, locale } = useI18n();
   const skin = useLoadedSkin((s) => s.skin);
   const newer = useLoadedSkin((s) => s.newer);
@@ -139,9 +152,10 @@ export function ShopSkin({ view, children }: { view: ShopView; children: ReactNo
           },
     [skin, view, t, locale],
   );
+  const pages = useMemo(() => skinPages(runtime), [runtime]);
   return (
     <SkinProvider runtime={runtime} viewKey={view}>
-      {children}
+      <SkinPagesContext.Provider value={pages}>{children}</SkinPagesContext.Provider>
     </SkinProvider>
   );
 }

@@ -46,3 +46,91 @@ Made in the PC's Playwright image (`mcr.microsoft.com/playwright:v1.62.1-noble`)
 with `--update-snapshots=changed` after step 1, then the whole run again
 against them: **132 passed**, axe included. All 132 moved (step 1's sizes and
 radii); step 2 moved none.
+
+## 3. The home page and the announcement (skin contract 1.1)
+
+The website's demo now opens on Birch Row's home page: its sections on (the
+hero, four featured pieces drawn by the piece card, the three reasons to order,
+the studio's story) and the announcement above the header. **No state from
+before moved**: each opens with `?home=off`, the shop as an update leaves it
+(the catalogue-only home, no announcement), which the demo reads once as the
+page opens. The Mac's run of the new build matched all 132 baselines made from
+the build before it.
+
+**States added:** 23.
+
+| State | Looks | What it shows |
+|---|---|---|
+| `home` | FULL (8) | `/` with the sections on and the announcement |
+| `announcement` | REDUCED (5) | the announcement over a piece's page |
+| `pieces` | REDUCED (5) | the catalogue at `/pieces`, headed "Everything we make" |
+| `home-catalogue` | REDUCED (5) | `?home=catalogue`: the catalogue-only home under the announcement |
+
+**Departures from P4, forced by the token guard:** the hero's heading is
+`--text-4xl` (44 px) where P4 drew 56 px, and 35 px on a phone where it drew
+36 px; the scale stops at 44 px and a size may sit at most 3 px off a step.
+The owner's words (announcement, hero, story) keep their own direction
+(`dir="auto"`), so English typed by an owner reads left to right on an Arabic
+page.
+
+**Known flake, not a diff:** the long Arabic phone pages (`shop`, `pieces` at
+390 px) now and then change height between two screenshots under four busy
+workers; alone, or at CI's two, they match.
+
+## 4. The merges, then the categories on the home and the text page slot
+
+Measured on the Mac in two steps: the merge commit of the categories and the
+legal-editor branches (1fe42e3) against §3's baselines, then this branch's
+build against the merge's.
+
+**What the merges moved (19 states), not this branch:**
+
+| States | Why |
+|---|---|
+| `legal-notice`, `terms`, `privacy` at 390 (light, dark, Arabic: 9) and `withdrawal` (390 ×3, 1280 light and dark: 5) | the legal editors' text page: its head, the date and Print, its numbered parts |
+| `shop` at 390 in Arabic (light, dark), `pieces` and `home-catalogue` at 390 in Arabic, `postage` at 390 in Arabic (5) | the categories are the studio's own rows, named as the install wrote them (in English in the demo), where the closed list was said in the shopper's language |
+
+**What this branch moved (8 states):** `home` in all eight looks. The
+studio's categories with a piece in the shop sit second, after the hero:
+six tiles at 1280, two to a row at 390, each with a picture (the demo gives
+each starter category one of its pieces' photos) and opening `/pieces?category=<slug>`.
+
+**The text page slot moved nothing.** The legal pages now draw through
+`page.text` (Workshop's drawing is the same markup, the Print button the
+shop's `print` host, the model form the shop's block after the text): every
+legal state matched the merge's baselines.
+
+## 5. The owner's pages, and the hero heading at P4's size
+
+**States added:** `page-story` (REDUCED, 5): "Our story", a live Landing page
+of the demo's, drawn at `/p/our-story` inside the shop's header and footer.
+
+**States moved (28):** every state that opens as the website's demo does
+(`home` ×8, `announcement` ×5, `pieces` ×5, `home-catalogue` ×5) now names
+"Our story" in the nav and the footer; the `home` states also draw the hero's
+heading at 56 px at 1280, P4's size, as an allowed offset in
+`src/styles/sheets.test.ts` (`calc(var(--text-4xl) + 12px)`, the one display
+size above the scale's last step). `?home=off` serves no pages, as an update
+from 0.2.x without a pages add-on leaves the shop: **every state from before
+the home page matched** (132). Several of the moves are under the run's
+threshold (one nav word on a long phone page); their baselines were written
+again all the same, so each says what the page is now.
+
+## 6. Maker 0.2.12: the three looks, the owner's theme, the surfaces' gate
+
+**States added (224):** Soft, Editorial and Poster each over home, shop, product,
+basket and checkout (8 each), and the page story, terms, withdrawal, too-long,
+pieces and announcement states (5 each); the owner's theme (`theme-*`: the Look
+screen, the preview, Workshop's and Soft's home with the owner's colours). Every
+one passes axe with contrast and target size on.
+
+**States moved (17), each explained:**
+- `legal-notice`, `privacy`, `terms` at 390 (9): the Print button draws at the
+  theme's control size (A4's shape tokens), so it and the line under it sit
+  slightly higher. Nothing else on the page moved.
+- `withdrawal` (5): the model form's card is 5 px shorter for the same reason.
+- `postage--light-390-ar-EG` and `shop--{light,dark}-390-ar-EG` (3): the lead
+  times and the category chips now name the studio's own categories (W6's
+  `categories` table, the owner's words), so the Arabic page shows the sample
+  studio's English names where it used to show the built-in groups' Arabic
+  ones, as it already did for the pieces' names.

@@ -619,6 +619,277 @@
   margin: 0;
 }
 
+/* ── the announcement and the home page ─────────────────────────────────── */
+/* The owner's one line above the header, on the accent: its link and the focus ring in the accent's own text colour. */
+.sh-announce {
+  background: var(--accent);
+  color: var(--accent-fg);
+  padding-block: 9px;
+  padding-inline: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  /* On the accent, the ring is the accent's own text colour: the accent itself would not show. */
+  --focus-ring: var(--accent-fg);
+}
+.sh-announce-link {
+  color: var(--accent-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-block-size: 24px;
+  display: inline-flex;
+  align-items: center;
+}
+.sh-announce-link:hover {
+  color: var(--accent-fg);
+}
+.sh-home {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.sh-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 40px;
+  align-items: center;
+}
+.sh-hero--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sh-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.sh-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--text-4xl) + 12px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.032em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.sh-hero-sub {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--fg-muted);
+  max-inline-size: 460px;
+  text-wrap: pretty;
+}
+.sh-hero-cta {
+  margin-block-start: 6px;
+  min-block-size: 48px;
+  gap: 9px;
+}
+.sh-hero-picture {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  background: var(--surface-3);
+}
+.sh-home-part {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sh-home-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.sh-home-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-xl) + 2px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.022em;
+}
+.sh-home-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 0;
+  min-block-size: 24px;
+}
+.sh-cats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-cats > li {
+  display: flex;
+}
+.sh-cat {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 0.14s;
+}
+.sh-cat:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  text-decoration: none;
+}
+.sh-cat-picture {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  background: var(--surface-3);
+}
+.sh-cat-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 4px;
+  padding-block-end: 3px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-heavy);
+}
+.sh-cat-arrow {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+.sh-featured {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sh-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.sh-benefit {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sh-benefit-figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sh-benefit-figure-value {
+  font-size: calc(var(--text-3xl) - 2px);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.sh-benefit-figure-unit {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--fg-muted);
+}
+.sh-benefit-label {
+  font-size: var(--text-base);
+  font-weight: var(--weight-heavy);
+}
+.sh-benefit-text {
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+.sh-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.sh-story--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sh-story-picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 320px;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.sh-story-body {
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.sh-story-text {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+@media (max-width: 720px) {
+  .sh-home {
+    gap: 44px;
+  }
+  .sh-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .sh-hero-text {
+    order: 2;
+  }
+  .sh-hero-title {
+    font-size: calc(var(--text-3xl) + 3px);
+  }
+  .sh-hero-picture {
+    aspect-ratio: 4 / 3;
+  }
+  .sh-featured,
+  .sh-cats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sh-benefits,
+  .sh-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sh-story-picture {
+    min-block-size: 220px;
+  }
+  .sh-story-body {
+    padding: 20px;
+  }
+}
+
 /* ── tiles ──────────────────────────────────────────────────────────────── */
 .sh-tile {
   position: relative;
@@ -1712,6 +1983,47 @@
   color: var(--fg-subtle);
 }
 
+/* The studio's own lines in a footer: its contact lines and its links, each look placing them in its own footer. */
+.sh-own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  justify-content: center;
+  inline-size: 100%;
+}
+.sh-own-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-style: normal;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.sh-own-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-own-link {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.sh-own-link:hover {
+  color: var(--accent-hover);
+}
+/* A look's colophon or card lays it at the start, as its other lines. */
+.ed-own,
+.po-own,
+.sf-own {
+  justify-content: flex-start;
+  margin-block-start: 10px;
+}
+
 /* Nothing to reach: the one sentence a shop with no Adminium shows. */
 .sh-unconnected {
   max-inline-size: 34rem;
@@ -1835,4 +2147,38 @@
   gap: 10px;
   padding: 28px 20px;
   font-weight: var(--weight-bold);
+}
+
+/* The Look preview's band: across the top of a tab the studio opened, never in a shopper's. */
+.sh-preview {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  background: var(--warn-soft);
+  border-block-end: 2px solid var(--warn);
+  color: var(--fg);
+}
+.sh-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+}
+.sh-preview-badge svg {
+  color: var(--warn);
+}
+.sh-preview-line {
+  flex: 1 1 220px;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.sh-preview-btn {
+  padding-block: 8px;
+  font-size: var(--text-sm);
 }

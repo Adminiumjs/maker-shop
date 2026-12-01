@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "maker",
   "name": "Maker Shop",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.82",
+    "minAdminiumVersion": "0.3.83",
     "engines": [
       "sqlite",
       "postgres",
@@ -66,6 +66,7 @@
       },
       "routes": {
         "home": "/",
+        "pieces": "/pieces",
         "product": "/piece",
         "basket": "/basket",
         "checkout": "/checkout",
@@ -86,7 +87,7 @@
       },
       "instances": true,
       "skin": {
-        "contract": "1.0"
+        "contract": "1.1"
       }
     }
   ],
@@ -798,6 +799,73 @@
             }
           },
           {
+            "ref": "look",
+            "type": "enum",
+            "enum": [
+              "workshop",
+              "soft",
+              "editorial",
+              "poster"
+            ],
+            "label": {
+              "en-US": "Look",
+              "de-DE": "Aussehen",
+              "fr-FR": "Apparence",
+              "da-DK": "Udseende",
+              "cs-CZ": "Vzhled",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "workshop": {
+                    "en-US": "Workshop",
+                    "de-DE": "Werkstatt",
+                    "fr-FR": "Atelier",
+                    "da-DK": "Værksted",
+                    "cs-CZ": "Dílna",
+                    "ar-EG": "الورشة",
+                    "zh-CN": "工坊",
+                    "zh-TW": "工坊"
+                  },
+                  "soft": {
+                    "en-US": "Soft",
+                    "de-DE": "Sanft",
+                    "fr-FR": "Doux",
+                    "da-DK": "Blød",
+                    "cs-CZ": "Jemný",
+                    "ar-EG": "ناعم",
+                    "zh-CN": "柔和",
+                    "zh-TW": "柔和"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Magazin",
+                    "fr-FR": "Éditorial",
+                    "da-DK": "Redaktionel",
+                    "cs-CZ": "Redakční",
+                    "ar-EG": "تحريري",
+                    "zh-CN": "杂志",
+                    "zh-TW": "雜誌"
+                  },
+                  "poster": {
+                    "en-US": "Poster",
+                    "de-DE": "Plakat",
+                    "fr-FR": "Affiche",
+                    "da-DK": "Plakat",
+                    "cs-CZ": "Plakát",
+                    "ar-EG": "ملصق",
+                    "zh-CN": "海报",
+                    "zh-TW": "海報"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "logo",
             "type": "text",
             "maxLength": 64,
@@ -937,6 +1005,671 @@
                   }
                 }
               }
+            }
+          },
+          {
+            "ref": "home_sections",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Home sections",
+              "de-DE": "Startseiten-Abschnitte",
+              "fr-FR": "Sections de la page d’accueil",
+              "da-DK": "Forsidens afsnit",
+              "cs-CZ": "Oddíly úvodní stránky",
+              "ar-EG": "أقسام الصفحة الرئيسية",
+              "zh-CN": "首页板块",
+              "zh-TW": "首頁區塊"
+            }
+          },
+          {
+            "ref": "announcement_text",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Announcement",
+              "de-DE": "Hinweis",
+              "fr-FR": "Annonce",
+              "da-DK": "Meddelelse",
+              "cs-CZ": "Oznámení",
+              "ar-EG": "الإعلان",
+              "zh-CN": "公告",
+              "zh-TW": "公告"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement_link",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Announcement link",
+              "de-DE": "Link im Hinweis",
+              "fr-FR": "Lien de l’annonce",
+              "da-DK": "Link i meddelelsen",
+              "cs-CZ": "Odkaz v oznámení",
+              "ar-EG": "رابط الإعلان",
+              "zh-CN": "公告链接",
+              "zh-TW": "公告連結"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement_link_label",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Announcement link label",
+              "de-DE": "Text des Links im Hinweis",
+              "fr-FR": "Texte du lien de l’annonce",
+              "da-DK": "Tekst på linket i meddelelsen",
+              "cs-CZ": "Text odkazu v oznámení",
+              "ar-EG": "نص رابط الإعلان",
+              "zh-CN": "公告链接文字",
+              "zh-TW": "公告連結文字"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "hero_heading",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Home heading",
+              "de-DE": "Überschrift der Startseite",
+              "fr-FR": "Titre de la page d’accueil",
+              "da-DK": "Forsidens overskrift",
+              "cs-CZ": "Nadpis úvodní stránky",
+              "ar-EG": "عنوان الصفحة الرئيسية",
+              "zh-CN": "首页标题",
+              "zh-TW": "首頁標題"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "hero_line",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Home line",
+              "de-DE": "Satz unter der Überschrift",
+              "fr-FR": "Phrase sous le titre",
+              "da-DK": "Linje under overskriften",
+              "cs-CZ": "Věta pod nadpisem",
+              "ar-EG": "السطر تحت العنوان",
+              "zh-CN": "标题下的一句话",
+              "zh-TW": "標題下的一句話"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "hero_picture",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Home picture",
+              "de-DE": "Bild der Startseite",
+              "fr-FR": "Image de la page d’accueil",
+              "da-DK": "Forsidens billede",
+              "cs-CZ": "Obrázek úvodní stránky",
+              "ar-EG": "صورة الصفحة الرئيسية",
+              "zh-CN": "首页图片",
+              "zh-TW": "首頁圖片"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "maxBytes": 5242880
+              }
+            }
+          },
+          {
+            "ref": "hero_alt",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Home picture description",
+              "de-DE": "Beschreibung des Startseiten-Bilds",
+              "fr-FR": "Description de l’image d’accueil",
+              "da-DK": "Beskrivelse af forsidens billede",
+              "cs-CZ": "Popis obrázku úvodní stránky",
+              "ar-EG": "وصف صورة الصفحة الرئيسية",
+              "zh-CN": "首页图片说明",
+              "zh-TW": "首頁圖片說明"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "story_title",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Story title",
+              "de-DE": "Titel der Geschichte",
+              "fr-FR": "Titre de l’histoire",
+              "da-DK": "Historiens titel",
+              "cs-CZ": "Nadpis příběhu",
+              "ar-EG": "عنوان القصة",
+              "zh-CN": "故事标题",
+              "zh-TW": "故事標題"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "story_text",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "Story",
+              "de-DE": "Geschichte",
+              "fr-FR": "Histoire",
+              "da-DK": "Historie",
+              "cs-CZ": "Příběh",
+              "ar-EG": "القصة",
+              "zh-CN": "故事",
+              "zh-TW": "故事"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "story_picture",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Story picture",
+              "de-DE": "Bild zur Geschichte",
+              "fr-FR": "Image de l’histoire",
+              "da-DK": "Billede til historien",
+              "cs-CZ": "Obrázek k příběhu",
+              "ar-EG": "صورة القصة",
+              "zh-CN": "故事图片",
+              "zh-TW": "故事圖片"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "maxBytes": 5242880
+              }
+            }
+          },
+          {
+            "ref": "story_alt",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Story picture description",
+              "de-DE": "Beschreibung des Bilds zur Geschichte",
+              "fr-FR": "Description de l’image de l’histoire",
+              "da-DK": "Beskrivelse af billedet til historien",
+              "cs-CZ": "Popis obrázku k příběhu",
+              "ar-EG": "وصف صورة القصة",
+              "zh-CN": "故事图片说明",
+              "zh-TW": "故事圖片說明"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent_2",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Second accent",
+              "de-DE": "Zweite Akzentfarbe",
+              "fr-FR": "Seconde couleur d’accent",
+              "da-DK": "Anden accentfarve",
+              "cs-CZ": "Druhá zvýrazňující barva",
+              "ar-EG": "لون التمييز الثاني",
+              "zh-CN": "第二强调色",
+              "zh-TW": "第二強調色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent_2_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Second accent, dark theme",
+              "de-DE": "Zweite Akzentfarbe, dunkles Design",
+              "fr-FR": "Seconde couleur d’accent, thème sombre",
+              "da-DK": "Anden accentfarve, mørkt tema",
+              "cs-CZ": "Druhá zvýrazňující barva, tmavý motiv",
+              "ar-EG": "لون التمييز الثاني، المظهر الداكن",
+              "zh-CN": "第二强调色（深色主题）",
+              "zh-TW": "第二強調色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "page_bg",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Page background",
+              "de-DE": "Seitenhintergrund",
+              "fr-FR": "Fond de page",
+              "da-DK": "Sidebaggrund",
+              "cs-CZ": "Pozadí stránky",
+              "ar-EG": "خلفية الصفحة",
+              "zh-CN": "页面背景",
+              "zh-TW": "頁面背景"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "page_bg_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Page background, dark theme",
+              "de-DE": "Seitenhintergrund, dunkles Design",
+              "fr-FR": "Fond de page, thème sombre",
+              "da-DK": "Sidebaggrund, mørkt tema",
+              "cs-CZ": "Pozadí stránky, tmavý motiv",
+              "ar-EG": "خلفية الصفحة، المظهر الداكن",
+              "zh-CN": "页面背景（深色主题）",
+              "zh-TW": "頁面背景（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "surface_bg",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Surface colour",
+              "de-DE": "Flächenfarbe",
+              "fr-FR": "Couleur des surfaces",
+              "da-DK": "Fladefarve",
+              "cs-CZ": "Barva ploch",
+              "ar-EG": "لون الأسطح",
+              "zh-CN": "卡片底色",
+              "zh-TW": "卡片底色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "surface_bg_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Surface colour, dark theme",
+              "de-DE": "Flächenfarbe, dunkles Design",
+              "fr-FR": "Couleur des surfaces, thème sombre",
+              "da-DK": "Fladefarve, mørkt tema",
+              "cs-CZ": "Barva ploch, tmavý motiv",
+              "ar-EG": "لون الأسطح، المظهر الداكن",
+              "zh-CN": "卡片底色（深色主题）",
+              "zh-TW": "卡片底色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "heading_face",
+            "type": "enum",
+            "enum": [
+              "manrope",
+              "system",
+              "serif",
+              "rounded",
+              "nunito",
+              "pacifico",
+              "fraunces",
+              "libre-franklin",
+              "bricolage",
+              "dm-sans"
+            ],
+            "label": {
+              "en-US": "Heading face",
+              "de-DE": "Schrift der Überschriften",
+              "fr-FR": "Police des titres",
+              "da-DK": "Skrift til overskrifter",
+              "cs-CZ": "Písmo nadpisů",
+              "ar-EG": "خط العناوين",
+              "zh-CN": "标题字体",
+              "zh-TW": "標題字型"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "manrope": {
+                    "en-US": "Manrope",
+                    "de-DE": "Manrope",
+                    "fr-FR": "Manrope",
+                    "da-DK": "Manrope",
+                    "cs-CZ": "Manrope",
+                    "ar-EG": "Manrope",
+                    "zh-CN": "Manrope",
+                    "zh-TW": "Manrope"
+                  },
+                  "system": {
+                    "en-US": "The device's own",
+                    "de-DE": "Die des Geräts",
+                    "fr-FR": "Celle de l’appareil",
+                    "da-DK": "Enhedens egen",
+                    "cs-CZ": "Písmo zařízení",
+                    "ar-EG": "خط الجهاز",
+                    "zh-CN": "设备自带字体",
+                    "zh-TW": "裝置內建字體"
+                  },
+                  "serif": {
+                    "en-US": "Serif",
+                    "de-DE": "Serifenschrift",
+                    "fr-FR": "À empattements",
+                    "da-DK": "Med seriffer",
+                    "cs-CZ": "Patkové",
+                    "ar-EG": "خط بزوائد",
+                    "zh-CN": "衬线体",
+                    "zh-TW": "襯線體"
+                  },
+                  "rounded": {
+                    "en-US": "Rounded",
+                    "de-DE": "Abgerundet",
+                    "fr-FR": "Arrondie",
+                    "da-DK": "Afrundet",
+                    "cs-CZ": "Zaoblené",
+                    "ar-EG": "مستدير",
+                    "zh-CN": "圆体",
+                    "zh-TW": "圓體"
+                  },
+                  "nunito": {
+                    "en-US": "Nunito",
+                    "de-DE": "Nunito",
+                    "fr-FR": "Nunito",
+                    "da-DK": "Nunito",
+                    "cs-CZ": "Nunito",
+                    "ar-EG": "Nunito",
+                    "zh-CN": "Nunito",
+                    "zh-TW": "Nunito"
+                  },
+                  "pacifico": {
+                    "en-US": "Pacifico",
+                    "de-DE": "Pacifico",
+                    "fr-FR": "Pacifico",
+                    "da-DK": "Pacifico",
+                    "cs-CZ": "Pacifico",
+                    "ar-EG": "Pacifico",
+                    "zh-CN": "Pacifico",
+                    "zh-TW": "Pacifico"
+                  },
+                  "fraunces": {
+                    "en-US": "Fraunces",
+                    "de-DE": "Fraunces",
+                    "fr-FR": "Fraunces",
+                    "da-DK": "Fraunces",
+                    "cs-CZ": "Fraunces",
+                    "ar-EG": "Fraunces",
+                    "zh-CN": "Fraunces",
+                    "zh-TW": "Fraunces"
+                  },
+                  "libre-franklin": {
+                    "en-US": "Libre Franklin",
+                    "de-DE": "Libre Franklin",
+                    "fr-FR": "Libre Franklin",
+                    "da-DK": "Libre Franklin",
+                    "cs-CZ": "Libre Franklin",
+                    "ar-EG": "Libre Franklin",
+                    "zh-CN": "Libre Franklin",
+                    "zh-TW": "Libre Franklin"
+                  },
+                  "bricolage": {
+                    "en-US": "Bricolage Grotesque",
+                    "de-DE": "Bricolage Grotesque",
+                    "fr-FR": "Bricolage Grotesque",
+                    "da-DK": "Bricolage Grotesque",
+                    "cs-CZ": "Bricolage Grotesque",
+                    "ar-EG": "Bricolage Grotesque",
+                    "zh-CN": "Bricolage Grotesque",
+                    "zh-TW": "Bricolage Grotesque"
+                  },
+                  "dm-sans": {
+                    "en-US": "DM Sans",
+                    "de-DE": "DM Sans",
+                    "fr-FR": "DM Sans",
+                    "da-DK": "DM Sans",
+                    "cs-CZ": "DM Sans",
+                    "ar-EG": "DM Sans",
+                    "zh-CN": "DM Sans",
+                    "zh-TW": "DM Sans"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "text_face",
+            "type": "enum",
+            "enum": [
+              "manrope",
+              "system",
+              "serif",
+              "rounded",
+              "nunito",
+              "pacifico",
+              "fraunces",
+              "libre-franklin",
+              "bricolage",
+              "dm-sans"
+            ],
+            "label": {
+              "en-US": "Text face",
+              "de-DE": "Schrift des Texts",
+              "fr-FR": "Police du texte",
+              "da-DK": "Skrift til tekst",
+              "cs-CZ": "Písmo textu",
+              "ar-EG": "خط النص",
+              "zh-CN": "正文字体",
+              "zh-TW": "內文字型"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "manrope": {
+                    "en-US": "Manrope",
+                    "de-DE": "Manrope",
+                    "fr-FR": "Manrope",
+                    "da-DK": "Manrope",
+                    "cs-CZ": "Manrope",
+                    "ar-EG": "Manrope",
+                    "zh-CN": "Manrope",
+                    "zh-TW": "Manrope"
+                  },
+                  "system": {
+                    "en-US": "The device's own",
+                    "de-DE": "Die des Geräts",
+                    "fr-FR": "Celle de l’appareil",
+                    "da-DK": "Enhedens egen",
+                    "cs-CZ": "Písmo zařízení",
+                    "ar-EG": "خط الجهاز",
+                    "zh-CN": "设备自带字体",
+                    "zh-TW": "裝置內建字體"
+                  },
+                  "serif": {
+                    "en-US": "Serif",
+                    "de-DE": "Serifenschrift",
+                    "fr-FR": "À empattements",
+                    "da-DK": "Med seriffer",
+                    "cs-CZ": "Patkové",
+                    "ar-EG": "خط بزوائد",
+                    "zh-CN": "衬线体",
+                    "zh-TW": "襯線體"
+                  },
+                  "rounded": {
+                    "en-US": "Rounded",
+                    "de-DE": "Abgerundet",
+                    "fr-FR": "Arrondie",
+                    "da-DK": "Afrundet",
+                    "cs-CZ": "Zaoblené",
+                    "ar-EG": "مستدير",
+                    "zh-CN": "圆体",
+                    "zh-TW": "圓體"
+                  },
+                  "nunito": {
+                    "en-US": "Nunito",
+                    "de-DE": "Nunito",
+                    "fr-FR": "Nunito",
+                    "da-DK": "Nunito",
+                    "cs-CZ": "Nunito",
+                    "ar-EG": "Nunito",
+                    "zh-CN": "Nunito",
+                    "zh-TW": "Nunito"
+                  },
+                  "pacifico": {
+                    "en-US": "Pacifico",
+                    "de-DE": "Pacifico",
+                    "fr-FR": "Pacifico",
+                    "da-DK": "Pacifico",
+                    "cs-CZ": "Pacifico",
+                    "ar-EG": "Pacifico",
+                    "zh-CN": "Pacifico",
+                    "zh-TW": "Pacifico"
+                  },
+                  "fraunces": {
+                    "en-US": "Fraunces",
+                    "de-DE": "Fraunces",
+                    "fr-FR": "Fraunces",
+                    "da-DK": "Fraunces",
+                    "cs-CZ": "Fraunces",
+                    "ar-EG": "Fraunces",
+                    "zh-CN": "Fraunces",
+                    "zh-TW": "Fraunces"
+                  },
+                  "libre-franklin": {
+                    "en-US": "Libre Franklin",
+                    "de-DE": "Libre Franklin",
+                    "fr-FR": "Libre Franklin",
+                    "da-DK": "Libre Franklin",
+                    "cs-CZ": "Libre Franklin",
+                    "ar-EG": "Libre Franklin",
+                    "zh-CN": "Libre Franklin",
+                    "zh-TW": "Libre Franklin"
+                  },
+                  "bricolage": {
+                    "en-US": "Bricolage Grotesque",
+                    "de-DE": "Bricolage Grotesque",
+                    "fr-FR": "Bricolage Grotesque",
+                    "da-DK": "Bricolage Grotesque",
+                    "cs-CZ": "Bricolage Grotesque",
+                    "ar-EG": "Bricolage Grotesque",
+                    "zh-CN": "Bricolage Grotesque",
+                    "zh-TW": "Bricolage Grotesque"
+                  },
+                  "dm-sans": {
+                    "en-US": "DM Sans",
+                    "de-DE": "DM Sans",
+                    "fr-FR": "DM Sans",
+                    "da-DK": "DM Sans",
+                    "cs-CZ": "DM Sans",
+                    "ar-EG": "DM Sans",
+                    "zh-CN": "DM Sans",
+                    "zh-TW": "DM Sans"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "shape",
+            "type": "enum",
+            "enum": [
+              "square",
+              "soft",
+              "round"
+            ],
+            "label": {
+              "en-US": "Corners",
+              "de-DE": "Ecken",
+              "fr-FR": "Coins",
+              "da-DK": "Hjørner",
+              "cs-CZ": "Rohy",
+              "ar-EG": "الزوايا",
+              "zh-CN": "圆角",
+              "zh-TW": "圓角"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "square": {
+                    "en-US": "Square",
+                    "de-DE": "Eckig",
+                    "fr-FR": "Carrés",
+                    "da-DK": "Firkantede",
+                    "cs-CZ": "Hranaté",
+                    "ar-EG": "حادة",
+                    "zh-CN": "直角",
+                    "zh-TW": "直角"
+                  },
+                  "soft": {
+                    "en-US": "Slightly rounded",
+                    "de-DE": "Leicht gerundet",
+                    "fr-FR": "Légèrement arrondis",
+                    "da-DK": "Let afrundede",
+                    "cs-CZ": "Mírně zaoblené",
+                    "ar-EG": "مستديرة قليلًا",
+                    "zh-CN": "小圆角",
+                    "zh-TW": "小圓角"
+                  },
+                  "round": {
+                    "en-US": "Round",
+                    "de-DE": "Rund",
+                    "fr-FR": "Ronds",
+                    "da-DK": "Runde",
+                    "cs-CZ": "Kulaté",
+                    "ar-EG": "مستديرة",
+                    "zh-CN": "大圆角",
+                    "zh-TW": "大圓角"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "footer_contact",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "Footer contact lines",
+              "de-DE": "Kontaktzeilen in der Fußzeile",
+              "fr-FR": "Lignes de contact du pied de page",
+              "da-DK": "Kontaktlinjer i sidefoden",
+              "cs-CZ": "Kontaktní řádky v zápatí",
+              "ar-EG": "أسطر التواصل في التذييل",
+              "zh-CN": "页脚联系信息",
+              "zh-TW": "頁尾聯絡資訊"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "announcement_shown",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Announcement shown",
+              "de-DE": "Hinweis anzeigen",
+              "fr-FR": "Annonce affichée",
+              "da-DK": "Meddelelse vises",
+              "cs-CZ": "Zobrazit oznámení",
+              "ar-EG": "عرض الإعلان",
+              "zh-CN": "显示公告",
+              "zh-TW": "顯示公告"
             }
           },
           {
@@ -1241,6 +1974,359 @@
               "zh-CN": "撤销须知",
               "zh-TW": "撤銷須知"
             }
+          }
+        ]
+      },
+      {
+        "ref": "look_sections",
+        "label": {
+          "en-US": "Home section",
+          "de-DE": "Startseiten-Abschnitt",
+          "fr-FR": "Section de la page d’accueil",
+          "da-DK": "Forsidens afsnit",
+          "cs-CZ": "Oddíl úvodní stránky",
+          "ar-EG": "قسم الصفحة الرئيسية",
+          "zh-CN": "首页板块",
+          "zh-TW": "首頁區塊"
+        },
+        "labelPlural": {
+          "en-US": "Home sections",
+          "de-DE": "Startseiten-Abschnitte",
+          "fr-FR": "Sections de la page d’accueil",
+          "da-DK": "Forsidens afsnit",
+          "cs-CZ": "Oddíly úvodní stránky",
+          "ar-EG": "أقسام الصفحة الرئيسية",
+          "zh-CN": "首页板块",
+          "zh-TW": "首頁區塊"
+        },
+        "keyField": "section",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "settings_id",
+            "type": "fk",
+            "references": "settings",
+            "label": {
+              "en-US": "Settings",
+              "de-DE": "Einstellungen",
+              "fr-FR": "Réglages",
+              "da-DK": "Indstillinger",
+              "cs-CZ": "Nastavení",
+              "ar-EG": "الإعدادات",
+              "zh-CN": "设置",
+              "zh-TW": "設定"
+            }
+          },
+          {
+            "ref": "section",
+            "type": "enum",
+            "enum": [
+              "hero",
+              "categories",
+              "featured",
+              "benefits",
+              "story"
+            ],
+            "label": {
+              "en-US": "Section",
+              "de-DE": "Abschnitt",
+              "fr-FR": "Section",
+              "da-DK": "Afsnit",
+              "cs-CZ": "Oddíl",
+              "ar-EG": "القسم",
+              "zh-CN": "板块",
+              "zh-TW": "區塊"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "hero": {
+                    "en-US": "Hero",
+                    "de-DE": "Titelbereich",
+                    "fr-FR": "Bandeau d’accueil",
+                    "da-DK": "Topbanner",
+                    "cs-CZ": "Úvodní pás",
+                    "ar-EG": "الواجهة",
+                    "zh-CN": "首屏",
+                    "zh-TW": "首屏"
+                  },
+                  "categories": {
+                    "en-US": "Categories",
+                    "de-DE": "Kategorien",
+                    "fr-FR": "Catégories",
+                    "da-DK": "Kategorier",
+                    "cs-CZ": "Kategorie",
+                    "ar-EG": "الفئات",
+                    "zh-CN": "分类",
+                    "zh-TW": "分類"
+                  },
+                  "featured": {
+                    "en-US": "Featured pieces",
+                    "de-DE": "Ausgewählte Stücke",
+                    "fr-FR": "Pièces mises en avant",
+                    "da-DK": "Udvalgte ting",
+                    "cs-CZ": "Vybrané kousky",
+                    "ar-EG": "قطع مختارة",
+                    "zh-CN": "精选作品",
+                    "zh-TW": "精選作品"
+                  },
+                  "benefits": {
+                    "en-US": "Reasons to order",
+                    "de-DE": "Gründe zu bestellen",
+                    "fr-FR": "Raisons de commander",
+                    "da-DK": "Grunde til at bestille",
+                    "cs-CZ": "Proč objednat",
+                    "ar-EG": "أسباب الطلب",
+                    "zh-CN": "下单理由",
+                    "zh-TW": "下單理由"
+                  },
+                  "story": {
+                    "en-US": "Story",
+                    "de-DE": "Geschichte",
+                    "fr-FR": "Histoire",
+                    "da-DK": "Historie",
+                    "cs-CZ": "Příběh",
+                    "ar-EG": "القصة",
+                    "zh-CN": "故事",
+                    "zh-TW": "故事"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "shown",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Shown",
+              "de-DE": "Angezeigt",
+              "fr-FR": "Affichée",
+              "da-DK": "Vises",
+              "cs-CZ": "Zobrazeno",
+              "ar-EG": "معروض",
+              "zh-CN": "显示",
+              "zh-TW": "顯示"
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Position",
+              "de-DE": "Position",
+              "fr-FR": "Position",
+              "da-DK": "Placering",
+              "cs-CZ": "Pořadí",
+              "ar-EG": "الترتيب",
+              "zh-CN": "排序",
+              "zh-TW": "排序"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "footer_links",
+        "label": {
+          "en-US": "Footer link",
+          "de-DE": "Link in der Fußzeile",
+          "fr-FR": "Lien du pied de page",
+          "da-DK": "Link i sidefoden",
+          "cs-CZ": "Odkaz v zápatí",
+          "ar-EG": "رابط في التذييل",
+          "zh-CN": "页脚链接",
+          "zh-TW": "頁尾連結"
+        },
+        "labelPlural": {
+          "en-US": "Footer links",
+          "de-DE": "Links in der Fußzeile",
+          "fr-FR": "Liens du pied de page",
+          "da-DK": "Links i sidefoden",
+          "cs-CZ": "Odkazy v zápatí",
+          "ar-EG": "روابط التذييل",
+          "zh-CN": "页脚链接",
+          "zh-TW": "頁尾連結"
+        },
+        "keyField": "label",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "settings_id",
+            "type": "fk",
+            "references": "settings",
+            "label": {
+              "en-US": "Settings",
+              "de-DE": "Einstellungen",
+              "fr-FR": "Réglages",
+              "da-DK": "Indstillinger",
+              "cs-CZ": "Nastavení",
+              "ar-EG": "الإعدادات",
+              "zh-CN": "设置",
+              "zh-TW": "設定"
+            }
+          },
+          {
+            "ref": "label",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Label",
+              "de-DE": "Bezeichnung",
+              "fr-FR": "Libellé",
+              "da-DK": "Tekst",
+              "cs-CZ": "Popisek",
+              "ar-EG": "النص",
+              "zh-CN": "文字",
+              "zh-TW": "文字"
+            }
+          },
+          {
+            "ref": "url",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Link address",
+              "de-DE": "Linkadresse",
+              "fr-FR": "Adresse du lien",
+              "da-DK": "Linkadresse",
+              "cs-CZ": "Adresa odkazu",
+              "ar-EG": "عنوان الرابط",
+              "zh-CN": "链接地址",
+              "zh-TW": "連結網址"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Position",
+              "de-DE": "Position",
+              "fr-FR": "Position",
+              "da-DK": "Placering",
+              "cs-CZ": "Pořadí",
+              "ar-EG": "الترتيب",
+              "zh-CN": "排序",
+              "zh-TW": "排序"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "nav_pages",
+        "label": {
+          "en-US": "Page in the nav",
+          "de-DE": "Seite in der Navigation",
+          "fr-FR": "Page dans le menu",
+          "da-DK": "Side i menuen",
+          "cs-CZ": "Stránka v navigaci",
+          "ar-EG": "صفحة في القائمة",
+          "zh-CN": "导航中的页面",
+          "zh-TW": "導覽中的頁面"
+        },
+        "labelPlural": {
+          "en-US": "Pages in the nav",
+          "de-DE": "Seiten in der Navigation",
+          "fr-FR": "Pages dans le menu",
+          "da-DK": "Sider i menuen",
+          "cs-CZ": "Stránky v navigaci",
+          "ar-EG": "الصفحات في القائمة",
+          "zh-CN": "导航中的页面",
+          "zh-TW": "導覽中的頁面"
+        },
+        "keyField": "page",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "settings_id",
+            "type": "fk",
+            "references": "settings",
+            "label": {
+              "en-US": "Settings",
+              "de-DE": "Einstellungen",
+              "fr-FR": "Réglages",
+              "da-DK": "Indstillinger",
+              "cs-CZ": "Nastavení",
+              "ar-EG": "الإعدادات",
+              "zh-CN": "设置",
+              "zh-TW": "設定"
+            }
+          },
+          {
+            "ref": "page",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Page address",
+              "de-DE": "Adresse der Seite",
+              "fr-FR": "Adresse de la page",
+              "da-DK": "Sidens adresse",
+              "cs-CZ": "Adresa stránky",
+              "ar-EG": "عنوان الصفحة",
+              "zh-CN": "页面地址",
+              "zh-TW": "頁面網址"
+            }
+          },
+          {
+            "ref": "in_nav",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "In the nav",
+              "de-DE": "In der Navigation",
+              "fr-FR": "Dans le menu",
+              "da-DK": "I menuen",
+              "cs-CZ": "V navigaci",
+              "ar-EG": "في القائمة",
+              "zh-CN": "在导航中",
+              "zh-TW": "在導覽中"
+            }
+          },
+          {
+            "ref": "in_footer",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "In the footer",
+              "de-DE": "In der Fußzeile",
+              "fr-FR": "Dans le pied de page",
+              "da-DK": "I sidefoden",
+              "cs-CZ": "V zápatí",
+              "ar-EG": "في التذييل",
+              "zh-CN": "在页脚中",
+              "zh-TW": "在頁尾中"
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Position",
+              "de-DE": "Position",
+              "fr-FR": "Position",
+              "da-DK": "Placering",
+              "cs-CZ": "Pořadí",
+              "ar-EG": "الترتيب",
+              "zh-CN": "排序",
+              "zh-TW": "排序"
+            },
+            "nullable": true
           }
         ]
       },
@@ -1998,6 +3084,113 @@
         ]
       },
       {
+        "ref": "categories",
+        "label": {
+          "en-US": "Category",
+          "de-DE": "Kategorie",
+          "fr-FR": "Catégorie",
+          "da-DK": "Kategori",
+          "cs-CZ": "Kategorie",
+          "ar-EG": "الفئة",
+          "zh-CN": "分类",
+          "zh-TW": "分類"
+        },
+        "labelPlural": {
+          "en-US": "Categories",
+          "de-DE": "Kategorien",
+          "fr-FR": "Catégories",
+          "da-DK": "Kategorier",
+          "cs-CZ": "Kategorie",
+          "ar-EG": "الفئات",
+          "zh-CN": "分类",
+          "zh-TW": "分類"
+        },
+        "keyField": "name",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "名称",
+              "zh-TW": "名稱"
+            }
+          },
+          {
+            "ref": "slug",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Name in the shop's address",
+              "de-DE": "Name in der Adresse des Shops",
+              "fr-FR": "Nom dans l’adresse de la boutique",
+              "da-DK": "Navn i butikkens adresse",
+              "cs-CZ": "Název v adrese obchodu",
+              "ar-EG": "الاسم في عنوان المتجر",
+              "zh-CN": "店铺网址中的名称",
+              "zh-TW": "商店網址中的名稱"
+            },
+            "unique": true,
+            "rules": {
+              "normalize": "trim"
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Position",
+              "de-DE": "Position",
+              "fr-FR": "Position",
+              "da-DK": "Placering",
+              "cs-CZ": "Pořadí",
+              "ar-EG": "الترتيب",
+              "zh-CN": "排序",
+              "zh-TW": "排序"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "picture",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Picture",
+              "de-DE": "Bild",
+              "fr-FR": "Image",
+              "da-DK": "Billede",
+              "cs-CZ": "Obrázek",
+              "ar-EG": "الصورة",
+              "zh-CN": "图片",
+              "zh-TW": "圖片"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "maxBytes": 5242880
+              }
+            }
+          }
+        ]
+      },
+      {
         "ref": "products",
         "label": {
           "en-US": "Product",
@@ -2058,16 +3251,9 @@
             }
           },
           {
-            "ref": "category",
-            "type": "enum",
-            "enum": [
-              "coasters",
-              "signs",
-              "keyrings",
-              "pots",
-              "desk",
-              "mugs"
-            ],
+            "ref": "category_id",
+            "type": "fk",
+            "references": "categories",
             "label": {
               "en-US": "Category",
               "de-DE": "Kategorie",
@@ -2078,72 +3264,7 @@
               "zh-CN": "分类",
               "zh-TW": "分類"
             },
-            "rules": {
-              "enumLabels": {
-                "labels": {
-                  "coasters": {
-                    "en-US": "Coasters",
-                    "de-DE": "Untersetzer",
-                    "fr-FR": "Sous-verres",
-                    "da-DK": "Bordskånere",
-                    "cs-CZ": "Podtácky",
-                    "ar-EG": "قواعد أكواب",
-                    "zh-CN": "杯垫",
-                    "zh-TW": "杯墊"
-                  },
-                  "signs": {
-                    "en-US": "Signs",
-                    "de-DE": "Schilder",
-                    "fr-FR": "Panneaux",
-                    "da-DK": "Skilte",
-                    "cs-CZ": "Cedule",
-                    "ar-EG": "لافتات",
-                    "zh-CN": "标牌",
-                    "zh-TW": "標牌"
-                  },
-                  "keyrings": {
-                    "en-US": "Keyrings",
-                    "de-DE": "Schlüsselanhänger",
-                    "fr-FR": "Porte-clés",
-                    "da-DK": "Nøgleringe",
-                    "cs-CZ": "Přívěsky na klíče",
-                    "ar-EG": "حاملات مفاتيح",
-                    "zh-CN": "钥匙扣",
-                    "zh-TW": "鑰匙圈"
-                  },
-                  "pots": {
-                    "en-US": "Pots",
-                    "de-DE": "Töpfe",
-                    "fr-FR": "Pots",
-                    "da-DK": "Potter",
-                    "cs-CZ": "Květináče",
-                    "ar-EG": "أصص",
-                    "zh-CN": "花盆",
-                    "zh-TW": "花盆"
-                  },
-                  "desk": {
-                    "en-US": "Desk pieces",
-                    "de-DE": "Für den Schreibtisch",
-                    "fr-FR": "Pour le bureau",
-                    "da-DK": "Til skrivebordet",
-                    "cs-CZ": "Na stůl",
-                    "ar-EG": "قطع للمكتب",
-                    "zh-CN": "桌面摆件",
-                    "zh-TW": "桌面擺件"
-                  },
-                  "mugs": {
-                    "en-US": "Mugs",
-                    "de-DE": "Becher",
-                    "fr-FR": "Mugs",
-                    "da-DK": "Krus",
-                    "cs-CZ": "Hrnky",
-                    "ar-EG": "أكواب",
-                    "zh-CN": "马克杯",
-                    "zh-TW": "馬克杯"
-                  }
-                }
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "unit",
@@ -2594,6 +3715,21 @@
             }
           },
           {
+            "ref": "featured",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Featured on the home page",
+              "de-DE": "Auf der Startseite gezeigt",
+              "fr-FR": "Mise en avant sur l’accueil",
+              "da-DK": "Vist på forsiden",
+              "cs-CZ": "Zobrazit na úvodní stránce",
+              "ar-EG": "معروض في الصفحة الرئيسية",
+              "zh-CN": "在首页展示",
+              "zh-TW": "在首頁展示"
+            }
+          },
+          {
             "ref": "position",
             "type": "int",
             "label": {
@@ -2607,6 +3743,132 @@
               "zh-TW": "排序"
             },
             "nullable": true
+          },
+          {
+            "ref": "safety",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "Safety and maker",
+              "de-DE": "Sicherheit und Hersteller",
+              "fr-FR": "Sécurité et fabricant",
+              "da-DK": "Sikkerhed og producent",
+              "cs-CZ": "Bezpečnost a výrobce",
+              "ar-EG": "السلامة والصانع",
+              "zh-CN": "安全与制造者",
+              "zh-TW": "安全與製造者"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          }
+        ],
+        "retired": [
+          {
+            "column": "category",
+            "link": {
+              "to": "category_id",
+              "by": "slug",
+              "rows": [
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Coasters",
+                      "de-DE": "Untersetzer",
+                      "fr-FR": "Sous-verres",
+                      "da-DK": "Bordskånere",
+                      "cs-CZ": "Podtácky",
+                      "ar-EG": "قواعد أكواب",
+                      "zh-CN": "杯垫",
+                      "zh-TW": "杯墊"
+                    }
+                  },
+                  "slug": "coasters",
+                  "position": 1
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Signs",
+                      "de-DE": "Schilder",
+                      "fr-FR": "Panneaux",
+                      "da-DK": "Skilte",
+                      "cs-CZ": "Cedule",
+                      "ar-EG": "لافتات",
+                      "zh-CN": "标牌",
+                      "zh-TW": "標牌"
+                    }
+                  },
+                  "slug": "signs",
+                  "position": 2
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Keyrings",
+                      "de-DE": "Schlüsselanhänger",
+                      "fr-FR": "Porte-clés",
+                      "da-DK": "Nøgleringe",
+                      "cs-CZ": "Přívěsky na klíče",
+                      "ar-EG": "حاملات مفاتيح",
+                      "zh-CN": "钥匙扣",
+                      "zh-TW": "鑰匙圈"
+                    }
+                  },
+                  "slug": "keyrings",
+                  "position": 3
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Desk pieces",
+                      "de-DE": "Für den Schreibtisch",
+                      "fr-FR": "Pour le bureau",
+                      "da-DK": "Til skrivebordet",
+                      "cs-CZ": "Na stůl",
+                      "ar-EG": "قطع للمكتب",
+                      "zh-CN": "桌面摆件",
+                      "zh-TW": "桌面擺件"
+                    }
+                  },
+                  "slug": "desk",
+                  "position": 4
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Pots",
+                      "de-DE": "Töpfe",
+                      "fr-FR": "Pots",
+                      "da-DK": "Potter",
+                      "cs-CZ": "Květináče",
+                      "ar-EG": "أصص",
+                      "zh-CN": "花盆",
+                      "zh-TW": "花盆"
+                    }
+                  },
+                  "slug": "pots",
+                  "position": 5
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Mugs",
+                      "de-DE": "Becher",
+                      "fr-FR": "Mugs",
+                      "da-DK": "Krus",
+                      "cs-CZ": "Hrnky",
+                      "ar-EG": "أكواب",
+                      "zh-CN": "马克杯",
+                      "zh-TW": "馬克杯"
+                    }
+                  },
+                  "slug": "mugs",
+                  "position": 6
+                }
+              ]
+            }
           }
         ]
       },
@@ -5062,6 +6324,47 @@
                   }
                 },
                 "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "legal_version_id",
+            "type": "fk",
+            "references": "legal_versions",
+            "label": {
+              "en-US": "Terms accepted",
+              "de-DE": "Akzeptierte Bedingungen",
+              "fr-FR": "Conditions acceptées",
+              "da-DK": "Accepterede betingelser",
+              "cs-CZ": "Přijaté podmínky",
+              "ar-EG": "الشروط المقبولة",
+              "zh-CN": "已接受的条款",
+              "zh-TW": "已接受的條款"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "terms_accepted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Terms accepted at",
+              "de-DE": "Bedingungen akzeptiert am",
+              "fr-FR": "Conditions acceptées le",
+              "da-DK": "Betingelser accepteret den",
+              "cs-CZ": "Podmínky přijaty dne",
+              "ar-EG": "تاريخ قبول الشروط",
+              "zh-CN": "接受条款时间",
+              "zh-TW": "接受條款時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "legal_version_id",
+                  "filled": true
+                },
+                "strict": true
               }
             }
           }
@@ -9747,6 +11050,251 @@
         ]
       },
       {
+        "ref": "legal_versions",
+        "keep": {
+          "law": "contract"
+        },
+        "label": {
+          "en-US": "Legal texts version",
+          "de-DE": "Version der Rechtstexte",
+          "fr-FR": "Version des textes juridiques",
+          "da-DK": "Version af de juridiske tekster",
+          "cs-CZ": "Verze právních textů",
+          "ar-EG": "إصدار النصوص القانونية",
+          "zh-CN": "法律文本版本",
+          "zh-TW": "法律文字版本"
+        },
+        "labelPlural": {
+          "en-US": "Legal texts versions",
+          "de-DE": "Versionen der Rechtstexte",
+          "fr-FR": "Versions des textes juridiques",
+          "da-DK": "Versioner af de juridiske tekster",
+          "cs-CZ": "Verze právních textů",
+          "ar-EG": "إصدارات النصوص القانونية",
+          "zh-CN": "法律文本版本",
+          "zh-TW": "法律文字版本"
+        },
+        "keyField": "version",
+        "states": {
+          "column": "status",
+          "initial": "published",
+          "moves": {
+            "published": []
+          },
+          "lock": {
+            "when": [
+              "published"
+            ]
+          },
+          "noDelete": {
+            "when": "numbered"
+          }
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "version",
+            "type": "int",
+            "label": {
+              "en-US": "Version",
+              "de-DE": "Version",
+              "fr-FR": "Version",
+              "da-DK": "Version",
+              "cs-CZ": "Verze",
+              "ar-EG": "الإصدار",
+              "zh-CN": "版本",
+              "zh-TW": "版本"
+            },
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "start": 1
+              }
+            }
+          },
+          {
+            "ref": "status",
+            "type": "enum",
+            "enum": [
+              "published"
+            ],
+            "label": {
+              "en-US": "Status",
+              "de-DE": "Status",
+              "fr-FR": "Statut",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "default": "published",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publiée",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "تاريخ النشر",
+                    "zh-CN": "发布时间",
+                    "zh-TW": "發布時間"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "legal_notice",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Legal notice",
+              "de-DE": "Impressum",
+              "fr-FR": "Mentions légales",
+              "da-DK": "Kontaktoplysninger og virksomhedsoplysninger",
+              "cs-CZ": "Právní informace",
+              "ar-EG": "البيانات القانونية",
+              "zh-CN": "法律声明",
+              "zh-TW": "法律聲明"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "legal_notice"
+                }
+              }
+            }
+          },
+          {
+            "ref": "terms",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Terms of sale",
+              "de-DE": "Allgemeine Geschäftsbedingungen",
+              "fr-FR": "Conditions générales de vente",
+              "da-DK": "Salgsbetingelser",
+              "cs-CZ": "Obchodní podmínky",
+              "ar-EG": "شروط البيع",
+              "zh-CN": "销售条款",
+              "zh-TW": "銷售條款"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "terms"
+                }
+              }
+            }
+          },
+          {
+            "ref": "privacy",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Privacy",
+              "de-DE": "Datenschutz",
+              "fr-FR": "Confidentialité",
+              "da-DK": "Privatliv",
+              "cs-CZ": "Ochrana soukromí",
+              "ar-EG": "الخصوصية",
+              "zh-CN": "隐私",
+              "zh-TW": "隱私"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "privacy"
+                }
+              }
+            }
+          },
+          {
+            "ref": "withdrawal_info",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Withdrawal information",
+              "de-DE": "Widerrufsbelehrung",
+              "fr-FR": "Informations sur la rétractation",
+              "da-DK": "Oplysninger om fortrydelsesret",
+              "cs-CZ": "Poučení o odstoupení od smlouvy",
+              "ar-EG": "معلومات الانسحاب",
+              "zh-CN": "撤销须知",
+              "zh-TW": "撤銷須知"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "withdrawal_info"
+                }
+              }
+            }
+          },
+          {
+            "ref": "published_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Published",
+              "de-DE": "Veröffentlicht",
+              "fr-FR": "Publiée",
+              "da-DK": "Offentliggjort",
+              "cs-CZ": "Zveřejněno",
+              "ar-EG": "تاريخ النشر",
+              "zh-CN": "发布时间",
+              "zh-TW": "發布時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
+            "ref": "published_by",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Published by",
+              "de-DE": "Veröffentlicht von",
+              "fr-FR": "Publiée par",
+              "da-DK": "Offentliggjort af",
+              "cs-CZ": "Zveřejnil(a)",
+              "ar-EG": "نشره",
+              "zh-CN": "发布人",
+              "zh-TW": "發布人"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create",
+                "strict": true
+              }
+            }
+          }
+        ]
+      },
+      {
         "ref": "messages",
         "label": {
           "en-US": "E-mail",
@@ -10318,6 +11866,123 @@
       }
     ]
   },
+  "seeds": [
+    {
+      "table": "categories",
+      "rows": [
+        {
+          "@label": "category-coasters",
+          "name": {
+            "@t": {
+              "en-US": "Coasters",
+              "de-DE": "Untersetzer",
+              "fr-FR": "Sous-verres",
+              "da-DK": "Bordskånere",
+              "cs-CZ": "Podtácky",
+              "ar-EG": "قواعد أكواب",
+              "zh-CN": "杯垫",
+              "zh-TW": "杯墊"
+            }
+          },
+          "slug": "coasters",
+          "position": 1
+        },
+        {
+          "@label": "category-signs",
+          "name": {
+            "@t": {
+              "en-US": "Signs",
+              "de-DE": "Schilder",
+              "fr-FR": "Panneaux",
+              "da-DK": "Skilte",
+              "cs-CZ": "Cedule",
+              "ar-EG": "لافتات",
+              "zh-CN": "标牌",
+              "zh-TW": "標牌"
+            }
+          },
+          "slug": "signs",
+          "position": 2
+        },
+        {
+          "@label": "category-keyrings",
+          "name": {
+            "@t": {
+              "en-US": "Keyrings",
+              "de-DE": "Schlüsselanhänger",
+              "fr-FR": "Porte-clés",
+              "da-DK": "Nøgleringe",
+              "cs-CZ": "Přívěsky na klíče",
+              "ar-EG": "حاملات مفاتيح",
+              "zh-CN": "钥匙扣",
+              "zh-TW": "鑰匙圈"
+            }
+          },
+          "slug": "keyrings",
+          "position": 3
+        },
+        {
+          "@label": "category-desk",
+          "name": {
+            "@t": {
+              "en-US": "Desk pieces",
+              "de-DE": "Für den Schreibtisch",
+              "fr-FR": "Pour le bureau",
+              "da-DK": "Til skrivebordet",
+              "cs-CZ": "Na stůl",
+              "ar-EG": "قطع للمكتب",
+              "zh-CN": "桌面摆件",
+              "zh-TW": "桌面擺件"
+            }
+          },
+          "slug": "desk",
+          "position": 4
+        },
+        {
+          "@label": "category-pots",
+          "name": {
+            "@t": {
+              "en-US": "Pots",
+              "de-DE": "Töpfe",
+              "fr-FR": "Pots",
+              "da-DK": "Potter",
+              "cs-CZ": "Květináče",
+              "ar-EG": "أصص",
+              "zh-CN": "花盆",
+              "zh-TW": "花盆"
+            }
+          },
+          "slug": "pots",
+          "position": 5
+        },
+        {
+          "@label": "category-mugs",
+          "name": {
+            "@t": {
+              "en-US": "Mugs",
+              "de-DE": "Becher",
+              "fr-FR": "Mugs",
+              "da-DK": "Krus",
+              "cs-CZ": "Hrnky",
+              "ar-EG": "أكواب",
+              "zh-CN": "马克杯",
+              "zh-TW": "馬克杯"
+            }
+          },
+          "slug": "mugs",
+          "position": 6
+        }
+      ]
+    },
+    {
+      "table": "legal_versions",
+      "rows": [
+        {
+          "version": 1
+        }
+      ]
+    }
+  ],
   "pages": [
     {
       "ref": "maker-orders",
@@ -10539,6 +12204,19 @@
                 {
                   "column": "paid_post_by",
                   "control": "date"
+                }
+              ]
+            },
+            {
+              "id": "s8",
+              "fields": [
+                {
+                  "column": "legal_version_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "terms_accepted_at",
+                  "control": "datetime"
                 }
               ]
             }
@@ -11154,8 +12832,8 @@
                   "column": "code"
                 },
                 {
-                  "column": "category",
-                  "control": "select"
+                  "column": "category_id",
+                  "control": "reference"
                 },
                 {
                   "column": "unit"
@@ -11233,6 +12911,11 @@
                   "column": "care",
                   "control": "textarea",
                   "span": 2
+                },
+                {
+                  "column": "safety",
+                  "control": "textarea",
+                  "span": 2
                 }
               ]
             },
@@ -11265,8 +12948,65 @@
                   "control": "toggle-row"
                 },
                 {
+                  "column": "featured",
+                  "control": "toggle-row"
+                },
+                {
                   "column": "position",
                   "control": "stepper"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "maker-categories",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.maker.categories",
+        "fallback": "Categories"
+      },
+      "titles": {
+        "de-DE": "Kategorien",
+        "fr-FR": "Catégories",
+        "da-DK": "Kategorier",
+        "cs-CZ": "Kategorie",
+        "ar-EG": "الفئات",
+        "zh-CN": "分类",
+        "zh-TW": "分類"
+      },
+      "nav": {
+        "group": "catalogue",
+        "icon": "tags",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "categories"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "name",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "slug"
+                },
+                {
+                  "column": "position",
+                  "control": "stepper"
+                },
+                {
+                  "column": "picture",
+                  "control": "image"
                 }
               ]
             }
@@ -11293,7 +13033,7 @@
       "nav": {
         "group": "catalogue",
         "icon": "list-checks",
-        "order": 2
+        "order": 3
       },
       "bindings": {
         "rows": "options"
@@ -11386,7 +13126,7 @@
       "nav": {
         "group": "catalogue",
         "icon": "mail",
-        "order": 3
+        "order": 4
       },
       "bindings": {
         "rows": "postage_services"
@@ -11451,7 +13191,7 @@
       "nav": {
         "group": "catalogue",
         "icon": "scale",
-        "order": 4
+        "order": 5
       },
       "bindings": {
         "rows": "postage_rates"
@@ -12224,6 +13964,10 @@
               "id": "s3",
               "fields": [
                 {
+                  "column": "look",
+                  "control": "select"
+                },
+                {
                   "column": "logo",
                   "control": "image"
                 },
@@ -12246,6 +13990,167 @@
             },
             {
               "id": "s4",
+              "fields": [
+                {
+                  "column": "accent_2",
+                  "control": "mono"
+                },
+                {
+                  "column": "accent_2_dark",
+                  "control": "mono"
+                },
+                {
+                  "column": "page_bg",
+                  "control": "mono"
+                },
+                {
+                  "column": "page_bg_dark",
+                  "control": "mono"
+                },
+                {
+                  "column": "surface_bg",
+                  "control": "mono"
+                },
+                {
+                  "column": "surface_bg_dark",
+                  "control": "mono"
+                },
+                {
+                  "column": "heading_face",
+                  "control": "select"
+                },
+                {
+                  "column": "text_face",
+                  "control": "select"
+                },
+                {
+                  "column": "shape",
+                  "control": "segmented"
+                },
+                {
+                  "column": "footer_contact",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
+                  "column": "announcement_shown",
+                  "control": "toggle-row"
+                },
+                {
+                  "relation": "look_sections",
+                  "control": "child-rows",
+                  "span": 2,
+                  "columns": [
+                    {
+                      "column": "section",
+                      "width": "2fr"
+                    },
+                    {
+                      "column": "shown",
+                      "width": "80px"
+                    },
+                    {
+                      "column": "position",
+                      "width": "80px"
+                    }
+                  ]
+                },
+                {
+                  "relation": "footer_links",
+                  "control": "child-rows",
+                  "span": 2,
+                  "columns": [
+                    {
+                      "column": "label",
+                      "width": "1fr"
+                    },
+                    {
+                      "column": "url",
+                      "width": "2fr"
+                    },
+                    {
+                      "column": "position",
+                      "width": "80px"
+                    }
+                  ]
+                },
+                {
+                  "relation": "nav_pages",
+                  "control": "child-rows",
+                  "span": 2,
+                  "columns": [
+                    {
+                      "column": "page",
+                      "width": "2fr"
+                    },
+                    {
+                      "column": "in_nav",
+                      "width": "80px"
+                    },
+                    {
+                      "column": "in_footer",
+                      "width": "80px"
+                    },
+                    {
+                      "column": "position",
+                      "width": "80px"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s5",
+              "fields": [
+                {
+                  "column": "home_sections",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "announcement_text",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "announcement_link"
+                },
+                {
+                  "column": "announcement_link_label"
+                },
+                {
+                  "column": "hero_heading"
+                },
+                {
+                  "column": "hero_line",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
+                  "column": "hero_picture",
+                  "control": "image"
+                },
+                {
+                  "column": "hero_alt"
+                },
+                {
+                  "column": "story_title"
+                },
+                {
+                  "column": "story_text",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
+                  "column": "story_picture",
+                  "control": "image"
+                },
+                {
+                  "column": "story_alt"
+                }
+              ]
+            },
+            {
+              "id": "s6",
               "fields": [
                 {
                   "column": "home_country"
@@ -12279,6 +14184,80 @@
           ]
         }
       }
+    },
+    {
+      "ref": "maker-legal-versions",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.maker.legal.versions",
+        "fallback": "Legal texts versions"
+      },
+      "titles": {
+        "de-DE": "Versionen der Rechtstexte",
+        "fr-FR": "Versions des textes juridiques",
+        "da-DK": "Versioner af de juridiske tekster",
+        "cs-CZ": "Verze právních textů",
+        "ar-EG": "إصدارات النصوص القانونية",
+        "zh-CN": "法律文本版本",
+        "zh-TW": "法律文字版本"
+      },
+      "nav": {
+        "group": "manage",
+        "icon": "scroll-text",
+        "order": 3
+      },
+      "bindings": {
+        "rows": "legal_versions"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "version",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "published_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "published_by"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "fields": [
+                {
+                  "column": "legal_notice",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "terms",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "privacy",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "withdrawal_info",
+                  "control": "text",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "roles": [
@@ -12294,6 +14273,18 @@
         "table:@settings:create",
         "table:@settings:update",
         "table:@settings:delete",
+        "table:@look_sections:read",
+        "table:@look_sections:create",
+        "table:@look_sections:update",
+        "table:@look_sections:delete",
+        "table:@footer_links:read",
+        "table:@footer_links:create",
+        "table:@footer_links:update",
+        "table:@footer_links:delete",
+        "table:@nav_pages:read",
+        "table:@nav_pages:create",
+        "table:@nav_pages:update",
+        "table:@nav_pages:delete",
         "table:@machines:read",
         "table:@machines:create",
         "table:@machines:update",
@@ -12302,6 +14293,10 @@
         "table:@materials:create",
         "table:@materials:update",
         "table:@materials:delete",
+        "table:@categories:read",
+        "table:@categories:create",
+        "table:@categories:update",
+        "table:@categories:delete",
         "table:@products:read",
         "table:@products:create",
         "table:@products:update",
@@ -12365,6 +14360,8 @@
         "table:@payments:read",
         "table:@withdrawals:read",
         "table:@withdrawals:update",
+        "table:@legal_versions:read",
+        "table:@legal_versions:create",
         "table:@messages:read",
         "table:@messages:create",
         "table:@messages:update",
@@ -12384,6 +14381,8 @@
         "page:@maker-withdrawals:edit",
         "page:@maker-products:view",
         "page:@maker-products:edit",
+        "page:@maker-categories:view",
+        "page:@maker-categories:edit",
         "page:@maker-options:view",
         "page:@maker-options:edit",
         "page:@maker-postage:view",
@@ -12408,6 +14407,8 @@
         "page:@maker-messages:edit",
         "page:@maker-settings:view",
         "page:@maker-settings:edit",
+        "page:@maker-legal-versions:view",
+        "page:@maker-legal-versions:edit",
         "table:@orders:read_pii",
         "table:@customers:read_pii",
         "table:@commission_requests:read_pii",
@@ -13301,6 +15302,7 @@
         "table:@settings:read",
         "table:@machines:read",
         "table:@materials:read",
+        "table:@categories:read",
         "table:@products:read",
         "table:@options:read",
         "table:@postage_services:read",
@@ -13598,6 +15600,7 @@
       "permissions": [
         "app:@:staff",
         "table:@settings:read",
+        "table:@categories:read",
         "table:@products:read",
         "table:@options:read",
         "table:@postage_services:read",
@@ -13846,7 +15849,7 @@
         "id",
         "code",
         "name",
-        "category",
+        "category_id",
         "unit",
         "pieces",
         "price",
@@ -13868,7 +15871,9 @@
         "lettering_prompt",
         "lettering_hint",
         "base_id",
-        "position"
+        "featured",
+        "position",
+        "safety"
       ],
       "filters": [
         {
@@ -13879,6 +15884,22 @@
       ],
       "pictures": [
         "photo"
+      ]
+    },
+    {
+      "table": "categories",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "slug",
+        "position",
+        "picture"
+      ],
+      "pictures": [
+        "picture"
       ]
     },
     {
@@ -13929,7 +15950,8 @@
           "op": "eq",
           "value": true
         }
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "postage_rates",
@@ -13942,7 +15964,8 @@
         "min_grams",
         "max_grams",
         "price"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "closures",
@@ -13965,7 +15988,8 @@
           "column": "to_date",
           "op": "from-today"
         }
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "materials",
@@ -14006,11 +16030,35 @@
         "ref_prefix",
         "taking_orders",
         "home_country",
+        "look",
         "logo",
         "tagline",
         "accent",
         "accent_dark",
         "font",
+        "home_sections",
+        "announcement_text",
+        "announcement_link",
+        "announcement_link_label",
+        "hero_heading",
+        "hero_line",
+        "hero_picture",
+        "hero_alt",
+        "story_title",
+        "story_text",
+        "story_picture",
+        "story_alt",
+        "accent_2",
+        "accent_2_dark",
+        "page_bg",
+        "page_bg_dark",
+        "surface_bg",
+        "surface_bg_dark",
+        "heading_face",
+        "text_face",
+        "shape",
+        "footer_contact",
+        "announcement_shown",
         "eu_on",
         "legal_notice",
         "terms",
@@ -14018,7 +16066,47 @@
         "withdrawal_info"
       ],
       "pictures": [
-        "logo"
+        "logo",
+        "hero_picture",
+        "story_picture"
+      ],
+      "everySurface": true
+    },
+    {
+      "table": "look_sections",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "section",
+        "shown",
+        "position"
+      ]
+    },
+    {
+      "table": "footer_links",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "label",
+        "url",
+        "position"
+      ]
+    },
+    {
+      "table": "nav_pages",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "page",
+        "in_nav",
+        "in_footer",
+        "position"
       ]
     },
     {
@@ -14089,7 +16177,8 @@
         "language",
         "service_id",
         "client_key",
-        "may_email"
+        "may_email",
+        "legal_version_id"
       ],
       "requires": [
         "name",
@@ -14358,6 +16447,7 @@
         "POST"
       ],
       "humanCheck": true,
+      "everySurface": true,
       "select": [
         "id",
         "number",
@@ -14598,7 +16688,8 @@
         "language",
         "service_id",
         "client_key",
-        "may_email"
+        "may_email",
+        "legal_version_id"
       ],
       "requires": [
         "name",
@@ -14758,6 +16849,22 @@
         "pay_online": true
       },
       "pay": true
+    },
+    {
+      "table": "legal_versions",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "version",
+        "legal_notice",
+        "terms",
+        "privacy",
+        "withdrawal_info",
+        "published_at"
+      ],
+      "everySurface": true
     }
   ],
   "outbox": {
@@ -15236,6 +17343,8 @@
       "vars": [
         "appName",
         "manage_url",
+        "order.legal_version.terms",
+        "order.legal_version.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.post_by",
@@ -15244,8 +17353,6 @@
         "order.total",
         "practice.address",
         "practice.email",
-        "practice.terms",
-        "practice.withdrawal_info",
         "recipient.first_name"
       ],
       "locales": {
@@ -15360,7 +17467,7 @@
               "data": {
                 "text": "Terms of sale",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15368,9 +17475,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15387,7 +17494,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|The studio has not written this text yet.}}"
+                  "{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -15533,7 +17640,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15541,9 +17648,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15560,7 +17667,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
+                  "{{order.legal_version.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -15706,7 +17813,7 @@
               "data": {
                 "text": "Conditions générales de vente",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15714,9 +17821,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15733,7 +17840,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
+                  "{{order.legal_version.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -15879,7 +17986,7 @@
               "data": {
                 "text": "Salgsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15887,9 +17994,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -15906,7 +18013,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal_version.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16052,7 +18159,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16060,9 +18167,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16079,7 +18186,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Obchod tento text zatím nenapsal.}}"
+                  "{{order.legal_version.withdrawal_info|Obchod tento text zatím nenapsal.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16225,7 +18332,7 @@
               "data": {
                 "text": "شروط البيع",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16233,9 +18340,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16252,7 +18359,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
+                  "{{order.legal_version.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16398,7 +18505,7 @@
               "data": {
                 "text": "销售条款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16406,9 +18513,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16425,7 +18532,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰写此文本。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰写此文本。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16571,7 +18678,7 @@
               "data": {
                 "text": "銷售條款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16579,9 +18686,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16598,7 +18705,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰寫此文字。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰寫此文字。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16650,6 +18757,8 @@
       "vars": [
         "appName",
         "manage_url",
+        "order.legal_version.terms",
+        "order.legal_version.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.pay_due",
@@ -16660,8 +18769,6 @@
         "pay_url",
         "practice.address",
         "practice.email",
-        "practice.terms",
-        "practice.withdrawal_info",
         "recipient.first_name"
       ],
       "locales": {
@@ -16836,7 +18943,7 @@
               "data": {
                 "text": "Terms of sale",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16844,9 +18951,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16863,7 +18970,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|The studio has not written this text yet.}}"
+                  "{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17069,7 +19176,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17077,9 +19184,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17096,7 +19203,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
+                  "{{order.legal_version.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17302,7 +19409,7 @@
               "data": {
                 "text": "Conditions générales de vente",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17310,9 +19417,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17329,7 +19436,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
+                  "{{order.legal_version.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17535,7 +19642,7 @@
               "data": {
                 "text": "Salgsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17543,9 +19650,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17562,7 +19669,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal_version.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17768,7 +19875,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17776,9 +19883,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17795,7 +19902,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Obchod tento text zatím nenapsal.}}"
+                  "{{order.legal_version.withdrawal_info|Obchod tento text zatím nenapsal.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18001,7 +20108,7 @@
               "data": {
                 "text": "شروط البيع",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18009,9 +20116,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18028,7 +20135,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
+                  "{{order.legal_version.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18234,7 +20341,7 @@
               "data": {
                 "text": "销售条款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18242,9 +20349,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18261,7 +20368,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰写此文本。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰写此文本。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18467,7 +20574,7 @@
               "data": {
                 "text": "銷售條款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18475,9 +20582,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18494,7 +20601,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰寫此文字。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰寫此文字。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18546,6 +20653,8 @@
       "vars": [
         "appName",
         "manage_url",
+        "order.legal_version.terms",
+        "order.legal_version.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.paid",
@@ -18555,8 +20664,6 @@
         "order.service.name",
         "practice.address",
         "practice.email",
-        "practice.terms",
-        "practice.withdrawal_info",
         "recipient.first_name"
       ],
       "locales": {
@@ -18693,7 +20800,7 @@
               "data": {
                 "text": "Terms of sale",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18701,9 +20808,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18720,7 +20827,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|The studio has not written this text yet.}}"
+                  "{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18888,7 +20995,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18896,9 +21003,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18915,7 +21022,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
+                  "{{order.legal_version.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19083,7 +21190,7 @@
               "data": {
                 "text": "Conditions générales de vente",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19091,9 +21198,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19110,7 +21217,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
+                  "{{order.legal_version.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19278,7 +21385,7 @@
               "data": {
                 "text": "Salgsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19286,9 +21393,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19305,7 +21412,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal_version.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19473,7 +21580,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19481,9 +21588,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19500,7 +21607,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Obchod tento text zatím nenapsal.}}"
+                  "{{order.legal_version.withdrawal_info|Obchod tento text zatím nenapsal.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19668,7 +21775,7 @@
               "data": {
                 "text": "شروط البيع",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19676,9 +21783,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19695,7 +21802,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
+                  "{{order.legal_version.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19863,7 +21970,7 @@
               "data": {
                 "text": "销售条款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19871,9 +21978,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19890,7 +21997,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰写此文本。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰写此文本。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -20058,7 +22165,7 @@
               "data": {
                 "text": "銷售條款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20066,9 +22173,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20085,7 +22192,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰寫此文字。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰寫此文字。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }

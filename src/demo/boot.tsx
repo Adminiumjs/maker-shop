@@ -18,6 +18,7 @@ import { I18nProvider, useI18n } from "../i18n/index.tsx";
 import { resolveLocale } from "../i18n/locales.ts";
 import ShopApp from "../shop/ShopApp.tsx";
 import { useShop } from "../shop/store.ts";
+import { startPreview } from "../shop/preview.tsx";
 import { StudioProvider, type StudioEnv } from "../studio/env.tsx";
 import { drawLettering } from "../studio/picture.ts";
 import { useStudio } from "../studio/store.ts";
@@ -83,6 +84,8 @@ export async function bootDemo(mount: HTMLElement): Promise<void> {
   clearTab();
   setLeave(payInDemo);
   useShop.setState({ port: demoAdminium().shop });
+  // A tab the demo's Look screen opened as its preview takes the unsaved look from the tab that opened it.
+  startPreview([window.location.origin]);
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>

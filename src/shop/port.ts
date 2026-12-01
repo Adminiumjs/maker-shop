@@ -7,6 +7,7 @@
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import type { AfterPort } from "./after-port.ts";
+import type { OwnerTheme } from "../theme/hold.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -15,7 +16,8 @@ export interface Product {
   id: Id;
   code: string;
   name: string;
-  category: string;
+  /** The shop's category it is filed under, or null for none. */
+  categoryId: Id | null;
   unit: string;
   price: string;
   leadDays: number;
@@ -25,6 +27,8 @@ export interface Product {
   madeFrom: string | null;
   finishedWith: string | null;
   care: string | null;
+  /** Product safety: who made it and how to use it safely, in the studio's words (GPSR); null where it says nothing. */
+  safety?: string | null;
   icon: string | null;
   /** The address of its photo, or null. */
   photo: string | null;
@@ -34,6 +38,18 @@ export interface Product {
   letteringHint: string | null;
   /** The Customiser's base it is made on: set, the page offers "Make it yours". */
   baseId: Id | null;
+  /** The owner picked it for the home page's featured pieces. */
+  featured?: boolean;
+}
+
+/** One of the shop's own categories, as the studio named it. */
+export interface Category {
+  id: Id;
+  name: string;
+  /** Its name in the shop's address (`?category=coasters`). */
+  slug: string;
+  /** The address of its picture, or null. */
+  picture: string | null;
 }
 
 export type OptionKind = "material" | "size" | "finish" | "feature" | "break";
@@ -77,6 +93,53 @@ export interface AbroadService extends Service {
   country: string;
 }
 
+/**
+ * The home page as the owner set it (Settings): whether its sections are on,
+ * and their words and pictures, each null until written. The announcement's
+ * link is kept as typed; the shop checks it before it draws it.
+ */
+export interface StudioHome {
+  sections: boolean;
+  announcement: string | null;
+  announcementLink: string | null;
+  announcementLinkLabel: string | null;
+  heroHeading: string | null;
+  heroLine: string | null;
+  /** A picture's address, or null. */
+  heroPicture: string | null;
+  heroAlt: string | null;
+  storyTitle: string | null;
+  storyText: string | null;
+  storyPicture: string | null;
+  storyAlt: string | null;
+  /** Whether the announcement shows while its line is written: the owner may switch it off and keep the line. */
+  announcementShown?: boolean;
+  /**
+   * The home page's sections in the owner's order, each shown or not; empty where the owner never ordered them
+   * (each then shows, in the shop's order).
+   */
+  order?: HomeSectionRow[];
+}
+
+/** One of the home page's sections as the owner ordered it. */
+export interface HomeSectionRow {
+  section: string;
+  shown: boolean;
+}
+
+/** One of the owner's links in the footer: its words and where it goes, as typed (the shop checks it before drawing). */
+export interface FooterLinkRow {
+  label: string;
+  url: string;
+}
+
+/** One of the owner's Landing pages, by address, and whether the header and the footer list it. */
+export interface NavPageRow {
+  address: string;
+  nav: boolean;
+  footer: boolean;
+}
+
 export interface Studio {
   name: string;
   address: string | null;
@@ -92,11 +155,25 @@ export interface Studio {
   /** The address a shopper writes to, where the studio shows one. */
   email?: string | null;
   /** The studio's own look (`brand.ts`), each null where it keeps the shop's: its logo's address, the line under its name, its accent (#rrggbb) in light and dark, its typeface. */
+  /** The built-in look the shop wears (`looks/`); null is Workshop. */
+  look?: string | null;
   logo?: string | null;
   tagline?: string | null;
   accent?: string | null;
   accentDark?: string | null;
   font?: string | null;
+  /**
+   * The owner's theme over the look (`theme/hold.ts`): a second accent, the page background and the surface, each in
+   * light and dark, a heading and a text face, the corners. Absent or each null where the look decides.
+   */
+  theme?: Omit<OwnerTheme, "accent" | "accentDark"> | null;
+  /** The footer's own lines: the studio's contact lines and its links (each checked before it is drawn). */
+  footer?: { contact: string[]; links: FooterLinkRow[] };
+  /**
+   * The owner's Landing pages in the header and the footer, in their order: empty where the owner never chose (each
+   * live page then shows in both, in the order Adminium lists them).
+   */
+  navPages?: NavPageRow[];
   /**
    * B0: while on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee box, the
    * made-to-design line). Adminium works it out from the owner's switch and the studio's country (`eu_on`).
@@ -107,10 +184,22 @@ export interface Studio {
   terms?: string | null;
   privacy?: string | null;
   withdrawalInfo?: string | null;
+  /** The home page and the announcement; absent is the catalogue-only home with no announcement. */
+  home?: StudioHome;
+  /**
+   * The legal texts' version the four texts above are from (`legal_versions`), once one is published and readable:
+   * the checkout names it on the order. Null where none is (the texts above are then the settings' own).
+   */
+  legalVersionId?: Id | null;
+  legalVersion?: number | null;
+  /** When each text last changed, as the versions say it (ISO); null for a text never published. */
+  legalChanged?: Partial<Record<"legalNotice" | "terms" | "privacy" | "withdrawalInfo", string | null>>;
 }
 
 export interface Catalogue {
   products: Product[];
+  /** The shop's categories, in the studio's order. */
+  categories: Category[];
   options: Option[];
   materials: Material[];
   /** The studio's own post. */
@@ -199,6 +288,63 @@ export interface Refused {
   raw: unknown;
 }
 
+/** One of the owner's live Landing pages, as the shop's list of them names it (Adminium 0.3.83). */
+export interface PageEntry {
+  address: string;
+  title: string;
+  language: string;
+}
+
+/**
+ * A live Landing page as the shop's own read serves it: exactly the skin kit's
+ * served page document (`{ v: 1, title, description, language?, picture?,
+ * blocks }`), each picture's `file` its address beside the shop and each link
+ * to another page that page's address. The kit checks it again before drawing.
+ */
+export interface ServedPage {
+  v: 1;
+  title: string;
+  description: string;
+  /** The language the page is written in (a BCP 47 tag), and so its direction. */
+  language?: string;
+  picture?: unknown;
+  blocks: unknown[];
+}
+
+/** The owner's Landing pages the shop may show; absent where Adminium serves none to this install. */
+export interface ShopPages {
+  /** The live pages, by address. Never throws: no answer is none. */
+  list(): Promise<PageEntry[]>;
+  /** One live page, or null for any page that isn't (a draft, switched off, never made: one same answer). */
+  page(address: string): Promise<ServedPage | null>;
+}
+
+/**
+ * Which of the install's customer surfaces this shop is drawn on, as Adminium
+ * hands it in `surface-config.json` (0.3.83): `main` is the shop's own and
+ * the default; another is one the owner added (a trade shop on its own
+ * domain). Its id is what anything the shop keeps per surface is keyed by.
+ */
+export interface ShopSurface {
+  id: string;
+  /** The owner's name for it; null for `main`, which is the app's own. */
+  name: string | null;
+  /** Who may open it: anyone, a customer who signs in, or the customers the studio invited. */
+  audience: "open" | "signed-in" | "group";
+  /** False while the owner has it switched off: only the legal pages and "Cancel a contract" answer. */
+  open: boolean;
+  /** The domain its e-mail links name, or null where it has none. */
+  primary: string | null;
+}
+
+/**
+ * Why Adminium keeps the shop from this visitor, as its public API refuses
+ * (`SURFACE_SIGN_IN_REQUIRED`, `SURFACE_NOT_MEMBER`, `SURFACE_CLOSED`): they
+ * must sign in, they signed in with an address the studio has not invited,
+ * or the surface is switched off.
+ */
+export type SurfaceGate = "sign-in" | "not-member" | "closed";
+
 export interface ShopPort {
   config(): Promise<ShopConfig>;
   catalogue(): Promise<Catalogue>;
@@ -212,6 +358,17 @@ export interface ShopPort {
   after(): AfterPort;
   /** Paying online; null where the shop's Adminium has no payments to ask (an older one). */
   payments(): ShopPayments | null;
+  /** The owner's Landing pages; null (or absent) where Adminium serves none to this install. */
+  pages?(): ShopPages | null;
+  /** The customer surface the shop is drawn on; null (or absent) where Adminium names none (before 0.3.83, a build of its own). */
+  surface?(): ShopSurface | null;
+  /**
+   * What every surface keeps open, read when the shop itself is not: the studio's settings and its legal texts as
+   * published, so its name, its look and its legal pages draw beside "closed" or "sign in". Absent: none.
+   */
+  essentials?(): Promise<Catalogue>;
+  /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
+  onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

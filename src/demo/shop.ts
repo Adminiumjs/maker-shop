@@ -11,7 +11,8 @@ import type { CustomiserApi, DesignData, DesignValues, HeldSession, SavedDesign 
 import type { AfterPort, CodeAnswer, Extras, OrderRead, ProofAnswer, Via } from "../shop/after-port.ts";
 import { catalogueFrom } from "../shop/door.ts";
 import { fileUrl } from "./files.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type OrderBody, type Placed, type Refused, type ShopConfig, type ShopPayments, type ShopPort } from "../shop/port.ts";
+import { demoPage, demoPageList } from "./pages.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type OrderBody, type Placed, type Refused, type ShopConfig, type ShopPages, type ShopPayments, type ShopPort } from "../shop/port.ts";
 import { deriveLine, deriveOrder, postBy, closuresIn, CUTOFF, STUDIO_DAYS } from "./rules.ts";
 import type { Row } from "./sample.ts";
 import type { DemoWorld } from "./world.ts";
@@ -73,12 +74,19 @@ export class DemoShop implements ShopPort {
     return catalogueFrom(
       {
         products: w.all("products").filter((p) => p["published"] !== false).map(copy),
+        categories: w.all("categories").map(copy),
         options: w.all("options").filter(live).map(copy),
         materials: w.all("materials").filter(live).map(copy),
         services: w.all("postage_services").filter(live).map(copy),
         settings: [copy(w.settings())],
+        legalVersions: w.all("legal_versions").map(copy),
+        lookSections: w.all("look_sections").map(copy),
+        footerLinks: w.all("footer_links").map(copy),
+        navPages: w.all("nav_pages").map(copy),
       },
       (row) => fileUrl(row["photo"]),
+      (row, column) => fileUrl(row[column]),
+      (row) => fileUrl(row["picture"]),
     );
   }
 
@@ -136,6 +144,12 @@ export class DemoShop implements ShopPort {
   }
 
   /** The demo takes payments online, and no money moves: its pay page is a moment of the page itself. */
+  /** The studio's live Landing pages: "Our story". */
+  pages(): ShopPages | null {
+    if (!this.world.pagesOn) return null;
+    return { list: async () => demoPageList(), page: async (address) => demoPage(address) };
+  }
+
   payments(): ShopPayments {
     const w = this.world;
     return {

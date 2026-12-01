@@ -8,9 +8,10 @@
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPayments, type ShopPort } from "./port.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
 
-const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "category" | "unit" | "price" | "leadDays">): Product => ({
+const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "unit" | "price" | "leadDays">): Product => ({
+  categoryId: null,
   materialId: null,
   sizeText: null,
   finishLabel: null,
@@ -32,12 +33,52 @@ const option = (o: Partial<Option> & Pick<Option, "id" | "productId" | "kind" | 
 const breaks = (productId: Id, from: number, steps: [number, number][]): Option[] =>
   steps.map(([qty, off], i) => option({ id: from + i, productId, kind: "break", code: `from-${qty}`, name: `${qty} or more`, minQty: qty, percentOff: `${off}.00` }));
 
+/** A live Landing page as the shop's read serves it: "Our story", a hero, a heading, some words and a button to another page. */
+export function samplePage(title = "Our story", link = "visiting"): ServedPage {
+  return {
+    v: 1,
+    title,
+    description: "How two people, a laser and a kiln ended up in a yard behind the station.",
+    language: "en-GB",
+    blocks: [
+      { id: "hero", kind: "hero", heading: title, text: "How it started.", picture: { file: "/p-pictures/nook.jpg", alt: "A book nook" } },
+      { id: "h", kind: "heading", text: "It started with a house sign" },
+      { id: "t", kind: "text", text: "Ada cut the first one.\n\nNell had a wheel and a kiln." },
+      { id: "b", kind: "button", label: "Visiting", link: { kind: "page", key: link } },
+    ],
+  };
+}
+
+/** Birch Row's home page with every section on and every word written, and its announcement with a link. */
+export function sampleHome(): StudioHome {
+  return {
+    sections: true,
+    announcement: "Order by 17:00 and we start it the same studio day.",
+    announcementLink: "postage",
+    announcementLinkLabel: "Postage and the calendar",
+    heroHeading: "Made after you order it",
+    heroLine: "Two of us, a laser, two small printers and a kiln, in a yard behind the station.",
+    heroPicture: null,
+    heroAlt: null,
+    storyTitle: "The studio",
+    storyText: "Birch Row is Ada and Nell.\n\nWe work Tuesday to Saturday.",
+    storyPicture: null,
+    storyAlt: null,
+  };
+}
+
 export function sampleCatalogue(): Catalogue {
   return {
     products: [
-      product({ id: 1, code: "coast-wal", name: "Engraved walnut coasters", category: "coasters", unit: "set of 4", price: "34.00", leadDays: 3, materialId: 1, sizeText: "95 × 95 × 6 mm", madeFrom: "American black walnut, 6 mm, cut and engraved on the laser.", finishedWith: "Sanded, then two coats of Danish oil.", care: "Wipe with a damp cloth.", icon: "disc", takesLettering: true, letteringLimit: 24, baseId: 101 }),
-      product({ id: 2, code: "coast-ply", name: "Birch ply coasters", category: "coasters", unit: "set of 4", price: "24.00", leadDays: 3, materialId: 2, sizeText: "95 × 95 × 3 mm", icon: "disc", takesLettering: true, letteringLimit: 24, letteringPrompt: "One line, up to 24 characters", letteringHint: "Tell us the name and the date." }),
-      product({ id: 3, code: "sign-house", name: "Slate house sign", category: "signs", unit: "each", price: "48.00", leadDays: 5, materialId: 3, sizeText: "300 × 200 mm", icon: "house" }),
+      product({ id: 1, code: "coast-wal", name: "Engraved walnut coasters", categoryId: 1, unit: "set of 4", price: "34.00", leadDays: 3, materialId: 1, sizeText: "95 × 95 × 6 mm", madeFrom: "American black walnut, 6 mm, cut and engraved on the laser.", finishedWith: "Sanded, then two coats of Danish oil.", care: "Wipe with a damp cloth.", icon: "disc", takesLettering: true, letteringLimit: 24, baseId: 101 }),
+      product({ id: 2, code: "coast-ply", name: "Birch ply coasters", categoryId: 1, unit: "set of 4", price: "24.00", leadDays: 3, materialId: 2, sizeText: "95 × 95 × 3 mm", icon: "disc", takesLettering: true, letteringLimit: 24, letteringPrompt: "One line, up to 24 characters", letteringHint: "Tell us the name and the date." }),
+      product({ id: 3, code: "sign-house", name: "Slate house sign", categoryId: 2, unit: "each", price: "48.00", leadDays: 5, materialId: 3, sizeText: "300 × 200 mm", icon: "house" }),
+    ],
+    // The studio's order: mugs first, with nothing filed under them yet, so the filter leaves them out.
+    categories: [
+      { id: 3, name: "Mugs", slug: "mugs", picture: null },
+      { id: 1, name: "Coasters", slug: "coasters", picture: null },
+      { id: 2, name: "Signs", slug: "signs", picture: null },
     ],
     options: [
       option({ id: 10, productId: 1, kind: "material", code: "walnut", name: "Walnut", materialId: 1 }),
@@ -106,6 +147,8 @@ export interface FakePort extends ShopPort {
   starts: { via: "link" | "mine"; orderId: Id }[];
   /** Refuse the next "Pay now" with this code (paid meanwhile, payments off). */
   refuseStart: (code: string, status?: number) => void;
+  /** The owner's live Landing pages Adminium serves this install, by address; null (no pages add-on) unless a test sets them. */
+  served: Record<string, ServedPage> | null;
   /** Answer a payment's own state (Adminium 0.3.61); none while it is null. */
   paymentState: "none" | "open" | "confirming" | "paid" | "failed" | "expired" | undefined;
 }
@@ -165,6 +208,14 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
     offer: { online: false, test: false } as PayOffer,
     starts: [] as { via: "link" | "mine"; orderId: Id }[],
     paymentState: undefined as FakePort["paymentState"],
+    served: null as Record<string, ServedPage> | null,
+    pages: (): ShopPages | null =>
+      port.served === null
+        ? null
+        : {
+            list: async () => Object.entries(port.served!).map(([address, p]) => ({ address, title: p.title, language: p.language ?? "" })),
+            page: async (address: string) => structuredClone(port.served![address] ?? null),
+          },
     refuseStart: (code: string, status = 409) => {
       startRefusal = { code, status };
     },

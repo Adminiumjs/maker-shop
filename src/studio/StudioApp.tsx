@@ -8,7 +8,7 @@
  * owner and the maker. What their roles cannot do, Adminium refuses anyway.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Eye, LayoutGrid, Layers, LogOut, Menu, Moon, Package, ReceiptText, Search, Settings, Sun, Trees, Truck, Users, X, Zap } from "lucide-react";
+import { Eye, LayoutGrid, Layers, LogOut, Menu, Moon, Package, Palette, ReceiptText, ScrollText, Search, Settings, Sun, Trees, Truck, Users, X, Zap } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
 import { productOf } from "./facts.ts";
@@ -25,6 +25,8 @@ import { MachinesScreen, MaterialsScreen, StockCountScreen } from "./screens/Mak
 import { BatchPageScreen, CutListScreen } from "./screens/Batches.tsx";
 import { SettingsScreen, settingsShown } from "./screens/Payments.tsx";
 import { ShipmentsScreen, shipFromShown } from "./screens/Shipment.tsx";
+import { LegalTextsScreen, legalTextsShown } from "./screens/LegalTexts.tsx";
+import { LookScreen, lookShown } from "./screens/Look.tsx";
 import { useCarrierAttached } from "./dispatch.tsx";
 import { useI18n, useT } from "../i18n/index.tsx";
 import { text } from "./wire.ts";
@@ -258,6 +260,10 @@ function Screen({ view, reach }: { view: View; reach: string[] }) {
       return <SettingsDoor reach={reach} />;
     case "shipments":
       return <ShipmentsDoor reach={reach} />;
+    case "legal":
+      return <LegalDoor reach={reach} />;
+    case "look":
+      return <LookDoor reach={reach} />;
     default:
       return <NotFoundScreen home={homeOf(reach)} />;
   }
@@ -269,6 +275,18 @@ function SettingsDoor({ reach }: { reach: string[] }) {
   const { door } = useEnv();
   const attached = useCarrierAttached();
   return settingsShown(door, data.settings) || shipFromShown(door, attached) ? <SettingsScreen /> : <NotFoundScreen home={homeOf(reach)} />;
+}
+
+/** The legal pages' texts, for whoever may write the settings; for anyone else, an address the studio has no screen for. */
+function LegalDoor({ reach }: { reach: string[] }) {
+  const { door } = useEnv();
+  return legalTextsShown(door.who()) ? <LegalTextsScreen /> : <NotFoundScreen home={homeOf(reach)} />;
+}
+
+/** The shop's look, for whoever may write the settings; for anyone else, an address the studio has no screen for. */
+function LookDoor({ reach }: { reach: string[] }) {
+  const { door } = useEnv();
+  return lookShown(door.who()) ? <LookScreen /> : <NotFoundScreen home={homeOf(reach)} />;
 }
 
 /** The Shipments list, for whoever works the post, once Adminium serves a carrier for this studio. */
@@ -318,6 +336,18 @@ function Nav({ view, reach }: { view: View; reach: string[] }) {
         <button type="button" className="st-nav-item" aria-current={lit === "settings" ? "page" : undefined} onClick={() => go("settings")}>
           <Settings size={17} aria-hidden="true" />
           {t("studio.nav.settings")}
+        </button>
+      )}
+      {legalTextsShown(door.who()) && (
+        <button type="button" className="st-nav-item" aria-current={lit === "legal" ? "page" : undefined} onClick={() => go("legal")}>
+          <ScrollText size={17} aria-hidden="true" />
+          {t("studio.lt.nav")}
+        </button>
+      )}
+      {lookShown(door.who()) && (
+        <button type="button" className="st-nav-item" aria-current={lit === "look" ? "page" : undefined} onClick={() => go("look")}>
+          <Palette size={17} aria-hidden="true" />
+          {t("look.nav")}
         </button>
       )}
     </nav>

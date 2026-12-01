@@ -14,23 +14,30 @@ import "./after.css";
 
 import { useI18n } from "../i18n/index.tsx";
 import { applyBrand } from "./brand.ts";
+import { PreviewBanner } from "./preview.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
-import { backFromPaying, goView, loadShop, onShopNavigate, openProduct, useShop, type ShopView } from "./store.ts";
+import { backFromPaying, drawnView, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type DrawnView } from "./store.ts";
+import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
 import { BasketScreen } from "./screens/Basket.tsx";
 import { CheckoutScreen } from "./screens/Checkout.tsx";
 import { ConfirmScreen } from "./screens/Confirm.tsx";
 import { CustomiseScreen } from "./screens/Customise.tsx";
 import { ProductScreen } from "./screens/Product.tsx";
 import { ShopScreen } from "./screens/Shop.tsx";
+import { HomeScreen } from "./screens/Home.tsx";
+import { PageScreen } from "./screens/Page.tsx";
+import { sectionsOn } from "./home.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { OrderScreen } from "./screens/Order.tsx";
 import { AboutScreen, CareScreen, DesignsScreen, MissingScreen, PostageScreen, SearchScreen, SignInScreen } from "./screens/Pages.tsx";
 import { AskScreen, ProblemScreen } from "./screens/Requests.tsx";
+import { GateScreen } from "./screens/Gate.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
+import { lookFor, lookOf } from "./looks/index.ts";
 import { LookContext } from "./skin/hosts.tsx";
 import { isRulesScreen, ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
-import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
+import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
 const THEME_SLOT = () => browserKey(KEYS.theme);
@@ -50,13 +57,20 @@ export function openPlace(place: Place): void {
   // Back from the pay page, on the order's page with nothing in its address: the confirmation this tab kept.
   if (place.view === "order" && window.location.hash === "" && backFromPaying()) return;
   if (place.view === "product" || place.view === "customise") openProduct(place.code, place.view);
+  else if (place.view === "pieces" && place.code !== null) openCatalogue(place.code);
+  else if (place.view === "page") goView("page", place.code);
   else if (place.view === "confirm") goView("checkout");
   else goView(place.view);
 }
 
-function Screen({ view }: { view: ShopView }): ReactNode {
+function Screen({ view, home }: { view: DrawnView; home: boolean }): ReactNode {
   switch (view) {
+    // The customer surface keeps the shop from this visitor: closed, sign in, or not invited.
+    case "gate":
+      return <GateScreen />;
     case "shop":
+      return home ? <HomeScreen /> : <ShopScreen />;
+    case "pieces":
       return <ShopScreen />;
     case "product":
       return <ProductScreen />;
@@ -90,6 +104,8 @@ function Screen({ view }: { view: ShopView }): ReactNode {
       return <SignInScreen />;
     case "missing":
       return <MissingScreen />;
+    case "page":
+      return <PageScreen />;
     // B0: the legal band's pages and "Cancel a contract".
     case "legalNotice":
       return <LegalNoticeScreen />;
@@ -192,7 +208,8 @@ export interface ShopAppProps {
 }
 
 export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopAppProps = {}) {
-  const view = useShop((s) => s.view);
+  // The screen the address names, or the surface's gate in its place.
+  const view = useShop(drawnView);
   const loading = useShop((s) => s.loading);
   const studio = useShop((s) => s.catalogue?.studio ?? null);
   const [own, setOwn] = useState(initialTheme);
@@ -204,10 +221,18 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
         setOwn(next);
         onTheme?.(next);
       },
+      ownTab,
     }),
-    [theme, onTheme],
+    [theme, onTheme, ownTab],
   );
   const main = useRef<HTMLElement>(null);
+
+  // The built-in look the shop wears: its sheet loaded, and named on the page for its tokens and rules.
+  const lookId = lookOf(studio?.look);
+  useEffect(() => {
+    document.documentElement.setAttribute("data-look", lookId);
+    void lookFor(lookId).sheet?.();
+  }, [lookId]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -222,8 +247,11 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     const url = attachShopUrl(openPlace);
     openPlace(url.current());
     onShopNavigate((next, code) => url.push({ view: next, code }));
-    void loadShop();
+    void loadShop().then(() => loadPages());
+    // The owner's pages are asked again when the tab is shown again: one switched off drops out of the nav.
+    const stopPages = onVisibleAgain(() => void loadPages());
     return () => {
+      stopPages();
       onShopNavigate(null);
       url.detach();
     };
@@ -231,8 +259,10 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
 
   // The studio's own look (Maker Shop › Settings): its colours and typeface, and the tab's title and icon. A worn
   // skin's grounds are what the owner's accent is held to.
+  // A skin package's grounds when it wears one, else the built-in look's (Workshop's are brand.ts's own).
   const skinTokens = useLoadedSkin((s) => s.skin?.tokens ?? null);
-  useEffect(() => applyBrand(studio, { tab: ownTab, ...(skinTokens === null ? {} : { skin: skinTokens }) }), [studio, ownTab, skinTokens]);
+  const grounds = skinTokens ?? lookFor(lookOf(studio?.look)).grounds ?? null;
+  useEffect(() => applyBrand(studio, { tab: ownTab, look: lookId, ...(grounds === null ? {} : { skin: grounds }) }), [studio, ownTab, grounds, lookId]);
 
   // A new screen starts at its top, with the reader's place at its heading.
   useEffect(() => {
@@ -243,12 +273,14 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     <LookContext.Provider value={look}>
       <ShopSkin view={view}>
         <div className="sh-app">
+          <PreviewBanner />
+          <AnnouncementPoint />
           <HeaderPoint />
 
           <main ref={main} id="main" className="sh-main">
             {/* On a rules screen the main content keeps the shop's own text faces, whatever a skin's. */}
             <div className="sh-page" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
-              {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
+              {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} home={sectionsOn(studio)} />}
             </div>
           </main>
 
