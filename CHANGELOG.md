@@ -176,15 +176,21 @@ studio's own, and the app writes none of them.
     for invited customers", with a link to write to the studio when it gives
     an address, and a way to sign in with another.
   Whatever the surface, the legal notice, terms, privacy, withdrawal
-  information and "Cancel a contract" still open without signing in, and the
-  legal band under every page is unchanged; the search, the basket and the
-  nav draw nothing while the shop is kept from the visitor. A sign-in link
+  information, shipping and payment and "Cancel a contract" still open without
+  signing in, and the legal band under every page is unchanged; the search,
+  the basket and the nav draw nothing while the shop is kept from the visitor.
+  Shipping and payment then shows the post's services, their rates and the
+  days the studio is closed, but not how long each piece takes, since the
+  pieces stay closed. A sign-in link
   opened on another surface's domain sends the shopper to the surface it
   belongs to.
-- The manifest keeps the studio's settings, the legal texts as published and
-  "Cancel a contract" open on every surface (`everySurface`), and so needs
-  Adminium 0.3.83. The settings carry the legal texts as drafted and the
-  studio's name and look, which a closed shop is drawn with.
+- The manifest keeps the studio's settings, the legal texts as published,
+  the post's services, their rates, the studio's closures and "Cancel a
+  contract" open on every surface (`everySurface`), and so needs Adminium
+  0.3.83. The settings carry the legal texts as drafted and the studio's name
+  and look, which a closed shop is drawn with.
+- The shop's name, logo and look show on a closed or invited-only surface
+  too, as they do on the shop's own.
 - **Skin contract 1.1** names the gate as a rules screen (`gate`): the shop
   draws it, never a skin.
 
