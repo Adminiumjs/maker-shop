@@ -257,25 +257,13 @@ function pageEntry(value: unknown): PageEntry[] {
   return [{ address, title, language: typeof language === "string" ? language : "" }];
 }
 
-/** A served page's fields, as the shop reads them; null for anything else. The kit checks its blocks again before drawing. */
+/** A served page as the shop reads it: the kit's document shape, or null for anything else. The kit checks the rest before drawing. */
 export function servedPage(value: unknown): ServedPage | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   const doc = value as Record<string, unknown>;
-  const { address, title, description, language, blocks } = doc;
-  if (typeof address !== "string" || typeof title !== "string" || typeof description !== "string" || typeof language !== "string" || !Array.isArray(blocks)) return null;
-  const map = <T,>(raw: unknown, ok: (v: unknown) => v is T): Record<string, T> =>
-    raw !== null && typeof raw === "object" && !Array.isArray(raw) ? Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter((e): e is [string, T] => ok(e[1]))) : {};
-  return {
-    address,
-    title,
-    description,
-    language,
-    dir: doc["dir"] === "rtl" ? "rtl" : "ltr",
-    ...(doc["picture"] === undefined ? {} : { picture: doc["picture"] }),
-    blocks,
-    pictures: map(doc["pictures"], (v): v is string => typeof v === "string"),
-    links: map(doc["links"], (v): v is string | null => v === null || typeof v === "string"),
-  };
+  if (doc["v"] !== 1 || typeof doc["title"] !== "string" || typeof doc["description"] !== "string" || !Array.isArray(doc["blocks"])) return null;
+  if (doc["language"] !== undefined && typeof doc["language"] !== "string") return null;
+  return doc as unknown as ServedPage;
 }
 
 export class AdminiumShop implements ShopPort {

@@ -220,8 +220,8 @@ const STATES: Row[] = [
   { view: "shop", state: "the home page, its sections on", go: homeOn, shows: ".sh-hero" },
   { view: "shop", state: "the announcement over the catalogue", go: announcementOn, shows: ".sh-announce a" },
   // The owner's pages at /p/<address>
-  { view: "page", state: "a live Landing page, named in the nav", path: "/p/our-story", before: () => void (port.served = [samplePage(), samplePage("visiting", "Visiting")]), shows: ".kit-page .kit-page-block" },
-  { view: "page", state: "a page that isn't live", path: "/p/draft-one", before: () => void (port.served = [samplePage()]), shows: "#sa-missing-title" },
+  { view: "page", state: "a live Landing page, named in the nav", path: "/p/our-story", before: () => void (port.served = { "our-story": samplePage(), visiting: samplePage("Visiting", "our-story") }), shows: ".kit-page .kit-page-block" },
+  { view: "page", state: "a page that isn't live", path: "/p/draft-one", before: () => void (port.served = { "our-story": samplePage() }), shows: "#sa-missing-title" },
   { view: "page", state: "no pages served at all", path: "/p/our-story", shows: "#sa-missing-title" },
   // The catalogue at its own address
   { view: "pieces", state: "the home page's sections on", path: "/pieces", go: homeOn, shows: ".sh-piece" },

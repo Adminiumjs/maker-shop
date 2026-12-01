@@ -142,7 +142,7 @@ const STATES: Row[] = [
     },
     shows: ".sf-doc-toc .sf-doc-toc-link",
   },
-  { state: "an owner's page", path: "/p/our-story", before: () => void (port.served = [samplePage()]), shows: ".kit-page .kit-page-block" },
+  { state: "an owner's page", path: "/p/our-story", before: () => void (port.served = { "our-story": samplePage() }), shows: ".kit-page .kit-page-block" },
   { state: "the phone menu, open", go: () => click(".sf-menu-button"), shows: ".sf-menu-panel[role='dialog'] .sh-search" },
 ];
 

@@ -257,20 +257,19 @@ export interface PageEntry {
 }
 
 /**
- * A live Landing page as the shop's own read serves it: the page's document
- * (the Landing blocks without the form), its pictures' addresses by file and
- * each linked page's address among this install's live pages.
+ * A live Landing page as the shop's own read serves it: exactly the skin kit's
+ * served page document (`{ v: 1, title, description, language?, picture?,
+ * blocks }`), each picture's `file` its address beside the shop and each link
+ * to another page that page's address. The kit checks it again before drawing.
  */
 export interface ServedPage {
-  address: string;
+  v: 1;
   title: string;
   description: string;
-  language: string;
-  dir: "ltr" | "rtl";
+  /** The language the page is written in (a BCP 47 tag), and so its direction. */
+  language?: string;
   picture?: unknown;
   blocks: unknown[];
-  pictures: Record<string, string>;
-  links: Record<string, string | null>;
 }
 
 /** The owner's Landing pages the shop may show; absent where Adminium serves none to this install. */

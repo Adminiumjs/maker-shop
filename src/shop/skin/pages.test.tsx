@@ -21,7 +21,6 @@ import { I18nProvider } from "../../i18n/index.tsx";
 import { resetAfter } from "../after.ts";
 import { AdminiumShop, servedPage } from "../door.ts";
 import { pathOf, placeOf } from "../route.ts";
-import { documentOf } from "../screens/Page.tsx";
 import { resolveShop } from "../served.ts";
 import ShopApp from "../ShopApp.tsx";
 import { resetShop, useShop } from "../store.ts";
@@ -74,6 +73,7 @@ describe("reading the owner's pages", () => {
       asked.push({ url, init });
       if (url.endsWith("index.json")) return json({ pages: [{ address: "our-story", title: "Our story", language: "en-GB" }, { address: "Bad Address", title: "x" }] });
       if (url.endsWith("/our-story")) return json(samplePage());
+      if (url.endsWith("/old-shape")) return json({ address: "old-shape", title: "Old", description: "x", blocks: [] });
       return json({ error: { code: "NOT_FOUND" } }, 404);
     }) as typeof fetch;
     const door = new AdminiumShop({ baseUrl: "http://shop.test", publishableKey: "pk", pages: { base: "/m/_pages/", list: "/m/_pages/index.json" } }, { fetch: fetchImpl });
@@ -81,17 +81,17 @@ describe("reading the owner's pages", () => {
     expect(await pages.list()).toEqual([{ address: "our-story", title: "Our story", language: "en-GB" }]);
     expect((await pages.page("our-story"))?.title).toBe("Our story");
     expect(await pages.page("a-draft")).toBeNull();
+    expect(await pages.page("old-shape")).toBeNull();
     expect(await pages.page("../index.json")).toBeNull();
-    expect(asked.map((a) => a.url)).toEqual(["/m/_pages/index.json", "/m/_pages/our-story", "/m/_pages/a-draft"]);
+    expect(asked.map((a) => a.url)).toEqual(["/m/_pages/index.json", "/m/_pages/our-story", "/m/_pages/a-draft", "/m/_pages/old-shape"]);
     expect(asked.every((a) => a.init?.credentials === "same-origin" && a.init.cache === "no-store")).toBe(true);
     expect(new AdminiumShop({ baseUrl: "http://shop.test", publishableKey: "pk" }).pages()).toBeNull();
   });
 
-  it("keeps a served page's fields, and hands the kit its document without them", () => {
-    const page = servedPage({ ...samplePage(), pictures: { f_nook: "/x.jpg", bad: 3 }, links: { a: "visiting", b: null, c: 4 }, extra: "dropped" })!;
-    expect([page.pictures, page.links]).toEqual([{ f_nook: "/x.jpg" }, { a: "visiting", b: null }]);
-    expect(Object.keys(documentOf(page)).sort()).toEqual(["blocks", "description", "title", "v"]);
-    expect(servedPage({ title: "no address" })).toBeNull();
+  it("takes a served page as the kit's document, and nothing else", () => {
+    const page = samplePage();
+    expect(servedPage(page)).toBe(page);
+    for (const bad of [{ ...page, v: 2 }, { ...page, blocks: "x" }, { ...page, language: 3 }, { title: "no blocks" }, null, []]) expect(servedPage(bad), JSON.stringify(bad)).toBeNull();
   });
 });
 
@@ -121,7 +121,7 @@ async function settle(times = 4): Promise<void> {
   }
 }
 
-async function open(path: string, served: ReturnType<typeof samplePage>[] | null): Promise<void> {
+async function open(path: string, served: Record<string, ReturnType<typeof samplePage>> | null): Promise<void> {
   port = fakePort();
   port.served = served;
   resetShop(port);
@@ -157,7 +157,7 @@ afterEach(() => {
 
 describe("an owner's page, drawn", () => {
   it("draws a live Landing page inside the shop's header and footer, its title the tab's", async () => {
-    await open("/p/our-story", [samplePage(), samplePage("visiting", "Visiting")]);
+    await open("/p/our-story", { "our-story": samplePage(), visiting: samplePage("Visiting", "our-story") });
     const page = host.querySelector("main .kit-page")!;
     expect(page.querySelector("h1")!.textContent).toBe("Our story");
     expect(host.querySelector('[data-slot="header"]')).not.toBeNull();
@@ -175,7 +175,7 @@ describe("an owner's page, drawn", () => {
   });
 
   it("names the pages in the nav and the footer, and opens one from there", async () => {
-    await open("/", [samplePage(), samplePage("visiting", "Visiting")]);
+    await open("/", { "our-story": samplePage(), visiting: samplePage("Visiting", "our-story") });
     const nav = [...host.querySelectorAll<HTMLButtonElement>(".sh-nav-item")];
     expect(nav.map((b) => b.textContent)).toEqual(["Shop", "Your order", "About us", "Our story", "Visiting"]);
     expect([...host.querySelectorAll(".sh-footer-link")].slice(0, 2).map((b) => b.textContent)).toEqual(["Our story", "Visiting"]);
@@ -187,7 +187,7 @@ describe("an owner's page, drawn", () => {
   });
 
   it("is the shop's own 'that page isn't here' for a page that isn't live, and with no pages served", async () => {
-    await open("/p/a-draft", [samplePage()]);
+    await open("/p/a-draft", { "our-story": samplePage() });
     expect(host.querySelector("#sa-missing-title")).not.toBeNull();
     expect(host.querySelector(".kit-page")).toBeNull();
     act(() => root?.unmount());
@@ -198,7 +198,7 @@ describe("an owner's page, drawn", () => {
   });
 
   it("is the shop's own 'that page isn't here' for a page the kit refuses", async () => {
-    await open("/p/our-story", [{ ...samplePage(), blocks: [{ id: "x", kind: "form" }] }]);
+    await open("/p/our-story", { "our-story": { ...samplePage(), blocks: [{ id: "x", kind: "form" }] } });
     expect(host.querySelector("#sa-missing-title")).not.toBeNull();
   });
 });

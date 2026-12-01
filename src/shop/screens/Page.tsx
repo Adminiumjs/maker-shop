@@ -39,6 +39,7 @@ import { useContext, useEffect, useState, type ComponentType, type ReactNode } f
 
 import { useI18n } from "../../i18n/index.tsx";
 import type { ServedPage } from "../port.ts";
+import { PAGE_ADDRESS } from "../route.ts";
 import { LookContext } from "../skin/hosts.tsx";
 import { renderLink } from "../skin/kit.tsx";
 import { pageRoute } from "../skin/routes.ts";
@@ -78,13 +79,8 @@ function pageIcon(name: string, className: string | undefined): ReactNode {
   );
 }
 
-/** The kit's page document, from a served page: its title, description, picture and blocks. */
-export function documentOf(page: ServedPage): Record<string, unknown> {
-  return { v: 1, title: page.title, description: page.description, ...(page.picture === undefined ? {} : { picture: page.picture }), blocks: page.blocks };
-}
-
-/** A picture's address as the read gave it: only a path on this site, which the kit checks again. */
-const sitePath = (url: string | undefined): string | null => (url !== undefined && url.startsWith("/") && !url.startsWith("//") ? url : null);
+/** A picture's address as the read gave it (its `file`): only a path on this site, which the kit checks again. */
+const sitePath = (file: string): string | null => (file.startsWith("/") && !file.startsWith("//") && !file.includes("\\") ? file : null);
 
 type Read = { address: string; state: "reading" } | { address: string; state: "found"; page: ServedPage } | { address: string; state: "none" };
 
@@ -143,15 +139,11 @@ export function PageScreen() {
   return (
     <div className="sh-screen sh-owner-page">
       <PageView
-        page={documentOf(page)}
+        page={page}
         kind="served"
-        language={page.language}
-        dir={page.dir}
-        pictureUrl={(file) => sitePath(page.pictures[file])}
-        pageRoute={(key) => {
-          const to = page.links[key];
-          return typeof to === "string" ? pageRoute(to) : null;
-        }}
+        pictureUrl={sitePath}
+        // Another page by its address, followed by the shop's own router.
+        pageRoute={(key) => (PAGE_ADDRESS.test(key) ? pageRoute(key) : null)}
         renderLink={renderLink}
         renderIcon={pageIcon}
         fallback={missing}
