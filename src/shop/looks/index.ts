@@ -15,13 +15,13 @@ import type { ComponentType } from "react";
 
 import { DEMO } from "../../surface.ts";
 import type { Grounds } from "../brand.ts";
+import { LOOK_IDS, LOOK_THEMES, type FaceId, type LookId } from "../../theme/looks.ts";
 import type { SlotId, SlotProps } from "../skin/props.ts";
 import { SOFT } from "./soft/index.tsx";
 import { EDITORIAL } from "./editorial/index.tsx";
 import { POSTER } from "./poster/index.tsx";
 
-export const LOOK_IDS = ["workshop", "soft", "editorial", "poster"] as const;
-export type LookId = (typeof LOOK_IDS)[number];
+export { LOOK_IDS, type LookId };
 
 export interface Look {
   /** Its own drawing of a slot, where its layout is not Workshop's. */
@@ -34,19 +34,24 @@ export interface Look {
    * `brand.ts`'s own.
    */
   grounds?: { light: Grounds; dark: Grounds };
+  /**
+   * The faces the owner may choose for its headings and its text (the theme layer's list, `theme/looks.ts`): its
+   * own first, then Manrope and the device's three. A script face is never offered for text.
+   */
+  faces: { heading: readonly FaceId[]; text: readonly FaceId[] };
+}
+
+/** A look's grounds as its tokens set them: its accent's text colour and its four surfaces, per theme. */
+function groundsOf(id: LookId): { light: Grounds; dark: Grounds } {
+  const pick = (t: (typeof LOOK_THEMES)[LookId]["tokens"]["light"]): Grounds => ({ "--accent-fg": t["--accent-fg"], "--bg": t["--bg"], "--surface": t["--surface"], "--surface-2": t["--surface-2"], "--surface-3": t["--surface-3"] });
+  return { light: pick(LOOK_THEMES[id].tokens.light), dark: pick(LOOK_THEMES[id].tokens.dark) };
 }
 
 const LOOKS: Record<LookId, Look> = {
-  workshop: { drawings: {} },
-  soft: { drawings: SOFT, sheet: () => import("./soft/soft.css"),
-    grounds: { light: { "--accent-fg": "#ffffff", "--bg": "#fbf6f2", "--surface": "#ffffff", "--surface-2": "#fdf9f6", "--surface-3": "#f6ece6" }, dark: { "--accent-fg": "#1d1219", "--bg": "#16121a", "--surface": "#1f1a24", "--surface-2": "#26202c", "--surface-3": "#2f2836" } },
-  },
-  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css"),
-    grounds: { light: { "--accent-fg": "#ffffff", "--bg": "#f4f0e8", "--surface": "#fbf9f4", "--surface-2": "#f7f3ec", "--surface-3": "#ebe5d9" }, dark: { "--accent-fg": "#17150f", "--bg": "#12110e", "--surface": "#1a1915", "--surface-2": "#211f1a", "--surface-3": "#2b2822" } },
-  },
-  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css"),
-    grounds: { light: { "--accent-fg": "#ffffff", "--bg": "#fff8e6", "--surface": "#ffffff", "--surface-2": "#fff2d1", "--surface-3": "#ffe6a6" }, dark: { "--accent-fg": "#0e0e11", "--bg": "#0e0e11", "--surface": "#18181d", "--surface-2": "#202027", "--surface-3": "#2b2b34" } },
-  },
+  workshop: { drawings: {}, faces: LOOK_THEMES.workshop.faces },
+  soft: { drawings: SOFT, sheet: () => import("./soft/soft.css"), grounds: groundsOf("soft"), faces: LOOK_THEMES.soft.faces },
+  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css"), grounds: groundsOf("editorial"), faces: LOOK_THEMES.editorial.faces },
+  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css"), grounds: groundsOf("poster"), faces: LOOK_THEMES.poster.faces },
 };
 
 const isLook = (value: unknown): value is LookId => typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value);

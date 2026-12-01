@@ -30,7 +30,7 @@ import { Host, NavHost } from "../../skin/hosts.tsx";
 import type { HomeFigure, Rich, RichRun, SlotId, SlotProps } from "../../skin/props.ts";
 import { placeOfRoute } from "../../skin/routes.ts";
 import { Slot } from "../../skin/slot.tsx";
-import { follow, RouteLink, TextPagePlace } from "../../skin/workshop.tsx";
+import { follow, FooterOwn, RouteLink, TextPagePlace } from "../../skin/workshop.tsx";
 
 // ── the masthead and the colophon ───────────────────────────────────────────
 
@@ -59,7 +59,7 @@ function Header({ brand, pages }: SlotProps["header"]) {
   );
 }
 
-function Footer({ brand, line, help, pages, t }: SlotProps["footer"]) {
+function Footer({ brand, line, help, pages, contact, links, t }: SlotProps["footer"]) {
   const view = useShop((s) => s.view);
   const code = useShop((s) => s.productCode);
   return (
@@ -68,6 +68,7 @@ function Footer({ brand, line, help, pages, t }: SlotProps["footer"]) {
         <div className="ed-colophon">
           <p className="ed-colophon-name">{brand.name}</p>
           {line !== null && <p className="ed-colophon-line">{line}</p>}
+          <FooterOwn contact={contact} links={links} prefix="ed" />
         </div>
         <nav className="ed-footer-nav" aria-label={t.help}>
           <span className="ed-kicker" aria-hidden="true">

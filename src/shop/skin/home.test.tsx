@@ -51,15 +51,17 @@ const piece = (id: number, more: Partial<Product> = {}): Product => ({ ...sample
 const plain = (value: unknown) => expect(JSON.parse(JSON.stringify(value))).toEqual(value);
 
 describe("an owner's link", () => {
-  it("is one of the shop's pages by name, or an https address", () => {
+  it("is one of the shop's pages by name, an https address or a mailto one", () => {
     expect(targetOf("postage")).toBe("postage");
+    expect(targetOf("mailto:studio@birchrow.example")).toBe("mailto:studio@birchrow.example");
+    expect(targetOf("MAILTO:studio@birchrow.example")).toBe("mailto:studio@birchrow.example");
     expect(targetOf(" pieces ")).toBe("pieces");
     expect(targetOf("https://birchrow.example/news")).toBe("https://birchrow.example/news");
     expect(targetOf("HTTPS://Birchrow.example")).toBe("https://birchrow.example/");
   });
 
   it("is nothing else", () => {
-    for (const typed of ["", "   ", null, undefined, "checkout", "basket", "product:coast-wal", "http://birchrow.example", "javascript:alert(1)", "//evil.example", "https://", "https://a b.example", "https://user:pw@birchrow.example", "mailto:a@b.example", "data:text/html,x"]) {
+    for (const typed of ["", "   ", null, undefined, "checkout", "basket", "product:coast-wal", "http://birchrow.example", "javascript:alert(1)", "//evil.example", "https://", "https://a b.example", "https://user:pw@birchrow.example", "mailto:a@b.example?bcc=c@d.example", "mailto:", "mailto:a@b", "mailto:a b@c.example", "data:text/html,x"]) {
       expect(targetOf(typed), String(typed)).toBeNull();
     }
   });

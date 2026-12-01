@@ -57,15 +57,20 @@ export function routeOfView(view: Place["view"]): FixedRoute | null {
 /** The pages an owner's link may name (the announcement's): the catalogue and the pages a shopper reads. */
 export const OWNER_ROUTES = ["shop", "pieces", "postage", "care", "about", "ask", "order", "again", "wrong"] as const satisfies readonly FixedRoute[];
 
+/** An e-mail address as a `mailto:` link may carry one: a name, an at sign, a host with a dot; nothing else (no query). */
+const MAIL = /^mailto:[A-Za-z0-9.!#$%&'*+/=^_`{|}~-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+
 /**
- * An owner-typed link, checked: one of `OWNER_ROUTES` by name, or an
- * `https:` address with a host and nothing that could hide where it goes
- * (no spaces, no user or password). Null for anything else.
+ * An owner-typed link, checked: one of `OWNER_ROUTES` by name, a `mailto:`
+ * address with nothing after it, or an `https:` address with a host and
+ * nothing that could hide where it goes (no spaces, no user or password).
+ * Null for anything else.
  */
 export function targetOf(typed: string | null | undefined): Target | null {
   const raw = (typed ?? "").trim();
   if (raw === "") return null;
   if ((OWNER_ROUTES as readonly string[]).includes(raw)) return raw as FixedRoute;
+  if (/^mailto:/i.test(raw)) return MAIL.test(`mailto:${raw.slice(7)}`) && raw.length <= 300 ? (`mailto:${raw.slice(7)}` as Target) : null;
   if (!/^https:\/\/[^\s]+$/i.test(raw)) return null;
   try {
     const url = new URL(raw);

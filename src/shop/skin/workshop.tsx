@@ -64,7 +64,40 @@ function Header({ brand, pages }: SlotProps["header"]) {
   );
 }
 
-function Footer({ line, help, pages, t }: SlotProps["footer"]) {
+/**
+ * The studio's own lines in a footer: its contact lines as plain text and its links (each checked by the shop
+ * before it is given: a page of the shop's, an `https:` or a `mailto:` address). Nothing while it has neither. A
+ * look styles it under its own class, `<prefix>-own`.
+ */
+export function FooterOwn({ contact = [], links = [], prefix = "sh" }: Pick<SlotProps["footer"], "contact" | "links"> & { prefix?: string }) {
+  if (contact.length === 0 && links.length === 0) return null;
+  return (
+    <div className={`sh-own ${prefix}-own`}>
+      {contact.length > 0 && (
+        <address className="sh-own-contact">
+          {contact.map((line, i) => (
+            <span key={i} className="sh-own-line" dir="auto">
+              {line}
+            </span>
+          ))}
+        </address>
+      )}
+      {links.length > 0 && (
+        <ul className="sh-own-links">
+          {links.map((link, i) => (
+            <li key={i}>
+              <RouteLink to={link.to} className="sh-own-link">
+                {link.label}
+              </RouteLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Footer({ line, help, pages, contact, links, t }: SlotProps["footer"]) {
   const view = useShop((s) => s.view);
   const code = useShop((s) => s.productCode);
   return (
@@ -79,6 +112,7 @@ function Footer({ line, help, pages, t }: SlotProps["footer"]) {
           );
         })}
       </nav>
+      <FooterOwn contact={contact} links={links} />
       {line !== null && <span className="sh-footer-line">{line}</span>}
     </footer>
   );
@@ -120,7 +154,7 @@ function Card({ item, t: words }: SlotProps["product.card"]) {
  * open in a new tab, followed by the shop's own router on a plain click.
  */
 export function RouteLink({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
-  if (to.startsWith("https://")) {
+  if (to.startsWith("https://") || to.startsWith("mailto:")) {
     return (
       <a className={className} href={to} rel="noopener noreferrer">
         {children}
