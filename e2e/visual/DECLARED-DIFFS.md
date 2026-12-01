@@ -115,3 +115,22 @@ from 0.2.x without a pages add-on leaves the shop: **every state from before
 the home page matched** (132). Several of the moves are under the run's
 threshold (one nav word on a long phone page); their baselines were written
 again all the same, so each says what the page is now.
+
+## 6. Maker 0.2.12: the three looks, the owner's theme, the surfaces' gate
+
+**States added (224):** Soft, Editorial and Poster each over home, shop, product,
+basket and checkout (8 each), and the page story, terms, withdrawal, too-long,
+pieces and announcement states (5 each); the owner's theme (`theme-*`: the Look
+screen, the preview, Workshop's and Soft's home with the owner's colours). Every
+one passes axe with contrast and target size on.
+
+**States moved (17), each explained:**
+- `legal-notice`, `privacy`, `terms` at 390 (9): the Print button draws at the
+  theme's control size (A4's shape tokens), so it and the line under it sit
+  slightly higher. Nothing else on the page moved.
+- `withdrawal` (5): the model form's card is 5 px shorter for the same reason.
+- `postage--light-390-ar-EG` and `shop--{light,dark}-390-ar-EG` (3): the lead
+  times and the category chips now name the studio's own categories (W6's
+  `categories` table, the owner's words), so the Arabic page shows the sample
+  studio's English names where it used to show the built-in groups' Arabic
+  ones, as it already did for the pieces' names.
