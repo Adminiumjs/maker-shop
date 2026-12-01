@@ -68,10 +68,6 @@ export type PreviewMessage =
   | { kind: "maker-look-preview-live"; nonce: string }
   | { kind: "maker-look-preview-saved"; nonce: string; ok: boolean };
 
-/** A one-time number for one preview tab. */
-export function previewNonce(random: (bytes: Uint8Array) => Uint8Array = (b) => crypto.getRandomValues(b)): string {
-  return [...random(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 const plain = (v: unknown): v is string | number | boolean | null => v === null || typeof v === "string" || typeof v === "number" || typeof v === "boolean";
 

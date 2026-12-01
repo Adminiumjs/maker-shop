@@ -201,24 +201,33 @@ describe("the Look screen", () => {
   it("opens the preview with a one-time number, and hands the values only to that tab, at the shop's origin", async () => {
     const posted: { message: unknown; origin: string }[] = [];
     const tab = { closed: false, postMessage: (message: unknown, origin: string) => posted.push({ message, origin }) };
-    const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
     await mount(door());
+    expect(host.querySelector(".lk-bar a")).toBeNull();
     await type("#lk-c-accent2-light", "#f59e0b");
-    await press([...host.querySelectorAll<HTMLElement>(".lk-bar .st-btn")].find((b) => b.textContent === "Preview")!);
-    const url = String(open.mock.calls[0]![0]);
-    expect(open.mock.calls[0]![1]).toBe("_blank");
-    const nonce = /^http:\/\/localhost:3000\/apps\/maker\/customer\/#look-preview=([0-9a-f]{32})$/.exec(url)?.[1];
+    const link = host.querySelector<HTMLAnchorElement>(".lk-bar a")!;
+    expect([link.target, link.rel]).toEqual(["_blank", "opener"]);
+    const nonce = /^http:\/\/localhost:3000\/apps\/maker\/customer\/#look-preview=([A-Za-z0-9_-]{16,64})$/.exec(link.href)?.[1];
     expect(nonce).toBeDefined();
-    // Another window, another origin or another number: nothing is handed over.
-    for (const [source, origin, n] of [[window, "http://localhost:3000", nonce], [tab, "https://evil.example", nonce], [tab, "http://localhost:3000", "0".repeat(32)]] as const) {
-      await act(async () => window.dispatchEvent(new MessageEvent("message", { data: { kind: "maker-look-preview-ready", nonce: n }, origin, source: source as unknown as Window })));
-    }
+    const ready = (source: unknown, origin: string, n: string) => act(async () => window.dispatchEvent(new MessageEvent("message", { data: { kind: "maker-look-preview-ready", nonce: n }, origin, source: source as Window })));
+    // A number not given out yet: nothing is handed over.
+    await ready(tab, "http://localhost:3000", nonce!);
     expect(posted).toEqual([]);
-    await act(async () => window.dispatchEvent(new MessageEvent("message", { data: { kind: "maker-look-preview-ready", nonce }, origin: "http://localhost:3000", source: tab as unknown as Window })));
+    const first = link.href;
+    link.addEventListener("click", (e) => e.preventDefault());
+    await press(link);
+    expect(host.querySelector<HTMLAnchorElement>(".lk-bar a")!.href).not.toBe(first);
+    // Another origin, another number: nothing.
+    await ready(tab, "https://evil.example", nonce!);
+    await ready(tab, "http://localhost:3000", "0".repeat(32));
+    expect(posted).toEqual([]);
+    await ready(tab, "http://localhost:3000", nonce!);
     expect(posted).toHaveLength(1);
     expect(posted[0]!.origin).toBe("http://localhost:3000");
     const message = readPreviewMessage(posted[0]!.message);
     expect(message?.kind).toBe("maker-look-preview");
     expect(message?.kind === "maker-look-preview" && message.values.settings.accent_2).toBe("#f59e0b");
+    // The number is spent: a second tab saying it is not answered.
+    await ready({ closed: false, postMessage: () => posted.push({ message: "again", origin: "" }) }, "http://localhost:3000", nonce!);
+    expect(posted).toHaveLength(1);
   });
 });

@@ -34,7 +34,6 @@ import "./look.css";
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import type { Person } from "../door.ts";
-import { toast } from "../store.ts";
 import { changedParts, draftOf, hasProblems, MAX_CONTACT, MAX_LINKS, NETWORKS, ownerOf, previewOf, problemsOf, saveOf, withLook, type LookDraft } from "../look.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 import { rich } from "../../shop/words.tsx";
@@ -42,7 +41,8 @@ import { mixHex, strictHex } from "../../theme/color.ts";
 import { COLOURS, resolveTheme, type Colour, type ResolvedTheme } from "../../theme/hold.ts";
 import type { HomeSection } from "../../theme/layout.ts";
 import { FACES, LOOK_IDS, LOOK_THEMES, SHAPES, type FaceId, type LookId, type Theme } from "../../theme/looks.ts";
-import { previewNonce, readPreviewMessage } from "../../theme/preview.ts";
+import { readPreviewMessage } from "../../theme/preview.ts";
+import { newClientKey } from "@adminiumjs/public-client";
 
 /** Whether the person may set the shop's look: whoever may write the settings, by permission, never a role's name. */
 export function lookShown(who: Person): boolean {
@@ -273,30 +273,42 @@ export function LookScreen() {
   };
 
   // ── the preview tabs this screen opened ──
-  const tabs = useRef<{ win: Window; nonce: string; origin: string; ready: boolean }[]>([]);
+  // Each Preview link carries a one-time number in its fragment; a tab is answered only when it says a number this
+  // screen gave out, from the shop's origin. The next link gets a fresh number.
+  type Tab = { win: Window; nonce: string; origin: string };
+  const [nonce, setNonce] = useState(() => newClientKey());
+  const issued = useRef(new Set<string>());
+  const tabs = useRef<Tab[]>([]);
+  const shopAt = door.shopAddress?.() ?? null;
+  const shopOrigin = shopAt === null ? null : new URL(shopAt, window.location.href).origin;
+  const post = (tab: Tab, message: unknown) => tab.win.postMessage(message, tab.origin);
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      const tab = tabs.current.find((x) => x.win === event.source);
-      if (tab === undefined || event.origin !== tab.origin) return;
+      if (shopOrigin === null || event.origin !== shopOrigin || event.source === null || event.source === window) return;
       const message = readPreviewMessage(event.data);
-      if (message === null || message.nonce !== tab.nonce) return;
-      const d = live.current.draft;
-      if (message.kind === "maker-look-preview-ready" && d !== null) {
-        tab.ready = true;
-        tab.win.postMessage({ kind: "maker-look-preview", nonce: tab.nonce, values: previewOf(d) }, tab.origin);
-      } else if (message.kind === "maker-look-preview-live") {
-        void makeLive().then((ok) => tab.win.postMessage({ kind: "maker-look-preview-saved", nonce: tab.nonce, ok }, tab.origin));
+      if (message === null) return;
+      let tab = tabs.current.find((x) => x.win === event.source && x.nonce === message.nonce);
+      if (tab === undefined && message.kind === "maker-look-preview-ready" && issued.current.has(message.nonce)) {
+        issued.current.delete(message.nonce);
+        tab = { win: event.source as Window, nonce: message.nonce, origin: shopOrigin };
+        tabs.current.push(tab);
       }
+      if (tab === undefined) return;
+      const d = live.current.draft;
+      const found = tab;
+      if (message.kind === "maker-look-preview-ready" && d !== null) post(found, { kind: "maker-look-preview", nonce: found.nonce, values: previewOf(d) });
+      else if (message.kind === "maker-look-preview-live") void makeLive().then((ok) => post(found, { kind: "maker-look-preview-saved", nonce: found.nonce, ok }));
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [shopOrigin]);
   // An open preview follows the owner's changes.
   useEffect(() => {
     if (draft === null) return;
     tabs.current = tabs.current.filter((tab) => !tab.win.closed);
-    for (const tab of tabs.current) if (tab.ready) tab.win.postMessage({ kind: "maker-look-preview", nonce: tab.nonce, values: previewOf(draft) }, tab.origin);
+    for (const tab of tabs.current) post(tab, { kind: "maker-look-preview", nonce: tab.nonce, values: previewOf(draft) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft]);
 
   if (settings === null || draft === null || base === null) return null;
@@ -306,20 +318,7 @@ export function LookScreen() {
   const problems = problemsOf(draft);
   const cantSave = hasProblems(problems);
   const resolved = resolveTheme(draft.look, ownerOf(draft));
-  const shop = door.shopAddress?.() ?? null;
   const studioName = (typeof settings["studio_name"] === "string" && settings["studio_name"].trim() !== "" ? settings["studio_name"] : null) ?? t("look.skin.name");
-
-  const openPreview = () => {
-    if (shop === null) return;
-    const nonce = previewNonce();
-    // Not `noopener`: the tab asks this window, its opener, for the values.
-    const win = window.open(`${shop}#look-preview=${nonce}`, "_blank");
-    if (win === null) {
-      toast(t("look.previewBlocked"), "warn");
-      return;
-    }
-    tabs.current.push({ win, nonce, origin: new URL(shop, window.location.href).origin, ready: false });
-  };
 
   const badNames = [...new Set(problems.colours.map((p) => t(COLOUR_NAME[p.colour])))];
   if (problems.links.length > 0) badNames.push(t("look.footer.links"));
@@ -346,12 +345,28 @@ export function LookScreen() {
           <BarIcon size={16} aria-hidden="true" className="lk-bar-icon" />
           <span>{barLine}</span>
         </span>
-        {shop !== null && (
-          <button type="button" className="st-btn" disabled={changed.length === 0} onClick={openPreview}>
-            <ExternalLink size={14} aria-hidden="true" />
-            {t("look.preview")}
-          </button>
-        )}
+        {shopAt !== null &&
+          (changed.length === 0 ? (
+            <button type="button" className="st-btn" disabled>
+              <ExternalLink size={14} aria-hidden="true" />
+              {t("look.preview")}
+            </button>
+          ) : (
+            // A link, not `noopener`: the tab asks this window, its opener, for the values.
+            <a
+              className="st-btn"
+              href={`${shopAt}#look-preview=${nonce}`}
+              target="_blank"
+              rel="opener"
+              onClick={() => {
+                issued.current.add(nonce);
+                setNonce(newClientKey());
+              }}
+            >
+              <ExternalLink size={14} aria-hidden="true" />
+              {t("look.preview")}
+            </a>
+          ))}
         <button type="button" className="st-btn st-btn--accent" disabled={busy || changed.length === 0 || cantSave} aria-describedby="lk-bar-line" onClick={() => void makeLive()}>
           {t("look.makeLive")}
         </button>

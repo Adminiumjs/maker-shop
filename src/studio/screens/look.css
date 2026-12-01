@@ -156,7 +156,7 @@
 }
 .lk-thumb:has(.lk-radio:focus-visible),
 .lk-corner:has(.lk-radio:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .lk-thumb-pic {
@@ -212,9 +212,9 @@
 .lk-cbox[data-invalid] {
   border-color: var(--danger);
 }
-.lk-cbox:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.lk-cbox:has(.lk-cinput:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 .lk-swatch {
   flex: 0 0 auto;
@@ -237,7 +237,8 @@
   font-size: 13px;
   font-weight: 500;
 }
-.lk-cinput:focus {
+/* The field's ring is drawn round its box (above), swatch and all. */
+.lk-cinput:focus-visible {
   outline: none;
 }
 .lk-cmsg {

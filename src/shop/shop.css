@@ -2018,7 +2018,8 @@
 }
 /* A look's colophon or card lays it at the start, as its other lines. */
 .ed-own,
-.po-own {
+.po-own,
+.sf-own {
   justify-content: flex-start;
   margin-block-start: 10px;
 }

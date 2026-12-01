@@ -88,7 +88,7 @@ async function lookScreen(page: Page): Promise<void> {
   await card(page, { type: "adminium:demo:go", dv: 1, screen: "today" });
   const menu = page.locator(".st-menu-btn");
   if (await menu.isVisible().catch(() => false)) await menu.click();
-  await page.locator(".st-nav-item", { hasText: "Look" }).click();
+  await page.locator(".st-nav-item:visible", { hasText: "Look" }).first().click();
   await expect(page.locator(".lk-bar")).toBeVisible();
 }
 

@@ -631,7 +631,7 @@ export class AdminiumStudio implements StudioDoor {
   /** The shop beside this studio: Adminium serves an app's two sides as `/apps/<key>/staff/` and `/apps/<key>/customer/`. */
   shopAddress(): string | null {
     if (typeof window === "undefined") return null;
-    const m = /^(\/apps\/[^/]+\/)staff\//.exec(window.location.pathname);
+    const m = new RegExp("^(/apps/[^/]+/)staff/").exec(window.location.pathname);
     return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
   }
 

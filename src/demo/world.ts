@@ -63,7 +63,7 @@ export function demoOwnLook(world: { settings(): Row; insert(table: string, valu
   if (asked !== "sample") return;
   const settings = world.settings();
   Object.assign(settings, { accent: "#1d4ed8", accent_2: "#f59e0b", page_bg: "#f7efe2", surface_bg: "#fffaf2", page_bg_dark: "#16120d", surface_bg_dark: "#211b14", heading_face: "serif", shape: "square", footer_contact: "Unit 4, Station Yard, Settle\nstudio@birchrow.example" });
-  world.insert("footer_links", { settings_id: settings.id, label: "Instagram", url: "https://instagram.com/birchrow", position: 1 });
+  world.insert("footer_links", { settings_id: settings.id, label: "Write to us", url: "mailto:studio@birchrow.example", position: 1 });
   world.insert("look_sections", { settings_id: settings.id, section: "story", shown: true, position: 1 });
   world.insert("look_sections", { settings_id: settings.id, section: "hero", shown: true, position: 2 });
 }
