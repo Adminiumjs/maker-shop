@@ -35,10 +35,21 @@ studio's own, and the app writes none of them.
 - **Skin contract 1.1.** A skin may now draw the announcement, the home page's
   sections (categories among them, each linking as `category:<slug>`) and a
   text page (`page.text`, with the shop's own Print button), and link to
-  `pieces`; a 1.0 skin still fits and the shop draws the new parts in its own
-  look. The legal pages draw through the text page in the shop's own look,
+  `pieces`; it shows the owner's pages at `/p/` (kit 1.1), and the header and
+  footer are given them. A 1.0 skin still fits and the shop draws the new parts
+  in its own look. The legal pages draw through the text page in the shop's own look,
   never a skin's, and the EU's model form stays the shop's. Fernlight stays a
   1.0 skin.
+- **The owner's Landing pages inside the shop.** With a Landing pages add-on
+  attached to the shop (Adminium 0.3.83 serves it to the shop's own address),
+  each live page shows at `/p/<address>` inside the shop's header and footer,
+  in the look the shop wears, its title in the browser tab; the menu and the
+  footer name every live page. A page that is a draft, switched off or never
+  made shows the shop's "That page isn't here". A form on a Landing page is
+  left out inside the shop: a page whose point is its form stays at its own
+  address. A skin written for kit 1.1 may bring pages of its own; where the
+  owner made a Landing page at the same address, the owner's wins.
+- The home page's heading is drawn at 56 px on a wide screen, as designed.
 - The website's demo opens on Birch Row's home page; the sample carries its
   words and four featured pieces, with the home page left off.
 - **As many categories as the studio wants.** Maker Shop › Categories lists
