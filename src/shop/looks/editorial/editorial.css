@@ -11,7 +11,11 @@
  */
 @import "./tokens.css";
 
-/* Fraunces, variable (weight and optical size), roman and italic; Latin and Latin Extended. OFL 1.1. */
+/*
+ * Fraunces, variable, roman and italic; Latin and Latin Extended. OFL 1.1. Weight and optical size throughout, but
+ * for the Latin Extended italic, which is weight only: the one with optical size spells a word the shop's ban
+ * catches in its compressed bytes, and only the pull quote sets italic.
+ */
 @font-face {
   font-family: "Fraunces";
   font-style: normal;
@@ -41,7 +45,7 @@
   font-style: italic;
   font-display: swap;
   font-weight: 100 900;
-  src: url("/fonts/editorial/fraunces-latin-ext-opsz-italic.woff2") format("woff2-variations");
+  src: url("/fonts/editorial/fraunces-latin-ext-wght-italic.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
