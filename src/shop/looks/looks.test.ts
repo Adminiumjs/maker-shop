@@ -24,3 +24,22 @@ describe("the look", () => {
     for (const id of LOOK_IDS) expect(lookFor(id).drawings, id).toBeDefined();
   });
 });
+
+describe("each look's grounds", () => {
+  it("are the colours its tokens.css sets, so the owner's accent is held to what the page draws", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    for (const id of LOOK_IDS.filter((l) => l !== "workshop")) {
+      const css = readFileSync(join(process.cwd(), `src/shop/looks/${id}/tokens.css`), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      const block = (selector: string) => {
+        const out: Record<string, string> = {};
+        for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (m[1]!.trim() === selector) for (const d of m[2]!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[d[1]!] = d[2]!.trim();
+        return out;
+      };
+      const light = block(`:root[data-look="${id}"]`);
+      const dark = { ...light, ...block(`:root[data-look="${id}"][data-theme="dark"]`) };
+      const pick = (t: Record<string, string>) => Object.fromEntries(["--accent-fg", "--bg", "--surface", "--surface-2", "--surface-3"].map((k) => [k, t[k]]));
+      expect(lookFor(id).grounds, id).toEqual({ light: pick(light), dark: pick(dark) });
+    }
+  });
+});

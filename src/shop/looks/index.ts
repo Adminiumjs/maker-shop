@@ -14,6 +14,7 @@
 import type { ComponentType } from "react";
 
 import { DEMO } from "../../surface.ts";
+import type { Grounds } from "../brand.ts";
 import type { SlotId, SlotProps } from "../skin/props.ts";
 import { SOFT } from "./soft/index.tsx";
 import { EDITORIAL } from "./editorial/index.tsx";
@@ -27,13 +28,25 @@ export interface Look {
   drawings: { [K in SlotId]?: ComponentType<SlotProps[K]> };
   /** Its stylesheet (tokens, faces, screen rules), loaded while it is worn. Workshop's is the shop's own sheets. */
   sheet?: () => Promise<unknown>;
+  /**
+   * The grounds the owner's accent is held to while it is worn (`brand.ts`): its accent's text colour and its four
+   * surfaces, per theme, as its `tokens.css` sets them (`looks.test.ts` holds the two equal). Workshop's are
+   * `brand.ts`'s own.
+   */
+  grounds?: { light: Grounds; dark: Grounds };
 }
 
 const LOOKS: Record<LookId, Look> = {
   workshop: { drawings: {} },
-  soft: { drawings: SOFT, sheet: () => import("./soft/soft.css") },
-  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css") },
-  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css") },
+  soft: { drawings: SOFT, sheet: () => import("./soft/soft.css"),
+    grounds: { light: { "--accent-fg": "#ffffff", "--bg": "#fbf6f2", "--surface": "#ffffff", "--surface-2": "#fdf9f6", "--surface-3": "#f6ece6" }, dark: { "--accent-fg": "#1d1219", "--bg": "#16121a", "--surface": "#1f1a24", "--surface-2": "#26202c", "--surface-3": "#2f2836" } },
+  },
+  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css"),
+    grounds: { light: { "--accent-fg": "#ffffff", "--bg": "#f4f0e8", "--surface": "#fbf9f4", "--surface-2": "#f7f3ec", "--surface-3": "#ebe5d9" }, dark: { "--accent-fg": "#17150f", "--bg": "#12110e", "--surface": "#1a1915", "--surface-2": "#211f1a", "--surface-3": "#2b2822" } },
+  },
+  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css"),
+    grounds: { light: { "--accent-fg": "#ffffff", "--bg": "#fff8e6", "--surface": "#ffffff", "--surface-2": "#fff2d1", "--surface-3": "#ffe6a6" }, dark: { "--accent-fg": "#0e0e11", "--bg": "#0e0e11", "--surface": "#18181d", "--surface-2": "#202027", "--surface-3": "#2b2b34" } },
+  },
 };
 
 const isLook = (value: unknown): value is LookId => typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value);

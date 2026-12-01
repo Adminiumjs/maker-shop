@@ -253,8 +253,10 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
 
   // The studio's own look (Maker Shop › Settings): its colours and typeface, and the tab's title and icon. A worn
   // skin's grounds are what the owner's accent is held to.
+  // A skin package's grounds when it wears one, else the built-in look's (Workshop's are brand.ts's own).
   const skinTokens = useLoadedSkin((s) => s.skin?.tokens ?? null);
-  useEffect(() => applyBrand(studio, { tab: ownTab, ...(skinTokens === null ? {} : { skin: skinTokens }) }), [studio, ownTab, skinTokens]);
+  const grounds = skinTokens ?? lookFor(lookOf(studio?.look)).grounds ?? null;
+  useEffect(() => applyBrand(studio, { tab: ownTab, ...(grounds === null ? {} : { skin: grounds }) }), [studio, ownTab, grounds]);
 
   // A new screen starts at its top, with the reader's place at its heading.
   useEffect(() => {
