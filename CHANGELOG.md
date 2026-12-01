@@ -93,6 +93,20 @@ studio's own, and the app writes none of them.
   off the paper).
 - **Safety and maker** (GPSR): one optional text per product, shown on its
   page under the care text.
+- **Soft, a built-in look for gift and keepsake shops.** Choose "Soft" as the
+  Look in Maker Shop › Settings: a cream page with a rose accent and a sage
+  second one, rounded cards and round-ended buttons and fields, the studio's
+  name centred in Pacifico and every other word in Nunito (Baloo Bhaijaan 2 on
+  Arabic pages); prices, dates and sizes stay in JetBrains Mono. Soft draws
+  its own header (on a phone the search, the menu and the light or dark switch
+  sit behind a menu button, which keeps the keyboard inside until it is
+  closed), a footer in three columns, the piece card, the announcement on the
+  sage, the home page (the heading on a scrim over its photograph, the
+  categories as circles, the reasons to order on the sage, the story beside a
+  round picture) and the legal texts on one rounded sheet; every other screen
+  wears its colours and faces. Its faces ship with the shop under the SIL Open
+  Font License, their texts beside them in `fonts/soft/`, and load only while
+  the shop wears Soft.
 
 ## 0.2.11 (1 December 2026)
 
