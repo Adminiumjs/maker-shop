@@ -74,9 +74,11 @@ describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Admi
         const schema = JSON.stringify(ok(await staff.get<unknown>(`/api/v1/connections/${connectionId}/schema`)));
         pagesTable = [...new Set([...schema.matchAll(/"([a-z0-9_]*pages)"/g)].map((m) => m[1]!))].find((name) => name !== "maker_pages" && !name.startsWith("adminium")) ?? "";
         if (pagesTable === "") throw new Error(`no pages table in ${schema.slice(0, 1500)}`);
-        const add = async (values: Row) => ok(await staff.post(`/api/v1/data/${connectionId}/${pagesTable}`, { values }), 201);
-        await add({ name: "Our story", slug: "our-story", state: "live", language: "en-GB", draft: JSON.stringify(doc("Our story", "How two people ended up in a yard.")), published: JSON.stringify(doc("Our story", "How two people ended up in a yard.")), published_at: "2026-11-30 09:00:00" });
-        await add({ name: "Not yet", slug: "a-draft", state: "draft", language: "en-GB", draft: JSON.stringify(doc("Not yet", "Still being written.")), published: null });
+        // A page starts as a draft; "Our story" is then published and switched live, as its editor does.
+        const add = async (values: Row) => ok(await staff.post<{ data: Row }>(`/api/v1/data/${connectionId}/${pagesTable}`, { values }), 201).data;
+        const story = await add({ name: "Our story", slug: "our-story", language: "en-GB", draft: JSON.stringify(doc("Our story", "How two people ended up in a yard.")) });
+        ok(await staff.patch(`/api/v1/data/${connectionId}/${pagesTable}/${String(story["id"])}`, { values: { state: "live", published: JSON.stringify(doc("Our story", "How two people ended up in a yard.")), published_at: "2026-11-30 09:00:00" }, from: "draft" }));
+        await add({ name: "Not yet", slug: "a-draft", language: "en-GB", draft: JSON.stringify(doc("Not yet", "Still being written.")) });
       }, 600_000);
 
       afterAll(async () => {
@@ -93,7 +95,9 @@ describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Admi
         const draft = await fetch(`${server.base}${base}_pages/a-draft`);
         const nobody = await fetch(`${server.base}${base}_pages/nobody-made-this`);
         expect([draft.status, nobody.status]).toEqual([404, 404]);
-        expect(await draft.text()).toBe(await nobody.text());
+        // The same answer either way, but for the request's own id.
+        const bare = async (res: Response) => ({ ...((await res.json()) as { error: Row }).error, requestId: null });
+        expect(await bare(draft)).toEqual(await bare(nobody));
       });
 
       it("draws the live page at /p/our-story inside the shop, and the draft as the shop's own 404", async () => {
