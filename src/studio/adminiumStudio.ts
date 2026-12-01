@@ -23,7 +23,7 @@ import { askPaidLabelFirst, movePaidLabel, paidLabelHeaders } from "../add-ons/p
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { AbroadDoor, Action, AddOnTable, PanelDoor, PanelList, PanelOpen, PanelUploaded, Person, OrderRefund, ProofPicture, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts, Table } from "./door.ts";
+import type { AbroadDoor, Action, AddOnTable, LookList, PanelDoor, PanelList, PanelOpen, PanelUploaded, Person, OrderRefund, ProofPicture, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts, Table } from "./door.ts";
 import { HOLIDAY_ADD_ON, holidayClosure, holidayPlace, inPlace } from "./holidays.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
 import { createShippingDoor, loadConnectedAddOns, loadPanelModule, type ConnectedProblem } from "../add-ons/connected.ts";
@@ -55,7 +55,9 @@ export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly strin
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
-  settings: ["taking_orders", "pay_first", "sells_eu", "home_sections"],
+  settings: ["taking_orders", "pay_first", "sells_eu", "home_sections", "announcement_shown"],
+  look_sections: ["shown"],
+  nav_pages: ["in_nav", "in_footer"],
   machines: ["active"],
   materials: ["active"],
   products: ["takes_lettering", "published", "featured"],
@@ -375,12 +377,14 @@ export class AdminiumStudio implements StudioDoor {
       }
       const holidays = await this.holidays();
       // B0: "Cancel a contract", for the owner, and the receipts it sent (only those: "Receipt not delivered").
-      const [withdrawals, receipts, legalVersions] = await Promise.all([
+      const [withdrawals, receipts, legalVersions, lookSections, footerLinks, navPages] = await Promise.all([
         this.list("withdrawals", "id.desc"),
         this.who().can("messages", "read") && this.who().can("withdrawals", "read") ? this.listReal("messages", this.real("messages"), { where: { column: "kind", op: "eq", value: "withdrawal-receipt" } }) : Promise.resolve([] as Row[]),
         this.list("legal_versions", "version.desc"),
+        // The Look screen's lists: read where Adminium has them (an install not yet updated has none).
+        ...(["look_sections", "footer_links", "nav_pages"] as const).map((table) => this.list(table, "position.asc,id.asc").catch(() => [] as Row[])),
       ]);
-      return { withdrawals, receipts, legalVersions, settings: settings![0] ?? null, products: products!, options: options!, materials: materials!, machines: machines!, services: services!, closures: closures!, customers: customers!, orders: orders!, lines: lines!, features: features!, proofs: proofs!, bookings: bookings!, batches: batches!, movements: movements!, designs, versions, files, holidays, payments: payments! };
+      return { withdrawals, receipts, legalVersions, lookSections, footerLinks, navPages, settings: settings![0] ?? null, products: products!, options: options!, materials: materials!, machines: machines!, services: services!, closures: closures!, customers: customers!, orders: orders!, lines: lines!, features: features!, proofs: proofs!, bookings: bookings!, batches: batches!, movements: movements!, designs, versions, files, holidays, payments: payments! };
     });
   }
 
@@ -585,6 +589,50 @@ export class AdminiumStudio implements StudioDoor {
 
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("settings", settings.id, values));
+  }
+
+  saveLook(settings: Row, values: Record<string, unknown>, lists: Partial<Record<LookList, Record<string, unknown>[]>>): Promise<void> {
+    return this.run(async () => {
+      if (Object.keys(values).length > 0) await this.change("settings", settings.id, values);
+      for (const [table, rows] of Object.entries(lists) as [LookList, Record<string, unknown>[]][]) {
+        const held = await this.listReal(table, this.real(table));
+        const kept = new Set(rows.map((r) => r["id"]).filter((id) => id !== undefined && id !== null).map(String));
+        for (const old of held) if (!kept.has(String(old.id))) await this.t.mutate(await this.path(this.real(table), `/${encodeURIComponent(String(old.id))}`), "DELETE");
+        for (const [i, row] of rows.entries()) {
+          const { id, ...rest } = row;
+          const value = { ...rest, settings_id: settings.id, position: i + 1 };
+          if (id === undefined || id === null || !held.some((h) => String(h.id) === String(id))) await this.create(table, value);
+          else await this.change(table, id as Id, value);
+        }
+      }
+    });
+  }
+
+  async landingPages(): Promise<{ address: string; title: string }[]> {
+    // The shop's config says where its pages are listed; the list is the shop's own, read as any visitor reads it.
+    const shop = this.shopAddress();
+    if (shop === null) return [];
+    try {
+      const config = (await (await this.fetchImpl(`${shop}surface-config.json`, { credentials: "same-origin", cache: "no-store" })).json()) as { pages?: { list?: unknown } };
+      const list = config.pages?.list;
+      if (typeof list !== "string" || !/^\/(?!\/)[^\s?#]*$/.test(list)) return [];
+      const doc = (await (await this.fetchImpl(list, { credentials: "same-origin", cache: "no-store" })).json()) as { pages?: unknown };
+      return Array.isArray(doc.pages)
+        ? doc.pages.flatMap((p: unknown) => {
+            const { address, title } = (p ?? {}) as Record<string, unknown>;
+            return typeof address === "string" && typeof title === "string" && /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/.test(address) ? [{ address, title }] : [];
+          })
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** The shop beside this studio: Adminium serves an app's two sides as `/apps/<key>/staff/` and `/apps/<key>/customer/`. */
+  shopAddress(): string | null {
+    if (typeof window === "undefined") return null;
+    const m = /^(\/apps\/[^/]+\/)staff\//.exec(window.location.pathname);
+    return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
   }
 
   publishLegal(): Promise<Row> {

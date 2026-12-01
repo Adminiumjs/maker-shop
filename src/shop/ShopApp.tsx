@@ -14,6 +14,7 @@ import "./after.css";
 
 import { useI18n } from "../i18n/index.tsx";
 import { applyBrand } from "./brand.ts";
+import { PreviewBanner } from "./preview.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
 import { backFromPaying, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type ShopView } from "./store.ts";
 import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
@@ -267,6 +268,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     <LookContext.Provider value={look}>
       <ShopSkin view={view}>
         <div className="sh-app">
+          <PreviewBanner />
           <AnnouncementPoint />
           <HeaderPoint />
 

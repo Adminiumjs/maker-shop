@@ -13992,6 +13992,117 @@
               "id": "s4",
               "fields": [
                 {
+                  "column": "accent_2",
+                  "control": "mono"
+                },
+                {
+                  "column": "accent_2_dark",
+                  "control": "mono"
+                },
+                {
+                  "column": "page_bg",
+                  "control": "mono"
+                },
+                {
+                  "column": "page_bg_dark",
+                  "control": "mono"
+                },
+                {
+                  "column": "surface_bg",
+                  "control": "mono"
+                },
+                {
+                  "column": "surface_bg_dark",
+                  "control": "mono"
+                },
+                {
+                  "column": "heading_face",
+                  "control": "select"
+                },
+                {
+                  "column": "text_face",
+                  "control": "select"
+                },
+                {
+                  "column": "shape",
+                  "control": "segmented"
+                },
+                {
+                  "column": "footer_contact",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
+                  "column": "announcement_shown",
+                  "control": "toggle-row"
+                },
+                {
+                  "relation": "look_sections",
+                  "control": "child-rows",
+                  "span": 2,
+                  "columns": [
+                    {
+                      "column": "section",
+                      "width": "2fr"
+                    },
+                    {
+                      "column": "shown",
+                      "width": "80px"
+                    },
+                    {
+                      "column": "position",
+                      "width": "80px"
+                    }
+                  ]
+                },
+                {
+                  "relation": "footer_links",
+                  "control": "child-rows",
+                  "span": 2,
+                  "columns": [
+                    {
+                      "column": "label",
+                      "width": "1fr"
+                    },
+                    {
+                      "column": "url",
+                      "width": "2fr"
+                    },
+                    {
+                      "column": "position",
+                      "width": "80px"
+                    }
+                  ]
+                },
+                {
+                  "relation": "nav_pages",
+                  "control": "child-rows",
+                  "span": 2,
+                  "columns": [
+                    {
+                      "column": "page",
+                      "width": "2fr"
+                    },
+                    {
+                      "column": "in_nav",
+                      "width": "80px"
+                    },
+                    {
+                      "column": "in_footer",
+                      "width": "80px"
+                    },
+                    {
+                      "column": "position",
+                      "width": "80px"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s5",
+              "fields": [
+                {
                   "column": "home_sections",
                   "control": "toggle-row"
                 },
@@ -14039,7 +14150,7 @@
               ]
             },
             {
-              "id": "s5",
+              "id": "s6",
               "fields": [
                 {
                   "column": "home_country"

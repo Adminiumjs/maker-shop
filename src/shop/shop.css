@@ -2147,3 +2147,37 @@
   padding: 28px 20px;
   font-weight: var(--weight-bold);
 }
+
+/* The Look preview's band: across the top of a tab the studio opened, never in a shopper's. */
+.sh-preview {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  background: var(--warn-soft);
+  border-block-end: 2px solid var(--warn);
+  color: var(--fg);
+}
+.sh-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+}
+.sh-preview-badge svg {
+  color: var(--warn);
+}
+.sh-preview-line {
+  flex: 1 1 220px;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.sh-preview-btn {
+  padding-block: 8px;
+  font-size: var(--text-sm);
+}

@@ -9,7 +9,8 @@
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
-import type { OrderRefund, Person, SendProof, StaffPayments, StudioData, StudioDoor, StudioFacts } from "../studio/door.ts";
+import { demoPageList } from "./pages.ts";
+import type { LookList, OrderRefund, Person, SendProof, StaffPayments, StudioData, StudioDoor, StudioFacts } from "../studio/door.ts";
 import { LINE_MOVES, ORDER_MOVES } from "../studio/facts.ts";
 import { HOLIDAY_ADD_ON, holidayClosure } from "../studio/holidays.ts";
 import { ApiError, type Id, type Row } from "../studio/wire.ts";
@@ -42,6 +43,16 @@ export class DemoStudio implements StudioDoor {
 
   constructor(world: DemoWorld) {
     this.world = world;
+  }
+
+  /** The owner's live Landing pages, as the demo shop serves them ("Our story"). */
+  async landingPages(): Promise<{ address: string; title: string }[]> {
+    return this.world.pagesOn ? demoPageList().map(({ address, title }) => ({ address, title })) : [];
+  }
+
+  /** The demo's preview opens this same page in a new tab, where the shop asks this one for the unsaved look. */
+  shopAddress(): string | null {
+    return typeof window === "undefined" ? null : `${window.location.origin}${import.meta.env.BASE_URL}`;
   }
 
   /** The DHL client half compiled into the demo, answering from its demo carrier: no real booking is made. */
@@ -90,6 +101,9 @@ export class DemoStudio implements StudioDoor {
       withdrawals: [...w.all("withdrawals")].sort((a, b) => Number(b.id) - Number(a.id)),
       receipts: [],
       legalVersions: [...w.all("legal_versions")].sort((a, b) => Number(b["version"]) - Number(a["version"])),
+      lookSections: [...w.all("look_sections")].sort(byNumber("position")),
+      footerLinks: [...w.all("footer_links")].sort(byNumber("position")),
+      navPages: [...w.all("nav_pages")].sort(byNumber("position")),
       settings: w.settings(),
       products: [...w.all("products")].sort(byNumber("position")),
       options: [...w.all("options")].sort(byNumber("position")),
@@ -147,6 +161,17 @@ export class DemoStudio implements StudioDoor {
     const row = w.insert("legal_versions", { version: next, status: "published", legal_notice: s["legal_notice"] ?? null, terms: s["terms"] ?? null, privacy: s["privacy"] ?? null, withdrawal_info: s["withdrawal_info"] ?? null, published_at: w.nowIso(), published_by: "Demo" });
     w.changed();
     return copy(row);
+  }
+
+  /** The Look screen's save, in the demo's own world: the look columns, and each list written whole in its order. */
+  async saveLook(_settings: Row, values: Record<string, unknown>, lists: Partial<Record<LookList, Record<string, unknown>[]>>): Promise<void> {
+    const settings = this.world.settings();
+    Object.assign(settings, values);
+    for (const [table, rows] of Object.entries(lists) as [LookList, Record<string, unknown>[]][]) {
+      for (const old of [...this.world.all(table)]) this.world.remove(table, old.id);
+      rows.forEach(({ id: _id, ...row }, i) => this.world.insert(table, { ...row, settings_id: settings.id, position: i + 1 }));
+    }
+    this.world.changed();
   }
 
   async saveSettings(_settings: Row, values: Record<string, unknown>): Promise<Row> {

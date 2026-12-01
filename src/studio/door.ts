@@ -60,7 +60,14 @@ export type Table =
   | "withdrawals"
   | "messages"
   // The legal texts as published, each version locked: the owner publishes them from the settings' drafts.
-  | "legal_versions";
+  | "legal_versions"
+  // The Look screen's lists: the home page's order, the footer's links, the pages in the nav and the footer.
+  | "look_sections"
+  | "footer_links"
+  | "nav_pages";
+
+/** The Look screen's lists, each a child table of the settings row with a position. */
+export type LookList = "look_sections" | "footer_links" | "nav_pages";
 
 /** The add-ons' tables the studio reads: the Customiser's design a line names and its versions, and Holiday calendars' days. */
 export type AddOnTable = "designs" | "design_versions" | "version_files" | "holidays";
@@ -102,6 +109,10 @@ export interface StudioData {
   receipts?: Row[];
   /** The legal texts' published versions, newest first; empty for a role that reads none. */
   legalVersions?: Row[];
+  /** The Look screen's lists, each in its order; empty where the owner set none (or a role reads none). */
+  lookSections?: Row[];
+  footerLinks?: Row[];
+  navPages?: Row[];
   products: Row[];
   options: Row[];
   materials: Row[];
@@ -303,6 +314,15 @@ export interface StudioDoor {
   payLink(order: Row): Promise<{ url: string; expiresAt: number }>;
   /** The studio's own settings row (its "Take payment before making"): the app's admin's to change. */
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
+  /**
+   * The Look screen's "Make it live": the settings' look columns, and each list given written whole as given (rows
+   * gone removed, the rest numbered in their order). A list not given is left as it is.
+   */
+  saveLook?(settings: Row, values: Record<string, unknown>, lists: Partial<Record<LookList, Record<string, unknown>[]>>): Promise<void>;
+  /** The owner's live Landing pages, as the shop lists them; absent where none is served (the demo, an older Adminium). */
+  landingPages?(): Promise<{ address: string; title: string }[]>;
+  /** The shop's own address, where the Look screen opens its preview; null where the studio cannot reach it. */
+  shopAddress?(): string | null;
   /**
    * Publishes the legal texts: a new version, numbered next, made with nothing in it, each of its four texts filled
    * by Adminium from its draft in the settings as it stands, and stamped when and by whom. Locked from then on.

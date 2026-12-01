@@ -14,6 +14,16 @@ import { resolveShop } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
 import { bootSkin } from "./skin/kit.tsx";
 import { useShop } from "./store.ts";
+import { startPreview } from "./preview.tsx";
+
+/** The origin of the Adminium the shop talks to, where its studio is served. */
+function originOf(url: string): string {
+  try {
+    return new URL(url, window.location.href).origin;
+  } catch {
+    return window.location.origin;
+  }
+}
 
 function notConnected(mount: HTMLElement): void {
   mount.innerHTML = "";
@@ -35,6 +45,8 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     return;
   }
   useShop.setState({ port: new AdminiumShop(served) });
+  // A tab the studio's Look screen opened as its preview takes the unsaved look from it, and only from it.
+  startPreview([window.location.origin, originOf(served.baseUrl)]);
   // The install's own look, when it has one: loaded within the kit's budget or not at all, before the first paint.
   await bootSkin(served.skin, async () => (await resolveShop())?.skin ?? null);
   createRoot(mount).render(
