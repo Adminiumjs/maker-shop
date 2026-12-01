@@ -23,7 +23,7 @@ import { SHIPPING } from "./shipping.ts";
 import { SEEDS, TABLES } from "./tables.ts";
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
-export const SKIN_CONTRACT = "1.2";
+export const SKIN_CONTRACT = "1.1";
 
 export const VERSION = "0.2.11";
 

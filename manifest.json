@@ -87,7 +87,7 @@
       },
       "instances": true,
       "skin": {
-        "contract": "1.2"
+        "contract": "1.1"
       }
     }
   ],

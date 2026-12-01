@@ -194,7 +194,7 @@ async function open(studio: Partial<Studio>): Promise<void> {
   const catalogue = sampleCatalogue();
   catalogue.studio = { ...catalogue.studio, ...studio };
   const port = fakePort(catalogue);
-  port.served = [samplePage(), samplePage("visiting", "Visiting")];
+  port.served = { "our-story": samplePage(), visiting: samplePage("Visiting") };
   resetShop(port);
   window.history.replaceState(null, "", "/");
   localStorage.setItem("maker-shop-locale", "en-US");
