@@ -192,6 +192,7 @@ const STUDIO_READS = [
   "settings",
   "machines",
   "materials",
+  "categories",
   "products",
   "options",
   "postage_services",
@@ -284,7 +285,7 @@ export const ROLES = [
     screensOnly: true,
     permissions: [
       "app:@:staff",
-      ...["settings", "products", "options", "postage_services", "postage_rates", "orders", "order_lines", "order_line_features", "payments"].flatMap((table) => grant(table, "read")),
+      ...["settings", "categories", "products", "options", "postage_services", "postage_rates", "orders", "order_lines", "order_line_features", "payments"].flatMap((table) => grant(table, "read")),
       pii("orders"),
       ...grant("orders", "update"),
       ...grant("order_lines", "update"),

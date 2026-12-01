@@ -14,7 +14,7 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Held
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
+import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 
 export interface ShopServed {
@@ -106,7 +106,7 @@ function product(row: Row, photo: string | null): Product {
     id: row["id"] as Id,
     code: String(row["code"] ?? ""),
     name: String(row["name"] ?? ""),
-    category: String(row["category"] ?? ""),
+    categoryId: id(row["category_id"]),
     unit: String(row["unit"] ?? ""),
     price: String(row["price"] ?? "0"),
     leadDays: num(row["lead_days"]) ?? 0,
@@ -143,12 +143,15 @@ function option(row: Row): Option {
   };
 }
 
+const category = (row: Row, picture: string | null): Category => ({ id: row["id"] as Id, name: String(row["name"] ?? ""), slug: String(row["slug"] ?? ""), picture });
 const material = (row: Row): Material => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), family: String(row["family"] ?? row["name"] ?? ""), tint: text(row["tint"]), care: text(row["care"]) });
 const service = (row: Row): Service => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), detail: text(row["detail"]), tracked: yes(row["tracked"]) });
 
 /** The rows the catalogue is read from, each table's in its own order. */
 export interface CatalogueRows {
   products: Row[];
+  /** The shop's categories (none where the caller reads none). */
+  categories?: Row[];
   options: Row[];
   materials: Row[];
   services: Row[];
@@ -177,9 +180,14 @@ function homeOf(studio: Row, picture: (row: Row, column: string) => string | nul
 
 /**
  * The catalogue the pages read, from its rows as the public API answers them, with each product's photo address and
- * the address of each of the studio's pictures (its logo, the home page's two), by column.
+ * the address of each of the studio's pictures (its logo, the home page's two), by column, and each category's picture.
  */
-export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null, picture: (row: Row, column: string) => string | null = () => null): Catalogue {
+export function catalogueFrom(
+  rows: CatalogueRows,
+  photo: (row: Row) => string | null,
+  picture: (row: Row, column: string) => string | null = () => null,
+  categoryPicture: (row: Row) => string | null = () => null,
+): Catalogue {
   const studio = rows.settings[0] ?? {};
   const sorted = (list: Row[]) => [...list].sort(byPosition);
   const homeCountry = text(studio["home_country"])?.toUpperCase() ?? null;
@@ -191,6 +199,7 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
   });
   return {
     products: sorted(rows.products).map((row) => product(row, photo(row))),
+    categories: sorted(rows.categories ?? []).map((row) => category(row, categoryPicture(row))),
     options: sorted(rows.options).map(option),
     materials: sorted(rows.materials).map(material),
     services: posts.filter((row) => text(row["country"]) === null).map(service),
@@ -287,13 +296,14 @@ export class AdminiumShop implements ShopPort {
 
   catalogue(): Promise<Catalogue> {
     return answer(async () => {
-      const [products, options, materials, services, settings] = await Promise.all(
-        [this.refs.products, this.refs.options, this.refs.materials, this.refs.postageServices, this.refs.settings].map((ref) => this.list(ref)),
+      const [products, categories, options, materials, services, settings] = await Promise.all(
+        [this.refs.products, this.refs.categories, this.refs.options, this.refs.materials, this.refs.postageServices, this.refs.settings].map((ref) => this.list(ref)),
       );
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.products, String(row["id"]), "photo", row["photo"]);
       const picture = (row: Row, column: string) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]);
-      return catalogueFrom({ products: products!, options: options!, materials: materials!, services: services!, settings: settings! }, photo, picture);
+      const categoryPicture = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.categories, String(row["id"]), "picture", row["picture"]);
+      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings! }, photo, picture, categoryPicture);
     });
   }
 

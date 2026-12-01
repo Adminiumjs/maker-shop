@@ -20,7 +20,7 @@ import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { SHIPPING } from "./shipping.ts";
-import { TABLES } from "./tables.ts";
+import { SEEDS, TABLES } from "./tables.ts";
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
 export const SKIN_CONTRACT = "1.1";
@@ -138,6 +138,7 @@ export function buildManifest(): Record<string, unknown> {
     documents: DOCUMENTS,
     navGroups: NAV_GROUPS,
     requiredSchema: { prefixed: true, tables: TABLES },
+    seeds: SEEDS,
     pages: pages(),
     roles: ROLES,
     publicKeys: PUBLIC_KEYS,

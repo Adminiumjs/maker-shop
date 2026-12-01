@@ -3418,7 +3418,9 @@
           "@label": "product:coast-wal",
           "code": "coast-wal",
           "name": "Engraved walnut coasters",
-          "category": "coasters",
+          "category_id": {
+            "@ref": "category-coasters"
+          },
           "unit": "set of 4",
           "pieces": 4,
           "price": 34,
@@ -3455,7 +3457,9 @@
           "@label": "product:coast-ply",
           "code": "coast-ply",
           "name": "Birch ply coasters",
-          "category": "coasters",
+          "category_id": {
+            "@ref": "category-coasters"
+          },
           "unit": "set of 4",
           "pieces": 4,
           "price": 24,
@@ -3490,7 +3494,9 @@
           "@label": "product:sign-house",
           "code": "sign-house",
           "name": "Slate house sign",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 48,
@@ -3527,7 +3533,9 @@
           "@label": "product:mark-slate",
           "code": "mark-slate",
           "name": "Slate garden markers",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "set of 6",
           "pieces": 6,
           "price": 22,
@@ -3562,7 +3570,9 @@
           "@label": "product:key-acr",
           "code": "key-acr",
           "name": "Acrylic keyring",
-          "category": "keyrings",
+          "category_id": {
+            "@ref": "category-keyrings"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 9,
@@ -3597,7 +3607,9 @@
           "@label": "product:tag-pet",
           "code": "tag-pet",
           "name": "Engraved pet tag",
-          "category": "keyrings",
+          "category_id": {
+            "@ref": "category-keyrings"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 12,
@@ -3632,7 +3644,9 @@
           "@label": "product:tray-3d",
           "code": "tray-3d",
           "name": "3D-printed desk tray",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 38,
@@ -3667,7 +3681,9 @@
           "@label": "product:pot-3d",
           "code": "pot-3d",
           "name": "3D-printed herb pot",
-          "category": "pots",
+          "category_id": {
+            "@ref": "category-pots"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 26,
@@ -3702,7 +3718,9 @@
           "@label": "product:mug-stone",
           "code": "mug-stone",
           "name": "Stoneware mug",
-          "category": "mugs",
+          "category_id": {
+            "@ref": "category-mugs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 32,
@@ -3737,7 +3755,9 @@
           "@label": "product:cake-top",
           "code": "cake-top",
           "name": "Two-layer cake topper",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 28,
@@ -3772,7 +3792,9 @@
           "@label": "product:board-cut",
           "code": "board-cut",
           "name": "Walnut cutting board",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 68,
@@ -3809,7 +3831,9 @@
           "@label": "product:sign-wed",
           "code": "sign-wed",
           "name": "Wedding sign",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 58,
@@ -3844,7 +3868,9 @@
           "@label": "product:book-wal",
           "code": "book-wal",
           "name": "Walnut bookmark",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 14,
@@ -3879,7 +3905,9 @@
           "@label": "product:block-photo",
           "code": "block-photo",
           "name": "Photo block",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 42,
@@ -3914,7 +3942,9 @@
           "@label": "product:nook",
           "code": "nook",
           "name": "The Little Bookshop",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "kit of 14 pieces",
           "pieces": 1,
           "price": 64,
@@ -3951,7 +3981,9 @@
           "@label": "product:key-name",
           "code": "key-name",
           "name": "Name keyring",
-          "category": "keyrings",
+          "category_id": {
+            "@ref": "category-keyrings"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 12,
@@ -3988,7 +4020,9 @@
           "@label": "product:box-keep",
           "code": "box-keep",
           "name": "Keepsake box",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "kit of 7 pieces",
           "pieces": 1,
           "price": 58,
@@ -4025,7 +4059,9 @@
           "@label": "product:sign-layer",
           "code": "sign-layer",
           "name": "Layered name sign",
-          "category": "signs",
+          "category_id": {
+            "@ref": "category-signs"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 46,
@@ -4062,7 +4098,9 @@
           "@label": "product:pot-hex",
           "code": "pot-hex",
           "name": "Hexagonal name pot",
-          "category": "pots",
+          "category_id": {
+            "@ref": "category-pots"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 24,
@@ -4099,7 +4137,9 @@
           "@label": "product:stand-phone",
           "code": "stand-phone",
           "name": "Phone stand",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 18,
@@ -4136,7 +4176,9 @@
           "@label": "product:fox-flexi",
           "code": "fox-flexi",
           "name": "Print-in-place fox",
-          "category": "desk",
+          "category_id": {
+            "@ref": "category-desk"
+          },
           "unit": "each",
           "pieces": 1,
           "price": 16,

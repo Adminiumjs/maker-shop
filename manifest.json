@@ -2279,6 +2279,113 @@
         ]
       },
       {
+        "ref": "categories",
+        "label": {
+          "en-US": "Category",
+          "de-DE": "Kategorie",
+          "fr-FR": "Catégorie",
+          "da-DK": "Kategori",
+          "cs-CZ": "Kategorie",
+          "ar-EG": "الفئة",
+          "zh-CN": "分类",
+          "zh-TW": "分類"
+        },
+        "labelPlural": {
+          "en-US": "Categories",
+          "de-DE": "Kategorien",
+          "fr-FR": "Catégories",
+          "da-DK": "Kategorier",
+          "cs-CZ": "Kategorie",
+          "ar-EG": "الفئات",
+          "zh-CN": "分类",
+          "zh-TW": "分類"
+        },
+        "keyField": "name",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "名称",
+              "zh-TW": "名稱"
+            }
+          },
+          {
+            "ref": "slug",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Name in the shop's address",
+              "de-DE": "Name in der Adresse des Shops",
+              "fr-FR": "Nom dans l’adresse de la boutique",
+              "da-DK": "Navn i butikkens adresse",
+              "cs-CZ": "Název v adrese obchodu",
+              "ar-EG": "الاسم في عنوان المتجر",
+              "zh-CN": "店铺网址中的名称",
+              "zh-TW": "商店網址中的名稱"
+            },
+            "unique": true,
+            "rules": {
+              "normalize": "trim"
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Position",
+              "de-DE": "Position",
+              "fr-FR": "Position",
+              "da-DK": "Placering",
+              "cs-CZ": "Pořadí",
+              "ar-EG": "الترتيب",
+              "zh-CN": "排序",
+              "zh-TW": "排序"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "picture",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Picture",
+              "de-DE": "Bild",
+              "fr-FR": "Image",
+              "da-DK": "Billede",
+              "cs-CZ": "Obrázek",
+              "ar-EG": "الصورة",
+              "zh-CN": "图片",
+              "zh-TW": "圖片"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "maxBytes": 5242880
+              }
+            }
+          }
+        ]
+      },
+      {
         "ref": "products",
         "label": {
           "en-US": "Product",
@@ -2339,16 +2446,9 @@
             }
           },
           {
-            "ref": "category",
-            "type": "enum",
-            "enum": [
-              "coasters",
-              "signs",
-              "keyrings",
-              "pots",
-              "desk",
-              "mugs"
-            ],
+            "ref": "category_id",
+            "type": "fk",
+            "references": "categories",
             "label": {
               "en-US": "Category",
               "de-DE": "Kategorie",
@@ -2359,72 +2459,7 @@
               "zh-CN": "分类",
               "zh-TW": "分類"
             },
-            "rules": {
-              "enumLabels": {
-                "labels": {
-                  "coasters": {
-                    "en-US": "Coasters",
-                    "de-DE": "Untersetzer",
-                    "fr-FR": "Sous-verres",
-                    "da-DK": "Bordskånere",
-                    "cs-CZ": "Podtácky",
-                    "ar-EG": "قواعد أكواب",
-                    "zh-CN": "杯垫",
-                    "zh-TW": "杯墊"
-                  },
-                  "signs": {
-                    "en-US": "Signs",
-                    "de-DE": "Schilder",
-                    "fr-FR": "Panneaux",
-                    "da-DK": "Skilte",
-                    "cs-CZ": "Cedule",
-                    "ar-EG": "لافتات",
-                    "zh-CN": "标牌",
-                    "zh-TW": "標牌"
-                  },
-                  "keyrings": {
-                    "en-US": "Keyrings",
-                    "de-DE": "Schlüsselanhänger",
-                    "fr-FR": "Porte-clés",
-                    "da-DK": "Nøgleringe",
-                    "cs-CZ": "Přívěsky na klíče",
-                    "ar-EG": "حاملات مفاتيح",
-                    "zh-CN": "钥匙扣",
-                    "zh-TW": "鑰匙圈"
-                  },
-                  "pots": {
-                    "en-US": "Pots",
-                    "de-DE": "Töpfe",
-                    "fr-FR": "Pots",
-                    "da-DK": "Potter",
-                    "cs-CZ": "Květináče",
-                    "ar-EG": "أصص",
-                    "zh-CN": "花盆",
-                    "zh-TW": "花盆"
-                  },
-                  "desk": {
-                    "en-US": "Desk pieces",
-                    "de-DE": "Für den Schreibtisch",
-                    "fr-FR": "Pour le bureau",
-                    "da-DK": "Til skrivebordet",
-                    "cs-CZ": "Na stůl",
-                    "ar-EG": "قطع للمكتب",
-                    "zh-CN": "桌面摆件",
-                    "zh-TW": "桌面擺件"
-                  },
-                  "mugs": {
-                    "en-US": "Mugs",
-                    "de-DE": "Becher",
-                    "fr-FR": "Mugs",
-                    "da-DK": "Krus",
-                    "cs-CZ": "Hrnky",
-                    "ar-EG": "أكواب",
-                    "zh-CN": "马克杯",
-                    "zh-TW": "馬克杯"
-                  }
-                }
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "unit",
@@ -2903,6 +2938,113 @@
               "zh-TW": "排序"
             },
             "nullable": true
+          }
+        ],
+        "retired": [
+          {
+            "column": "category",
+            "link": {
+              "to": "category_id",
+              "by": "slug",
+              "rows": [
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Coasters",
+                      "de-DE": "Untersetzer",
+                      "fr-FR": "Sous-verres",
+                      "da-DK": "Bordskånere",
+                      "cs-CZ": "Podtácky",
+                      "ar-EG": "قواعد أكواب",
+                      "zh-CN": "杯垫",
+                      "zh-TW": "杯墊"
+                    }
+                  },
+                  "slug": "coasters",
+                  "position": 1
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Signs",
+                      "de-DE": "Schilder",
+                      "fr-FR": "Panneaux",
+                      "da-DK": "Skilte",
+                      "cs-CZ": "Cedule",
+                      "ar-EG": "لافتات",
+                      "zh-CN": "标牌",
+                      "zh-TW": "標牌"
+                    }
+                  },
+                  "slug": "signs",
+                  "position": 2
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Keyrings",
+                      "de-DE": "Schlüsselanhänger",
+                      "fr-FR": "Porte-clés",
+                      "da-DK": "Nøgleringe",
+                      "cs-CZ": "Přívěsky na klíče",
+                      "ar-EG": "حاملات مفاتيح",
+                      "zh-CN": "钥匙扣",
+                      "zh-TW": "鑰匙圈"
+                    }
+                  },
+                  "slug": "keyrings",
+                  "position": 3
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Desk pieces",
+                      "de-DE": "Für den Schreibtisch",
+                      "fr-FR": "Pour le bureau",
+                      "da-DK": "Til skrivebordet",
+                      "cs-CZ": "Na stůl",
+                      "ar-EG": "قطع للمكتب",
+                      "zh-CN": "桌面摆件",
+                      "zh-TW": "桌面擺件"
+                    }
+                  },
+                  "slug": "desk",
+                  "position": 4
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Pots",
+                      "de-DE": "Töpfe",
+                      "fr-FR": "Pots",
+                      "da-DK": "Potter",
+                      "cs-CZ": "Květináče",
+                      "ar-EG": "أصص",
+                      "zh-CN": "花盆",
+                      "zh-TW": "花盆"
+                    }
+                  },
+                  "slug": "pots",
+                  "position": 5
+                },
+                {
+                  "name": {
+                    "@t": {
+                      "en-US": "Mugs",
+                      "de-DE": "Becher",
+                      "fr-FR": "Mugs",
+                      "da-DK": "Krus",
+                      "cs-CZ": "Hrnky",
+                      "ar-EG": "أكواب",
+                      "zh-CN": "马克杯",
+                      "zh-TW": "馬克杯"
+                    }
+                  },
+                  "slug": "mugs",
+                  "position": 6
+                }
+              ]
+            }
           }
         ]
       },
@@ -10614,6 +10756,115 @@
       }
     ]
   },
+  "seeds": [
+    {
+      "table": "categories",
+      "rows": [
+        {
+          "@label": "category-coasters",
+          "name": {
+            "@t": {
+              "en-US": "Coasters",
+              "de-DE": "Untersetzer",
+              "fr-FR": "Sous-verres",
+              "da-DK": "Bordskånere",
+              "cs-CZ": "Podtácky",
+              "ar-EG": "قواعد أكواب",
+              "zh-CN": "杯垫",
+              "zh-TW": "杯墊"
+            }
+          },
+          "slug": "coasters",
+          "position": 1
+        },
+        {
+          "@label": "category-signs",
+          "name": {
+            "@t": {
+              "en-US": "Signs",
+              "de-DE": "Schilder",
+              "fr-FR": "Panneaux",
+              "da-DK": "Skilte",
+              "cs-CZ": "Cedule",
+              "ar-EG": "لافتات",
+              "zh-CN": "标牌",
+              "zh-TW": "標牌"
+            }
+          },
+          "slug": "signs",
+          "position": 2
+        },
+        {
+          "@label": "category-keyrings",
+          "name": {
+            "@t": {
+              "en-US": "Keyrings",
+              "de-DE": "Schlüsselanhänger",
+              "fr-FR": "Porte-clés",
+              "da-DK": "Nøgleringe",
+              "cs-CZ": "Přívěsky na klíče",
+              "ar-EG": "حاملات مفاتيح",
+              "zh-CN": "钥匙扣",
+              "zh-TW": "鑰匙圈"
+            }
+          },
+          "slug": "keyrings",
+          "position": 3
+        },
+        {
+          "@label": "category-desk",
+          "name": {
+            "@t": {
+              "en-US": "Desk pieces",
+              "de-DE": "Für den Schreibtisch",
+              "fr-FR": "Pour le bureau",
+              "da-DK": "Til skrivebordet",
+              "cs-CZ": "Na stůl",
+              "ar-EG": "قطع للمكتب",
+              "zh-CN": "桌面摆件",
+              "zh-TW": "桌面擺件"
+            }
+          },
+          "slug": "desk",
+          "position": 4
+        },
+        {
+          "@label": "category-pots",
+          "name": {
+            "@t": {
+              "en-US": "Pots",
+              "de-DE": "Töpfe",
+              "fr-FR": "Pots",
+              "da-DK": "Potter",
+              "cs-CZ": "Květináče",
+              "ar-EG": "أصص",
+              "zh-CN": "花盆",
+              "zh-TW": "花盆"
+            }
+          },
+          "slug": "pots",
+          "position": 5
+        },
+        {
+          "@label": "category-mugs",
+          "name": {
+            "@t": {
+              "en-US": "Mugs",
+              "de-DE": "Becher",
+              "fr-FR": "Mugs",
+              "da-DK": "Krus",
+              "cs-CZ": "Hrnky",
+              "ar-EG": "أكواب",
+              "zh-CN": "马克杯",
+              "zh-TW": "馬克杯"
+            }
+          },
+          "slug": "mugs",
+          "position": 6
+        }
+      ]
+    }
+  ],
   "pages": [
     {
       "ref": "maker-orders",
@@ -11450,8 +11701,8 @@
                   "column": "code"
                 },
                 {
-                  "column": "category",
-                  "control": "select"
+                  "column": "category_id",
+                  "control": "reference"
                 },
                 {
                   "column": "unit"
@@ -11575,6 +11826,59 @@
       }
     },
     {
+      "ref": "maker-categories",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.maker.categories",
+        "fallback": "Categories"
+      },
+      "titles": {
+        "de-DE": "Kategorien",
+        "fr-FR": "Catégories",
+        "da-DK": "Kategorier",
+        "cs-CZ": "Kategorie",
+        "ar-EG": "الفئات",
+        "zh-CN": "分类",
+        "zh-TW": "分類"
+      },
+      "nav": {
+        "group": "catalogue",
+        "icon": "tags",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "categories"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "name",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "slug"
+                },
+                {
+                  "column": "position",
+                  "control": "stepper"
+                },
+                {
+                  "column": "picture",
+                  "control": "image"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "ref": "maker-options",
       "template": "page-crud",
       "title": {
@@ -11593,7 +11897,7 @@
       "nav": {
         "group": "catalogue",
         "icon": "list-checks",
-        "order": 2
+        "order": 3
       },
       "bindings": {
         "rows": "options"
@@ -11686,7 +11990,7 @@
       "nav": {
         "group": "catalogue",
         "icon": "mail",
-        "order": 3
+        "order": 4
       },
       "bindings": {
         "rows": "postage_services"
@@ -11751,7 +12055,7 @@
       "nav": {
         "group": "catalogue",
         "icon": "scale",
-        "order": 4
+        "order": 5
       },
       "bindings": {
         "rows": "postage_rates"
@@ -12656,6 +12960,10 @@
         "table:@materials:create",
         "table:@materials:update",
         "table:@materials:delete",
+        "table:@categories:read",
+        "table:@categories:create",
+        "table:@categories:update",
+        "table:@categories:delete",
         "table:@products:read",
         "table:@products:create",
         "table:@products:update",
@@ -12738,6 +13046,8 @@
         "page:@maker-withdrawals:edit",
         "page:@maker-products:view",
         "page:@maker-products:edit",
+        "page:@maker-categories:view",
+        "page:@maker-categories:edit",
         "page:@maker-options:view",
         "page:@maker-options:edit",
         "page:@maker-postage:view",
@@ -13655,6 +13965,7 @@
         "table:@settings:read",
         "table:@machines:read",
         "table:@materials:read",
+        "table:@categories:read",
         "table:@products:read",
         "table:@options:read",
         "table:@postage_services:read",
@@ -13952,6 +14263,7 @@
       "permissions": [
         "app:@:staff",
         "table:@settings:read",
+        "table:@categories:read",
         "table:@products:read",
         "table:@options:read",
         "table:@postage_services:read",
@@ -14200,7 +14512,7 @@
         "id",
         "code",
         "name",
-        "category",
+        "category_id",
         "unit",
         "pieces",
         "price",
@@ -14234,6 +14546,22 @@
       ],
       "pictures": [
         "photo"
+      ]
+    },
+    {
+      "table": "categories",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "slug",
+        "position",
+        "picture"
+      ],
+      "pictures": [
+        "picture"
       ]
     },
     {

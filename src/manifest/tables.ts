@@ -25,6 +25,7 @@
  * there; without it, `stock_movements` keeps it here, a count among its
  * kinds.
  */
+import { categoryLabel, STARTER_CATEGORIES } from "./categories.ts";
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { DESIGN_POSTING, CUSTOMISER } from "./postings.ts";
@@ -60,6 +61,8 @@ export interface Table {
   check?: Record<string, unknown>;
   keep?: { law: "tax" | "health" | "contract" | "safety" };
   occupies?: Record<string, unknown>;
+  /** Columns the app no longer declares, kept in the table: made optional and turned into links by the update that retires them. */
+  retired?: Record<string, unknown>[];
   columns: Column[];
 }
 
@@ -172,14 +175,28 @@ function language(ref: string): Column {
   };
 }
 
-/** What a product is, as the shop's filters group it. */
-export const CATEGORIES: Record<string, string> = {
-  coasters: "Coasters",
-  signs: "Signs",
-  keyrings: "Keyrings",
-  pots: "Pots",
-  desk: "Desk pieces",
-  mugs: "Mugs",
+/** One starter category as a row: its name in every language the app speaks (written in the installing person's). */
+export function starterRow(category: { slug: string; name: string }, index: number): Record<string, unknown> {
+  return { name: { "@t": l(category.name) }, slug: category.slug, position: index + 1 };
+}
+
+/**
+ * The rows the app's tables start with: the six starter categories, the
+ * owner's own from the first second (renamed, reordered or deleted as they
+ * like; "Remove sample data" never takes one). The sample's products are
+ * filed under them by their labels.
+ */
+export const SEEDS = [{ table: "categories", rows: STARTER_CATEGORIES.map((category, index) => ({ "@label": categoryLabel(category.slug), ...starterRow(category, index) })) }];
+
+/**
+ * The old closed list on `products.category`, retired: the update makes it
+ * optional (nothing fills it any more), writes the six starter categories
+ * while the table is empty, and links each product to the one its old value
+ * names. A fresh install has no such column and never runs it.
+ */
+const CATEGORY_RETIRED = {
+  column: "category",
+  link: { to: "category_id", by: "slug", rows: STARTER_CATEGORIES.map(starterRow) },
 };
 
 /** The studio's machines, by kind: what a batch is cut, printed or fired on. */
@@ -503,6 +520,21 @@ export const TABLES: Table[] = [
     ],
   },
   {
+    // The shop's own categories, as many as the studio wants: the shop's filter lists them by position, each with a
+    // product in the shop. The slug is the category's name in the shop's address (`?category=coasters`).
+    ref: "categories",
+    label: l("Category"),
+    labelPlural: l("Categories"),
+    keyField: "name",
+    columns: [
+      id,
+      text("name", 80, "Name"),
+      text("slug", 64, "Name in the shop's address", { unique: true, rules: { normalize: "trim" } }),
+      int("position", "Position", opt),
+      picture("picture", "Picture"),
+    ],
+  },
+  {
     ref: "products",
     label: l("Product"),
     labelPlural: l("Products"),
@@ -511,7 +543,8 @@ export const TABLES: Table[] = [
       id,
       text("code", 32, "Code", { unique: true }),
       text("name", 80, "Name"),
-      choice("category", "Category", CATEGORIES),
+      // One of the shop's own categories; a product with none is in the shop under "Everything" only.
+      fk("category_id", "categories", "Category", opt),
       text("unit", 32, "Sold as"),
       // A set of four coasters is four pieces: a customising feature is priced a piece.
       int("pieces", "Pieces a unit", { default: 1, rules: { validation: { min: 1, max: 100 } } }),
@@ -544,6 +577,7 @@ export const TABLES: Table[] = [
       { ref: "featured", type: "bool", nullable: true, label: l("Featured on the home page") },
       int("position", "Position", opt),
     ],
+    retired: [CATEGORY_RETIRED],
   },
   {
     // One table for every option of a product: its materials, sizes, finishes, priced customising features and quantity breaks.

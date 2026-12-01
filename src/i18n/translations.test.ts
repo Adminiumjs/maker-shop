@@ -34,7 +34,7 @@ const FORMS: Record<LocaleTag, number> = { "en-US": 2, "de-DE": 2, "fr-FR": 2, "
 /** Strings that are the same word in English and in the language. */
 const SAME_AS_ENGLISH: Partial<Record<LocaleTag, string[]>> = {
   "de-DE": ["common.mm", "brand.name", "dock.short", "shop.brand", "shop.home.filter.material", "shop.product.angle.detail", "shop.product.material", "studio.proof.version", "studio.cut.sheet"],
-  "fr-FR": ["common.mm", "brand.name", "shop.brand", "shop.category.pots", "shop.category.mugs", "shop.sum.total", "shop.checkout.email", "studio.menu", "studio.proof.version", "studio.cut.sheet", "after.total", "after.ask.email"],
+  "fr-FR": ["common.mm", "brand.name", "shop.brand", "shop.sum.total", "shop.checkout.email", "studio.menu", "studio.proof.version", "studio.cut.sheet", "after.total", "after.ask.email"],
   "da-DK": ["common.mm", "brand.name", "dock.short", "shop.brand", "shop.checkout.email", "studio.menu", "studio.proof.version", "studio.cut.sheet", "after.proof.send", "after.ask.email"],
   "cs-CZ": ["common.mm", "brand.name", "shop.brand", "shop.product.angle.detail", "shop.checkout.email", "studio.cut.sheet", "after.ask.email"],
   "ar-EG": ["brand.name", "shop.brand", "shop.checkout.emailPlaceholder"],
@@ -90,7 +90,6 @@ describe.each(LOCALE_TAGS.filter((t) => t !== "en-US"))("%s", (tag) => {
 /** Labels that sit side by side and must never read the same. */
 const SIDE_BY_SIDE = [
   ["shop.nav.shop", "shop.nav.order", "shop.nav.about", "shop.nav.basket"],
-  ["shop.category.coasters", "shop.category.signs", "shop.category.keyrings", "shop.category.pots", "shop.category.desk", "shop.category.mugs", "shop.category.other"],
   ["shop.footer.postage", "shop.footer.care", "shop.footer.again", "shop.footer.ask", "shop.footer.wrong"],
 ] as const;
 

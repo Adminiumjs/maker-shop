@@ -44,6 +44,7 @@
  * Adminium never mails.
  */
 import CUSTOMISER_ROWS from "./customiser-rows.json" with { type: "json" };
+import { categoryLabel } from "../manifest/categories.ts";
 import { showcaseAssets, withShowcase } from "./showcase.ts";
 
 type Value = unknown;
@@ -815,7 +816,8 @@ export function customiserSection(): SampleBundle {
           "@label": `product:${p.id}`,
           code: p.id,
           name: p.name,
-          category: p.cat,
+          // Filed under the starter category the install wrote (`seeds`), found by its label.
+          category_id: { "@ref": categoryLabel(p.cat) },
           unit: p.unit,
           pieces: p.pieces,
           price: p.price,

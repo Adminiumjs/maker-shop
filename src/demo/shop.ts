@@ -73,6 +73,7 @@ export class DemoShop implements ShopPort {
     return catalogueFrom(
       {
         products: w.all("products").filter((p) => p["published"] !== false).map(copy),
+        categories: w.all("categories").map(copy),
         options: w.all("options").filter(live).map(copy),
         materials: w.all("materials").filter(live).map(copy),
         services: w.all("postage_services").filter(live).map(copy),
@@ -80,6 +81,7 @@ export class DemoShop implements ShopPort {
       },
       (row) => fileUrl(row["photo"]),
       (row, column) => fileUrl(row[column]),
+      (row) => fileUrl(row["picture"]),
     );
   }
 
