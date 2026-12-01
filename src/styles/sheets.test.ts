@@ -65,6 +65,18 @@ const ALLOWED: Allowed[] = [
     value: "calc(var(--text-4xl) * 1.25)",
     why: "the same colophon on a phone, 56 px in the comp; on the scale's last step",
   },
+  {
+    file: "src/shop/looks/poster/poster.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) * 2)",
+    why: "Poster's hero heading at its widest: P3 draws it at 88 px, twice the scale's last step; written on that step so the scale still moves it",
+  },
+  {
+    file: "src/shop/looks/poster/poster.css",
+    prop: "font-size",
+    value: "min(19vw, calc(var(--text-4xl) * 5.6))",
+    why: "Poster's footer prints the studio's name across the card's whole width (P3: 248 px at 1280, 74 at 390): a width, not a step of the scale, capped on the scale's last step",
+  },
 ];
 
 const TOKEN = {
@@ -123,7 +135,7 @@ function problem(d: Declaration): string | null {
 
 describe("the customer sheets", () => {
   it("are all scanned", () => {
-    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css", "src/shop/looks/soft/soft.css", "src/shop/looks/editorial/editorial.css"]));
+    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css", "src/shop/looks/soft/soft.css", "src/shop/looks/editorial/editorial.css", "src/shop/looks/poster/poster.css"]));
   });
 
   for (const file of SHEETS) {

@@ -122,6 +122,18 @@ studio's own, and the app writes none of them.
   owner's own accent from Settings still takes the place of the look's. The
   demo shows it at `?look=editorial`.
 
+- **A built-in look: Poster.** Loud and modern, screen-printed, for signs,
+  stickers and young brands: electric blue on a warm white page with a tomato
+  second accent, 2 px ink outlines, hard offset shadows that press in, sticker
+  badges and colour-block category tiles; Bricolage Grotesque for headings and
+  DM Sans for text, with Changa for Arabic, all served by the shop itself
+  (SIL Open Font Licence, each licence beside its files). It draws its own
+  header, footer, piece card, home sections (the hero carries the quickest
+  piece's studio days on a sticker) and legal text pages, with the shop's
+  search, basket, menu, theme switch and Print where they always are; every
+  other screen takes its colours. Every text, border and focus pair reads at
+  AA in both themes, and the shadows mirror right to left.
+
 ## 0.2.11 (1 December 2026)
 
 Needs Adminium **0.3.82**, the engine release that serves an install's own

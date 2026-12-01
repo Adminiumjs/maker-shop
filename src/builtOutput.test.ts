@@ -138,6 +138,9 @@ const LICENCES: readonly string[] = [
   "fonts/editorial/OFL-Fraunces.txt",
   "fonts/editorial/OFL-LibreFranklin.txt",
   "fonts/editorial/OFL-MarkaziText.txt",
+  "fonts/poster/OFL-BricolageGrotesque.txt",
+  "fonts/poster/OFL-Changa.txt",
+  "fonts/poster/OFL-DMSans.txt",
 ];
 
 /** `assets/react-BTWVIjLd.js` → `react`: rollup writes `[name]-[hash].js`. */

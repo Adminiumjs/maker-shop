@@ -17,6 +17,7 @@ import { DEMO } from "../../surface.ts";
 import type { SlotId, SlotProps } from "../skin/props.ts";
 import { SOFT } from "./soft/index.tsx";
 import { EDITORIAL } from "./editorial/index.tsx";
+import { POSTER } from "./poster/index.tsx";
 
 export const LOOK_IDS = ["workshop", "soft", "editorial", "poster"] as const;
 export type LookId = (typeof LOOK_IDS)[number];
@@ -32,7 +33,7 @@ const LOOKS: Record<LookId, Look> = {
   workshop: { drawings: {} },
   soft: { drawings: SOFT, sheet: () => import("./soft/soft.css") },
   editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css") },
-  poster: { drawings: {} },
+  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css") },
 };
 
 const isLook = (value: unknown): value is LookId => typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value);
