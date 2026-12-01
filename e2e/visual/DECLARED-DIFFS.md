@@ -76,3 +76,26 @@ page.
 **Known flake, not a diff:** the long Arabic phone pages (`shop`, `pieces` at
 390 px) now and then change height between two screenshots under four busy
 workers; alone, or at CI's two, they match.
+
+## 4. The merges, then the categories on the home and the text page slot
+
+Measured on the Mac in two steps: the merge commit of the categories and the
+legal-editor branches (1fe42e3) against §3's baselines, then this branch's
+build against the merge's.
+
+**What the merges moved (19 states), not this branch:**
+
+| States | Why |
+|---|---|
+| `legal-notice`, `terms`, `privacy` at 390 (light, dark, Arabic: 9) and `withdrawal` (390 ×3, 1280 light and dark: 5) | the legal editors' text page: its head, the date and Print, its numbered parts |
+| `shop` at 390 in Arabic (light, dark), `pieces` and `home-catalogue` at 390 in Arabic, `postage` at 390 in Arabic (5) | the categories are the studio's own rows, named as the install wrote them (in English in the demo), where the closed list was said in the shopper's language |
+
+**What this branch moved (8 states):** `home` in all eight looks. The
+studio's categories with a piece in the shop sit second, after the hero:
+six tiles at 1280, two to a row at 390, each with a picture (the demo gives
+each starter category one of its pieces' photos) and opening `/pieces?category=<slug>`.
+
+**The text page slot moved nothing.** The legal pages now draw through
+`page.text` (Workshop's drawing is the same markup, the Print button the
+shop's `print` host, the model form the shop's block after the text): every
+legal state matched the merge's baselines.
