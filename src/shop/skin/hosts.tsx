@@ -9,6 +9,10 @@
  *
  * The theme is held by the app (`ShopApp`, which the demo card can drive), so
  * the theme host reads and sets it through `LookContext`.
+ *
+ * While the customer surface keeps the shop from the visitor (closed, sign
+ * in, not invited) the search, the basket and the nav draw nothing: there is
+ * nothing behind them to open. The theme switch and Print stay.
  */
 import { FolderHeart, Moon, Search, ShoppingBag, Sun } from "lucide-react";
 import { createContext, useContext, useState } from "react";
@@ -33,9 +37,13 @@ export const NAV: [ShopView, MessageKey][] = [
   ["about", "shop.nav.about"],
 ];
 
+/** Whether the surface's gate is up: the shop's own places are not the visitor's to open. */
+const useGated = () => useShop((s) => s.gate !== null);
+
 function SearchHost() {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
+  if (useGated()) return null;
   return (
     <form
       className="sh-search"
@@ -54,6 +62,7 @@ function SearchHost() {
 function BasketHost() {
   const { t, locale } = useI18n();
   const pieces = useShop((s) => s.basket.length);
+  if (useGated()) return null;
   return (
     <button type="button" className="sh-basket-button" onClick={() => goView("basket")}>
       <ShoppingBag size={16} aria-hidden="true" />
@@ -85,6 +94,7 @@ export function NavHost({ pages = [] }: { pages?: readonly Link[] }) {
   const catalogue = useCatalogueView();
   // "Your designs" shows only when this device holds a design's link.
   const designs = useShop((s) => hasSavedDesigns(s.held));
+  if (useGated()) return null;
   return (
     <nav className="sh-nav" aria-label={t("shop.nav.label")}>
       {NAV.map(([item, key]) => {

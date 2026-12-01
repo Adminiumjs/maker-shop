@@ -10,7 +10,7 @@ import "./shop.css";
 
 import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
-import { resolveShop } from "./served.ts";
+import { readShop, resolveShop } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
 import { bootSkin } from "./skin/kit.tsx";
 import { useShop } from "./store.ts";
@@ -38,17 +38,7 @@ function notConnected(mount: HTMLElement): void {
   mount.append(box);
 }
 
-export async function bootShop(mount: HTMLElement): Promise<void> {
-  const served = await resolveShop();
-  if (served === null) {
-    notConnected(mount);
-    return;
-  }
-  useShop.setState({ port: new AdminiumShop(served) });
-  // A tab the studio's Look screen opened as its preview takes the unsaved look from it, and only from it.
-  startPreview([window.location.origin, originOf(served.baseUrl)]);
-  // The install's own look, when it has one: loaded within the kit's budget or not at all, before the first paint.
-  await bootSkin(served.skin, async () => (await resolveShop())?.skin ?? null);
+function draw(mount: HTMLElement): void {
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>
@@ -56,4 +46,25 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
       </I18nProvider>
     </StrictMode>,
   );
+}
+
+export async function bootShop(mount: HTMLElement): Promise<void> {
+  const served = await readShop();
+  if (served === null) {
+    notConnected(mount);
+    return;
+  }
+  // Adminium closed this surface (its key was taken back, or its domain names a surface that is gone): the shop
+  // says so to the shopper, in their language, with nothing else to read.
+  if (served === "closed") {
+    useShop.setState({ gate: "closed", loading: "ok" });
+    draw(mount);
+    return;
+  }
+  useShop.setState({ port: new AdminiumShop(served) });
+  // A tab the studio's Look screen opened as its preview takes the unsaved look from it, and only from it.
+  startPreview([window.location.origin, originOf(served.baseUrl)]);
+  // The install's own look, when it has one: loaded within the kit's budget or not at all, before the first paint.
+  await bootSkin(served.skin, async () => (await resolveShop())?.skin ?? null);
+  draw(mount);
 }

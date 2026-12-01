@@ -113,6 +113,13 @@ export interface AfterPort {
   settings(): Readonly<Record<string, unknown>>;
   /** The server's clock now. */
   now(): Promise<Date>;
+  /**
+   * Where the customer surface the last sign-in link opened a session on is, when that is another surface's
+   * address (Adminium's `home`); taken once. Null: the session is a session here. Absent: never said.
+   */
+  homeAfterSignIn?(): string | null;
+  /** Sign the shopper out on this device and on Adminium. Absent: the shop cannot. */
+  signOut?(): Promise<void>;
 }
 
 const PAGE = 200;
@@ -144,12 +151,27 @@ export class AdminiumAfter implements AfterPort {
   private readonly orderClient: PublicClient | null;
   private readonly refs: AfterRefs;
   private readonly served: Readonly<Record<string, unknown>>;
+  private readonly home: () => string | null;
 
-  constructor(clients: { client: PublicClient; orderClient: PublicClient | null }, tables: Readonly<Record<string, string>> = {}, settings: Readonly<Record<string, unknown>> = {}) {
+  constructor(
+    clients: { client: PublicClient; orderClient: PublicClient | null },
+    tables: Readonly<Record<string, string>> = {},
+    settings: Readonly<Record<string, unknown>> = {},
+    home: () => string | null = () => null,
+  ) {
     this.client = clients.client;
     this.orderClient = clients.orderClient;
     this.refs = afterRefs(tables);
     this.served = settings;
+    this.home = home;
+  }
+
+  homeAfterSignIn(): string | null {
+    return this.home();
+  }
+
+  signOut(): Promise<void> {
+    return answer(() => this.client.signOut());
   }
 
   private on(via: Via): PublicClient {

@@ -15,7 +15,8 @@ import { openSavedLink, readDesigns, type SavedDesign } from "../../vendor/custo
 import { freshClientKey } from "./door.ts";
 import type { AfterPort, CodeAnswer, Extras, OrderRead, ProofAnswer, Via } from "./after-port.ts";
 import { isShopError, type Id, type Row } from "./port.ts";
-import { addLinesToBasket, goView, keepHeld, optionById, productById, toast, useShop, type BasketLine } from "./store.ts";
+import { addLinesToBasket, goView, keepHeld, optionById, productById, reopenShop, toast, useShop, type BasketLine } from "./store.ts";
+import { leaveForHome } from "./gate.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
 // ── finding an order: its number and the e-mail, then the code ─────────────
@@ -659,6 +660,16 @@ export async function continueSignIn(): Promise<boolean> {
       return false;
     }
     set({ signIn: { ...get().signIn, state: "done" } });
+    // The link opened a session on another customer surface: the shopper goes there (Adminium's `home`).
+    if (leaveForHome(door.homeAfterSignIn?.() ?? null)) return true;
+    // A surface that asked them to sign in is read again, as them; one that still keeps them out draws its gate.
+    if (useShop.getState().gate !== null) {
+      await reopenShop();
+      if (useShop.getState().gate !== null) {
+        goView("shop");
+        return true;
+      }
+    }
     const mine = await door.myOrders();
     const wanted = remembered();
     const found = wanted === null ? undefined : mine.find((o) => normaliseRef(String(o["number"] ?? "")) === wanted);

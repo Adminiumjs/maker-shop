@@ -54,7 +54,7 @@ describe("the shop's skin contract", () => {
   });
 
   it("says what kind every routed screen is", () => {
-    const views = ["shop", "pieces", "page", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"];
+    const views = ["shop", "pieces", "page", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "gate"];
     const kebab = (v: string) => v.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
     const named = new Set([...contract.screens.rules, ...contract.screens.bare]);
     expect(views.filter((v) => !named.has(kebab(v)) && !FREE.includes(v))).toEqual([]);
