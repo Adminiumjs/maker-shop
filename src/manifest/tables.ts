@@ -419,6 +419,40 @@ const WITHDRAWALS: Table = {
   ],
 };
 
+/**
+ * The legal texts as published: each row one version of all four (the legal notice, the terms, privacy and the
+ * withdrawal information), numbered 1, 2, 3 without gaps, locked from the moment it is written and never deleted. The
+ * settings' four texts are the drafts; publishing writes a row with nothing in it, and Adminium fills each text from
+ * its draft as it stands at that moment, stamps when and by whom. The shop draws the newest; an order records the one
+ * its checkout showed (`orders.legal_version_id`) and its e-mails read that one, whatever is published after.
+ *
+ * An update gives a studio its first version (`seeds` in `build.ts`): the texts it had, as version 1. A new install
+ * starts at an empty version 1, the texts not written yet.
+ */
+const LEGAL_TEXT_COLUMNS: [string, string][] = [
+  ["legal_notice", "Legal notice"],
+  ["terms", "Terms of sale"],
+  ["privacy", "Privacy"],
+  ["withdrawal_info", "Withdrawal information"],
+];
+const LEGAL_VERSIONS: Table = {
+  ref: "legal_versions",
+  keep: { law: "contract" },
+  label: l("Legal texts version"),
+  labelPlural: l("Legal texts versions"),
+  keyField: "version",
+  states: { column: "status", initial: "published", moves: { published: [] }, lock: { when: ["published"] }, noDelete: { when: "numbered" } },
+  columns: [
+    id,
+    int("version", "Version", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
+    choice("status", "Status", { published: "Published" }, { default: "published" }),
+    // The shop's own words, not a person's: a linked row's text reaches the order e-mails only when it says so.
+    ...LEGAL_TEXT_COLUMNS.map(([ref, label]): Column => ({ ref, type: "text", nullable: true, label: l(label), rules: { personal: false, default: { from: setting(ref) } } })),
+    at("published_at", "Published", { ...opt, rules: { stamp: { set: "now", on: onCreate, strict: true } } }),
+    text("published_by", 80, "Published by", { ...opt, rules: { stamp: { set: "user-name", on: onCreate, strict: true } } }),
+  ],
+};
+
 export const TABLES: Table[] = [
   {
     ref: "settings",
@@ -576,6 +610,8 @@ export const TABLES: Table[] = [
       // The owner's picks for the home page's featured pieces; with none picked the home shows the newest four.
       { ref: "featured", type: "bool", nullable: true, label: l("Featured on the home page") },
       int("position", "Position", opt),
+      // Product safety (GPSR): who made it and how to use it safely, in the studio's own words, under the care text.
+      text("safety", 1000, "Safety and maker", { ...opt, rules: { personal: false } }),
     ],
     retired: [CATEGORY_RETIRED],
   },
@@ -808,6 +844,10 @@ export const TABLES: Table[] = [
           onCreate,
         ),
       }),
+      // The legal texts the checkout showed and the shopper accepted with the order button: a published version (the
+      // foreign key holds it to a real one), and the moment, stamped by Adminium. Written by the shop's checkout only.
+      fk("legal_version_id", "legal_versions", "Terms accepted", opt),
+      at("terms_accepted_at", "Terms accepted at", { ...opt, rules: { stamp: { set: "now", on: { column: "legal_version_id", filled: true }, strict: true } } }),
     ],
   },
   {
@@ -1143,6 +1183,7 @@ export const TABLES: Table[] = [
     ],
   },
   WITHDRAWALS,
+  LEGAL_VERSIONS,
   {
     ref: "messages",
     label: l("E-mail"),

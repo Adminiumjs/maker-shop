@@ -89,6 +89,7 @@ export class DemoStudio implements StudioDoor {
       // B0: the cancellations a visitor sent through the demo shop, newest first.
       withdrawals: [...w.all("withdrawals")].sort((a, b) => Number(b.id) - Number(a.id)),
       receipts: [],
+      legalVersions: [...w.all("legal_versions")].sort((a, b) => Number(b["version"]) - Number(a["version"])),
       settings: w.settings(),
       products: [...w.all("products")].sort(byNumber("position")),
       options: [...w.all("options")].sort(byNumber("position")),
@@ -135,6 +136,16 @@ export class DemoStudio implements StudioDoor {
   async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
     const row = this.world.update("withdrawals", withdrawal.id, { ...values, ...(values.checked === true ? { checked_at: this.world.nowIso(), checked_by: "Demo" } : {}) });
     this.world.changed();
+    return copy(row);
+  }
+
+  /** Publishing in the demo: the drafts as the next version, as Adminium fills one. */
+  async publishLegal(): Promise<Row> {
+    const w = this.world;
+    const s = w.settings();
+    const next = Math.max(0, ...w.all("legal_versions").map((v) => Number(v["version"]))) + 1;
+    const row = w.insert("legal_versions", { version: next, status: "published", legal_notice: s["legal_notice"] ?? null, terms: s["terms"] ?? null, privacy: s["privacy"] ?? null, withdrawal_info: s["withdrawal_info"] ?? null, published_at: w.nowIso(), published_by: "Demo" });
+    w.changed();
     return copy(row);
   }
 

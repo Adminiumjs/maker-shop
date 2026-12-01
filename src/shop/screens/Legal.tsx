@@ -5,8 +5,9 @@
  * contract" in its two steps and its one done page.
  *
  * Rules screens: the shop draws them itself, never a skin (CD5, O6). The
- * texts are the studio's own, from its settings; an empty one says it has
- * not been written yet (CD4). The model form is the statutory one
+ * texts are the studio's own, as its newest published version holds them
+ * (the settings' drafts where no version can be read); an empty one says it
+ * has not been written yet (CD4). The model form is the statutory one
  * (`../../legal/texts.ts`).
  *
  * "Cancel a contract" looks nothing up (D9). Step 1 asks for the name, the
@@ -26,6 +27,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import "../legal.css";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
+import { parse, sectionsOf, TOC_FROM, written } from "../../legal/markdown.ts";
+import { LegalBlocks } from "../../legal/render.tsx";
 import { MODEL_FORM } from "../../legal/texts.ts";
 import type { Tag } from "../../manifest/labels.ts";
 import { freshClientKey } from "../door.ts";
@@ -56,50 +59,121 @@ function PrintButton({ part = "page", label }: { part?: "page" | "form"; label: 
   );
 }
 
-/** One of the studio's legal texts, a blank line between paragraphs; "not written yet" while it is empty. */
-function TextPage({ id, title, text, tools, children }: { id: string; title: MessageKey; text: string | null | undefined; tools?: ReactNode; children?: ReactNode }) {
+type LegalKey = "legalNotice" | "terms" | "privacy" | "withdrawalInfo";
+
+/** "2 October 2026": the day a text last changed, on the studio's clock. */
+function useChangedOn(at: string | null | undefined): string {
+  const { locale } = useI18n();
+  const timezone = useShop((s) => s.config.timezone);
+  if (typeof at !== "string" || at === "") return "";
+  const moment = new Date(at);
+  if (Number.isNaN(moment.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat(locale, { timeZone: timezone, day: "numeric", month: "long", year: "numeric" }).format(moment);
+  } catch {
+    return at.slice(0, 10);
+  }
+}
+
+/** Moves to a part of the page and gives its heading the focus, without touching the address. */
+function goToPart(id: string): void {
+  const heading = typeof document === "undefined" ? null : document.getElementById(id);
+  if (heading === null) return;
+  heading.scrollIntoView?.({ block: "start" });
+  heading.focus({ preventScroll: true });
+}
+
+/**
+ * One of the studio's legal texts as published (P4 B): its title, when it last changed and Print; then its parts,
+ * cut at its headings and numbered, with "On this page" listing them from five parts on. The text is the studio's
+ * small Markdown (`../../legal/markdown.ts`), drawn as text. "Not written yet" while it is empty (CD4).
+ */
+function TextPage({ id, title, which, print = true, children }: { id: string; title: MessageKey; which: LegalKey; print?: boolean; children?: ReactNode }) {
   const { t } = useI18n();
-  const paragraphs = (text ?? "")
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter((p) => p !== "");
+  const studio = useStudio();
+  const source = studio?.[which] ?? null;
+  const changed = useChangedOn(studio?.legalChanged?.[which] ?? null);
+  const sections = written(source) ? sectionsOf(parse(source), `${id}-part`) : [];
+  const headed = sections.filter((s) => s.heading !== null);
+  const toc = headed.length >= TOC_FROM;
   return (
-    <section className="sh-screen sa-page lg-page" aria-labelledby={id}>
-      <h1 id={id} className="sh-h1 sh-h1--page sa-h1">
-        {t(title)}
-      </h1>
-      {tools}
-      <div className="lg-text">{paragraphs.length === 0 ? <p className="lg-empty">{t("legal.notWritten")}</p> : paragraphs.map((p, i) => <p key={i}>{p}</p>)}</div>
-      {children}
-      <div data-noprint="">
-        <button type="button" className="sh-link-button" onClick={() => goView("shop")}>
-          {t("shop.back.shop")}
-        </button>
+    <article className={`sh-screen lg-page lg-doc${toc ? " lg-doc--toc" : ""}`} aria-labelledby={id} data-legal-page={which}>
+      {toc && (
+        <nav className="lg-toc" data-noprint="" aria-label={t("legal.toc")}>
+          <span className="sh-kicker lg-toc-kicker">{t("legal.toc")}</span>
+          {headed.map((s) => (
+            <a
+              key={s.id}
+              className="lg-toc-link"
+              href={`#${s.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                goToPart(s.id);
+              }}
+            >
+              <Mono className="lg-toc-n">{String(s.n)}</Mono>
+              {s.heading}
+            </a>
+          ))}
+        </nav>
+      )}
+      <div className="lg-body sa-page">
+        <div className="lg-head">
+          <h1 id={id} className="sh-h1 sh-h1--page sa-h1">
+            {t(title)}
+          </h1>
+          {(changed !== "" || print) && (
+            <div className="lg-meta">
+              {changed !== "" && <span className="lg-changed">{rich(t, "legal.changed", { date: <Mono className="lg-date">{changed}</Mono> })}</span>}
+              {print && <PrintButton label={t("legal.print")} />}
+            </div>
+          )}
+        </div>
+        <div className="lg-text">
+          {sections.length === 0 ? (
+            <p className="lg-empty">{t("legal.notWritten")}</p>
+          ) : (
+            sections.map((s) => (
+              <section key={s.id} className="lg-part" aria-labelledby={s.heading === null ? undefined : s.id}>
+                {s.heading !== null && (
+                  <h2 id={s.id} tabIndex={-1} className="lg-part-h">
+                    <Mono className="lg-part-n">{String(s.n)}</Mono>
+                    {s.heading}
+                  </h2>
+                )}
+                <LegalBlocks blocks={s.blocks} />
+              </section>
+            ))
+          )}
+        </div>
+        {children}
+        <div data-noprint="">
+          <button type="button" className="sh-link-button" onClick={() => goView("shop")}>
+            {t("shop.back.shop")}
+          </button>
+        </div>
       </div>
-    </section>
+    </article>
   );
 }
 
 const useStudio = (): Studio | null => useShop((s) => s.catalogue?.studio ?? null);
 
 export function LegalNoticeScreen() {
-  const { t } = useI18n();
-  return <TextPage id="lg-notice-title" title="legal.page.legalNotice" text={useStudio()?.legalNotice} tools={<PrintButton label={t("legal.print")} />} />;
+  return <TextPage id="lg-notice-title" title="legal.page.legalNotice" which="legalNotice" />;
 }
 
 export function TermsScreen() {
-  const { t } = useI18n();
-  return <TextPage id="lg-terms-title" title="legal.band.terms" text={useStudio()?.terms} tools={<PrintButton label={t("legal.print")} />} />;
+  return <TextPage id="lg-terms-title" title="legal.band.terms" which="terms" />;
 }
 
 export function PrivacyScreen() {
-  return <TextPage id="lg-privacy-title" title="legal.band.privacy" text={useStudio()?.privacy} />;
+  return <TextPage id="lg-privacy-title" title="legal.band.privacy" which="privacy" />;
 }
 
 export function WithdrawalInfoScreen() {
-  const { t } = useI18n();
   return (
-    <TextPage id="lg-withdrawal-title" title="legal.page.withdrawal" text={useStudio()?.withdrawalInfo} tools={<PrintButton label={t("legal.print")} />}>
+    <TextPage id="lg-withdrawal-title" title="legal.page.withdrawal" which="withdrawalInfo">
       <ModelFormBlock />
     </TextPage>
   );

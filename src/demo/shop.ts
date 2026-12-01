@@ -78,6 +78,7 @@ export class DemoShop implements ShopPort {
         materials: w.all("materials").filter(live).map(copy),
         services: w.all("postage_services").filter(live).map(copy),
         settings: [copy(w.settings())],
+        legalVersions: w.all("legal_versions").map(copy),
       },
       (row) => fileUrl(row["photo"]),
       (row, column) => fileUrl(row[column]),

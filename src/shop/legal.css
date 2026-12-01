@@ -71,15 +71,138 @@
   flex-direction: column;
   gap: 16px;
 }
-.lg-text p {
-  margin: 0 0 12px;
+/* The text page: "On this page" beside the text from five parts on, above it on a narrow screen. */
+.lg-doc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.lg-doc--toc {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.lg-toc {
+  position: sticky;
+  inset-block-start: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.lg-toc-kicker {
+  padding-block: 0 6px;
+  padding-inline: 8px;
+}
+.lg-toc-link {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-block-size: 30px;
+  padding-block: 6px;
+  padding-inline: 8px;
+  border-radius: var(--radius-chip);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg);
+  text-decoration: none;
+}
+.lg-toc-link:hover {
+  background: var(--surface-3);
+}
+.lg-toc-n {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  color: var(--fg-subtle);
+}
+.lg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-inline-size: 720px;
+  min-inline-size: 0;
+}
+.lg-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lg-head .sa-h1 {
+  margin: 0;
+}
+.lg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.lg-changed {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.lg-date {
+  font-weight: var(--weight-semibold);
+  color: var(--fg);
+}
+.lg-text {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.lg-part {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.lg-part-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: calc(var(--text-lg) + 1px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.015em;
+}
+.lg-part-n {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--accent);
+}
+.lg-text h3 {
+  margin: 6px 0 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+.lg-text p,
+.lg-text li {
   font-size: var(--text-base);
-  line-height: 1.65;
+  line-height: 1.7;
+  color: var(--fg-muted);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.lg-text p {
+  margin: 0;
+}
+.lg-text ul,
+.lg-text ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 22px;
+}
+.lg-text a {
+  color: var(--accent);
+}
 .lg-text .lg-empty {
   color: var(--fg-muted);
+}
+/* A product's safety text keeps the lines it was written in. */
+.sh-fact dd[data-lines] {
+  white-space: pre-line;
 }
 .lg-print {
   align-self: flex-start;
@@ -255,6 +378,14 @@
 .lg-done .lg-lead {
   margin: 0;
 }
+@media (max-width: 860px) {
+  .lg-doc--toc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lg-toc {
+    position: static;
+  }
+}
 @media (max-width: 480px) {
   .lg-fact {
     grid-template-columns: minmax(0, 1fr);
@@ -399,7 +530,14 @@
   .sh-app > footer {
     display: none !important;
   }
-  body[data-print="form"] .lg-page > *:not([data-model-form]) {
+  body[data-print="form"] .lg-body > *:not([data-model-form]) {
     display: none !important;
+  }
+  .lg-doc--toc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lg-text p,
+  .lg-text li {
+    color: inherit;
   }
 }

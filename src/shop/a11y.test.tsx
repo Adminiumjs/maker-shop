@@ -56,6 +56,9 @@ vi.mock("../../vendor/customiser/editor.css", () => ({}));
  * colour contrast needs computed colours over a laid-out page, and target
  * size needs the boxes a layout gives.
  */
+/** Terms in five parts, with a list and a link: the page lists them under "On this page". */
+const LONG_TERMS = ["# Who we are", "Birch Row, Settle.", "# Making", "Every piece is made to order.", "# Delivery", "- Within two studio days\n- Tracked", "# Returns", "See [the form](https://example.com/form).", "# Disputes", "We answer every message."].join("\n\n");
+
 const AXE: axe.RunOptions = {
   runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
   rules: {
@@ -221,6 +224,13 @@ const STATES: Row[] = [
   { view: "pieces", state: "the catalogue-only home", path: "/pieces", shows: ".sh-intro" },
   // A piece's page
   { view: "product", state: "priced", path: "/piece/coast-ply", shows: "#sh-words" },
+  {
+    view: "product",
+    state: "with its safety and maker text",
+    path: "/piece/coast-ply",
+    go: () => set(() => useShop.setState((s) => ({ catalogue: { ...s.catalogue!, products: s.catalogue!.products.map((p) => ({ ...p, safety: "Made by Birch Row, Settle.\nNot a toy." })) } }))),
+    shows: ".sh-fact dd[data-lines]",
+  },
   { view: "product", state: "being priced", path: "/piece/coast-ply", before: () => void port.hold(), shows: ".sh-each[aria-busy='true']" },
   { view: "product", state: "its price failed", path: "/piece/coast-ply", before: () => port.refuseNext({ code: "UNREACHABLE" }), shows: ".sh-options [role='alert']" },
   { view: "product", state: "another angle, material and quantity", path: "/piece/coast-wal", go: async () => (await click(".sh-thumb", 2), await click(".sh-choice--material", 1), await click(".sh-break", 1)), shows: ".sh-thumb[aria-pressed='true']" },
@@ -339,6 +349,18 @@ const STATES: Row[] = [
   { view: "legalNotice", state: "not written yet", path: "/legal-notice", shows: ".lg-empty" },
   { view: "terms", state: "the studio's words", path: "/terms", go: () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, terms: "Orders are made to order.\n\nWe post within two studio days." } } }))), shows: ".lg-text p + p" },
   { view: "privacy", state: "not written yet", path: "/privacy", shows: ".lg-empty" },
+  {
+    view: "terms",
+    state: "published, in five parts with 'On this page', a list and a link",
+    path: "/terms",
+    go: () =>
+      set(() =>
+        useShop.setState((s) => ({
+          catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, legalVersionId: 3, legalVersion: 3, legalChanged: { terms: "2026-08-05T10:00:00Z" }, terms: LONG_TERMS } },
+        })),
+      ),
+    shows: ".lg-toc .lg-toc-link + .lg-toc-link",
+  },
   { view: "withdrawalInfo", state: "with the model form", path: "/withdrawal", go: euOn, shows: "[data-model-form]" },
   { view: "withdraw", state: "step 1", path: "/withdraw", go: euOn, shows: "#wd-name" },
   { view: "withdraw", state: "its errors", path: "/withdraw", go: () => click(".lg-card .lg-go"), shows: "#wd-name-err" },

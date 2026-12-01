@@ -148,6 +148,8 @@ export const PRODUCT_SELECT = [
   "base_id",
   "featured",
   "position",
+  // Product safety: who made it and how to use it safely, under the care text.
+  "safety",
 ];
 export const CATEGORY_SELECT = ["id", "name", "slug", "position", "picture"];
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "price", "material_id", "swatch", "feature_code", "feature_id", "min_qty", "percent_off", "position"];
@@ -159,6 +161,9 @@ export const LEGAL_SELECT = ["eu_on", "legal_notice", "terms", "privacy", "withd
 export const HOME_SELECT = ["home_sections", "announcement_text", "announcement_link", "announcement_link_label", "hero_heading", "hero_line", "hero_picture", "hero_alt", "story_title", "story_text", "story_picture", "story_alt"];
 
 export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "look", "logo", "tagline", "accent", "accent_dark", "font", ...HOME_SELECT, ...LEGAL_SELECT];
+
+/** The legal texts' published versions, as the shop reads them: never who published one. */
+export const LEGAL_VERSION_SELECT = ["id", "version", "legal_notice", "terms", "privacy", "withdrawal_info", "published_at"];
 
 /** The order key: one order, by its own link. */
 export const ORDER_KEY = "order";
@@ -188,7 +193,8 @@ function placeOrder(payments: "on" | "off") {
     humanCheck: true,
     level: "verified",
     select: PLACED_SELECT,
-    writable: ["name", "email", "phone", "address_line1", "address_line2", "town", "postcode", "note", "language", "service_id", "client_key", "may_email"],
+    // `legal_version_id`: the legal texts the checkout showed, accepted with the order button (Adminium stamps when).
+    writable: ["name", "email", "phone", "address_line1", "address_line2", "town", "postcode", "note", "language", "service_id", "client_key", "may_email", "legal_version_id"],
     requires: ["name", "email", "address_line1", "town", "postcode", "service_id"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },
@@ -328,6 +334,9 @@ export const PUBLIC_ACCESS = [
 
   // ── placing an order and paying it online, while the studio takes payments online ──
   placeOrder("on"),
+
+  // ── the legal texts as published: the shop draws the newest, and its checkout names the one it showed ──
+  { table: "legal_versions", methods: ["GET"], select: LEGAL_VERSION_SELECT },
 ];
 
 /**
@@ -362,4 +371,5 @@ export const PUBLIC_REFS = {
   linkFeatures: "maker_order_line_features_verified_2",
   linkProofs: "maker_proofs_verified_2",
   placeOrderPaying: "maker_orders_verified_3",
+  legalVersions: "maker_legal_versions",
 } as const;

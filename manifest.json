@@ -2938,6 +2938,25 @@
               "zh-TW": "排序"
             },
             "nullable": true
+          },
+          {
+            "ref": "safety",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "Safety and maker",
+              "de-DE": "Sicherheit und Hersteller",
+              "fr-FR": "Sécurité et fabricant",
+              "da-DK": "Sikkerhed og producent",
+              "cs-CZ": "Bezpečnost a výrobce",
+              "ar-EG": "السلامة والصانع",
+              "zh-CN": "安全与制造者",
+              "zh-TW": "安全與製造者"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
           }
         ],
         "retired": [
@@ -5500,6 +5519,47 @@
                   }
                 },
                 "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "legal_version_id",
+            "type": "fk",
+            "references": "legal_versions",
+            "label": {
+              "en-US": "Terms accepted",
+              "de-DE": "Akzeptierte Bedingungen",
+              "fr-FR": "Conditions acceptées",
+              "da-DK": "Accepterede betingelser",
+              "cs-CZ": "Přijaté podmínky",
+              "ar-EG": "الشروط المقبولة",
+              "zh-CN": "已接受的条款",
+              "zh-TW": "已接受的條款"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "terms_accepted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Terms accepted at",
+              "de-DE": "Bedingungen akzeptiert am",
+              "fr-FR": "Conditions acceptées le",
+              "da-DK": "Betingelser accepteret den",
+              "cs-CZ": "Podmínky přijaty dne",
+              "ar-EG": "تاريخ قبول الشروط",
+              "zh-CN": "接受条款时间",
+              "zh-TW": "接受條款時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "legal_version_id",
+                  "filled": true
+                },
+                "strict": true
               }
             }
           }
@@ -10185,6 +10245,251 @@
         ]
       },
       {
+        "ref": "legal_versions",
+        "keep": {
+          "law": "contract"
+        },
+        "label": {
+          "en-US": "Legal texts version",
+          "de-DE": "Version der Rechtstexte",
+          "fr-FR": "Version des textes juridiques",
+          "da-DK": "Version af de juridiske tekster",
+          "cs-CZ": "Verze právních textů",
+          "ar-EG": "إصدار النصوص القانونية",
+          "zh-CN": "法律文本版本",
+          "zh-TW": "法律文字版本"
+        },
+        "labelPlural": {
+          "en-US": "Legal texts versions",
+          "de-DE": "Versionen der Rechtstexte",
+          "fr-FR": "Versions des textes juridiques",
+          "da-DK": "Versioner af de juridiske tekster",
+          "cs-CZ": "Verze právních textů",
+          "ar-EG": "إصدارات النصوص القانونية",
+          "zh-CN": "法律文本版本",
+          "zh-TW": "法律文字版本"
+        },
+        "keyField": "version",
+        "states": {
+          "column": "status",
+          "initial": "published",
+          "moves": {
+            "published": []
+          },
+          "lock": {
+            "when": [
+              "published"
+            ]
+          },
+          "noDelete": {
+            "when": "numbered"
+          }
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "version",
+            "type": "int",
+            "label": {
+              "en-US": "Version",
+              "de-DE": "Version",
+              "fr-FR": "Version",
+              "da-DK": "Version",
+              "cs-CZ": "Verze",
+              "ar-EG": "الإصدار",
+              "zh-CN": "版本",
+              "zh-TW": "版本"
+            },
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "start": 1
+              }
+            }
+          },
+          {
+            "ref": "status",
+            "type": "enum",
+            "enum": [
+              "published"
+            ],
+            "label": {
+              "en-US": "Status",
+              "de-DE": "Status",
+              "fr-FR": "Statut",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "default": "published",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publiée",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "تاريخ النشر",
+                    "zh-CN": "发布时间",
+                    "zh-TW": "發布時間"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "legal_notice",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Legal notice",
+              "de-DE": "Impressum",
+              "fr-FR": "Mentions légales",
+              "da-DK": "Kontaktoplysninger og virksomhedsoplysninger",
+              "cs-CZ": "Právní informace",
+              "ar-EG": "البيانات القانونية",
+              "zh-CN": "法律声明",
+              "zh-TW": "法律聲明"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "legal_notice"
+                }
+              }
+            }
+          },
+          {
+            "ref": "terms",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Terms of sale",
+              "de-DE": "Allgemeine Geschäftsbedingungen",
+              "fr-FR": "Conditions générales de vente",
+              "da-DK": "Salgsbetingelser",
+              "cs-CZ": "Obchodní podmínky",
+              "ar-EG": "شروط البيع",
+              "zh-CN": "销售条款",
+              "zh-TW": "銷售條款"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "terms"
+                }
+              }
+            }
+          },
+          {
+            "ref": "privacy",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Privacy",
+              "de-DE": "Datenschutz",
+              "fr-FR": "Confidentialité",
+              "da-DK": "Privatliv",
+              "cs-CZ": "Ochrana soukromí",
+              "ar-EG": "الخصوصية",
+              "zh-CN": "隐私",
+              "zh-TW": "隱私"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "privacy"
+                }
+              }
+            }
+          },
+          {
+            "ref": "withdrawal_info",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Withdrawal information",
+              "de-DE": "Widerrufsbelehrung",
+              "fr-FR": "Informations sur la rétractation",
+              "da-DK": "Oplysninger om fortrydelsesret",
+              "cs-CZ": "Poučení o odstoupení od smlouvy",
+              "ar-EG": "معلومات الانسحاب",
+              "zh-CN": "撤销须知",
+              "zh-TW": "撤銷須知"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "withdrawal_info"
+                }
+              }
+            }
+          },
+          {
+            "ref": "published_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Published",
+              "de-DE": "Veröffentlicht",
+              "fr-FR": "Publiée",
+              "da-DK": "Offentliggjort",
+              "cs-CZ": "Zveřejněno",
+              "ar-EG": "تاريخ النشر",
+              "zh-CN": "发布时间",
+              "zh-TW": "發布時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
+            "ref": "published_by",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Published by",
+              "de-DE": "Veröffentlicht von",
+              "fr-FR": "Publiée par",
+              "da-DK": "Offentliggjort af",
+              "cs-CZ": "Zveřejnil(a)",
+              "ar-EG": "نشره",
+              "zh-CN": "发布人",
+              "zh-TW": "發布人"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create",
+                "strict": true
+              }
+            }
+          }
+        ]
+      },
+      {
         "ref": "messages",
         "label": {
           "en-US": "E-mail",
@@ -10863,6 +11168,14 @@
           "position": 6
         }
       ]
+    },
+    {
+      "table": "legal_versions",
+      "rows": [
+        {
+          "version": 1
+        }
+      ]
     }
   ],
   "pages": [
@@ -11086,6 +11399,19 @@
                 {
                   "column": "paid_post_by",
                   "control": "date"
+                }
+              ]
+            },
+            {
+              "id": "s8",
+              "fields": [
+                {
+                  "column": "legal_version_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "terms_accepted_at",
+                  "control": "datetime"
                 }
               ]
             }
@@ -11778,6 +12104,11 @@
                 },
                 {
                   "column": "care",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
+                  "column": "safety",
                   "control": "textarea",
                   "span": 2
                 }
@@ -12937,6 +13268,80 @@
           ]
         }
       }
+    },
+    {
+      "ref": "maker-legal-versions",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.maker.legal.versions",
+        "fallback": "Legal texts versions"
+      },
+      "titles": {
+        "de-DE": "Versionen der Rechtstexte",
+        "fr-FR": "Versions des textes juridiques",
+        "da-DK": "Versioner af de juridiske tekster",
+        "cs-CZ": "Verze právních textů",
+        "ar-EG": "إصدارات النصوص القانونية",
+        "zh-CN": "法律文本版本",
+        "zh-TW": "法律文字版本"
+      },
+      "nav": {
+        "group": "manage",
+        "icon": "scroll-text",
+        "order": 3
+      },
+      "bindings": {
+        "rows": "legal_versions"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "version",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "published_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "published_by"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "fields": [
+                {
+                  "column": "legal_notice",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "terms",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "privacy",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "withdrawal_info",
+                  "control": "text",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "roles": [
@@ -13027,6 +13432,8 @@
         "table:@payments:read",
         "table:@withdrawals:read",
         "table:@withdrawals:update",
+        "table:@legal_versions:read",
+        "table:@legal_versions:create",
         "table:@messages:read",
         "table:@messages:create",
         "table:@messages:update",
@@ -13072,6 +13479,8 @@
         "page:@maker-messages:edit",
         "page:@maker-settings:view",
         "page:@maker-settings:edit",
+        "page:@maker-legal-versions:view",
+        "page:@maker-legal-versions:edit",
         "table:@orders:read_pii",
         "table:@customers:read_pii",
         "table:@commission_requests:read_pii",
@@ -14535,7 +14944,8 @@
         "lettering_hint",
         "base_id",
         "featured",
-        "position"
+        "position",
+        "safety"
       ],
       "filters": [
         {
@@ -14787,7 +15197,8 @@
         "language",
         "service_id",
         "client_key",
-        "may_email"
+        "may_email",
+        "legal_version_id"
       ],
       "requires": [
         "name",
@@ -15296,7 +15707,8 @@
         "language",
         "service_id",
         "client_key",
-        "may_email"
+        "may_email",
+        "legal_version_id"
       ],
       "requires": [
         "name",
@@ -15456,6 +15868,21 @@
         "pay_online": true
       },
       "pay": true
+    },
+    {
+      "table": "legal_versions",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "version",
+        "legal_notice",
+        "terms",
+        "privacy",
+        "withdrawal_info",
+        "published_at"
+      ]
     }
   ],
   "outbox": {
@@ -15934,6 +16361,8 @@
       "vars": [
         "appName",
         "manage_url",
+        "order.legal_version.terms",
+        "order.legal_version.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.post_by",
@@ -15942,8 +16371,6 @@
         "order.total",
         "practice.address",
         "practice.email",
-        "practice.terms",
-        "practice.withdrawal_info",
         "recipient.first_name"
       ],
       "locales": {
@@ -16058,7 +16485,7 @@
               "data": {
                 "text": "Terms of sale",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16066,9 +16493,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16085,7 +16512,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|The studio has not written this text yet.}}"
+                  "{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16231,7 +16658,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16239,9 +16666,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16258,7 +16685,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
+                  "{{order.legal_version.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16404,7 +16831,7 @@
               "data": {
                 "text": "Conditions générales de vente",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16412,9 +16839,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16431,7 +16858,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
+                  "{{order.legal_version.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16577,7 +17004,7 @@
               "data": {
                 "text": "Salgsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16585,9 +17012,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16604,7 +17031,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal_version.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16750,7 +17177,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16758,9 +17185,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16777,7 +17204,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Obchod tento text zatím nenapsal.}}"
+                  "{{order.legal_version.withdrawal_info|Obchod tento text zatím nenapsal.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -16923,7 +17350,7 @@
               "data": {
                 "text": "شروط البيع",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16931,9 +17358,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -16950,7 +17377,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
+                  "{{order.legal_version.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17096,7 +17523,7 @@
               "data": {
                 "text": "销售条款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17104,9 +17531,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17123,7 +17550,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰写此文本。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰写此文本。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17269,7 +17696,7 @@
               "data": {
                 "text": "銷售條款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17277,9 +17704,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17296,7 +17723,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰寫此文字。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰寫此文字。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17348,6 +17775,8 @@
       "vars": [
         "appName",
         "manage_url",
+        "order.legal_version.terms",
+        "order.legal_version.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.pay_due",
@@ -17358,8 +17787,6 @@
         "pay_url",
         "practice.address",
         "practice.email",
-        "practice.terms",
-        "practice.withdrawal_info",
         "recipient.first_name"
       ],
       "locales": {
@@ -17534,7 +17961,7 @@
               "data": {
                 "text": "Terms of sale",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17542,9 +17969,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17561,7 +17988,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|The studio has not written this text yet.}}"
+                  "{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -17767,7 +18194,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17775,9 +18202,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -17794,7 +18221,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
+                  "{{order.legal_version.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18000,7 +18427,7 @@
               "data": {
                 "text": "Conditions générales de vente",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18008,9 +18435,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18027,7 +18454,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
+                  "{{order.legal_version.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18233,7 +18660,7 @@
               "data": {
                 "text": "Salgsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18241,9 +18668,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18260,7 +18687,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal_version.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18466,7 +18893,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18474,9 +18901,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18493,7 +18920,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Obchod tento text zatím nenapsal.}}"
+                  "{{order.legal_version.withdrawal_info|Obchod tento text zatím nenapsal.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18699,7 +19126,7 @@
               "data": {
                 "text": "شروط البيع",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18707,9 +19134,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18726,7 +19153,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
+                  "{{order.legal_version.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -18932,7 +19359,7 @@
               "data": {
                 "text": "销售条款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18940,9 +19367,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -18959,7 +19386,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰写此文本。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰写此文本。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19165,7 +19592,7 @@
               "data": {
                 "text": "銷售條款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19173,9 +19600,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19192,7 +19619,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰寫此文字。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰寫此文字。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19244,6 +19671,8 @@
       "vars": [
         "appName",
         "manage_url",
+        "order.legal_version.terms",
+        "order.legal_version.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.paid",
@@ -19253,8 +19682,6 @@
         "order.service.name",
         "practice.address",
         "practice.email",
-        "practice.terms",
-        "practice.withdrawal_info",
         "recipient.first_name"
       ],
       "locales": {
@@ -19391,7 +19818,7 @@
               "data": {
                 "text": "Terms of sale",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19399,9 +19826,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19418,7 +19845,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|The studio has not written this text yet.}}"
+                  "{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19586,7 +20013,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19594,9 +20021,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19613,7 +20040,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
+                  "{{order.legal_version.withdrawal_info|Der Shop hat diesen Text noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19781,7 +20208,7 @@
               "data": {
                 "text": "Conditions générales de vente",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19789,9 +20216,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19808,7 +20235,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
+                  "{{order.legal_version.withdrawal_info|La boutique n'a pas encore rédigé ce texte.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -19976,7 +20403,7 @@
               "data": {
                 "text": "Salgsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -19984,9 +20411,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20003,7 +20430,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal_version.withdrawal_info|Butikken har ikke skrevet denne tekst endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -20171,7 +20598,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20179,9 +20606,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20198,7 +20625,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Obchod tento text zatím nenapsal.}}"
+                  "{{order.legal_version.withdrawal_info|Obchod tento text zatím nenapsal.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -20366,7 +20793,7 @@
               "data": {
                 "text": "شروط البيع",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20374,9 +20801,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20393,7 +20820,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
+                  "{{order.legal_version.withdrawal_info|لم يكتب المتجر هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -20561,7 +20988,7 @@
               "data": {
                 "text": "销售条款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20569,9 +20996,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20588,7 +21015,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰写此文本。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰写此文本。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -20756,7 +21183,7 @@
               "data": {
                 "text": "銷售條款",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20764,9 +21191,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal_version.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal_version.terms"
               }
             },
             {
@@ -20783,7 +21210,7 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|本店尚未撰寫此文字。}}"
+                  "{{order.legal_version.withdrawal_info|本店尚未撰寫此文字。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               }

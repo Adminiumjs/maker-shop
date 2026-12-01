@@ -72,6 +72,11 @@ export class DemoWorld {
     this.addOns = new Set(START_ADD_ONS);
     demoHome(this.settings());
     deriveAll(this.tables);
+    // The legal texts' first version, as an install writes it: the texts the settings start with, published.
+    if (this.all("legal_versions").length === 0) {
+      const s = this.settings();
+      this.insert("legal_versions", { version: 1, status: "published", legal_notice: s["legal_notice"] ?? null, terms: s["terms"] ?? null, privacy: s["privacy"] ?? null, withdrawal_info: s["withdrawal_info"] ?? null, published_at: this.nowIso(), published_by: null });
+    }
   }
 
   // ── reading ───────────────────────────────────────────────────────────────

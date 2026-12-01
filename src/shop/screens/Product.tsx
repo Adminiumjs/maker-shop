@@ -73,6 +73,8 @@ export function ProductScreen() {
     [t("shop.product.fact.finished"), product.finishedWith],
     [t("shop.product.fact.howLong"), t("shop.product.fact.howLongValue", { days: product.leadDays })],
     [t("shop.product.fact.care"), product.care],
+    // Product safety (GPSR): who made it and how to use it safely, under the care text, as the studio wrote it.
+    [t("legal.safety"), product.safety ?? null],
   ];
 
   const add = () => {
@@ -296,7 +298,7 @@ export function ProductScreen() {
               .map(([k, v]) => (
                 <div key={k} className="sh-fact">
                   <dt className="sh-kicker">{k}</dt>
-                  <dd>{v}</dd>
+                  <dd data-lines="">{v}</dd>
                 </div>
               ))}
           </dl>

@@ -14,8 +14,9 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Held
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
-import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
+import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPayments, type ShopPort, type Studio, type StudioHome } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
+import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
 
 export interface ShopServed {
   baseUrl: string;
@@ -116,6 +117,7 @@ function product(row: Row, photo: string | null): Product {
     madeFrom: text(row["made_from"]),
     finishedWith: text(row["finished_with"]),
     care: text(row["care"]),
+    safety: text(row["safety"]),
     icon: text(row["icon"]),
     photo,
     takesLettering: yes(row["takes_lettering"]),
@@ -156,6 +158,8 @@ export interface CatalogueRows {
   materials: Row[];
   services: Row[];
   settings: Row[];
+  /** The legal texts' published versions; null where they cannot be read (the settings' texts are drawn then). */
+  legalVersions?: Row[] | null;
 }
 
 /** The home page's settings, as the shop reads them: each word trimmed, an empty one null. */
@@ -212,14 +216,33 @@ export function catalogueFrom(
       accent: text(studio["accent"]),
       accentDark: text(studio["accent_dark"]),
       font: text(studio["font"]),
-      // B0: the legal texts, and whether the EU parts show (Adminium works it out from the switch and the country).
+      // B0: whether the EU parts show (Adminium works it out from the switch and the country).
       euOn: yes(studio["eu_on"]),
-      legalNotice: text(studio["legal_notice"]),
-      terms: text(studio["terms"]),
-      privacy: text(studio["privacy"]),
-      withdrawalInfo: text(studio["withdrawal_info"]),
+      ...legalTexts(studio, rows.legalVersions),
       home: homeOf(studio, picture),
     },
+  };
+}
+
+/**
+ * The four legal texts the pages draw: the newest published version's, with its key for the order and when each text
+ * last changed; or, where no version can be read (the shop's key was not given the versions), the settings' own.
+ */
+function legalTexts(studio: Row, rows: Row[] | null | undefined): Pick<Studio, "legalNotice" | "terms" | "privacy" | "withdrawalInfo" | "legalVersionId" | "legalVersion" | "legalChanged"> {
+  const versions = versionsOf(rows);
+  const newest = versions[0];
+  if (newest === undefined) {
+    return { legalNotice: text(studio["legal_notice"]), terms: text(studio["terms"]), privacy: text(studio["privacy"]), withdrawalInfo: text(studio["withdrawal_info"]), legalVersionId: null, legalVersion: null, legalChanged: {} };
+  }
+  const changed = (key: LegalText) => (text(newest.texts[key]) === null ? null : (lastChanged(versions, key)?.publishedAt ?? null));
+  return {
+    legalNotice: newest.texts.legal_notice,
+    terms: newest.texts.terms,
+    privacy: newest.texts.privacy,
+    withdrawalInfo: newest.texts.withdrawal_info,
+    legalVersionId: newest.id,
+    legalVersion: newest.version,
+    legalChanged: { legalNotice: changed("legal_notice"), terms: changed("terms"), privacy: changed("privacy"), withdrawalInfo: changed("withdrawal_info") },
   };
 }
 
@@ -296,14 +319,16 @@ export class AdminiumShop implements ShopPort {
 
   catalogue(): Promise<Catalogue> {
     return answer(async () => {
-      const [products, categories, options, materials, services, settings] = await Promise.all(
-        [this.refs.products, this.refs.categories, this.refs.options, this.refs.materials, this.refs.postageServices, this.refs.settings].map((ref) => this.list(ref)),
-      );
+      const [[products, categories, options, materials, services, settings], legalVersions] = await Promise.all([
+        Promise.all([this.refs.products, this.refs.categories, this.refs.options, this.refs.materials, this.refs.postageServices, this.refs.settings].map((ref) => this.list(ref))),
+        // Refused where the key was not given them (an update allowed no new entry): the settings' texts are drawn then.
+        this.list(this.refs.legalVersions).catch(() => null),
+      ]);
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.products, String(row["id"]), "photo", row["photo"]);
       const picture = (row: Row, column: string) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]);
       const categoryPicture = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.categories, String(row["id"]), "picture", row["picture"]);
-      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings! }, photo, picture, categoryPicture);
+      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions }, photo, picture, categoryPicture);
     });
   }
 

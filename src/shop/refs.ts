@@ -21,6 +21,8 @@ export const SHOP_REFS = {
   // Placing an order and paying it online: open only while the studio takes payments online.
   placeOrderPaying: ["orders", "_verified_3"],
   orderByLink: ["orders", "_claimed"],
+  // The legal texts as published: the newest is what the legal pages draw, and the order names it.
+  legalVersions: ["legal_versions", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type ShopRefName = keyof typeof SHOP_REFS;
