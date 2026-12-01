@@ -20,7 +20,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
-const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css"];
+/** The built-in looks' own sheets (`src/shop/looks/<look>/`), their tokens files apart as `tokens.css` is. */
+const LOOK_SHEETS = readdirSync(join(ROOT, "src/shop/looks"), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .flatMap((d) => readdirSync(join(ROOT, "src/shop/looks", d.name)).filter((f) => f.endsWith(".css") && f !== "tokens.css").map((f) => `src/shop/looks/${d.name}/${f}`));
+const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css", ...LOOK_SHEETS];
 
 interface Allowed {
   file: string;
@@ -36,6 +40,12 @@ const ALLOWED: Allowed[] = [
     prop: "font-size",
     value: "calc(var(--text-4xl) + 12px)",
     why: "the home page's hero heading at its widest: P4 draws it at 56 px, one display size above the scale's last step; written on that step so a skin's scale still moves it",
+  },
+  {
+    file: "src/shop/looks/soft/soft.css",
+    prop: "font-size",
+    value: "calc(var(--text-4xl) + 24px)",
+    why: "Soft's hero: the studio's name in the script face at 68 px on a wide screen, as the comp draws it; written on the scale's last step so a skin's scale still moves it",
   },
 ];
 
@@ -95,7 +105,7 @@ function problem(d: Declaration): string | null {
 
 describe("the customer sheets", () => {
   it("are all scanned", () => {
-    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css"]));
+    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/styles/base.css", "src/shop/looks/soft/soft.css"]));
   });
 
   for (const file of SHEETS) {

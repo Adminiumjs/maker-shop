@@ -74,7 +74,8 @@ function stylesheets(sides: readonly Side[] = SIDES): { sheets: string[]; missin
   const missing: string[] = [];
   for (const file of codeOf(sides)) {
     // A package's sheet (the skin kit's `page.css`) is read where the package keeps it: it ships with the shop too.
-    for (const [, spec] of readFileSync(file, "utf8").matchAll(/import\s+["']([^"']+\.css)["']/g)) found.add(spec!.startsWith(".") ? resolve(dirname(file), spec!) : packageFile(spec!));
+    // A sheet imported when it is needed (a built-in look's, `import("./soft/soft.css")`) ships too.
+    for (const [, spec] of readFileSync(file, "utf8").matchAll(/import\s*\(?\s*["']([^"']+\.css)["']/g)) found.add(spec!.startsWith(".") ? resolve(dirname(file), spec!) : packageFile(spec!));
   }
   const queue = [...found];
   while (queue.length > 0) {

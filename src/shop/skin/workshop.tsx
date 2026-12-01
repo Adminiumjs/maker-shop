@@ -282,7 +282,7 @@ function Categories({ items, t }: SlotProps["home.categories"]) {
 export const TextPagePlace = createContext<{ titleId: string; which: string | null; after: ReactNode }>({ titleId: "lg-text-title", which: null, after: null });
 
 /** Moves to a part of the page and gives its heading the focus, without touching the address. */
-function goToPart(id: string): void {
+export function goToPart(id: string): void {
   const heading = typeof document === "undefined" ? null : document.getElementById(id);
   if (heading === null) return;
   heading.scrollIntoView?.({ block: "start" });
@@ -302,7 +302,7 @@ function Runs({ runs }: { runs: readonly RichRun[] }): ReactNode {
 }
 
 /** Rich text as the shop draws its legal texts: a sub-heading as one, every word a text node. */
-function RichText({ blocks }: { blocks: Rich }) {
+export function RichText({ blocks }: { blocks: Rich }) {
   return (
     <>
       {blocks.map((block, i) => {
