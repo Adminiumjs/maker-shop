@@ -160,39 +160,12 @@
   outline-offset: 2px;
 }
 .lk-thumb-pic {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  block-size: 96px;
-  padding: 7px;
-  overflow: hidden;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 160 / 96;
   border: 1px solid var(--border);
   border-radius: 6px;
-}
-.lk-thumb-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 9px;
-}
-.lk-thumb-bar {
-  inline-size: 16px;
-  block-size: 3px;
-  opacity: 0.5;
-}
-.lk-thumb-hero {
-  display: flex;
-  align-items: center;
-  block-size: 30px;
-  padding: 6px;
-  font-size: 8.5px;
-  line-height: 1.1;
-}
-.lk-thumb-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  flex: 1;
 }
 .lk-thumb-name {
   font-size: 13px;
@@ -244,15 +217,12 @@
   outline-offset: 1px;
 }
 .lk-swatch {
-  display: grid;
-  place-items: center;
   flex: 0 0 auto;
   inline-size: 24px;
   block-size: 24px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  font-size: 9.5px;
-  font-weight: 800;
+}
+.lk-swatch-box {
+  stroke: var(--border-strong);
 }
 .lk-cinput {
   flex: 1;
@@ -335,6 +305,32 @@
   block-size: 14px;
   border: 2px solid var(--fg-muted);
 }
+/* Each choice's corner as the shop would draw it: the shape's chip radius, or the skin's own. */
+.lk-corner-mark--square,
+.lk-corner-mark--own-editorial {
+  border-radius: 2px;
+}
+.lk-corner-mark--soft,
+.lk-corner-mark--own-workshop,
+.lk-corner-mark--own-poster {
+  border-radius: 5px;
+}
+.lk-corner-mark--round,
+.lk-corner-mark--own-soft {
+  border-radius: 999px;
+}
+
+/* Each face a skin may offer, for the samples under the selects (the theme layer's own stacks). */
+.lk-face-manrope { font-family: "Manrope", "Noto Sans Arabic", system-ui, sans-serif; }
+.lk-face-system { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.lk-face-serif { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif; }
+.lk-face-rounded { font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, sans-serif; }
+.lk-face-nunito { font-family: "Nunito", "Baloo Bhaijaan 2", ui-rounded, sans-serif; }
+.lk-face-pacifico { font-family: "Pacifico", "Baloo Bhaijaan 2", ui-rounded, cursive; }
+.lk-face-fraunces { font-family: "Fraunces", "Markazi Text", Georgia, serif; }
+.lk-face-libre-franklin { font-family: "Libre Franklin", "Markazi Text", system-ui, sans-serif; }
+.lk-face-bricolage { font-family: "Bricolage Grotesque", "Changa", system-ui, sans-serif; }
+.lk-face-dm-sans { font-family: "DM Sans", "Changa", system-ui, sans-serif; }
 
 /* ── ordered lists ── */
 .lk-list {

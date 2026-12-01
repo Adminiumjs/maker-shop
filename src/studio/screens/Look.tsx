@@ -38,10 +38,10 @@ import { toast } from "../store.ts";
 import { changedParts, draftOf, hasProblems, MAX_CONTACT, MAX_LINKS, NETWORKS, ownerOf, previewOf, problemsOf, saveOf, withLook, type LookDraft } from "../look.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 import { rich } from "../../shop/words.tsx";
-import { strictHex } from "../../theme/color.ts";
+import { mixHex, strictHex } from "../../theme/color.ts";
 import { COLOURS, resolveTheme, type Colour, type ResolvedTheme } from "../../theme/hold.ts";
 import type { HomeSection } from "../../theme/layout.ts";
-import { FACES, LOOK_IDS, LOOK_THEMES, SHAPE_RADII, SHAPES, type FaceId, type LookId, type Theme } from "../../theme/looks.ts";
+import { FACES, LOOK_IDS, LOOK_THEMES, SHAPES, type FaceId, type LookId, type Theme } from "../../theme/looks.ts";
 import { previewNonce, readPreviewMessage } from "../../theme/preview.ts";
 
 /** Whether the person may set the shop's look: whoever may write the settings, by permission, never a role's name. */
@@ -78,36 +78,51 @@ function Switch({ on, labelledBy, onChange, disabled }: { on: boolean; labelledB
   );
 }
 
-/** One look as a thumbnail, in the owner's colours and corners. */
+/** One look as a thumbnail, in the owner's colours and corners: drawn as SVG paint, never as a style. */
 function Thumb({ look, draft, name, onPick }: { look: LookId; draft: LookDraft; name: string; onPick: () => void }) {
   const t = useT();
   const resolved = useMemo(() => resolveTheme(look, ownerOf({ ...draft, look })), [look, draft]);
   const tk = resolved.tokens.light;
   const faces = LOOK_THEMES[look].faces;
   const heading = FACES[resolved.faces.heading ?? faces.heading[0]!].stack;
-  const radius = resolved.common["--radius-card"] ?? LOOK_THEMES[look].radius;
-  const line = `color-mix(in srgb, ${tk["--fg"]} 16%, ${tk["--surface"]})`;
+  const radius = Math.min(10, parseInt(resolved.common["--radius-card"] ?? LOOK_THEMES[look].radius, 10) / 2);
+  const line = mixHex(tk["--fg"], tk["--surface"], 0.16);
+  const weight = LOOK_THEMES[look].headingWeight;
   const checked = draft.look === look;
   return (
     <label className="lk-thumb" data-checked={checked || undefined}>
       <input type="radio" name="lk-look" className="lk-radio" checked={checked} onChange={onPick} />
-      <span aria-hidden="true" className="lk-thumb-pic" style={{ background: tk["--bg"], color: tk["--fg"] }}>
-        <span className="lk-thumb-head" style={{ fontFamily: heading, fontWeight: LOOK_THEMES[look].headingWeight }}>
-          <span>{name}</span>
-          <span className="lk-thumb-bar" style={{ background: tk["--fg"] }} />
-        </span>
-        <span className="lk-thumb-hero" style={{ background: tk["--accent"], color: tk["--accent-fg"], borderRadius: radius, fontFamily: heading, fontWeight: LOOK_THEMES[look].headingWeight }}>
+      <svg className="lk-thumb-pic" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+        <rect width="160" height="96" fill={tk["--bg"]} />
+        <text x="8" y="15" fill={tk["--fg"]} fontFamily={heading} fontWeight={weight} fontSize="9">
+          {name}
+        </text>
+        <rect x="136" y="9" width="16" height="3" fill={tk["--fg"]} opacity="0.5" />
+        <rect x="8" y="22" width="144" height="30" rx={radius} fill={tk["--accent"]} />
+        <text x="14" y="40" fill={tk["--accent-fg"]} fontFamily={heading} fontWeight={weight} fontSize="9">
           {t("look.skin.sample")}
-        </span>
-        <span className="lk-thumb-grid">
-          <span style={{ background: tk["--surface"], border: `1px solid ${line}`, borderRadius: radius }} />
-          <span style={{ background: tk["--surface"], border: `1px solid ${line}`, borderRadius: radius }} />
-          <span style={{ background: tk["--accent-2"], borderRadius: radius }} />
-        </span>
-      </span>
+        </text>
+        <rect x="8.5" y="58.5" width="45" height="30" rx={radius} fill={tk["--surface"]} stroke={line} />
+        <rect x="57.5" y="58.5" width="45" height="30" rx={radius} fill={tk["--surface"]} stroke={line} />
+        <rect x="106" y="58" width="46" height="31" rx={radius} fill={tk["--accent-2"]} />
+      </svg>
       <span className="lk-thumb-name">{t(LOOK_NAME[look])}</span>
       <span className="lk-thumb-note">{t(LOOK_NOTE[look])}</span>
     </label>
+  );
+}
+
+/** The colour as shown, with the words drawn on it: SVG paint, never a style. */
+function Swatch({ fill, text }: { fill: string | null; text: string }) {
+  return (
+    <svg className="lk-swatch" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="0.5" y="0.5" width="23" height="23" rx="5.5" fill={fill ?? "none"} className="lk-swatch-box" />
+      {fill !== null && (
+        <text x="12" y="15.5" textAnchor="middle" fill={text} fontSize="9.5" fontWeight="800">
+          Aa
+        </text>
+      )}
+    </svg>
   );
 }
 
@@ -135,9 +150,7 @@ function ColourField({ colour, theme, value, resolved, onChange }: { colour: Col
         {t(theme === "light" ? "look.colour.light" : "look.colour.dark")}
       </label>
       <span className="lk-cbox" data-invalid={invalid || undefined}>
-        <span aria-hidden="true" className="lk-swatch" style={{ background: invalid ? "transparent" : shown, color: tokens[on] }}>
-          Aa
-        </span>
+        <Swatch fill={invalid ? null : shown} text={tokens[on]!} />
         <input
           id={id}
           className="lk-cinput"
@@ -316,8 +329,7 @@ export function LookScreen() {
   const faceOptions = (use: "heading" | "text") => LOOK_THEMES[draft.look].faces[use];
   const sampleFace = (use: "heading" | "text") => {
     const own = LOOK_THEMES[draft.look].faces[use][0]!;
-    const face = (use === "heading" ? resolved.faces.heading : resolved.faces.text) ?? own;
-    return FACES[face].stack;
+    return (use === "heading" ? resolved.faces.heading : resolved.faces.text) ?? own;
   };
 
   return (
@@ -403,7 +415,7 @@ export function LookScreen() {
                   </option>
                 ))}
             </select>
-            <span className={use === "heading" ? "lk-sample lk-sample--heading" : "lk-sample"} style={{ fontFamily: sampleFace(use) }}>
+            <span className={`lk-sample lk-face-${sampleFace(use)}${use === "heading" ? " lk-sample--heading" : ""}`}>
               {t(use === "heading" ? "look.type.sampleHeading" : "look.type.sampleText")}
             </span>
           </div>
@@ -414,7 +426,7 @@ export function LookScreen() {
             {(["", ...SHAPES] as const).map((shape) => (
               <label key={shape || "own"} className="lk-corner" data-checked={draft.shape === shape || undefined}>
                 <input type="radio" name="lk-shape" className="lk-radio" checked={draft.shape === shape} onChange={() => set({ shape })} />
-                <span aria-hidden="true" className="lk-corner-mark" style={{ borderRadius: shape === "" ? LOOK_THEMES[draft.look].radius : SHAPE_RADII[shape]["--radius-chip"] }} />
+                <span aria-hidden="true" className={`lk-corner-mark lk-corner-mark--${shape === "" ? `own-${draft.look}` : shape}`} />
                 {shape === "" ? t("look.shape.own") : t(SHAPE_NAME[shape])}
               </label>
             ))}

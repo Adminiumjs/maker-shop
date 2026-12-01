@@ -78,6 +78,15 @@ describe("the draft", () => {
   });
 });
 
+describe("the face samples' sheet", () => {
+  it("draws each face with the theme layer's own stack", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { FACES } = await import("../theme/looks.ts");
+    const css = readFileSync(`${process.cwd()}/src/studio/screens/look.css`, "utf8");
+    for (const [id, face] of Object.entries(FACES)) expect(css, id).toContain(`.lk-face-${id} { font-family: ${face.stack}; }`);
+  });
+});
+
 // ── drawn ────────────────────────────────────────────────────────────────
 
 let root: Root | null = null;
