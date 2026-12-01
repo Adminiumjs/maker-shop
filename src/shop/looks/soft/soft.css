@@ -667,11 +667,7 @@
   font-weight: var(--weight-bold);
   line-height: 1.3;
 }
-:root[data-look="soft"] .sf-card-line {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px;
+:root[data-look="soft"] .sf-card-made {
   font-size: var(--text-md);
   color: var(--fg-muted);
 }
@@ -686,13 +682,14 @@
   gap: 6px;
   margin-block-start: 4px;
 }
+/* One line, a pill; wrapped on a narrow card, a rounded box rather than a stretched pill. */
 :root[data-look="soft"] .sf-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
+  display: inline-block;
+  max-inline-size: 100%;
   padding-block: 3px;
-  padding-inline: 11px;
-  border-radius: var(--radius-chip);
+  padding-inline: 10px;
+  border-radius: var(--radius-card);
+  line-height: 1.35;
   background: var(--surface-3);
   color: var(--fg-muted);
   font-size: var(--text-sm);
@@ -791,6 +788,9 @@
 }
 
 @media (max-width: 899px) {
+  :root[data-look="soft"] .sf-chip {
+    font-size: var(--text-xs);
+  }
   :root[data-look="soft"] .sh-home {
     gap: 48px;
   }

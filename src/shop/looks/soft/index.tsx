@@ -297,10 +297,8 @@ function Card({ item, t: words }: SlotProps["product.card"]) {
       </Tile>
       <span className="sf-card-body">
         <span className="sf-card-name">{item.name}</span>
-        <span className="sf-card-line">
-          <Mono className="sf-card-price">{item.price}</Mono>
-          <span>· {item.made}</span>
-        </span>
+        <Mono className="sf-card-price">{item.price}</Mono>
+        <span className="sf-card-made">{item.made}</span>
         <span className="sf-card-chips">
           {item.yours && <span className="sf-chip sf-chip--accent">{words.yours}</span>}
           <span className="sf-chip">{rich(t, "shop.home.tile.lead", { days: <Mono>{item.leadDays}</Mono> })}</span>
