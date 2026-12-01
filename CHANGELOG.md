@@ -93,6 +93,20 @@ studio's own, and the app writes none of them.
   off the paper).
 - **Safety and maker** (GPSR): one optional text per product, shown on its
   page under the care text.
+- **Editorial, a built-in look**: a magazine about the work, for the studio
+  that sells on pictures and story. Paper grounds, an oxblood accent with a
+  navy second one, square corners and rules instead of boxes; Fraunces for
+  headings, Libre Franklin for text and Markazi Text for Arabic, served from
+  the shop's own files (OFL 1.1, licences beside them), with every price, count
+  and date still in the shop's mono face. The header is a masthead, the
+  footer a colophon with the studio's name across it, a piece's card runs edge
+  to edge, and the home page reads as a spread: the picture to the window's
+  edges over the headline, a numbered list of what the studio makes, one large
+  piece beside three small, the reasons to order between rules, and the story
+  in two columns with a pull quote. The legal texts read as a long read with
+  their parts listed. Every pair of colours reads at AA in both themes, and an
+  owner's own accent from Settings still takes the place of the look's. The
+  demo shows it at `?look=editorial`.
 
 ## 0.2.11 (1 December 2026)
 
