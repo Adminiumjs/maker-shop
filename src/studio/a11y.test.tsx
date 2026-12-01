@@ -173,6 +173,19 @@ const versionsDoor = () =>
     ];
   });
 
+/** The shop's look as an owner set it: Soft, a second accent that reads, a page background the shop moves, two live pages. */
+const lookDoor = () => {
+  const door = doorWith((d) => {
+    Object.assign(d.settings!, { look: "soft", accent_2: "#f59e0b", page_bg: "#333333", home_sections: true, heading_face: "pacifico", shape: "round", footer_contact: "Unit 4, Station Yard" });
+    d.footerLinks = [{ id: 1, label: "Instagram", url: "https://instagram.com/birchrow", position: 1 }];
+  });
+  door.pages = [
+    { address: "our-story", title: "Our story" },
+    { address: "visiting", title: "Visiting" },
+  ];
+  return door;
+};
+
 // ── the states ────────────────────────────────────────────────────────────
 
 interface Row {
@@ -350,6 +363,11 @@ const STATES: Row[] = [
   { view: "legal", state: "a published version viewed", door: versionsDoor, go: async () => { await click(".lt-item", 1); await click(".lt-v button", 1); }, shows: ".lt-editor .lt-note[role='note']", says: "can’t be changed" },
   { view: "legal", state: "the draft's preview", door: versionsDoor, go: async () => { await click(".lt-item", 1); await click(".lt-modes button", 1); }, shows: ".lt-preview .lt-part-h", says: "Delivery" },
   { view: "legal", state: "a packer at the legal pages: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
+  // The shop's look: as saved (a colour shown as another), a colour that can't be saved, a section moved
+  { view: "look", state: "the look as saved", door: lookDoor, shows: ".lk-cmsg--warn", says: "so text stays readable" },
+  { view: "look", state: "a colour that can't be saved", door: lookDoor, go: () => type("#lk-c-surface-light", "walnut"), shows: ".lk-cmsg--danger", says: "Not a hex colour" },
+  { view: "look", state: "a section moved, not yet live", door: lookDoor, go: () => click("#lk-sec-categories-up"), shows: ".lk-bar[data-tone='accent']", says: "1 unsaved change" },
+  { view: "look", state: "a packer at the look: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
   // The 404
   { view: "notfound", state: "an address with no screen", shows: "h1", says: "Nothing on this bench" },
   { view: "notfound", state: "a packer at an address with no screen", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
@@ -373,6 +391,7 @@ const VIEWS = {
   settings: true,
   shipments: true,
   legal: true,
+  look: true,
   notfound: true,
 } as const satisfies Record<View, true>;
 

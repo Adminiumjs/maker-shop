@@ -28,7 +28,7 @@ import { Host, NavHost } from "../../skin/hosts.tsx";
 import type { HomeFigure, Link, SlotId, SlotProps } from "../../skin/props.ts";
 import { placeOfRoute } from "../../skin/routes.ts";
 import { Slot } from "../../skin/slot.tsx";
-import { follow, goToPart, RichText, RouteLink, TextPagePlace } from "../../skin/workshop.tsx";
+import { follow, FooterOwn, goToPart, RichText, RouteLink, TextPagePlace } from "../../skin/workshop.tsx";
 
 /** Where the header puts the search, the nav and the theme switch behind the menu button (the sheet's own breakpoint). */
 const PHONE = "(max-width: 899px)";
@@ -338,7 +338,7 @@ function FooterLinks({ title, links, landmark = false }: { title: string; links:
 }
 
 /** Three soft columns: the studio's own lines, the shop's places with the owner's pages, and the help pages. The legal links are the band's. */
-function Footer({ brand, line, help, pages, t: words }: SlotProps["footer"]) {
+function Footer({ brand, line, help, pages, contact, links, t: words }: SlotProps["footer"]) {
   const { t } = useI18n();
   const shop: Link[] = [{ label: t("shop.nav.order"), to: "order" }, { label: t("shop.nav.about"), to: "about" }, ...pages];
   return (
@@ -353,6 +353,7 @@ function Footer({ brand, line, help, pages, t: words }: SlotProps["footer"]) {
               {line}
             </p>
           )}
+          <FooterOwn contact={contact} links={links} prefix="sf" />
         </div>
         <FooterLinks title={t("shop.nav.shop")} links={shop} />
         <FooterLinks title={words.help} links={help} landmark />

@@ -373,6 +373,91 @@ const HOME_SETTINGS: Column[] = [
   text("story_alt", 160, "Story picture description", opt),
 ];
 
+/** Every face a look may offer, by the theme layer's id: which a look allows is the shop's to check. */
+const FACE_CHOICES: Record<string, string> = {
+  manrope: "Manrope",
+  system: "The device's own",
+  serif: "Serif",
+  rounded: "Rounded",
+  nunito: "Nunito",
+  pacifico: "Pacifico",
+  fraunces: "Fraunces",
+  "libre-franklin": "Libre Franklin",
+  bricolage: "Bricolage Grotesque",
+  "dm-sans": "DM Sans",
+};
+
+/**
+ * The theme layer over the chosen look (Maker Shop's studio › Look), each empty until the owner sets it, so the look
+ * decides and nothing a shopper sees changes on an update. The colours are `#rrggbb`, a light value and an optional
+ * dark one, each held to AA by the shop against the look's own text before it is drawn (`theme/hold.ts`); a value
+ * that is no colour is no colour. The faces are the look's own list only, never a script face as text; the corners
+ * are square, soft or round. The footer's contact lines are plain lines, one a line. The announcement shows while
+ * written unless the owner switched it off (empty is shown, as before).
+ */
+const THEME_SETTINGS: Column[] = [
+  text("accent_2", 7, "Second accent", opt),
+  text("accent_2_dark", 7, "Second accent, dark theme", opt),
+  text("page_bg", 7, "Page background", opt),
+  text("page_bg_dark", 7, "Page background, dark theme", opt),
+  text("surface_bg", 7, "Surface colour", opt),
+  text("surface_bg_dark", 7, "Surface colour, dark theme", opt),
+  choice("heading_face", "Heading face", FACE_CHOICES, opt),
+  choice("text_face", "Text face", FACE_CHOICES, opt),
+  choice("shape", "Corners", { square: "Square", soft: "Slightly rounded", round: "Round" }, opt),
+  text("footer_contact", 400, "Footer contact lines", { ...opt, rules: { personal: false } }),
+  { ref: "announcement_shown", type: "bool", nullable: true, label: l("Announcement shown") },
+];
+
+/**
+ * The theme layer's lists, each a small child table of the settings row with a typed `position`: the home page's
+ * sections in the owner's order (each shown or not), the footer's links (words and an `https:` or `mailto:`
+ * address, or one of the shop's pages by name, checked by the shop), and the owner's Landing pages in the header
+ * and the footer (by address). An update adds them empty: the shop then draws as it did.
+ */
+const THEME_LISTS: Table[] = [
+  {
+    ref: "look_sections",
+    label: l("Home section"),
+    labelPlural: l("Home sections"),
+    keyField: "section",
+    columns: [
+      id,
+      fk("settings_id", "settings", "Settings"),
+      choice("section", "Section", { hero: "Hero", categories: "Categories", featured: "Featured pieces", benefits: "Reasons to order", story: "Story" }),
+      bool("shown", "Shown", true),
+      int("position", "Position", opt),
+    ],
+  },
+  {
+    ref: "footer_links",
+    label: l("Footer link"),
+    labelPlural: l("Footer links"),
+    keyField: "label",
+    columns: [
+      id,
+      fk("settings_id", "settings", "Settings"),
+      text("label", 40, "Label"),
+      text("url", 300, "Link address", { rules: { personal: false } }),
+      int("position", "Position", opt),
+    ],
+  },
+  {
+    ref: "nav_pages",
+    label: l("Page in the nav"),
+    labelPlural: l("Pages in the nav"),
+    keyField: "page",
+    columns: [
+      id,
+      fk("settings_id", "settings", "Settings"),
+      text("page", 120, "Page address"),
+      bool("in_nav", "In the nav", true),
+      bool("in_footer", "In the footer", true),
+      int("position", "Position", opt),
+    ],
+  },
+];
+
 /** On while the owner says yes, or while they said nothing and the studio's country is in the EU. */
 function euOnFormula(): Record<string, unknown> {
   const chunks: string[][] = [];
@@ -494,9 +579,11 @@ export const TABLES: Table[] = [
       text("accent_dark", 7, "Accent colour, dark theme", opt),
       choice("font", "Typeface", { manrope: "Manrope (as shipped)", system: "The device's own", serif: "Serif", rounded: "Rounded" }, opt),
       ...HOME_SETTINGS,
+      ...THEME_SETTINGS,
       ...LEGAL_SETTINGS,
     ],
   },
+  ...THEME_LISTS,
   {
     ref: "machines",
     label: l("Machine"),

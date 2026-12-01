@@ -7,6 +7,7 @@
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import type { AfterPort } from "./after-port.ts";
+import type { OwnerTheme } from "../theme/hold.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -111,6 +112,32 @@ export interface StudioHome {
   storyText: string | null;
   storyPicture: string | null;
   storyAlt: string | null;
+  /** Whether the announcement shows while its line is written: the owner may switch it off and keep the line. */
+  announcementShown?: boolean;
+  /**
+   * The home page's sections in the owner's order, each shown or not; empty where the owner never ordered them
+   * (each then shows, in the shop's order).
+   */
+  order?: HomeSectionRow[];
+}
+
+/** One of the home page's sections as the owner ordered it. */
+export interface HomeSectionRow {
+  section: string;
+  shown: boolean;
+}
+
+/** One of the owner's links in the footer: its words and where it goes, as typed (the shop checks it before drawing). */
+export interface FooterLinkRow {
+  label: string;
+  url: string;
+}
+
+/** One of the owner's Landing pages, by address, and whether the header and the footer list it. */
+export interface NavPageRow {
+  address: string;
+  nav: boolean;
+  footer: boolean;
 }
 
 export interface Studio {
@@ -135,6 +162,18 @@ export interface Studio {
   accent?: string | null;
   accentDark?: string | null;
   font?: string | null;
+  /**
+   * The owner's theme over the look (`theme/hold.ts`): a second accent, the page background and the surface, each in
+   * light and dark, a heading and a text face, the corners. Absent or each null where the look decides.
+   */
+  theme?: Omit<OwnerTheme, "accent" | "accentDark"> | null;
+  /** The footer's own lines: the studio's contact lines and its links (each checked before it is drawn). */
+  footer?: { contact: string[]; links: FooterLinkRow[] };
+  /**
+   * The owner's Landing pages in the header and the footer, in their order: empty where the owner never chose (each
+   * live page then shows in both, in the order Adminium lists them).
+   */
+  navPages?: NavPageRow[];
   /**
    * B0: while on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee box, the
    * made-to-design line). Adminium works it out from the owner's switch and the studio's country (`eu_on`).

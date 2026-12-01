@@ -98,10 +98,10 @@ describe("the shop's skin contract", () => {
     expect(HOME_SLOTS.every((id) => id in contract.slots)).toBe(true);
     expect(contract.routes).toContain("pieces");
     // 1.1 only adds to 1.0: the new slots, the route to the catalogue, the text page's Print button, and the owner's
-    // pages (shown at /p/, and given to the header and footer).
+    // pages (shown at /p/, and given to the header and footer); 1.2 the studio's own lines in the footer.
     const changes = diffContracts(read("skin-contracts/1.0.json") as SkinContract, contract);
     expect(changes.filter((c) => c.kind === "breaking")).toEqual([]);
-    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", "pages shows pages at /p/", "slots.header.props.pages added", "slots.footer.props.pages added", ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
+    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", "pages shows pages at /p/", "slots.header.props.pages added", "slots.footer.props.pages added", "slots.footer.props.contact added", "slots.footer.props.links added", ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
   });
 
   it("shows the owner's pages at /p/, as kit 1.1 reads it, and resolves a page's route id", () => {

@@ -1,0 +1,501 @@
+/*
+ * The studio's Look screen (comp P5 A1–A4): the bar with Preview and "Make it
+ * live", the skins as thumbnails, the colours with what the shop shows, the
+ * faces and corners, the home page's sections, the announcement, the footer
+ * and the pages in the nav. The studio's own tokens, logical properties only.
+ */
+
+.lk {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-inline-size: 860px;
+}
+.lk-lead {
+  margin: 0;
+  max-inline-size: 70ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.lk-mono {
+  font-family: var(--app-font-mono);
+}
+.lk-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the bar ── */
+.lk-bar {
+  position: sticky;
+  inset-block-start: 8px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-block: 12px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.lk-bar[data-tone="accent"] {
+  border-color: var(--accent);
+}
+.lk-bar[data-tone="danger"] {
+  border-color: var(--danger);
+}
+.lk-bar-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 220px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.lk-bar-icon {
+  flex: 0 0 auto;
+  color: var(--pos);
+}
+.lk-bar[data-tone="accent"] .lk-bar-icon {
+  color: var(--accent);
+}
+.lk-bar[data-tone="danger"] .lk-bar-icon {
+  color: var(--danger);
+}
+.lk-bar .st-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 44px;
+}
+
+/* ── panels ── */
+.lk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+.lk-h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.lk-help {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--fg-subtle);
+  text-wrap: pretty;
+}
+.lk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.lk-panel.lk-grid {
+  display: grid;
+}
+.lk-wide {
+  grid-column: 1 / -1;
+}
+@media (max-width: 699px) {
+  .lk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lk-headrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lk-headrow > :first-child {
+  flex: 1;
+}
+
+/* A radio drawn as its card: the input kept for the keyboard and readers, out of sight. */
+.lk-radio {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
+}
+
+/* ── the skins ── */
+.lk-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 699px) {
+  .lk-thumbs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.lk-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 8px;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.lk-thumb[data-checked] {
+  border-color: var(--accent);
+}
+.lk-thumb:has(.lk-radio:focus-visible),
+.lk-corner:has(.lk-radio:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.lk-thumb-pic {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 160 / 96;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.lk-thumb-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+.lk-thumb-note {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--fg-subtle);
+}
+
+/* ── the colours ── */
+.lk-crow {
+  display: grid;
+  grid-template-columns: 170px repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--border);
+}
+@media (max-width: 699px) {
+  .lk-crow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lk-cname {
+  font-size: 13px;
+  font-weight: 800;
+}
+.lk-cfield {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-inline-size: 0;
+}
+.lk-cbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px 4px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.lk-cbox[data-invalid] {
+  border-color: var(--danger);
+}
+.lk-cbox:has(.lk-cinput:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.lk-swatch {
+  flex: 0 0 auto;
+  inline-size: 24px;
+  block-size: 24px;
+}
+.lk-swatch-box {
+  stroke: var(--border-strong);
+}
+.lk-cinput {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 42px;
+  padding-block: 10px;
+  padding-inline: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+/* The field's ring is drawn round its box (above), swatch and all. */
+.lk-cinput:focus-visible {
+  outline: none;
+}
+.lk-cmsg {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-subtle);
+}
+.lk-cmsg svg {
+  flex: 0 0 auto;
+  margin-block-start: 2px;
+}
+.lk-cmsg--warn {
+  color: var(--warn);
+}
+.lk-cmsg--danger {
+  color: var(--danger);
+}
+
+/* ── faces and corners ── */
+.lk-sample {
+  font-size: 14px;
+  color: var(--fg);
+}
+.lk-sample--heading {
+  font-size: 20px;
+  font-weight: 700;
+}
+.lk-corners {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lk-corner-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lk-corner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-block: 8px;
+  padding-inline: 13px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lk-corner[data-checked] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lk-corner-mark {
+  inline-size: 18px;
+  block-size: 14px;
+  border: 2px solid var(--fg-muted);
+}
+/* Each choice's corner as the shop would draw it: the shape's chip radius, or the skin's own. */
+.lk-corner-mark--square,
+.lk-corner-mark--own-editorial {
+  border-radius: 2px;
+}
+.lk-corner-mark--soft,
+.lk-corner-mark--own-workshop,
+.lk-corner-mark--own-poster {
+  border-radius: 5px;
+}
+.lk-corner-mark--round,
+.lk-corner-mark--own-soft {
+  border-radius: 999px;
+}
+
+/* Each face a skin may offer, for the samples under the selects (the theme layer's own stacks). */
+.lk-face-manrope { font-family: "Manrope", "Noto Sans Arabic", system-ui, sans-serif; }
+.lk-face-system { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.lk-face-serif { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif; }
+.lk-face-rounded { font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, sans-serif; }
+.lk-face-nunito { font-family: "Nunito", "Baloo Bhaijaan 2", ui-rounded, sans-serif; }
+.lk-face-pacifico { font-family: "Pacifico", "Baloo Bhaijaan 2", ui-rounded, cursive; }
+.lk-face-fraunces { font-family: "Fraunces", "Markazi Text", Georgia, serif; }
+.lk-face-libre-franklin { font-family: "Libre Franklin", "Markazi Text", system-ui, sans-serif; }
+.lk-face-bricolage { font-family: "Bricolage Grotesque", "Changa", system-ui, sans-serif; }
+.lk-face-dm-sans { font-family: "DM Sans", "Changa", system-ui, sans-serif; }
+
+/* ── ordered lists ── */
+.lk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.lk-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 14px 10px;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+.lk-item:last-child {
+  border-block-end: 0;
+}
+.lk-n {
+  inline-size: 16px;
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  color: var(--fg-subtle);
+}
+.lk-item-name {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.lk-item-name[data-off] {
+  color: var(--fg-subtle);
+  text-decoration: line-through;
+}
+.lk-iconbtn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+.lk-iconbtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lk-iconbtn--big {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 10px;
+  color: var(--fg-muted);
+}
+
+/* ── switches ── */
+.lk-switch {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-start;
+  inline-size: 44px;
+  block-size: 26px;
+  padding: 3px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--border-control, var(--fg-subtle));
+  cursor: pointer;
+}
+.lk-switch[aria-checked="true"] {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+.lk-switch-knob {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* ── the footer ── */
+.lk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.lk-rowfield {
+  display: flex;
+  gap: 6px;
+}
+.lk-rowfield .st-input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 44px;
+}
+.lk-rowfield .lk-network {
+  flex: 0 0 118px;
+}
+.lk-linkrow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lk-add {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding-block: 8px;
+  cursor: pointer;
+}
+
+/* ── the pages ── */
+.lk-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.lk-table thead th {
+  padding-block: 8px;
+  padding-inline: 14px;
+  background: var(--surface-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--fg-subtle);
+  text-align: start;
+}
+.lk-table td,
+.lk-table tbody th {
+  padding-block: 6px;
+  padding-inline: 14px;
+  border-block-start: 1px solid var(--border);
+  text-align: start;
+}
+.lk-table tbody th {
+  display: flex;
+  flex-direction: column;
+  font-weight: 400;
+}
+.lk-page-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.lk-page-path {
+  font-size: 11.5px;
+  color: var(--fg-subtle);
+}
+.lk-moves {
+  display: inline-flex;
+  gap: 6px;
+}
+.lk-check {
+  text-align: center;
+}
+.lk-check input {
+  inline-size: 20px;
+  block-size: 20px;
+  accent-color: var(--accent);
+}

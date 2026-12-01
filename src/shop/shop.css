@@ -1983,6 +1983,47 @@
   color: var(--fg-subtle);
 }
 
+/* The studio's own lines in a footer: its contact lines and its links, each look placing them in its own footer. */
+.sh-own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  justify-content: center;
+  inline-size: 100%;
+}
+.sh-own-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-style: normal;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.sh-own-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-own-link {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.sh-own-link:hover {
+  color: var(--accent-hover);
+}
+/* A look's colophon or card lays it at the start, as its other lines. */
+.ed-own,
+.po-own,
+.sf-own {
+  justify-content: flex-start;
+  margin-block-start: 10px;
+}
+
 /* Nothing to reach: the one sentence a shop with no Adminium shows. */
 .sh-unconnected {
   max-inline-size: 34rem;
@@ -2106,4 +2147,38 @@
   gap: 10px;
   padding: 28px 20px;
   font-weight: var(--weight-bold);
+}
+
+/* The Look preview's band: across the top of a tab the studio opened, never in a shopper's. */
+.sh-preview {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  background: var(--warn-soft);
+  border-block-end: 2px solid var(--warn);
+  color: var(--fg);
+}
+.sh-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+}
+.sh-preview-badge svg {
+  color: var(--warn);
+}
+.sh-preview-line {
+  flex: 1 1 220px;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.sh-preview-btn {
+  padding-block: 8px;
+  font-size: var(--text-sm);
 }

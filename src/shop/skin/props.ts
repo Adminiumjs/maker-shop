@@ -18,8 +18,8 @@
  *   bool    yes or no
  *   image   `{ url, alt } | null`, only ever drawn through `src`
  *   route   a route id the shop's router resolves (`shop`, `product:<code>`)
- *   target  an owner-typed link the shop checked: a fixed route id, or an
- *           `https:` address
+ *   target  an owner-typed link the shop checked: a fixed route id, an
+ *           `https:` address or a `mailto:` one
  *   rich    paragraphs of plain runs, drawn by the kit as text
  *   enum    one of a fixed set of words
  * The shop's words for a slot come as `t`, each already in the shopper's
@@ -64,8 +64,8 @@ export interface Link {
   to: RouteId;
 }
 
-/** An owner-typed link, checked by the shop: one of its own pages by name, or an `https:` address. */
-export type Target = FixedRoute | `https:${string}`;
+/** An owner-typed link, checked by the shop: one of its own pages by name, an `https:` address or a `mailto:` one. */
+export type Target = FixedRoute | `https:${string}` | `mailto:${string}`;
 
 /**
  * A figure the shop works out for the home page, never typed: the quickest
@@ -150,6 +150,10 @@ export interface SlotProps {
     /** The legal band's links, read-only: a footer may repeat them, the band is drawn after it all the same. */
     legal: Link[];
     theme: "light" | "dark";
+    /** The studio's own contact lines, plain text, one a line (contract 1.2). */
+    contact: string[];
+    /** The studio's own links (its social pages, an e-mail), each checked: words and a target (contract 1.2). */
+    links: { label: string; to: Target }[];
     t: Words<"help">;
   };
   "product.card": { item: CardItem; t: Words<"madeToOrder" | "yours"> };

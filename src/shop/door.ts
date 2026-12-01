@@ -15,7 +15,7 @@ import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type Customise
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
 import { PAGE_ADDRESS } from "./route.ts";
-import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome } from "./port.ts";
+import { ShopError, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
 
@@ -163,10 +163,14 @@ export interface CatalogueRows {
   settings: Row[];
   /** The legal texts' published versions; null where they cannot be read (the settings' texts are drawn then). */
   legalVersions?: Row[] | null;
+  /** The theme layer's lists, each in its own order; none where they cannot be read (the shop then draws as it did). */
+  lookSections?: Row[] | null;
+  footerLinks?: Row[] | null;
+  navPages?: Row[] | null;
 }
 
 /** The home page's settings, as the shop reads them: each word trimmed, an empty one null. */
-function homeOf(studio: Row, picture: (row: Row, column: string) => string | null): StudioHome {
+function homeOf(studio: Row, picture: (row: Row, column: string) => string | null, sections?: readonly Row[] | null): StudioHome {
   const words = (column: string) => text(studio[column])?.trim() || null;
   const pic = (column: string) => (words(column) === null ? null : picture(studio, column));
   return {
@@ -182,7 +186,59 @@ function homeOf(studio: Row, picture: (row: Row, column: string) => string | nul
     storyText: words("story_text"),
     storyPicture: pic("story_picture"),
     storyAlt: words("story_alt"),
+    // Shown unless the owner switched it off: empty, as an update leaves it, is shown as before.
+    announcementShown: studio["announcement_shown"] === null || studio["announcement_shown"] === undefined ? true : yes(studio["announcement_shown"]),
+    order: sectionOrder(sections),
   };
+}
+
+/** The home page's sections in the owner's order, each named once and only one the shop has. */
+function sectionOrder(rows: readonly Row[] | null | undefined): HomeSectionRow[] {
+  const seen = new Set<string>();
+  return [...(rows ?? [])].sort(byPosition).flatMap((row) => {
+    const section = text(row["section"]);
+    if (section === null || seen.has(section)) return [];
+    seen.add(section);
+    return [{ section, shown: row["shown"] === null || row["shown"] === undefined ? true : yes(row["shown"]) }];
+  });
+}
+
+/** The owner's theme over the look, each value as stored (the theme layer checks every one before it is drawn). */
+function themeOf(studio: Row): Studio["theme"] {
+  return {
+    accent2: text(studio["accent_2"]),
+    accent2Dark: text(studio["accent_2_dark"]),
+    bg: text(studio["page_bg"]),
+    bgDark: text(studio["page_bg_dark"]),
+    surface: text(studio["surface_bg"]),
+    surfaceDark: text(studio["surface_bg_dark"]),
+    headingFace: text(studio["heading_face"]),
+    textFace: text(studio["text_face"]),
+    shape: text(studio["shape"]),
+  };
+}
+
+/** The footer's own lines: the contact lines as typed, one a line, and the links in the owner's order. */
+function footerOf(studio: Row, links: readonly Row[] | null | undefined): NonNullable<Studio["footer"]> {
+  const contact = (text(studio["footer_contact"]) ?? "").split(/\r?\n/).map((line) => line.replace(/\s+/g, " ").trim()).filter((line) => line !== "").slice(0, 6);
+  const rows = [...(links ?? [])].sort(byPosition).flatMap((row) => {
+    const label = text(row["label"])?.trim() ?? "";
+    const url = text(row["url"])?.trim() ?? "";
+    return label === "" || url === "" ? [] : [{ label, url }];
+  });
+  return { contact, links: rows.slice(0, 8) };
+}
+
+/** The owner's Landing pages in the nav and the footer, in their order, each address once. */
+function navPagesOf(rows: readonly Row[] | null | undefined): NavPageRow[] {
+  const seen = new Set<string>();
+  return [...(rows ?? [])].sort(byPosition).flatMap((row) => {
+    const address = text(row["page"])?.trim() ?? "";
+    if (!PAGE_ADDRESS.test(address) || seen.has(address)) return [];
+    seen.add(address);
+    const flag = (v: unknown) => (v === null || v === undefined ? true : yes(v));
+    return [{ address, nav: flag(row["in_nav"]), footer: flag(row["in_footer"]) }];
+  });
 }
 
 /**
@@ -219,10 +275,13 @@ export function catalogueFrom(
       accent: text(studio["accent"]),
       accentDark: text(studio["accent_dark"]),
       font: text(studio["font"]),
+      theme: themeOf(studio),
+      footer: footerOf(studio, rows.footerLinks),
+      navPages: navPagesOf(rows.navPages),
       // B0: whether the EU parts show (Adminium works it out from the switch and the country).
       euOn: yes(studio["eu_on"]),
       ...legalTexts(studio, rows.legalVersions),
-      home: homeOf(studio, picture),
+      home: homeOf(studio, picture, rows.lookSections),
     },
   };
 }
@@ -344,11 +403,13 @@ export class AdminiumShop implements ShopPort {
         // Refused where the key was not given them (an update allowed no new entry): the settings' texts are drawn then.
         this.list(this.refs.legalVersions).catch(() => null),
       ]);
+      // The theme layer's lists, refused the same way: the shop then draws as it did before the owner set any.
+      const [lookSections, footerLinks, navPages] = await Promise.all([this.refs.lookSections, this.refs.footerLinks, this.refs.navPages].map((ref) => this.list(ref).catch(() => null)));
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.products, String(row["id"]), "photo", row["photo"]);
       const picture = (row: Row, column: string) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]);
       const categoryPicture = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.categories, String(row["id"]), "picture", row["picture"]);
-      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions }, photo, picture, categoryPicture);
+      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions, lookSections: lookSections ?? null, footerLinks: footerLinks ?? null, navPages: navPages ?? null }, photo, picture, categoryPicture);
     });
   }
 

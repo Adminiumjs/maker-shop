@@ -341,6 +341,24 @@ const SPECS: PageSpec[] = [
       [f("ref_prefix"), f("first_order_number", { control: "number" }), f("proof_reminder_days", { control: "stepper" }), f("packaging_grams", { control: "number" }), toggle("taking_orders"), toggle("pay_first")],
       // The shop's look: what the customer pages show in place of the tree, the tagline, walnut and Manrope.
       [f("look", { control: "select" }), f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
+      // The theme layer, as plain fields: the studio's Look screen edits the same values with its thumbnails,
+      // "Shown as" and Preview. The shop holds every colour to AA and checks every face, link and page itself.
+      [
+        f("accent_2", { control: "mono" }),
+        f("accent_2_dark", { control: "mono" }),
+        f("page_bg", { control: "mono" }),
+        f("page_bg_dark", { control: "mono" }),
+        f("surface_bg", { control: "mono" }),
+        f("surface_bg_dark", { control: "mono" }),
+        f("heading_face", { control: "select" }),
+        f("text_face", { control: "select" }),
+        f("shape", { control: "segmented" }),
+        wide("footer_contact", "textarea"),
+        toggle("announcement_shown"),
+        rows("look_sections", [{ column: "section", width: "2fr" }, { column: "shown", width: "80px" }, { column: "position", width: "80px" }]),
+        rows("footer_links", [{ column: "label", width: "1fr" }, { column: "url", width: "2fr" }, { column: "position", width: "80px" }]),
+        rows("nav_pages", [{ column: "page", width: "2fr" }, { column: "in_nav", width: "80px" }, { column: "in_footer", width: "80px" }, { column: "position", width: "80px" }]),
+      ],
       // The home page: its sections switched on, the announcement above the header, the hero and the studio's story.
       [
         toggle("home_sections"),

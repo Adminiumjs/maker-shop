@@ -23,6 +23,10 @@ export const SHOP_REFS = {
   orderByLink: ["orders", "_claimed"],
   // The legal texts as published: the newest is what the legal pages draw, and the order names it.
   legalVersions: ["legal_versions", ""],
+  // The owner's theme layer's lists: the home page's order, the footer's links, the pages in the nav.
+  lookSections: ["look_sections", ""],
+  footerLinks: ["footer_links", ""],
+  navPages: ["nav_pages", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type ShopRefName = keyof typeof SHOP_REFS;

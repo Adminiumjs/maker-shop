@@ -160,7 +160,15 @@ export const LEGAL_SELECT = ["eu_on", "legal_notice", "terms", "privacy", "withd
 /** The home page and its announcement, the owner's words and pictures (`HOME_SETTINGS`). */
 export const HOME_SELECT = ["home_sections", "announcement_text", "announcement_link", "announcement_link_label", "hero_heading", "hero_line", "hero_picture", "hero_alt", "story_title", "story_text", "story_picture", "story_alt"];
 
-export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "look", "logo", "tagline", "accent", "accent_dark", "font", ...HOME_SELECT, ...LEGAL_SELECT];
+/** The theme layer's single values over the look: the colours, the faces, the corners, the footer's lines, the announcement's switch. */
+export const THEME_SELECT = ["accent_2", "accent_2_dark", "page_bg", "page_bg_dark", "surface_bg", "surface_bg_dark", "heading_face", "text_face", "shape", "footer_contact", "announcement_shown"];
+
+/** The theme layer's lists, each read whole by the shop: the home page's sections, the footer's links, the pages in the nav. */
+export const LOOK_SECTION_SELECT = ["id", "section", "shown", "position"];
+export const FOOTER_LINK_SELECT = ["id", "label", "url", "position"];
+export const NAV_PAGE_SELECT = ["id", "page", "in_nav", "in_footer", "position"];
+
+export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "look", "logo", "tagline", "accent", "accent_dark", "font", ...HOME_SELECT, ...THEME_SELECT, ...LEGAL_SELECT];
 
 /** The legal texts' published versions, as the shop reads them: never who published one. */
 export const LEGAL_VERSION_SELECT = ["id", "version", "legal_notice", "terms", "privacy", "withdrawal_info", "published_at"];
@@ -285,6 +293,10 @@ export const PUBLIC_ACCESS = [
   { table: "materials", methods: ["GET"], select: ["id", "code", "name", "family", "thickness_mm", "tint", "care"], filters: [{ column: "active", op: "eq", value: true }] },
   // The studio's own look comes with it: its logo is a picture every visitor's browser loads, as a product's photo is.
   { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "hero_picture", "story_picture"] },
+  // The owner's theme layer's lists: the home page's order, the footer's links, the pages in the nav and the footer.
+  { table: "look_sections", methods: ["GET"], select: LOOK_SECTION_SELECT },
+  { table: "footer_links", methods: ["GET"], select: FOOTER_LINK_SELECT },
+  { table: "nav_pages", methods: ["GET"], select: NAV_PAGE_SELECT },
   // The machines the About page names, each with the studio's sentence about it.
   { table: "machines", methods: ["GET"], select: ["id", "name", "kind", "icon", "shop_note", "position"], filters: [{ column: "active", op: "eq", value: true }] },
 
@@ -361,6 +373,9 @@ export const PUBLIC_REFS = {
   closures: "maker_closures",
   materials: "maker_materials",
   settings: "maker_settings",
+  lookSections: "maker_look_sections",
+  footerLinks: "maker_footer_links",
+  navPages: "maker_nav_pages",
   machines: "maker_machines",
   placeOrder: "maker_orders_verified_2",
   askUs: "maker_commission_requests",

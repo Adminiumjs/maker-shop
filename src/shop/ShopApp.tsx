@@ -14,6 +14,7 @@ import "./after.css";
 
 import { useI18n } from "../i18n/index.tsx";
 import { applyBrand } from "./brand.ts";
+import { PreviewBanner } from "./preview.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
 import { backFromPaying, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type ShopView } from "./store.ts";
 import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
@@ -256,7 +257,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   // A skin package's grounds when it wears one, else the built-in look's (Workshop's are brand.ts's own).
   const skinTokens = useLoadedSkin((s) => s.skin?.tokens ?? null);
   const grounds = skinTokens ?? lookFor(lookOf(studio?.look)).grounds ?? null;
-  useEffect(() => applyBrand(studio, { tab: ownTab, ...(grounds === null ? {} : { skin: grounds }) }), [studio, ownTab, grounds]);
+  useEffect(() => applyBrand(studio, { tab: ownTab, look: lookId, ...(grounds === null ? {} : { skin: grounds }) }), [studio, ownTab, grounds, lookId]);
 
   // A new screen starts at its top, with the reader's place at its heading.
   useEffect(() => {
@@ -267,6 +268,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
     <LookContext.Provider value={look}>
       <ShopSkin view={view}>
         <div className="sh-app">
+          <PreviewBanner />
           <AnnouncementPoint />
           <HeaderPoint />
 

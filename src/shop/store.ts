@@ -19,8 +19,9 @@ import type { MessageKey } from "../i18n/index.tsx";
 
 import { heldDesign, type DesignForBasket, type HeldDesign, type SavedDesign } from "../../vendor/customiser/index.js";
 import { freshClientKey } from "./door.ts";
+import { withPreview } from "./previewed.ts";
 import type { Elsewhere } from "./route.ts";
-import { isShopError, type AbroadService, type Catalogue, type Figures, type Id, type LineValues, type Option, type OrderBody, type PageEntry, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort } from "./port.ts";
+import { isShopError, type AbroadService, type Catalogue, type Figures, type Id, type LineValues, type Option, type OrderBody, type PageEntry, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type Studio } from "./port.ts";
 import { checkBack, goPay, keptConfirmation, loadOffer } from "./pay.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
@@ -114,6 +115,11 @@ export interface ShopState {
   catalogue: Catalogue | null;
   /** The owner's live Landing pages, by address: none where Adminium serves none to this install. */
   landingPages: PageEntry[];
+  /**
+   * The owner's unsaved look, while this tab is the Look screen's preview (`preview.tsx`): its fields over the live
+   * studio, and how "Make it live" stands. Null in every other tab.
+   */
+  preview: { nonce: string; studio: Partial<Studio>; state: "shown" | "saving" | "live" | "failed" } | null;
   loading: "loading" | "ok" | "failed";
   view: ShopView;
   productCode: string | null;
@@ -188,6 +194,7 @@ function initial(): Omit<ShopState, "port"> {
     config: { timezone: "UTC", currency: null },
     catalogue: null,
     landingPages: [],
+    preview: null,
     loading: "loading",
     view: "shop",
     productCode: null,
@@ -266,7 +273,10 @@ export async function loadShop(): Promise<void> {
   try {
     // Whether the studio takes payments online right now is asked beside the catalogue (never throws): the order's
     // prices are asked of the entry open for it.
-    const [config, catalogue] = await Promise.all([port.config(), port.catalogue(), loadOffer(port)]);
+    const [config, read] = await Promise.all([port.config(), port.catalogue(), loadOffer(port)]);
+    // A preview tab draws the owner's unsaved look over what was read.
+    const preview = get().preview;
+    const catalogue = preview === null ? read : withPreview(read, preview.studio);
     const serviceId = get().serviceId;
     const known = serviceId !== null && [...catalogue.services, ...catalogue.abroad].some((s) => String(s.id) === String(serviceId));
     set({ config, catalogue, loading: "ok", serviceId: known ? serviceId : (catalogue.services[0]?.id ?? null) });

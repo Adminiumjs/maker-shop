@@ -53,6 +53,21 @@ export function demoHome(settings: Row, categories: Row[] = [], asked: string | 
   }
 }
 
+/**
+ * `?own=sample` dresses the demo in an owner's own theme over its look (the visual run's states): a warm page and
+ * surface, an amber second accent, square corners, serif headings, and the footer's contact line and a link.
+ */
+const OWN_ASKED = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("own");
+
+export function demoOwnLook(world: { settings(): Row; insert(table: string, values: Record<string, unknown>): Row }, asked: string | null = OWN_ASKED): void {
+  if (asked !== "sample") return;
+  const settings = world.settings();
+  Object.assign(settings, { accent: "#1d4ed8", accent_2: "#f59e0b", page_bg: "#f7efe2", surface_bg: "#fffaf2", page_bg_dark: "#16120d", surface_bg_dark: "#211b14", heading_face: "serif", shape: "square", footer_contact: "Unit 4, Station Yard, Settle\nstudio@birchrow.example" });
+  world.insert("footer_links", { settings_id: settings.id, label: "Write to us", url: "mailto:studio@birchrow.example", position: 1 });
+  world.insert("look_sections", { settings_id: settings.id, section: "story", shown: true, position: 1 });
+  world.insert("look_sections", { settings_id: settings.id, section: "hero", shown: true, position: 2 });
+}
+
 /** The photo each starter category shows on the demo's home page. */
 const CATEGORY_PHOTOS: Readonly<Record<string, string>> = {
   coasters: "photo:coast-wal",
@@ -89,6 +104,7 @@ export class DemoWorld {
     for (const [table, rows] of Object.entries(this.tables)) this.nextIds[table] = Math.max(0, ...rows.map((r) => r.id)) + 1;
     this.addOns = new Set(START_ADD_ONS);
     demoHome(this.settings(), this.all("categories"));
+    demoOwnLook(this);
     this.pagesOn = HOME_ASKED !== "off";
     deriveAll(this.tables);
     // The legal texts' first version, as an install writes it: the texts the settings start with, published.

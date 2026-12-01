@@ -133,6 +133,35 @@ studio's own, and the app writes none of them.
   search, basket, menu, theme switch and Print where they always are; every
   other screen takes its colours. Every text, border and focus pair reads at
   AA in both themes, and the shadows mirror right to left.
+- **A Look screen in the studio** (for whoever may write the settings), to
+  set what customers see without touching any code: the skin (Workshop, Soft,
+  Editorial or Poster, each thumbnail drawn in your colours); an accent, a
+  second accent, the page background and the surface, each a light value and
+  an optional dark one; a heading face and a text face from the chosen skin's
+  own list; square, slightly rounded or round corners; the home page's
+  sections in your order, each shown or not, with its words; the
+  announcement (now with an on/off switch that keeps the line); contact lines
+  and social links in the footer; and which live Landing pages the nav and
+  the footer list, in your order. Nothing changes for customers until "Make
+  it live". The dashboard's Settings page still edits the same values.
+- **Colours stay readable whatever is typed.** Each colour is held to AA
+  against every text colour of the skin it sits under, in both themes: one
+  that would make text hard to read is shown as the nearest colour that
+  reads, and the Look screen says "Shown as #… so text stays readable". The
+  words on the accents are worked out too. A value that is not a six-digit
+  hex colour can't be saved, and a script face is never offered for text.
+- **Preview before it is live.** Preview opens the shop in a new tab with your
+  unsaved choices, marked "Preview: not live", with its own "Make it live".
+  The values go from the studio to that tab inside your browser only: nothing
+  is saved or sent, and a customer opening the same address sees the live
+  shop.
+- **Skin contract 1.2.** The footer slot is also given the studio's contact
+  lines (`contact`) and its links (`links`, each checked: a page of the
+  shop's, an `https:` or a `mailto:` address). A 1.0 or 1.1 skin still fits.
+- The update adds eleven columns to the studio's settings and three small
+  lists (the home page's order, the footer's links, the pages in the nav),
+  all empty, and opens them to the shop's key: nothing a shopper sees changes
+  until the owner sets them.
 
 ## 0.2.11 (1 December 2026)
 

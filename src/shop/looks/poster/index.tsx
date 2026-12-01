@@ -26,7 +26,7 @@ import { Host, NavHost } from "../../skin/hosts.tsx";
 import type { HomeFigure, Link, Rich, RichRun, SlotId, SlotProps } from "../../skin/props.ts";
 import { placeOfRoute } from "../../skin/routes.ts";
 import { Slot } from "../../skin/slot.tsx";
-import { follow, RouteLink, TextPagePlace } from "../../skin/workshop.tsx";
+import { follow, FooterOwn, RouteLink, TextPagePlace } from "../../skin/workshop.tsx";
 
 /** Whether a link names the page the shopper is on. */
 function useCurrent(to: string): boolean {
@@ -80,7 +80,7 @@ function Header({ brand, pages }: SlotProps["header"]) {
   );
 }
 
-function Footer({ brand, line, help, pages, t }: SlotProps["footer"]) {
+function Footer({ brand, line, help, pages, contact, links, t }: SlotProps["footer"]) {
   return (
     <footer className="po-footer">
       <div className="po-footer-card">
@@ -90,6 +90,7 @@ function Footer({ brand, line, help, pages, t }: SlotProps["footer"]) {
               {line}
             </p>
           )}
+          <FooterOwn contact={contact} links={links} prefix="po" />
           <nav className="po-footer-col" aria-labelledby="po-footer-help">
             <h2 id="po-footer-help" className="po-footer-h">
               {t.help}

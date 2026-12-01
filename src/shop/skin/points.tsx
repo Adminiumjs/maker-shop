@@ -12,12 +12,12 @@ import { useI18n, type TFunction } from "../../i18n/index.tsx";
 import { loadExamples, useAfter } from "../after.ts";
 import { count, dayShort, money } from "../format.ts";
 import { shopCategories } from "../categories.ts";
-import type { Catalogue, Material, PageEntry, Product, Studio, StudioHome } from "../port.ts";
+import type { Catalogue, Material, NavPageRow, PageEntry, Product, Studio, StudioHome } from "../port.ts";
 import type { Block, Inline, Section } from "../../legal/markdown.ts";
 import { useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
 import { SkinPagesContext } from "./kit.tsx";
-import type { Benefit, CardItem, HomeFigure, Image, Link, Rich, RichBlock, RichRun, TextSection } from "./props.ts";
+import type { Benefit, CardItem, HomeFigure, Image, Link, Rich, RichBlock, RichRun, Target, TextSection } from "./props.ts";
 import { categoryRoute, pageRoute, productRoute, targetOf } from "./routes.ts";
 import { Slot, type SlotInput } from "./slot.tsx";
 
@@ -58,17 +58,42 @@ export function ownerPages(landing: readonly PageEntry[], skin: readonly { addre
   return [...landing, ...skin.filter((p) => !made.has(p.address))].map((p) => ({ label: p.title, to: pageRoute(p.address) }));
 }
 
-function useOwnerPages(): Link[] {
+/**
+ * The live Landing pages the header (`nav`) or the footer lists, as the owner chose them: the pages they named, in
+ * their order and only where they ticked it, then any live page they never named (a new one shows where pages always
+ * did). A page they named that is not live is left out. With nothing chosen, every live page, as Adminium lists them.
+ */
+export function chosenPages(landing: readonly PageEntry[], chosen: readonly NavPageRow[] | undefined, where: "nav" | "footer"): PageEntry[] {
+  if (chosen === undefined || chosen.length === 0) return [...landing];
+  const live = new Map(landing.map((p) => [p.address, p]));
+  const named = new Set(chosen.map((row) => row.address));
+  return [...chosen.filter((row) => row[where]).flatMap((row) => live.get(row.address) ?? []), ...landing.filter((p) => !named.has(p.address))];
+}
+
+function useOwnerPages(where: "nav" | "footer"): Link[] {
   const landing = useShop((s) => s.landingPages);
+  const chosen = useShop((s) => s.catalogue?.studio.navPages);
   const skin = useContext(SkinPagesContext);
-  return useMemo(() => ownerPages(landing, skin), [landing, skin]);
+  return useMemo(() => ownerPages(chosenPages(landing, chosen, where), skin), [landing, chosen, skin, where]);
+}
+
+/** The footer's contact lines (plain, one a line) and the owner's links that check out (`https:`, `mailto:` or a page of the shop's). */
+export function footerLines(studio: Studio | null): { contact: string[]; links: { label: string; to: Target }[] } {
+  const footer = studio?.footer;
+  if (footer === undefined) return { contact: [], links: [] };
+  const links = footer.links.flatMap((link) => {
+    const to = targetOf(link.url);
+    const label = plainLine(link.label, 40);
+    return to === null || label === "" ? [] : [{ label, to }];
+  });
+  return { contact: footer.contact.map((line) => plainLine(line, 120)).filter((line) => line !== ""), links };
 }
 
 export function HeaderPoint() {
   const { t } = useI18n();
   const studio = useShop((s) => s.catalogue?.studio ?? null);
   const { theme } = useContext(LookContext);
-  const pages = useOwnerPages();
+  const pages = useOwnerPages("nav");
   const name = nameOf(studio, t);
   return <Slot id="header" props={{ brand: { name, logo: logoOf(studio, name), tagline: studio?.tagline ?? t("shop.brand.tag") }, theme, pages }} />;
 }
@@ -87,8 +112,9 @@ export function FooterPoint() {
   const studio = useShop((s) => s.catalogue?.studio ?? null);
   const euOn = studio?.euOn === true;
   const { theme } = useContext(LookContext);
-  const pages = useOwnerPages();
+  const pages = useOwnerPages("footer");
   const name = nameOf(studio, t);
+  const { contact, links } = footerLines(studio);
   const legal: Link[] = [
     { label: t("legal.band.legalNotice"), to: "legal-notice" },
     { label: t("legal.band.terms"), to: "terms" },
@@ -107,6 +133,8 @@ export function FooterPoint() {
         pages,
         legal,
         theme,
+        contact,
+        links,
       }}
     />
   );
@@ -134,7 +162,7 @@ function pictureOf(url: string | null, alt: string | null): Image {
 /** The announcement's props, or null while the owner's line is empty. Its link is drawn only when it checks out. */
 export function announcementProps(home: StudioHome | null | undefined, t: TFunction): SlotInput<"announcement"> | null {
   const text = plainLine(home?.announcement);
-  if (text === "") return null;
+  if (text === "" || home?.announcementShown === false) return null;
   const to = targetOf(home?.announcementLink);
   const label = plainLine(home?.announcementLinkLabel, 40);
   return { text, link: to === null ? null : { label: label === "" ? t("shop.announce.more") : label, to } };

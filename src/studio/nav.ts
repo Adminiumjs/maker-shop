@@ -39,6 +39,8 @@ export const STUDIO_PLACES = [
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "studio.nav.settings" },
   // The legal pages: their texts, the EU switch and the versions published, for whoever may write the settings.
   { id: "legal", path: "legal", view: "legal", side: "staff", icon: "scroll-text", labelKey: "studio.lt.nav" },
+  // The shop's look: its colours, faces, corners, home page, announcement and footer, for whoever may write the settings.
+  { id: "look", path: "look", view: "look", side: "staff", icon: "palette", labelKey: "look.nav" },
 ] as const satisfies readonly StudioNavEntry[];
 
 /** The sidebar item a screen lights: an order under Orders, a product under Products. */

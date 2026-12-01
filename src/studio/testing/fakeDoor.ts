@@ -7,7 +7,7 @@
  * Tests only; nothing that ships imports it.
  */
 import type { ShippingDoor } from "../../add-ons/shipping-door.ts";
-import type { OrderRefund, PanelDoor, Person, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts } from "../door.ts";
+import type { LookList, OrderRefund, PanelDoor, Person, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts } from "../door.ts";
 import { ApiError, same, type Id, type Row } from "../wire.ts";
 import { holidayClosure } from "../holidays.ts";
 import { FACTS, fixture, person, THURSDAY } from "./fixture.ts";
@@ -225,6 +225,28 @@ export class FakeDoor implements StudioDoor {
     this.record("saveSettings", { id: settings.id, values });
     this.data.settings = { ...this.data.settings!, ...values };
     return this.data.settings;
+  }
+
+  /** The Look screen's save: the look columns, and each list given written whole in its order. */
+  async saveLook(settings: Row, values: Record<string, unknown>, lists: Partial<Record<LookList, Record<string, unknown>[]>>): Promise<void> {
+    this.record("saveLook", { id: settings.id, values, lists });
+    this.data.settings = { ...this.data.settings!, ...values };
+    const key = { look_sections: "lookSections", footer_links: "footerLinks", nav_pages: "navPages" } as const;
+    for (const [table, rows] of Object.entries(lists) as [LookList, Record<string, unknown>[]][]) {
+      this.data[key[table]] = rows.map((row, i) => ({ ...row, id: (row["id"] as Id | undefined) ?? this.nextId++, settings_id: settings.id, position: i + 1 }));
+    }
+  }
+
+  /** The owner's live Landing pages a test hands in; none by default. */
+  pages: { address: string; title: string }[] = [];
+  async landingPages(): Promise<{ address: string; title: string }[]> {
+    return this.pages;
+  }
+
+  /** Where a test's preview opens: the shop beside the studio. */
+  shop: string | null = "http://localhost:3000/apps/maker/customer/";
+  shopAddress(): string | null {
+    return this.shop;
   }
 
   /** A new version: each text its draft, numbered next, as Adminium fills it. */

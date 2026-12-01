@@ -15,42 +15,15 @@
  * the accent at full strength, so it clears 3:1 with room to spare.
  */
 import type { Studio } from "./port.ts";
+import { AA, contrast, parseHex } from "../theme/color.ts";
+import { holdAccent, resolveTheme, type OwnerTheme } from "../theme/hold.ts";
+import type { LookId } from "../theme/looks.ts";
 
-type Rgb = readonly [number, number, number];
+export { AA, contrast, parseHex };
 
-/** `#rgb`, `#rrggbb` or the same without `#`, as `#rrggbb` in lower case; anything else null. */
-export function parseHex(value: string | null | undefined): string | null {
-  if (typeof value !== "string") return null;
-  const raw = value.trim().replace(/^#/, "").toLowerCase();
-  if (/^[0-9a-f]{3}$/.test(raw)) return `#${[...raw].map((c) => c + c).join("")}`;
-  return /^[0-9a-f]{6}$/.test(raw) ? `#${raw}` : null;
-}
-
-const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
-const hexOf = (c: Rgb): string => `#${c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`;
-/** `a` over `b` at `share` of `a`, as `color-mix(in srgb, …)` mixes. */
-const mix = (a: Rgb, b: Rgb, share: number): Rgb => [0, 1, 2].map((i) => a[i]! * share + b[i]! * (1 - share)) as unknown as Rgb;
-
-function luminance(c: Rgb): number {
-  const [r, g, b] = c.map((v) => {
-    const s = v / 255;
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** The WCAG contrast of two opaque colours. */
-export function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(rgb(a)), luminance(rgb(b))].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-/** AA for text of any size. */
-export const AA = 4.5;
-
-/** What the accent is read against in each theme: its text colour, the surfaces, and its own soft fill over the deepest one. */
-const LIGHT = { fg: "#ffffff", surfaces: ["#ffffff", "#f6f6f8", "#fafafa", "#f1f1f4"], soft: 0.1 };
-const DARK = { fg: "#0f0f14", surfaces: ["#0a0a0d", "#141419", "#1a1a20", "#24242c"], soft: 0.2 };
+/** What the accent is read against in each theme: its text colour, the surfaces (Workshop's). */
+const LIGHT = { fg: "#ffffff", surfaces: ["#ffffff", "#f6f6f8", "#fafafa", "#f1f1f4"] };
+const DARK = { fg: "#0f0f14", surfaces: ["#0a0a0d", "#141419", "#1a1a20", "#24242c"] };
 
 /** A theme's grounds as a skin sets them: its accent's text colour and its four surfaces, each `#rrggbb` where it set one. */
 export type Grounds = Partial<Record<"--accent-fg" | "--bg" | "--surface" | "--surface-2" | "--surface-3", string>>;
@@ -65,31 +38,23 @@ function groundsOf(base: typeof LIGHT, skin: Grounds | undefined): typeof LIGHT 
   const hex = (v: string | undefined) => (v !== undefined && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
   const fg = hex(skin["--accent-fg"]) ?? base.fg;
   const surfaces = (["--surface", "--bg", "--surface-2", "--surface-3"] as const).map((k, i) => hex(skin[k]) ?? base.surfaces[i]!);
-  return { fg, surfaces, soft: base.soft };
+  return { fg, surfaces };
 }
 
-function worst(accent: string, theme: typeof LIGHT): number {
-  const deepest = rgb(theme.surfaces[theme.surfaces.length - 1]!);
-  const backdrops = [theme.fg, ...theme.surfaces, hexOf(mix(rgb(accent), deepest, theme.soft))];
-  return Math.min(...backdrops.map((b) => contrast(accent, b)));
-}
-
-/** The colour moved toward `to` in small steps until it reads at AA in the theme. */
-function untilItReads(hex: string, theme: typeof LIGHT, to: Rgb): string {
-  let c = rgb(hex);
-  for (let step = 0; step < 50 && worst(hexOf(c), theme) < AA; step++) c = mix(c, to, 0.94);
-  return hexOf(c);
-}
-
-/** The accent pair from what the owner typed: null when the light one is no colour, so the shop keeps its own. */
+/**
+ * The accent pair from what the owner typed: null when the light one is no colour, so the shop keeps its own. The
+ * theme layer (`theme/hold.ts`) holds it the same way, over the owner's own grounds where they set them.
+ */
 export function accentPair(light: string | null | undefined, dark?: string | null, skin?: { light?: Grounds; dark?: Grounds }): { light: string; dark: string } | null {
   const base = parseHex(light);
   if (base === null) return null;
   const own = parseHex(dark) ?? base;
-  return { light: untilItReads(base, groundsOf(LIGHT, skin?.light), [0, 0, 0]), dark: untilItReads(own, groundsOf(DARK, skin?.dark), [255, 255, 255]) };
+  const l = groundsOf(LIGHT, skin?.light);
+  const d = groundsOf(DARK, skin?.dark);
+  return { light: holdAccent(base, "light", [l.fg], l.surfaces), dark: holdAccent(own, "dark", [d.fg], d.surfaces) };
 }
 
-/** The typefaces an owner may choose: stacks every device has, so nothing is fetched from anywhere. Manrope is the shop's own. */
+/** The typefaces an owner may choose for the whole shop (the older single choice): stacks every device has. Manrope is the shop's own. */
 export const FONTS: Record<string, string | null> = {
   manrope: null,
   system: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
@@ -97,33 +62,81 @@ export const FONTS: Record<string, string | null> = {
   rounded: 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, sans-serif',
 };
 
-/** The CSS properties the studio's look sets on the page's root; empty when it has none of its own. */
-export function brandVars(studio: Pick<Studio, "accent" | "accentDark" | "font"> | null, skin?: { light?: Grounds; dark?: Grounds }): Record<string, string> {
-  const out: Record<string, string> = {};
-  const pair = accentPair(studio?.accent, studio?.accentDark, skin);
-  if (pair !== null) {
-    out["--accent-light"] = pair.light;
-    out["--accent-dark"] = pair.dark;
-  }
-  // The owner's typeface is the shop's text and headings; figures stay in the shop's own mono face.
-  const font = studio?.font == null ? null : (FONTS[studio.font] ?? null);
-  if (font !== null) {
-    out["--font-display"] = font;
-    out["--font-heading"] = font;
-    out["--font-text"] = font;
-  }
-  return out;
+type BrandStudio = Pick<Studio, "accent" | "accentDark" | "font"> & { theme?: OwnerTheme | null };
+
+/** The owner's theme as the theme layer reads it: the accent pair beside the rest. */
+function ownerOf(studio: BrandStudio): OwnerTheme {
+  return { ...(studio.theme ?? {}), accent: studio.accent ?? null, accentDark: studio.accentDark ?? null };
+}
+
+export interface BrandSheet {
+  /** On the root whatever the theme: the accent pair, the older single typeface. */
+  root: Record<string, string>;
+  /** On the root, over the look's own: the owner's faces and corners. */
+  over: Record<string, string>;
+  /** Per theme: the grounds, the computed text colours, the second accent. */
+  light: Record<string, string>;
+  dark: Record<string, string>;
 }
 
 /**
- * The look as one rule on the root, or null with nothing of its own. Every
- * value is a colour `accentPair` wrote or a stack from `FONTS`, never what
- * was typed, so nothing but these properties can reach the page.
+ * Every value the studio's look sets on the page's root, held over the look it wears (Workshop when none is said).
+ * Each is a colour the theme layer worked out, a stack of its list or a radius of its shapes, never what was typed.
  */
-export function brandCss(studio: Pick<Studio, "accent" | "accentDark" | "font"> | null, skin?: { light?: Grounds; dark?: Grounds }): string | null {
-  const vars = Object.entries(brandVars(studio, skin));
-  // Doubled so it outweighs `tokens.css`'s own `:root` wherever the sheets land in the cascade.
-  return vars.length === 0 ? null : `:root:root { ${vars.map(([name, value]) => `${name}: ${value};`).join(" ")} }`;
+export function brandSheet(studio: BrandStudio | null, skin?: { light?: Grounds; dark?: Grounds }, look: LookId = "workshop"): BrandSheet {
+  const out: BrandSheet = { root: {}, over: {}, light: {}, dark: {} };
+  if (studio === null) return out;
+  const resolved = resolveTheme(look, ownerOf(studio), skin);
+  // Over the worn skin's own grounds when nothing of the owner's moves them: as the accent always was held.
+  const pair = studio.theme == null || resolved.accentPair === null ? accentPair(studio.accent, studio.accentDark, skin) : resolved.accentPair;
+  if (pair !== null) {
+    out.root["--accent-light"] = pair.light;
+    out.root["--accent-dark"] = pair.dark;
+  }
+  // The older typeface is the shop's text and headings; figures stay in the shop's own mono face.
+  const font = studio.font == null ? null : (FONTS[studio.font] ?? null);
+  if (font !== null) {
+    out.root["--font-display"] = font;
+    out.root["--font-heading"] = font;
+    out.root["--font-text"] = font;
+  }
+  out.over = resolved.common;
+  out.light = resolved.vars.light;
+  out.dark = resolved.vars.dark;
+  return out;
+}
+
+/** The CSS properties the studio's look sets on the page's root whatever the theme; empty when it has none of its own. */
+export function brandVars(studio: BrandStudio | null, skin?: { light?: Grounds; dark?: Grounds }, look?: LookId): Record<string, string> {
+  const sheet = brandSheet(studio, skin, look);
+  return { ...sheet.root, ...sheet.over };
+}
+
+const rule = (selector: string, vars: Record<string, string>) => `${selector} { ${Object.entries(vars).map(([name, value]) => `${name}: ${value};`).join(" ")} }`;
+
+/**
+ * The look as rules on the root, or null with nothing of its own. Every value
+ * is a colour the theme layer wrote or a stack or radius of its lists, never
+ * what was typed, so nothing but these properties can reach the page.
+ *
+ * The accent pair and the older typeface sit on `:root:root`, doubled so they
+ * outweigh `tokens.css`'s own `:root`; the owner's faces and corners on a
+ * tripled root, so they outweigh a look's `:root[data-look]`; the colours of
+ * each theme on the theme the page says it is in, which outweighs a look's
+ * dark block, and on the device's preference while the page says neither.
+ */
+export function brandCss(studio: BrandStudio | null, skin?: { light?: Grounds; dark?: Grounds }, look?: LookId): string | null {
+  const sheet = brandSheet(studio, skin, look);
+  const rules: string[] = [];
+  if (Object.keys(sheet.root).length > 0) rules.push(rule(":root:root", sheet.root));
+  if (Object.keys(sheet.over).length > 0) rules.push(rule(":root:root:root", sheet.over));
+  for (const theme of ["light", "dark"] as const) {
+    const vars = sheet[theme];
+    if (Object.keys(vars).length === 0) continue;
+    rules.push(rule(`:root:root:root[data-theme="${theme}"]`, vars));
+    rules.push(`@media (prefers-color-scheme: ${theme}) { ${rule(":root:root:root:not([data-theme])", vars)} }`);
+  }
+  return rules.length === 0 ? null : rules.join("\n");
 }
 
 /** The rule on the page: a sheet of its own (no inline style, no style element) where the browser builds one. */
@@ -154,9 +167,9 @@ function putCss(css: string): () => void {
  * its logo as the tab's icon. Gives back what puts the page as it was (the
  * demo draws the studio's own screens in the same page after the shop).
  */
-export function applyBrand(studio: Studio | null, options: { tab: boolean; skin?: { light?: Grounds; dark?: Grounds } }): () => void {
+export function applyBrand(studio: Studio | null, options: { tab: boolean; skin?: { light?: Grounds; dark?: Grounds }; look?: LookId }): () => void {
   if (typeof document === "undefined") return () => {};
-  const css = brandCss(studio, options.skin);
+  const css = brandCss(studio, options.skin, options.look);
   const takeCss = css === null ? () => {} : putCss(css);
 
   const title = document.title;
