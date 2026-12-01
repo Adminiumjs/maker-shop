@@ -15,6 +15,7 @@ import type { ComponentType } from "react";
 
 import { DEMO } from "../../surface.ts";
 import type { SlotId, SlotProps } from "../skin/props.ts";
+import { EDITORIAL } from "./editorial/index.tsx";
 
 export const LOOK_IDS = ["workshop", "soft", "editorial", "poster"] as const;
 export type LookId = (typeof LOOK_IDS)[number];
@@ -29,17 +30,21 @@ export interface Look {
 const LOOKS: Record<LookId, Look> = {
   workshop: { drawings: {} },
   soft: { drawings: {} },
-  editorial: { drawings: {} },
+  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css") },
   poster: { drawings: {} },
 };
 
 const isLook = (value: unknown): value is LookId => typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value);
 
+/** The address's query as the page opened: a move inside the shop drops it, and the look must not change with it. */
+const OPENED_WITH = typeof window === "undefined" ? "" : window.location.search;
+
 /**
  * The look the shop wears: the studio's choice, or Workshop. The demo also
- * takes `?look=<id>`, so the website's card and the visual run can show each.
+ * takes `?look=<id>`, read as the page opens, so the website's card and the
+ * visual run can show each.
  */
-export function lookOf(chosen: string | null | undefined, search: string = typeof window === "undefined" ? "" : window.location.search): LookId {
+export function lookOf(chosen: string | null | undefined, search: string = OPENED_WITH): LookId {
   if (DEMO) {
     const asked = new URLSearchParams(search).get("look");
     if (isLook(asked)) return asked;

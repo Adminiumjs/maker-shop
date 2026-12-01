@@ -128,7 +128,14 @@ const built = (): string[] => walk(DIST).filter((f) => !f.endsWith(".map") && !L
  * theirs, never this app's, and no browser runs them. Listed by name, and
  * asserted present below, so a new text file is scanned until it is named.
  */
-const LICENCES: readonly string[] = ["fonts/OFL-JetBrainsMono.txt", "fonts/OFL-Manrope.txt"];
+const LICENCES: readonly string[] = [
+  "fonts/OFL-JetBrainsMono.txt",
+  "fonts/OFL-Manrope.txt",
+  // Editorial's faces (`src/shop/looks/editorial/`).
+  "fonts/editorial/OFL-Fraunces.txt",
+  "fonts/editorial/OFL-LibreFranklin.txt",
+  "fonts/editorial/OFL-MarkaziText.txt",
+];
 
 /** `assets/react-BTWVIjLd.js` → `react`: rollup writes `[name]-[hash].js`. */
 const chunkName = (file: string) => basename(file).replace(/-[A-Za-z0-9_-]{8}\.js(\.map)?$/, "");
