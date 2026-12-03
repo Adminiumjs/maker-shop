@@ -8,8 +8,8 @@
  * - One customer build serves every install of the app (V9): an order names
  *   Adminium's number only where the install's config says it takes one, the
  *   studio's own version only where it takes none, and never both.
- * - A newer version published while the checkout was open is told apart, even
- *   by a client that does not know Adminium's code for it.
+ * - A newer version published while the checkout was open is told apart by
+ *   the client's own code.
  */
 import { PublicApiError } from "@adminiumjs/public-client";
 import { describe, expect, it } from "vitest";
@@ -93,10 +93,10 @@ describe("what an order says of the legal texts it was placed under (one build, 
 });
 
 describe("a newer version published while the checkout was open", () => {
-  it("is told apart by Adminium's answer: 409 with the newest number", () => {
-    const moved = new PublicApiError("PUBLIC_UPSTREAM_UNAVAILABLE" as never, 409, "The legal texts changed while the page was open", undefined, { latest: 4 });
+  it("is the client's own code (public-client 0.3.87), carried to the checkout as it is", () => {
+    const moved = new PublicApiError("LEGAL_VERSION_MOVED", 409, "The legal texts changed while the page was open", undefined, { latest: 4 });
     expect(refusalOf(moved)?.code).toBe("LEGAL_VERSION_MOVED");
-    const other = new PublicApiError("PUBLIC_SLOT_BUSY" as never, 409, "busy", undefined, {});
+    const other = new PublicApiError("PUBLIC_SLOT_BUSY", 409, "busy", undefined, {});
     expect(refusalOf(other)?.code).toBe("PUBLIC_SLOT_BUSY");
   });
 });

@@ -2,7 +2,8 @@
 
 ## 0.2.13 (not released yet)
 
-Needs Adminium 0.3.86, which keeps each shop's legal texts. Product research,
+Needs Adminium 0.3.87, which keeps each shop's legal texts (0.3.86) and keeps
+an order's undo and its "changed meanwhile" check working with them (0.3.87). Product research,
 not legal advice: the legal texts are the studio's own, and the app writes none
 of them.
 
@@ -15,9 +16,8 @@ of them.
   the version it was placed under. Those earlier versions stay readable on the
   studio's Legal pages. (A version the install wrote with no date of its own,
   the first one, takes the moment of the update; an empty one is not copied.
-  Updating straight from 0.2.11 or earlier, Adminium 0.3.86 copies nothing yet:
-  the shop keeps showing the texts you had until you publish them once in
-  Studio › Legal texts.)
+  Updating straight from 0.2.11 or earlier copies the first version the update
+  writes from your settings.)
 - **New orders record Adminium's version.** The checkout names the version of
   the texts it showed; Adminium keeps it and the moment the shopper accepted
   it. If you publish while a shopper is at the checkout, they are told the

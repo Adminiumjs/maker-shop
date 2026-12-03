@@ -78,8 +78,12 @@ export const VERSION = "0.2.13";
  * order was placed under (`rules.legalVersion`), sends at most so many
  * withdrawal receipts a day (`dailyCap`) and keeps the legal lines in an
  * e-mail the owner edited (`mustCarry`); an older one refuses the manifest.
+ * 0.3.87 keeps the state a writer saw on a table with a before hook (every
+ * order, through `legalVersion`), so an undo of an order's move and the
+ * "moved on since" check work again, and copies the studio's own versions
+ * after the update's starting rows are written.
  */
-export const MIN_ADMINIUM = "0.3.86";
+export const MIN_ADMINIUM = "0.3.87";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

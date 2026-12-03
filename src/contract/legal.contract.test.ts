@@ -272,6 +272,27 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
           expect(confirmation.text).toContain("Hiermit widerrufe(n) ich/wir");
         });
 
+        // Adminium 0.3.87: a table with a before hook (every table that records the legal texts it was placed under) keeps
+        // the state the writer saw, as one without does.
+        it("moves an order that records its terms version as the studio's screens do: a move back goes through, a stale one is refused", async () => {
+          const placed = (await rows("orders")).filter((o) => o["legal_version"] !== null && o["legal_version"] !== undefined).at(-1)!;
+          const move = (to: string, from: string) => staff.patch(`/api/v1/data/${connectionId}/${table("orders")}/${String(placed["id"])}`, { values: { status: to }, from });
+          const status = async () => (await rows("orders")).find((o) => String(o["id"]) === String(placed["id"]))!["status"];
+          expect(placed["status"]).toBe("placed");
+          ok(await move("making", "placed"));
+          ok(await move("ready", "making"));
+          // Back from ready to making, naming the state the screen showed: the studio's "back to making" goes through.
+          ok(await move("making", "ready"));
+          expect(await status()).toBe("making");
+          // A screen still showing the order placed asks to cancel it: a move making also allows, refused all the same
+          // because the order has left the state the screen named (on 0.3.86 the named state was lost, and it was made).
+          const stale = await move("cancelled", "placed");
+          expect([stale.status, stale.code], JSON.stringify(stale.body).slice(0, 400)).toEqual([409, "STATE_MOVE_REFUSED"]);
+          expect(await status()).toBe("making");
+          // The order keeps the version it was placed under through every move.
+          expect((await rows("orders")).find((o) => String(o["id"]) === String(placed["id"]))!["legal_version"]).toBe(placed["legal_version"]);
+        });
+
         it("is refused for an order that names a version that is not the newest", async () => {
           const shop = browser();
           const catalogue = await shop.catalogue();

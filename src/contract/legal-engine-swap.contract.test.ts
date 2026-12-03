@@ -1,5 +1,5 @@
 /**
- * THE WHOLE WAY A STUDIO GOES: MAKER 0.2.12 ON ADMINIUM 0.3.85, THEN ADMINIUM 0.3.86, THEN THIS RELEASE.
+ * THE WHOLE WAY A STUDIO GOES: MAKER 0.2.12 ON ADMINIUM 0.3.85, THEN ITS FLOOR, THEN THIS RELEASE.
  *
  * On SQLite, one data directory kept across two engines:
  *
@@ -8,7 +8,7 @@
  *      the studio publishes its legal texts as version 2 (the install wrote an
  *      empty 1), a shopper orders under it through this checkout's own shop
  *      build, and the studio publishes version 3;
- *   2. the server stopped, and Adminium 0.3.86 (`ADMINIUM_REPO`) booted on the
+ *   2. the server stopped, and the Adminium this release needs (`ADMINIUM_REPO`) booted on the
  *      same data: the studio on 0.2.12 still takes an order, naming its own
  *      version;
  *   3. this release staged and the app updated in place: Adminium holds
@@ -58,7 +58,7 @@ const TERMS_2 = "Version two, published on Adminium 0.3.85.";
 const TERMS_3 = "Version three, published after the first order.";
 const WITHDRAWAL = "You may withdraw within fourteen days.";
 
-describe.skipIf(why !== null)(`Maker 0.2.12 on Adminium 0.3.85, then 0.3.86, then this release${why === null ? "" : ` — skipped: ${why}`}`, () => {
+describe.skipIf(why !== null)(`Maker 0.2.12 on Adminium 0.3.85, then its floor, then this release${why === null ? "" : ` — skipped: ${why}`}`, () => {
   const keep = join(tmpdir(), `maker-engine-swap-${String(PORT)}`);
   const file = join(tmpdir(), `maker-engine-swap-${String(PORT)}.db`);
   let server: Server | null = null;
@@ -145,7 +145,7 @@ describe.skipIf(why !== null)(`Maker 0.2.12 on Adminium 0.3.85, then 0.3.86, the
     server = null;
   }, 600_000);
 
-  it("on Adminium 0.3.86, the same data: the studio on 0.2.12 still takes an order, naming its own version", async () => {
+  it("on the floor Adminium, the same data: the studio on 0.2.12 still takes an order, naming its own version", async () => {
     await start(ADMINIUM_REPO);
     expect(ok(await staff.get<{ apps: { key: string; version: string }[] }>("/api/v1/apps")).apps.find((a) => a.key === "maker")?.version).toBe("0.2.12");
     const placed = await order("swap.between@birch-row-shoppers.dev");

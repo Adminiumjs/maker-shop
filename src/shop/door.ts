@@ -145,9 +145,7 @@ export function refusalOf(error: unknown): Refused | null {
   const params = error.params;
   const changed = error.priceChanged;
   return {
-    // A newer legal texts version was published while the page was open: Adminium answers 409 with the newest number
-    // (`LEGAL_VERSION_MOVED`), which a client that does not know the code still carries in its params.
-    code: error.status === 409 && typeof params["latest"] === "number" ? "LEGAL_VERSION_MOVED" : error.code,
+    code: error.code,
     status: error.status,
     column: typeof params["column"] === "string" ? params["column"] : null,
     child: typeof params["child"] === "string" ? params["child"] : null,
