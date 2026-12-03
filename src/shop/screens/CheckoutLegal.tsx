@@ -21,7 +21,7 @@ import { CreditCard, Truck } from "lucide-react";
 import "../legal.css";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { GUARANTEE } from "../../legal/texts.ts";
+import { GUARANTEE } from "@adminiumjs/legal-kit";
 import type { Tag } from "../../manifest/labels.ts";
 import { hrefOf } from "../route.ts";
 import { countryName, count, listOf, money } from "../format.ts";

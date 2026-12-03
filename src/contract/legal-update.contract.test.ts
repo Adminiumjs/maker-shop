@@ -12,9 +12,10 @@
  *   - gives the studio its first published version, version 1, holding those
  *     texts as they stood (empty on 0.2.9); written as the app's starting
  *     row, it carries no moment and no one (nothing stamps a starting row);
- *   - and the shop reads it: its pages draw version 1, and its checkout names
- *     it on the order;
- *   - a publish after it is version 2.
+ *   - and Adminium (0.3.86) takes that version 1 into its own store for the
+ *     install, with its number, where it holds texts: the shop draws it from
+ *     there, and its checkout names Adminium's version on the order;
+ *   - a publish after it, in Studio › Legal texts, is version 2.
  *
  * It runs with `CONTRACT=1` where a built Adminium and a built add-ons
  * checkout are, and says why it skipped otherwise. Its ports start at
@@ -30,7 +31,8 @@ import { gunzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumShop } from "../shop/door.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { servedLegalOf } from "../legal/engine.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, legalStore, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
 const why = missing() ?? missingAddOn("customiser");
@@ -81,7 +83,7 @@ describe.each(FROMS)("the released $version manifest kept beside the legal updat
 /** This checkout's manifest, as the release after both (the release stamps its number). */
 const TO_MANIFEST = (() => {
   const manifest = JSON.parse(MANIFEST_TEXT) as { version: string };
-  return FROMS.some((f) => f.version === manifest.version) ? JSON.stringify({ ...manifest, version: "0.2.12" }, null, 2) : MANIFEST_TEXT;
+  return [...FROMS.map((f) => f.version), "0.2.12"].includes(manifest.version) ? JSON.stringify({ ...manifest, version: "0.2.13" }, null, 2) : MANIFEST_TEXT;
 })();
 
 describe.skipIf(why !== null)(`a studio updated to the locked legal versions${why === null ? "" : ` — skipped: ${why}`}`, () => {
@@ -156,23 +158,42 @@ describe.skipIf(why !== null)(`a studio updated to the locked legal versions${wh
             expect([v1["published_at"] ?? null, v1["published_by"] ?? null]).toEqual([null, null]);
           });
 
+          it("copies that version into Adminium (0.3.86) with its number, where it holds texts, and keeps the studio's row read only", async () => {
+            const store = legalStore(staff);
+            const key = (await store.installs()).find((one) => one.connectionId === connectionId)!.key;
+            const kept = await store.versions(key);
+            // An empty version holds nothing to copy: the studio's first publish in Adminium is then its version 1.
+            // Adminium copies after the update writes its starting rows (0.3.87): the version 1 written from the
+            // settings' texts is copied.
+            expect(kept.map((v) => [v.number, v.cause])).toEqual(from.texts ? [[1, "import"]] : []);
+            if (from.texts) {
+              const texts = (await store.version(key, 1))["texts"] as { kind: string; body: string }[];
+              expect(Object.fromEntries(texts.map((t) => [t.kind, t.body]))).toEqual(TEXTS);
+            }
+          });
+
           it.runIf(from.texts)("is what the shop draws, and what its checkout names", async () => {
             ok(await staff.put("/api/v1/public-api", { enabled: true }));
-            const served = ok(await new Caller(server.base).get<{ publishableKey: string; publicKeys?: Record<string, string>; tables?: Record<string, string> }>("/apps/maker/customer/surface-config.json"));
+            const served = ok(await new Caller(server.base).get<{ publishableKey: string; publicKeys?: Record<string, string>; tables?: Record<string, string>; legal?: unknown }>("/apps/maker/customer/surface-config.json"));
             const originFetch: typeof fetch = (input, init) => {
               const headers = new Headers(init?.headers);
               headers.set("origin", server.base);
               return fetch(input, { ...init, headers });
             };
-            const shop = new AdminiumShop({ baseUrl: server.base, publishableKey: served.publishableKey, ...(served.tables === undefined ? {} : { tables: served.tables }), ...(served.publicKeys === undefined ? {} : { publicKeys: served.publicKeys }) }, { fetch: originFetch });
+            const legal = servedLegalOf(served.legal);
+            expect(legal).toMatchObject({ version: 1, legalVersion: { orders: "legal_version" } });
+            const shop = new AdminiumShop({ baseUrl: server.base, publishableKey: served.publishableKey, ...(served.tables === undefined ? {} : { tables: served.tables }), ...(served.publicKeys === undefined ? {} : { publicKeys: served.publicKeys }), ...(legal === null ? {} : { legal }) }, { fetch: originFetch });
             const catalogue = await shop.catalogue();
-            expect(catalogue.studio).toMatchObject({ terms: TEXTS.terms, privacy: TEXTS.privacy, legalNotice: TEXTS.legal_notice, withdrawalInfo: TEXTS.withdrawal_info, legalVersion: 1 });
-            expect(String(catalogue.studio.legalVersionId)).toBe(String((await rows("legal_versions"))[0]!.id));
+            expect(catalogue.studio).toMatchObject({ terms: TEXTS.terms, privacy: TEXTS.privacy, legalNotice: TEXTS.legal_notice, withdrawalInfo: TEXTS.withdrawal_info, legalVersion: 1, legalFromAdminium: true, legalColumn: "legal_version" });
+            expect(catalogue.studio.legalVersionId).toBeNull();
           });
 
-          it("numbers the next publish after it", async () => {
-            const made = ok(await staff.post<{ data: Row }>(`/api/v1/data/${connectionId}/maker_legal_versions`, { values: { status: "published" } }), 201).data;
-            expect(Number(made["version"])).toBe(2);
+          it("numbers the next publish, in Adminium, after it", async () => {
+            const store = legalStore(staff);
+            const key = (await store.installs()).find((one) => one.connectionId === connectionId)!.key;
+            const before = (await store.versions(key)).length;
+            await store.draft(key, "terms", "Published in Adminium after the update.");
+            expect(await store.publish(key)).toBe(before + 1);
           });
         });
       });

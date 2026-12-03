@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from "react";
 
-import type { Block, Inline } from "./markdown.ts";
+import type { Block, Inline } from "@adminiumjs/legal-kit";
 
 function Words({ parts }: { parts: readonly Inline[] }): ReactNode {
   return parts.map((part, i) =>

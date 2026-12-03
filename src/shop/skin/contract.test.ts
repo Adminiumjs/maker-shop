@@ -14,12 +14,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { contractProblems, fits, parseContract, validateSkin, type SkinContract } from "@adminiumjs/skin-kit";
-import { assertAdditive, diffContracts } from "@adminiumjs/skin-kit/testing";
+import { assertAdditive, contractConformance, diffContracts } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
 import { fernlightHome, fernlightHomeManifest } from "../../contract/fernlight-home.ts";
 import type { TFunction } from "../../i18n/index.tsx";
 import { PIECE_ICONS } from "../parts.tsx";
+import { FREE_SCREENS, isRulesScreen } from "./kit.tsx";
 import { FIXED_ROUTES, HOME_SLOTS, HOST_IDS, RULES_SLOTS, SLOT_HOSTS, SLOT_IDS } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
 import { WORDS } from "./slot.tsx";
@@ -28,8 +29,10 @@ const root = join(__dirname, "..", "..", "..");
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), "utf8"));
 const contract = read("public/skin-contract.json") as SkinContract;
 
-/** The screens the shop draws as free ones: its catalogue, a piece, its own pages, and the 404. */
-const FREE = ["shop", "pieces", "page", "product", "search", "postage", "care", "about", "design", "missing"];
+/** Every screen the shop's router draws, by its view's name. */
+const VIEWS = ["shop", "pieces", "page", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "gate"] as const;
+const kebab = (v: string) => v.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+const t = ((key: string) => key) as unknown as TFunction;
 
 describe("the shop's skin contract", () => {
   it("is a contract the kit reads", () => {
@@ -37,12 +40,21 @@ describe("the shop's skin contract", () => {
     expect(parseContract(contract).app).toBe("maker");
   });
 
-  it("names what the shop's own code draws", () => {
-    expect(Object.keys(contract.slots).sort()).toEqual([...SLOT_IDS].sort());
-    expect(Object.keys(contract.hosts).sort()).toEqual([...HOST_IDS].sort());
-    for (const id of SLOT_IDS) expect(contract.slots[id]?.hosts ?? [], id).toEqual(SLOT_HOSTS[id] ?? []);
-    expect([...contract.rulesSlots].sort()).toEqual([...RULES_SLOTS].sort());
-    expect([...contract.routes].sort()).toEqual([...FIXED_ROUTES].sort());
+  it("names what the shop's own code draws (the kit's conformance check)", () => {
+    expect(
+      contractConformance(contract, {
+        slots: SLOT_IDS,
+        hosts: HOST_IDS,
+        slotHosts: SLOT_HOSTS as Record<string, readonly string[]>,
+        rulesSlots: RULES_SLOTS,
+        routes: FIXED_ROUTES,
+        icons: PIECE_ICONS,
+        words: Object.fromEntries(SLOT_IDS.map((id) => [id, Object.keys(WORDS[id](t))])),
+        views: VIEWS.map(kebab),
+        free: FREE_SCREENS.map(kebab),
+      }),
+    ).toEqual([]);
+    // Every icon the contract lists is one the shop draws, too.
     expect([...(contract.icons ?? [])].sort()).toEqual([...PIECE_ICONS].sort());
   });
 
@@ -53,12 +65,11 @@ describe("the shop's skin contract", () => {
     expect(placeOfRoute("https://example.com")).toBeNull();
   });
 
-  it("says what kind every routed screen is", () => {
-    const views = ["shop", "pieces", "page", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "gate"];
-    const kebab = (v: string) => v.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-    const named = new Set([...contract.screens.rules, ...contract.screens.bare]);
-    expect(views.filter((v) => !named.has(kebab(v)) && !FREE.includes(v))).toEqual([]);
+  it("says what kind every routed screen is, and draws every screen it doesn't list free as a rules screen", () => {
     expect(contract.screens.bare).toEqual(["checkout"]);
+    for (const view of VIEWS) expect(isRulesScreen(view), view).toBe(!(FREE_SCREENS as readonly string[]).includes(view));
+    // A screen added later and named nowhere keeps the shop's own faces until it is called free.
+    expect(isRulesScreen("somethingNew" as never)).toBe(true);
   });
 
   it("keeps the legal band and the main content guarded, never a slot or a host", () => {
@@ -93,7 +104,6 @@ describe("the shop's skin contract", () => {
   });
 
   it("gives each slot the words the contract lists, and lists the home page's slots", () => {
-    const t = ((key: string) => key) as unknown as TFunction;
     for (const id of SLOT_IDS) expect(Object.keys(WORDS[id](t)).sort(), id).toEqual([...(contract.slots[id]?.words ?? [])].sort());
     expect(HOME_SLOTS.every((id) => id in contract.slots)).toBe(true);
     expect(contract.routes).toContain("pieces");

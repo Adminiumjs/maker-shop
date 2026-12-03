@@ -254,25 +254,37 @@ const payBlocks = (all: EmailWords): Block[] => [
 /** The piece a proof is of: its label code ("BR-2291/1") and what it is, as the catalogue names it. */
 const PIECE = (all: EmailWords) => ({ label: all.piece, amount: "{{proof.line_code}} · {{proof.line.product_name}}" });
 
-/** The terms of the version the order accepted, read through its link (`legal_version_id`). */
-const ACCEPTED_TERMS = "order.legal_version.terms";
+/**
+ * The legal texts an order was placed under. From 0.2.13 Adminium keeps them (`order.legal`: the version its
+ * `legal_version` column names, as that version was published). An order placed before keeps the studio's own
+ * version (`order.legal_version`, through `legal_version_id`), locked. One of the two is filled, never both.
+ */
+const PLACED = "order.legal";
+const KEPT = "order.legal_version";
 
 /**
- * What an order e-mail carries below the order: the legal texts the order accepted at checkout, as that version was
- * published (`order.legal_version`, locked), never the studio's current drafts nor a version published since. Its
- * terms (left out while that version has none), and while its EU parts are on (`practice.eu_on`) the made-to-design
- * line, its withdrawal information (a placeholder line while it is empty) and the EU's model withdrawal form. Product
- * research, not legal advice.
+ * What an order e-mail carries below the order: the legal texts the order was placed under, never the studio's
+ * current drafts nor a version published since. Its terms (left out while that version has none), and while its EU
+ * parts are on (`practice.eu_on`) the made-to-design line, its withdrawal information and the EU's model withdrawal
+ * form. Only one of the two versions is ever filled, so each text reads both: the one the order names prints, the
+ * other prints nothing. (A block takes one condition, so an empty withdrawal text prints no placeholder line: Adminium
+ * tells the owner in Studio while a needed text is empty.) The words are legal-kit's. Product research, not legal
+ * advice.
  */
 const legalParts = (all: AllWords): Block[] => [
   only(text("made-to-design", all.madeToDesign), "practice.eu_on"),
-  only({ block: "email.heading", id: "terms-title", data: { text: all.termsTitle, level: 2 } }, ACCEPTED_TERMS),
-  only(text("terms", `{{${ACCEPTED_TERMS}}}`), ACCEPTED_TERMS),
+  only({ block: "email.heading", id: "terms-title", data: { text: all.termsTitle, level: 2 } }, `${PLACED}.terms`),
+  only(text("terms", `{{${PLACED}.terms}}`), `${PLACED}.terms`),
+  only({ block: "email.heading", id: "terms-title-kept", data: { text: all.termsTitle, level: 2 } }, `${KEPT}.terms`),
+  only(text("terms-kept", `{{${KEPT}.terms}}`), `${KEPT}.terms`),
   only({ block: "email.heading", id: "withdraw-title", data: { text: all.withdrawTitle, level: 2 } }, "practice.eu_on"),
-  only(text("withdraw", `{{order.legal_version.withdrawal_info|${all.notWritten}}}`), "practice.eu_on"),
+  only(text("withdraw", `{{${PLACED}.withdrawal_info|}}{{${KEPT}.withdrawal_info|}}`), "practice.eu_on"),
   only({ block: "email.heading", id: "form-title", data: { text: all.form.title, level: 2 } }, "practice.eu_on"),
   only(text("form", all.form.intro, all.form.to, ...all.form.lines, all.form.note), "practice.eu_on"),
 ];
+
+/** The blocks every copy of an order's confirmation carries, whoever edited it (`mustCarry`, Adminium 0.3.86). */
+export const MUST_CARRY = ["terms", "withdraw", "form"] as const;
 /** B0: the receipt "Cancel a contract" sends: what was sent, as it was typed, and when it was received. */
 const receiptFacts = (all: AllWords): Block[] => [
   facts("declared", [
@@ -412,6 +424,7 @@ export function emailTemplates(kinds: readonly Kind[]): unknown[] {
     key: `maker-${kind}`,
     name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
     vars: varsOf(kind),
+    ...(CONFIRMS.has(kind) ? { mustCarry: [...MUST_CARRY] } : {}),
     locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w)])),
   }));
 }

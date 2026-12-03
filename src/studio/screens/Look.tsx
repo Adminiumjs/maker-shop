@@ -27,6 +27,8 @@
  *
  * For whoever may write the settings.
  */
+import { mix } from "@adminiumjs/skin-kit";
+import { createPreviewHost, type PreviewHost } from "@adminiumjs/skin-kit/preview";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Contrast, ExternalLink, Info, Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -34,14 +36,13 @@ import "./look.css";
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import type { Person } from "../door.ts";
-import { changedParts, draftOf, hasProblems, MAX_CONTACT, MAX_LINKS, NETWORKS, ownerOf, previewOf, problemsOf, saveOf, withLook, type LookDraft } from "../look.ts";
+import { changedParts, draftOf, hasProblems, MAX_CONTACT, MAX_LINKS, NETWORKS, ownerOf, previewOf, problemsOf, saveOf, strictHex, withLook, type LookDraft } from "../look.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 import { rich } from "../../shop/words.tsx";
-import { mixHex, strictHex } from "../../theme/color.ts";
 import { COLOURS, resolveTheme, type Colour, type ResolvedTheme } from "../../theme/hold.ts";
 import type { HomeSection } from "../../theme/layout.ts";
 import { FACES, LOOK_IDS, LOOK_THEMES, SHAPES, type FaceId, type LookId, type Theme } from "../../theme/looks.ts";
-import { readPreviewMessage } from "../../theme/preview.ts";
+import { LOOK_PREVIEW } from "../../theme/preview.ts";
 import { newClientKey } from "@adminiumjs/public-client";
 
 /** Whether the person may set the shop's look: whoever may write the settings, by permission, never a role's name. */
@@ -86,7 +87,7 @@ function Thumb({ look, draft, name, onPick }: { look: LookId; draft: LookDraft; 
   const faces = LOOK_THEMES[look].faces;
   const heading = FACES[resolved.faces.heading ?? faces.heading[0]!].stack;
   const radius = Math.min(10, parseInt(resolved.common["--radius-card"] ?? LOOK_THEMES[look].radius, 10) / 2);
-  const line = mixHex(tk["--fg"], tk["--surface"], 0.16);
+  const line = mix(tk["--fg"], tk["--surface"], 16);
   const weight = LOOK_THEMES[look].headingWeight;
   const checked = draft.look === look;
   return (
@@ -274,41 +275,30 @@ export function LookScreen() {
 
   // ── the preview tabs this screen opened ──
   // Each Preview link carries a one-time number in its fragment; a tab is answered only when it says a number this
-  // screen gave out, from the shop's origin. The next link gets a fresh number.
-  type Tab = { win: Window; nonce: string; origin: string };
-  const [nonce, setNonce] = useState(() => newClientKey());
-  const issued = useRef(new Set<string>());
-  const tabs = useRef<Tab[]>([]);
+  // screen gave out, from the shop's origin (the kit's handshake). The next link gets a fresh number.
   const shopAt = door.shopAddress?.() ?? null;
   const shopOrigin = shopAt === null ? null : new URL(shopAt, window.location.href).origin;
-  const post = (tab: Tab, message: unknown) => tab.win.postMessage(message, tab.origin);
+  const host = useRef<PreviewHost | null>(null);
+  const [nonce, setNonce] = useState<string | null>(null);
   useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      if (shopOrigin === null || event.origin !== shopOrigin || event.source === null || event.source === window) return;
-      const message = readPreviewMessage(event.data);
-      if (message === null) return;
-      let tab = tabs.current.find((x) => x.win === event.source && x.nonce === message.nonce);
-      if (tab === undefined && message.kind === "maker-look-preview-ready" && issued.current.has(message.nonce)) {
-        issued.current.delete(message.nonce);
-        tab = { win: event.source as Window, nonce: message.nonce, origin: shopOrigin };
-        tabs.current.push(tab);
-      }
-      if (tab === undefined) return;
-      const d = live.current.draft;
-      const found = tab;
-      if (message.kind === "maker-look-preview-ready" && d !== null) post(found, { kind: "maker-look-preview", nonce: found.nonce, values: previewOf(d) });
-      else if (message.kind === "maker-look-preview-live") void makeLive().then((ok) => post(found, { kind: "maker-look-preview-saved", nonce: found.nonce, ok }));
+    if (shopOrigin === null) return;
+    const made = createPreviewHost(LOOK_PREVIEW, {
+      shopOrigin,
+      values: () => (live.current.draft === null ? null : previewOf(live.current.draft)),
+      makeLive: () => makeLive(),
+      newNonce: newClientKey,
+    });
+    host.current = made;
+    setNonce(made.issue());
+    return () => {
+      made.stop();
+      host.current = null;
     };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shopOrigin]);
   // An open preview follows the owner's changes.
   useEffect(() => {
-    if (draft === null) return;
-    tabs.current = tabs.current.filter((tab) => !tab.win.closed);
-    for (const tab of tabs.current) post(tab, { kind: "maker-look-preview", nonce: tab.nonce, values: previewOf(draft) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (draft !== null) host.current?.push();
   }, [draft]);
 
   if (settings === null || draft === null || base === null) return null;
@@ -355,13 +345,12 @@ export function LookScreen() {
             // A link, not `noopener`: the tab asks this window, its opener, for the values.
             <a
               className="st-btn"
-              href={`${shopAt}#look-preview=${nonce}`}
+              href={`${shopAt}#look-preview=${nonce ?? ""}`}
               target="_blank"
               rel="opener"
               onClick={() => {
-                issued.current.add(nonce);
                 // A fresh number for the next tab, once this one is on its way (the link must open with this one).
-                setTimeout(() => setNonce(newClientKey()), 0);
+                setTimeout(() => setNonce(host.current?.issue() ?? null), 0);
               }}
             >
               <ExternalLink size={14} aria-hidden="true" />

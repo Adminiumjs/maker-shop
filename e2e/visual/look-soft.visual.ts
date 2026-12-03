@@ -173,7 +173,7 @@ const STATES: State[] = [
     looks: FULL,
     home: "off",
   },
-  { id: "checkout", path: "./", drive: checkoutFilled, proof: "[data-legal='order-button']", looks: FULL, home: "off" },
+  { id: "checkout", path: "./", drive: checkoutFilled, proof: "#sh-order-button[data-kit-contract]", looks: FULL, home: "off" },
   { id: "terms", path: "terms", proof: ".sf-doc .lg-text", looks: REDUCED, home: "off" },
   { id: "page-story", path: "p/our-story", drive: picturesIn, proof: ".kit-page h1", looks: REDUCED },
   { id: "too-long", path: "./", drive: (p) => shortcut(p, "too-long"), proof: ".sh-dialog", looks: REDUCED, overlay: true, home: "off" },

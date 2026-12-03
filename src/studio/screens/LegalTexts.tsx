@@ -18,11 +18,17 @@
  *   - A line for shops with more than ten staff (VSBG § 36): they must say
  *     whether they take part in consumer arbitration. No data.
  *
+ * FROM 0.2.13 ADMINIUM KEEPS THE TEXTS (Studio › Legal texts, `/studio/legal`)
+ * wherever this install's config says so: this screen then links there, keeps
+ * the EU switch, and shows the versions the studio published before, read
+ * only (Adminium copied them with the same numbers; the orders placed under
+ * them keep them). An install not yet updated keeps the editor below.
+ *
  * For whoever may write the settings. Orders are never paused. Product
  * research, not legal advice.
  */
 import { useState } from "react";
-import { Eye, FilePenLine, Lock, PenLine, Scale } from "lucide-react";
+import { ExternalLink, Eye, FilePenLine, Lock, PenLine, Scale } from "lucide-react";
 
 import "./legal-texts.css";
 
@@ -31,7 +37,7 @@ import { useFmt } from "../format.ts";
 import { text, type Row } from "../wire.ts";
 import type { Person } from "../door.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
-import { parse, sectionsOf, written } from "../../legal/markdown.ts";
+import { parse, sectionsOf, written } from "@adminiumjs/legal-kit";
 import { LegalBlocks } from "../../legal/render.tsx";
 import { changedIn, lastChanged, LEGAL_TEXTS, sameText, unpublished, versionsOf, type LegalText, type LegalVersion } from "../../legal/versions.ts";
 import { euOn } from "./Legal.tsx";
@@ -107,7 +113,7 @@ function EuSwitch({ settings }: { settings: Row }) {
   );
 }
 
-function Editor({ which, settings, versions, eu }: { which: LegalText; settings: Row; versions: LegalVersion[]; eu: boolean }) {
+function Editor({ which, settings, versions, eu, readOnly = false }: { which: LegalText; settings: Row; versions: LegalVersion[]; eu: boolean; readOnly?: boolean }) {
   const t = useT();
   const fmt = useFmt();
   const { door } = useEnv();
@@ -115,7 +121,7 @@ function Editor({ which, settings, versions, eu }: { which: LegalText; settings:
   const saved = text(settings[which]) ?? "";
   const [draft, setDraft] = useState(saved);
   const [mode, setMode] = useState<"write" | "preview">("write");
-  const [viewing, setViewing] = useState<number | null>(null);
+  const [viewing, setViewing] = useState<number | null>(readOnly ? (versions[0]?.version ?? null) : null);
   const meta = TEXTS[which];
   const newest = versions[0];
   const since = lastChanged(versions, which);
@@ -176,7 +182,7 @@ function Editor({ which, settings, versions, eu }: { which: LegalText; settings:
               );
             })}
           </ol>
-          <p className="st-small">{t("studio.lt.keeps")}</p>
+          <p className="st-small">{t(readOnly ? "studio.lt.earlier" : "studio.lt.keeps")}</p>
         </div>
       )}
 
@@ -185,15 +191,17 @@ function Editor({ which, settings, versions, eu }: { which: LegalText; settings:
           <div className="lt-note" role="note">
             <Lock size={15} aria-hidden="true" />
             <span>{t("studio.lt.lockLine", { n: String(shown.version) })}</span>
-            <button type="button" className="st-btn st-btn--small" onClick={() => setViewing(null)}>
-              {t("studio.lt.backToDraft")}
-            </button>
+            {!readOnly && (
+              <button type="button" className="st-btn st-btn--small" onClick={() => setViewing(null)}>
+                {t("studio.lt.backToDraft")}
+              </button>
+            )}
           </div>
           <div className="lt-preview" aria-label={t("studio.lt.version", { n: String(shown.version) })}>
             <Drawn source={shown.texts[which]} id={`lt-v${String(shown.version)}`} />
           </div>
         </>
-      ) : (
+      ) : readOnly ? null : (
         <>
           {!sameText(draft, newest?.texts[which] ?? null) && (
             <div className="lt-note lt-note--info" role="note">
@@ -258,6 +266,24 @@ function Editor({ which, settings, versions, eu }: { which: LegalText; settings:
   );
 }
 
+/** Where Adminium keeps the texts: the owner writes and publishes them in its Studio › Legal texts, and checks the business there. */
+function AdminiumNote() {
+  const t = useT();
+  const { door } = useEnv();
+  const at = door.legalTextsAddress?.() ?? null;
+  return (
+    <div className="lt-note lt-note--info" role="note" data-legal="adminium">
+      <ExternalLink size={15} aria-hidden="true" />
+      <span>{t("studio.lt.adminium.line")}</span>
+      {at !== null && (
+        <a className="st-btn st-btn--small st-btn--accent" href={at} target="_top">
+          {t("studio.lt.adminium.open")}
+        </a>
+      )}
+    </div>
+  );
+}
+
 export function LegalTextsScreen() {
   const t = useT();
   const fmt = useFmt();
@@ -265,9 +291,12 @@ export function LegalTextsScreen() {
   const settings = data.settings;
   const [which, setWhich] = useState<LegalText>("legal_notice");
   if (settings === null) return null;
-  const versions = versionsOf(data.legalVersions);
+  // From 0.2.13 Adminium keeps the texts where this install's config says so: the studio's own versions stay readable.
+  const kept = data.adminiumLegal !== undefined && data.adminiumLegal !== null;
+  const earlier = versionsOf(data.legalVersions);
+  const versions = kept && data.adminiumLegal!.length > 0 ? versionsOf(data.adminiumLegal) : earlier;
   const eu = euOn(settings);
-  const drafts = unpublished(settings, versions);
+  const drafts = kept ? [] : unpublished(settings, versions);
   return (
     <section className="st-screen lt" aria-labelledby="lt-title">
       <div className="st-head st-head--tight">
@@ -276,6 +305,7 @@ export function LegalTextsScreen() {
         </h1>
       </div>
       <p className="lt-lead">{t("studio.lt.lead")}</p>
+      {kept && <AdminiumNote />}
       <EuSwitch settings={settings} />
       <p className="lt-note lt-note--plain" role="note">
         <Scale size={15} aria-hidden="true" />
@@ -308,7 +338,7 @@ export function LegalTextsScreen() {
             );
           })}
         </nav>
-        <Editor key={which} which={which} settings={settings} versions={versions} eu={eu} />
+        {kept ? earlier.length > 0 && <Editor key={`${which}-earlier`} which={which} settings={settings} versions={earlier} eu={eu} readOnly /> : <Editor key={which} which={which} settings={settings} versions={versions} eu={eu} />}
       </div>
     </section>
   );

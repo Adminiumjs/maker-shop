@@ -25,7 +25,7 @@ import { SEEDS, TABLES } from "./tables.ts";
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
 export const SKIN_CONTRACT = "1.1";
 
-export const VERSION = "0.2.12";
+export const VERSION = "0.2.13";
 
 /**
  * The Adminium release that first reads everything below: quantity breaks
@@ -73,9 +73,17 @@ export const VERSION = "0.2.12";
  * older one refuses the manifest. 0.3.83 serves an install several customer
  * surfaces and reads `publicAccess[].everySurface` (the legal texts and
  * "Cancel a contract" stay open on every one); an older one refuses the
- * manifest.
+ * manifest. 0.3.86 keeps the legal texts for each install (`legal`), copies
+ * the studio's own numbered versions into it once, records the version an
+ * order was placed under (`rules.legalVersion`), sends at most so many
+ * withdrawal receipts a day (`dailyCap`) and keeps the legal lines in an
+ * e-mail the owner edited (`mustCarry`); an older one refuses the manifest.
+ * 0.3.87 keeps the state a writer saw on a table with a before hook (every
+ * order, through `legalVersion`), so an undo of an order's move and the
+ * "moved on since" check work again, and copies the studio's own versions
+ * after the update's starting rows are written.
  */
-export const MIN_ADMINIUM = "0.3.83";
+export const MIN_ADMINIUM = "0.3.87";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -151,9 +159,36 @@ export function buildManifest(): Record<string, unknown> {
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
     shipping: SHIPPING,
+    legal: LEGAL,
     sampleData: { file: "seeds/maker.sample.json", addOns: { customiser: { file: "seeds/maker.customiser.sample.json" } } },
   };
 }
+
+/**
+ * THE LEGAL TEXTS, KEPT BY ADMINIUM FOR EACH INSTALL (0.3.86, Studio › Legal texts): the legal notice, privacy, the
+ * terms and the withdrawal information, the last needed only while the studio sells to consumers in the EU (`eu_on`,
+ * worked out from the owner's switch and the studio's country). The business named on the legal notice, the model
+ * form and the receipts is the studio's own settings while the owner has written none in Studio.
+ *
+ * The update copies the versions the studio published before (`legal_versions`) into Adminium once, each with its own
+ * number, date and publisher, so the record of what an old order was shown stays what it was. Those rows stay, read
+ * only, for the orders that name them; a new order names Adminium's version (`orders.legal_version`).
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
+  whenEu: ["withdrawal_info"],
+  eu: { table: "settings", column: "eu_on" },
+  identity: { table: "settings", name: "studio_name", address: ["address"], email: "email", phone: "phone" },
+  import: {
+    versions: {
+      table: "legal_versions",
+      number: "version",
+      publishedAt: "published_at",
+      publishedBy: "published_by",
+      columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" },
+    },
+  },
+};
 
 /**
  * The rows the app's tables start with: the first version of the legal texts, written once into an empty table, at an

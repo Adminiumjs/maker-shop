@@ -6,6 +6,7 @@
  * `{ url, alt }`) and never a product row, a settings row or the store, so
  * what a skin can show is exactly what is built here.
  */
+import { richOf as kitRichOf } from "@adminiumjs/skin-kit";
 import { useContext, useEffect, useMemo } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
@@ -13,10 +14,10 @@ import { loadExamples, useAfter } from "../after.ts";
 import { count, dayShort, money } from "../format.ts";
 import { shopCategories } from "../categories.ts";
 import type { Catalogue, Material, NavPageRow, PageEntry, Product, Studio, StudioHome } from "../port.ts";
-import type { Block, Inline, Section } from "../../legal/markdown.ts";
+import type { Block, Inline, Section } from "@adminiumjs/legal-kit";
 import { useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
-import { SkinPagesContext } from "./kit.tsx";
+import { useSkinPages } from "./kit.tsx";
 import type { Benefit, CardItem, HomeFigure, Image, Link, Rich, RichBlock, RichRun, Target, TextSection } from "./props.ts";
 import { categoryRoute, pageRoute, productRoute, targetOf } from "./routes.ts";
 import { Slot, type SlotInput } from "./slot.tsx";
@@ -73,7 +74,7 @@ export function chosenPages(landing: readonly PageEntry[], chosen: readonly NavP
 function useOwnerPages(where: "nav" | "footer"): Link[] {
   const landing = useShop((s) => s.landingPages);
   const chosen = useShop((s) => s.catalogue?.studio.navPages);
-  const skin = useContext(SkinPagesContext);
+  const skin = useSkinPages();
   return useMemo(() => ownerPages(chosenPages(landing, chosen, where), skin), [landing, chosen, skin, where]);
 }
 
@@ -221,14 +222,8 @@ export function benefitsOf(products: readonly Product[], postBy: unknown, from: 
   ];
 }
 
-/** The owner's story as paragraphs: a blank line between two. */
-export function richOf(typed: string | null | undefined): Rich {
-  return (typed ?? "")
-    .split(/\n\s*\n/)
-    .map((p) => p.replace(/\s+/g, " ").trim())
-    .filter((p) => p !== "")
-    .map((text) => ({ p: [{ text }] }));
-}
+/** The owner's story as paragraphs: a blank line between two (the kit's `richOf`). */
+export const richOf = (typed: string | null | undefined): Rich => kitRichOf(typed);
 
 /** The story's props, or null while the owner has written none. */
 export function storyProps(home: StudioHome | null | undefined, t: TFunction): SlotInput<"home.story"> | null {

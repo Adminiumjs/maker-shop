@@ -164,7 +164,7 @@ export interface ShopState {
   /** Errors Adminium gave, by field, or on a basket line. */
   refusedFields: FieldErrors;
   refusedLine: { index: number; reason: string | null; raw: unknown } | null;
-  failure: "unreachable" | "closed" | "refused" | null;
+  failure: "unreachable" | "closed" | "refused" | "terms" | null;
   checking: boolean;
   /** The total the checkout showed, which the save is held to. */
   shownTotal: string | null;
@@ -440,12 +440,26 @@ function withFeatures(values: LineValues, features: readonly Id[]): OrderBody["c
   return features.length === 0 ? { values } : { values, children: { order_line_features: features.map((id) => ({ values: { option_id: id } })) } };
 }
 
+/**
+ * The legal texts the checkout shows, as the order button accepts them, and the order keeps them. Where this install
+ * takes Adminium's version (its config names the orders' column), the number of the Adminium version shown, and
+ * nothing while the texts shown are the studio's own (Adminium has none published yet). Where it takes none (an
+ * install still on 0.2.12, served this same build), the studio's own version, as before.
+ */
+export function acceptedLegal(values: Row, studio: Pick<Studio, "legalVersionId" | "legalVersion" | "legalFromAdminium" | "legalColumn"> | null): Row {
+  if (studio === null) return values;
+  const column = studio.legalColumn ?? null;
+  if (column !== null) {
+    if (studio.legalFromAdminium !== true || studio.legalVersion === null || studio.legalVersion === undefined || values[column] !== undefined) return values;
+    return { ...values, [column]: studio.legalVersion };
+  }
+  const shown = studio.legalFromAdminium === true ? null : (studio.legalVersionId ?? null);
+  return shown === null || values["legal_version_id"] !== undefined ? values : { ...values, legal_version_id: shown };
+}
+
 /** The order as it would be sent: the shopper's values, then each basket line with its features. */
 export function orderBody(values: Row, lines: readonly BasketLine[]): OrderBody {
-  // The legal texts the checkout shows, by their published version: the order button accepts them, and the order keeps it.
-  const shown = get().catalogue?.studio.legalVersionId ?? null;
-  const accepted = shown === null || values["legal_version_id"] !== undefined ? values : { ...values, legal_version_id: shown };
-  return { values: accepted, children: { order_lines: lines.map((line) => withFeatures(lineValues(line), line.features)) } };
+  return { values: acceptedLegal(values, get().catalogue?.studio ?? null), children: { order_lines: lines.map((line) => withFeatures(lineValues(line), line.features)) } };
 }
 
 function language(): string {
@@ -807,6 +821,15 @@ export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "failed
       return "failed";
     }
     const refused = error.refused;
+    // The studio published new legal texts while the checkout was open: they are read again and shown, and the next
+    // press accepts them. Nothing was saved.
+    if (refused.code === "LEGAL_VERSION_MOVED") {
+      const fresh = await get().port?.legal?.().catch(() => null);
+      const catalogue = get().catalogue;
+      if (fresh !== null && fresh !== undefined && catalogue !== null) set({ catalogue: { ...catalogue, studio: { ...catalogue.studio, ...fresh } } });
+      set({ failure: "terms" });
+      return "moved";
+    }
     if (refused.code === "PUBLIC_PRICE_CHANGED" && refused.changed !== null) {
       const moves = movesBetween(get().basketQuote?.figures ?? null, refused.changed);
       set({ priceMoves: moves, shownTotal: String(refused.changed.order["total"] ?? "") });

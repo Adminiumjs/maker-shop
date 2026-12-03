@@ -12,12 +12,12 @@
  *    page draws its sections in their order, and the announcement can be
  *    switched off without losing its line.
  */
+import { contrast } from "@adminiumjs/skin-kit";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { contrast } from "../theme/color.ts";
 import { LOOK_THEMES } from "../theme/looks.ts";
 import { resetAfter } from "./after.ts";
 import { brandCss } from "./brand.ts";

@@ -185,6 +185,9 @@ const typed = (ref: string, ...leaveOut: string[]): string[] =>
 /** What only the shopper gives, on their own order: the tick for the studio's news. */
 export const SHOPPERS_OWN = ["may_email", "link_token", "client_key"];
 
+/** The legal texts an order was placed under, and when and how they were accepted: the shopper's and Adminium's. */
+const ACCEPTED = ["legal_version_id", "legal_version", "legal_accepted_at", "legal_assumed"];
+
 /** A product's lettering settings: the maker's to change. */
 const LETTERING = ["takes_lettering", "lettering_limit", "lettering_prompt", "lettering_hint"];
 
@@ -211,6 +214,9 @@ const STUDIO_READS = [
 
 export { ROLE_PANELS };
 
+/** Writing and publishing this install's legal texts and its business in Studio › Legal texts: the owner's. */
+export const LEGAL_EDIT = "legal:@:edit";
+
 export const ROLES = [
   {
     key: "owner",
@@ -225,14 +231,16 @@ export const ROLES = [
         // The e-mails are the studio's record of what was sent: nobody deletes from it. The payments are Adminium's
         // record of the money a payment service took: read, never written by a role.
         // A cancellation is the shopper's declaration (B0): read and checked, never made or removed by the studio.
-        // A published version of the legal texts is locked: published (made), read, never changed or removed.
-        table === "messages" ? grant(table, "read", "create", "update") : table === "payments" ? grant(table, "read") : table === "withdrawals" ? grant(table, "read", "update") : table === "legal_versions" ? grant(table, "read", "create") : grant(table, "read", "create", "update", "delete"),
+        // The legal texts' versions the studio published before Adminium kept them: read, never made, changed or removed.
+        table === "messages" ? grant(table, "read", "create", "update") : table === "payments" ? grant(table, "read") : table === "withdrawals" ? grant(table, "read", "update") : table === "legal_versions" ? grant(table, "read") : grant(table, "read", "create", "update", "delete"),
       ),
       ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
       ...["orders", "customers", "commission_requests", "problem_reports", "messages", "withdrawals"].map(pii),
       ...ROLE_PANELS["owner"]!.map(view),
       CUSTOMISER_SETUP_PAGE,
       ERASE_PEOPLE,
+      // This install's own legal texts and business, written and published in Studio › Legal texts (Adminium 0.3.86).
+      LEGAL_EDIT,
       // Holiday calendars' one setting, the days the studio is closed: the owner's to keep, not only an administrator's.
       `addOn:${HOLIDAYS}:settings`,
       // Giving back money a shopper paid online for one of the studio's orders, and only those (shown at install).
@@ -240,7 +248,7 @@ export const ROLES = [
     ],
     limits: {
       // The legal texts an order accepted are the shopper's, at the checkout: no one in the studio writes them.
-      orders: { writable: typed("orders", ...SHOPPERS_OWN, "legal_version_id"), creatable: typed("orders", ...SHOPPERS_OWN, "legal_version_id") },
+      orders: { writable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED), creatable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED) },
       // What the shopper typed stays as typed: the studio links the order, checks it, and notes.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },

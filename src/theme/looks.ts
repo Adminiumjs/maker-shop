@@ -6,8 +6,14 @@
  * reads its grounds and faces from here, and the studio's Look screen draws
  * its thumbnails and holds a colour with the same values, without loading a
  * look's drawings. `shop/looks/looks.test.ts` holds these equal to each
- * look's `tokens.css`.
+ * look's `tokens.css`. The code that reads this data (the corners, the faces
+ * a look allows, the owner's colours held to AA) is the skin kit's, shared by
+ * every app.
  */
+
+import { allowedFace as allowedOf, isShape, SHAPE_RADII, SHAPES, type Shape } from "@adminiumjs/skin-kit";
+
+export { isShape, SHAPE_RADII, SHAPES, type Shape };
 
 export const LOOK_IDS = ["workshop", "soft", "editorial", "poster"] as const;
 export type LookId = (typeof LOOK_IDS)[number];
@@ -35,10 +41,6 @@ export const THEME_TOKENS = [
 export type ThemeToken = (typeof THEME_TOKENS)[number];
 export type ThemeTokens = Record<ThemeToken, string>;
 
-/** The text tokens a ground must carry at AA, and a control's edge at 3:1. */
-export const TEXT_TOKENS = ["--fg", "--fg-muted", "--fg-subtle", "--pos", "--warn", "--danger", "--info"] as const satisfies readonly ThemeToken[];
-export const EDGE_TOKENS = ["--border-control"] as const satisfies readonly ThemeToken[];
-
 // ── faces ───────────────────────────────────────────────────────────────────
 
 /**
@@ -64,18 +66,6 @@ export const FACE_IDS = Object.keys(FACES) as FaceId[];
 
 /** The faces every look offers besides its own: Manrope and the device's three. */
 const SHARED_FACES = ["manrope", "system", "serif", "rounded"] as const satisfies readonly FaceId[];
-
-// ── corners ─────────────────────────────────────────────────────────────────
-
-export const SHAPES = ["square", "soft", "round"] as const;
-export type Shape = (typeof SHAPES)[number];
-
-/** Each shape as the four radius tokens: a card, a control, a chip, a pill. */
-export const SHAPE_RADII: Record<Shape, Record<"--radius-card" | "--radius-control" | "--radius-chip" | "--radius-pill", string>> = {
-  square: { "--radius-card": "2px", "--radius-control": "2px", "--radius-chip": "2px", "--radius-pill": "2px" },
-  soft: { "--radius-card": "12px", "--radius-control": "10px", "--radius-chip": "8px", "--radius-pill": "999px" },
-  round: { "--radius-card": "24px", "--radius-control": "999px", "--radius-chip": "999px", "--radius-pill": "999px" },
-};
 
 // ── the looks ───────────────────────────────────────────────────────────────
 
@@ -140,11 +130,8 @@ export const LOOK_THEMES: Record<LookId, LookTheme> = { workshop: WORKSHOP, soft
 
 export const isLookId = (value: unknown): value is LookId => typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value);
 export const isFaceId = (value: unknown): value is FaceId => typeof value === "string" && Object.hasOwn(FACES, value);
-export const isShape = (value: unknown): value is Shape => typeof value === "string" && (SHAPES as readonly string[]).includes(value);
 
-/** A face the look allows for headings or for text; null for any other (and never a script face as text). */
+/** A face the look allows for headings or for text; null for any other (and never a script face as text). The kit's rule over the look's list. */
 export function allowedFace(look: LookId, use: "heading" | "text", face: string | null | undefined): FaceId | null {
-  if (!isFaceId(face)) return null;
-  if (use === "text" && FACES[face].script) return null;
-  return LOOK_THEMES[look].faces[use].includes(face) ? face : null;
+  return allowedOf(LOOK_THEMES[look].faces, use, face, FACES) as FaceId | null;
 }

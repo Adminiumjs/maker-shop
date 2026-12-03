@@ -25,6 +25,8 @@
  * there; without it, `stock_movements` keeps it here, a count among its
  * kinds.
  */
+import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
 import { categoryLabel, STARTER_CATEGORIES } from "./categories.ts";
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
@@ -469,40 +471,11 @@ function euOnFormula(): Record<string, unknown> {
 
 /**
  * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026): what the shopper typed, as typed, and when Adminium
- * received it. NO LOOKUP of the order (D9): every declaration gets the same answer and the same receipt, and the
- * studio links it to an order and marks it checked (CD23). The order row is never written from here.
+ * received it. NO LOOKUP of the order: every declaration gets the same answer and the same receipt, and the studio
+ * links it to an order and marks it checked. The order row is never written from here. Legal-kit's table, the same in
+ * every app (the order number at most 8 digits, "which items" at most 6, so a receipt never quotes a phone number).
  */
-const WITHDRAWALS: Table = {
-  ref: "withdrawals",
-  keep: { law: "contract" },
-  label: l("Cancellation"),
-  labelPlural: l("Cancellations"),
-  keyField: "number",
-  columns: [
-    id,
-    int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, start: 1001 } } }),
-    text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
-    // What was typed, kept as typed.
-    text("name", 80, "Name", { semantic: "name" }),
-    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
-    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
-    choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
-    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
-    text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
-    language("language"),
-    // The customer surface it came from: empty until an install has several (plan 83 Part F).
-    text("surface", 40, "Surface", { ...opt, rules: { personal: false } }),
-    text("client_key", 64, "Retry key", { ...opt, unique: true }),
-    // Stamped by Adminium, never the browser's clock.
-    at("received_at", "Received at", { ...opt, rules: stamp("now", onCreate) }),
-    // The studio's side: the order it is about, and the check that takes it off Today's list.
-    fk("order_id", "orders", "Order", opt),
-    bool("checked", "Checked", false),
-    at("checked_at", "Checked at", { ...opt, rules: stamp("now", { column: "checked", values: [true] }) }),
-    text("checked_by", 80, "Checked by", { ...opt, rules: stamp("user-name", { column: "checked", values: [true] }) }),
-    text("staff_note", 500, "Studio note", opt),
-  ],
-};
+const WITHDRAWALS = withdrawalsTable() as unknown as Table;
 
 /**
  * The legal texts as published: each row one version of all four (the legal notice, the terms, privacy and the
@@ -513,6 +486,10 @@ const WITHDRAWALS: Table = {
  *
  * An update gives a studio its first version (`seeds` in `build.ts`): the texts it had, as version 1. A new install
  * starts at an empty version 1, the texts not written yet.
+ *
+ * FROM 0.2.13 ADMINIUM KEEPS THE TEXTS (`legal` in `build.ts`, Studio › Legal texts): the update copies these versions
+ * into it once, with the same numbers, dates and publishers. This table is kept as it is, read-only, for the orders
+ * that name one of its versions (`orders.legal_version_id`) and for a shop whose Adminium has none published yet.
  */
 const LEGAL_TEXT_COLUMNS: [string, string][] = [
   ["legal_notice", "Legal notice"],
@@ -935,6 +912,13 @@ export const TABLES: Table[] = [
       // foreign key holds it to a real one), and the moment, stamped by Adminium. Written by the shop's checkout only.
       fk("legal_version_id", "legal_versions", "Terms accepted", opt),
       at("terms_accepted_at", "Terms accepted at", { ...opt, rules: { stamp: { set: "now", on: { column: "legal_version_id", filled: true }, strict: true } } }),
+      // From 0.2.13 Adminium keeps the legal texts: the version the checkout showed, accepted with the order button.
+      // Adminium keeps that version's id (only the newest, or the one it replaced within two hours), stamps the moment,
+      // and marks a version it took for the shopper (an old tab). Written once, never by the studio. An order placed
+      // before keeps `legal_version_id` above.
+      { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "legal_accepted_at", assumed: "legal_assumed" } } },
+      at("legal_accepted_at", "Legal texts accepted at", opt),
+      { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts taken for the shopper") },
     ],
   },
   {
@@ -1279,9 +1263,10 @@ export const TABLES: Table[] = [
     columns: [
       id,
       choice("kind", "Kind", KIND_NAMES),
-      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped" }, {
+      // `held`: a withdrawal receipt past the day's cap waits here until someone releases it (Adminium 0.3.86).
+      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped", held: "Held" }, {
         default: "queued",
-        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral" },
+        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral", held: "warn" },
       }),
       text("to_address", 254, "Sent to", { ...opt, semantic: "email" }),
       text("language", 16, "Language", opt),

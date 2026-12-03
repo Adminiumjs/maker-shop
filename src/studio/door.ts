@@ -109,6 +109,12 @@ export interface StudioData {
   receipts?: Row[];
   /** The legal texts' published versions, newest first; empty for a role that reads none. */
   legalVersions?: Row[];
+  /**
+   * Where Adminium keeps this install's legal texts (0.3.86, Studio › Legal texts): its published versions as the shop
+   * reads them, newest first (empty while none is published). Absent or null for an install whose texts the studio
+   * still keeps itself (one not yet updated), or where they cannot be read.
+   */
+  adminiumLegal?: Row[] | null;
   /** The Look screen's lists, each in its order; empty where the owner set none (or a role reads none). */
   lookSections?: Row[];
   footerLinks?: Row[];
@@ -323,6 +329,8 @@ export interface StudioDoor {
   landingPages?(): Promise<{ address: string; title: string }[]>;
   /** The shop's own address, where the Look screen opens its preview; null where the studio cannot reach it. */
   shopAddress?(): string | null;
+  /** Adminium's Studio › Legal texts, where the owner writes and publishes the texts; null where the studio cannot say. */
+  legalTextsAddress?(): string | null;
   /**
    * Publishes the legal texts: a new version, numbered next, made with nothing in it, each of its four texts filled
    * by Adminium from its draft in the settings as it stands, and stamped when and by whom. Locked from then on.

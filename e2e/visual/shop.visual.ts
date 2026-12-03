@@ -205,7 +205,7 @@ const STATES: State[] = [
     looks: FULL,
     home: "off",
   },
-  { id: "checkout", path: "./", drive: checkoutFilled, proof: "[data-legal='order-button']", looks: FULL, home: "off" },
+  { id: "checkout", path: "./", drive: checkoutFilled, proof: "#sh-order-button[data-kit-contract]", looks: FULL, home: "off" },
   { id: "search", path: "./", drive: (p) => go(p, "search"), proof: ".sh-grid .sh-piece", looks: REDUCED, home: "off" },
   { id: "product-words", path: "./", drive: (p) => shortcut(p, "ply-lettering"), proof: ".sh-words-input", looks: REDUCED, home: "off" },
   {
@@ -217,7 +217,7 @@ const STATES: State[] = [
       // The shortcut quotes the basket again before it moves the price, and says nothing when done; the
       // page cannot see the world change. A second's wait is far longer than that local quote takes.
       await p.waitForTimeout(1_000);
-      await p.locator("[data-legal='order-button']").click();
+      await p.locator("#sh-order-button[data-kit-contract]").click();
     },
     proof: ".sh-summary--moved",
     looks: REDUCED,

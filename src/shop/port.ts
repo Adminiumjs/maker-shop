@@ -192,6 +192,13 @@ export interface Studio {
    */
   legalVersionId?: Id | null;
   legalVersion?: number | null;
+  /** Whether the texts above are Adminium's (0.3.86, Studio › Legal texts) rather than the studio's own versions. */
+  legalFromAdminium?: boolean;
+  /**
+   * Where an order names the Adminium version its checkout showed (`orders.legal_version`), as this install's config
+   * says it; null where the install takes none (one still on 0.2.12), and the order names the studio's own version.
+   */
+  legalColumn?: string | null;
   /** When each text last changed, as the versions say it (ISO); null for a text never published. */
   legalChanged?: Partial<Record<"legalNotice" | "terms" | "privacy" | "withdrawalInfo", string | null>>;
 }
@@ -367,6 +374,8 @@ export interface ShopPort {
    * published, so its name, its look and its legal pages draw beside "closed" or "sign in". Absent: none.
    */
   essentials?(): Promise<Catalogue>;
+  /** The legal texts again, as published now (after a newer version was published while the checkout was open). */
+  legal?(): Promise<Partial<Studio>>;
   /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
   onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
 }

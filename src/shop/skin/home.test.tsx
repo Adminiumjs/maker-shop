@@ -24,7 +24,7 @@ import { pathOf, placeOf } from "../route.ts";
 import ShopApp from "../ShopApp.tsx";
 import { goView, resetShop, useShop } from "../store.ts";
 import { fakePort, sampleCatalogue, sampleHome } from "../testing.ts";
-import { parse, sectionsOf } from "../../legal/markdown.ts";
+import { parse, sectionsOf } from "@adminiumjs/legal-kit";
 import { announcementProps, benefitsOf, categoriesProps, featuredPieces, heroProps, leadFigure, plainLine, postByFigure, richOf, storyProps, textPageProps } from "./points.tsx";
 import { placeOfRoute, targetOf } from "./routes.ts";
 

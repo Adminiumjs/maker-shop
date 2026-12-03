@@ -23,6 +23,7 @@ import { askPaidLabelFirst, movePaidLabel, paidLabelHeaders } from "../add-ons/p
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
+import { publishedRows, servedLegalOf } from "../legal/engine.ts";
 import type { AbroadDoor, Action, AddOnTable, LookList, PanelDoor, PanelList, PanelOpen, PanelUploaded, Person, OrderRefund, ProofPicture, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts, Table } from "./door.ts";
 import { HOLIDAY_ADD_ON, holidayClosure, holidayPlace, inPlace } from "./holidays.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
@@ -38,7 +39,7 @@ const PAGE = 200;
 /** The moments each table holds: SQLite hands them back without a zone. */
 export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly string[]>>> = {
   customers: ["forgotten_at", "created_at"],
-  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at", "terms_accepted_at"],
+  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at", "terms_accepted_at", "legal_accepted_at"],
   order_lines: ["placed_at", "started_at", "finishing_at", "made_at"],
   proofs: ["sent_at", "answered_at", "reminded_at"],
   batches: ["started_at", "done_at"],
@@ -65,7 +66,7 @@ export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
   postage_services: ["tracked", "active", "abroad"],
   closures: ["active"],
   customers: ["may_email"],
-  orders: ["link_stopped", "may_email", "pay_online", "waits_pay", "abroad"],
+  orders: ["link_stopped", "may_email", "pay_online", "waits_pay", "abroad", "legal_assumed"],
   withdrawals: ["checked"],
 };
 
@@ -384,7 +385,8 @@ export class AdminiumStudio implements StudioDoor {
         // The Look screen's lists: read where Adminium has them (an install not yet updated has none).
         ...(["look_sections", "footer_links", "nav_pages"] as const).map((table) => this.list(table, "position.asc,id.asc").catch(() => [] as Row[])),
       ]);
-      return { withdrawals, receipts, legalVersions, lookSections, footerLinks, navPages, settings: settings![0] ?? null, products: products!, options: options!, materials: materials!, machines: machines!, services: services!, closures: closures!, customers: customers!, orders: orders!, lines: lines!, features: features!, proofs: proofs!, bookings: bookings!, batches: batches!, movements: movements!, designs, versions, files, holidays, payments: payments! };
+      const adminiumLegal = await this.adminiumLegal();
+      return { withdrawals, receipts, legalVersions, adminiumLegal, lookSections, footerLinks, navPages, settings: settings![0] ?? null, products: products!, options: options!, materials: materials!, machines: machines!, services: services!, closures: closures!, customers: customers!, orders: orders!, lines: lines!, features: features!, proofs: proofs!, bookings: bookings!, batches: batches!, movements: movements!, designs, versions, files, holidays, payments: payments! };
     });
   }
 
@@ -626,6 +628,31 @@ export class AdminiumStudio implements StudioDoor {
     } catch {
       return [];
     }
+  }
+
+  /**
+   * This install's legal texts as Adminium keeps them (0.3.86), read as the shop beside reads them: its config says
+   * whether Adminium keeps them, and its key reads them. Null for an install whose texts the studio still keeps itself,
+   * or where they cannot be read.
+   */
+  private async adminiumLegal(): Promise<Row[] | null> {
+    const shop = this.shopAddress();
+    if (shop === null) return null;
+    try {
+      const config = (await (await this.fetchImpl(`${shop}surface-config.json`, { credentials: "same-origin", cache: "no-store" })).json()) as Record<string, unknown>;
+      const key = config["publishableKey"];
+      if (servedLegalOf(config["legal"]) === null || typeof key !== "string" || key === "") return null;
+      const baseUrl = typeof config["baseUrl"] === "string" && config["baseUrl"] !== "" ? config["baseUrl"] : (this.options.origin ?? window.location.origin);
+      return (await publishedRows({ baseUrl, publishableKey: key, fetch: this.fetchImpl })) as Row[];
+    } catch {
+      return null;
+    }
+  }
+
+  /** Adminium's Studio › Legal texts, on the server that serves this studio. */
+  legalTextsAddress(): string | null {
+    if (typeof window === "undefined" || this.shopAddress() === null) return null;
+    return `${this.options.origin ?? window.location.origin}/studio/legal`;
   }
 
   /** The shop beside this studio: Adminium serves an app's two sides as `/apps/<key>/staff/` and `/apps/<key>/customer/`. */

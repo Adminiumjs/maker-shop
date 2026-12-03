@@ -27,8 +27,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import "../legal.css";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
-import { parse, sectionsOf, TOC_FROM, written } from "../../legal/markdown.ts";
-import { MODEL_FORM } from "../../legal/texts.ts";
+import { parse, sectionsOf, TOC_FROM, written } from "@adminiumjs/legal-kit";
+import { MODEL_FORM } from "@adminiumjs/legal-kit";
 import type { Tag } from "../../manifest/labels.ts";
 import { freshClientKey } from "../door.ts";
 import { isShopError, type Row, type Studio } from "../port.ts";

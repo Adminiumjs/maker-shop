@@ -11,13 +11,19 @@
  * a link the shop would not draw.
  */
 import { targetOf } from "../shop/skin/routes.ts";
-import { strictHex } from "../theme/color.ts";
 import { COLOURS, type Colour, type OwnerTheme } from "../theme/hold.ts";
 import { sectionList, type HomeSection } from "../theme/layout.ts";
 import { allowedFace, isLookId, isShape, LOOK_THEMES, type LookId, type Theme } from "../theme/looks.ts";
 import type { LookColumn, PreviewRow, PreviewValues } from "../theme/preview.ts";
 import type { LookList } from "./door.ts";
 import { text, type Id, type Row } from "./wire.ts";
+
+/** Six hex digits with their `#`, as an owner must type one on the Look screen; anything else null. */
+export function strictHex(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const raw = value.trim().toLowerCase();
+  return /^#[0-9a-f]{6}$/.test(raw) ? raw : null;
+}
 
 /** Each colour's two columns. */
 export const COLOUR_COLUMNS: Record<Colour, Record<Theme, LookColumn>> = {
@@ -230,7 +236,7 @@ const plainRows = (rows: Record<string, unknown>[]): PreviewRow[] =>
 /** What Preview hands the shop tab: every column and list as the draft stands, plain values only. */
 export function previewOf(d: LookDraft): PreviewValues {
   const lists = listsOf(d);
-  return { settings: columnsOf(d), lookSections: plainRows(lists.look_sections), footerLinks: plainRows(lists.footer_links), navPages: plainRows(lists.nav_pages) };
+  return { settings: columnsOf(d), lists: { lookSections: plainRows(lists.look_sections), footerLinks: plainRows(lists.footer_links), navPages: plainRows(lists.nav_pages) } };
 }
 
 /** A look's own colours in a theme, for the screen's "the dark theme uses" and its swatches. */

@@ -245,6 +245,27 @@ describe("the Legal pages", () => {
     expect($$(".lt-preview .lt-part-h").map((n) => n.textContent)).toEqual(["1Making", "2Delivery"]);
   });
 
+  it("where Adminium keeps the texts (0.3.86): link to its Studio › Legal texts, and keep the studio's earlier versions read only", async () => {
+    const door = pagesDoor();
+    door.data.adminiumLegal = [{ id: "adminium:2", version: 2, legal_notice: "Birch Row Ltd, Settle", terms: "New terms.", privacy: "We keep your address.", withdrawal_info: "Write to us.", published_at: "2026-12-03T10:00:00Z" }];
+    await open(door);
+    expect($("[data-legal='adminium']")?.textContent).toContain("Adminium keeps your legal texts now.");
+    // What customers see is Adminium's: nothing is a draft or empty here.
+    expect($$(".lt-item .lt-item-name").map((n) => n.textContent)).toEqual(["Legal notice", "Terms of sale", "Privacy", "Withdrawal information"]);
+    // No writing, no publishing: the studio's own version is read only.
+    expect($("#lt-text")).toBeNull();
+    expect($$(".lt-foot .st-btn")).toEqual([]);
+    await press($$(".lt-item")[1]);
+    expect($$(".lt-v .lt-v-n").map((n) => n.textContent)).toEqual(["Version 1"]);
+    expect($(".lt-preview")?.textContent).toBe("Old terms.");
+    expect($(".lt-versions .st-small")?.textContent).toContain("Adminium copied them with the same numbers");
+    // Today names what Adminium shows, and no draft is "not published yet".
+    expect(legalGaps(door.data.settings, door.data.legalVersions, door.data.adminiumLegal)).toEqual([]);
+    // While Adminium has none published, what the shop shows is the studio's own version.
+    expect(legalGaps({ ...door.data.settings!, terms: "A changed draft." }, door.data.legalVersions, [])).toEqual([]);
+    expect(legalGaps({ ...door.data.settings!, terms: "A changed draft." }, door.data.legalVersions)).toEqual(["unpublished"]);
+  });
+
   it("turn the EU switch off", async () => {
     const door = pagesDoor();
     await open(door);

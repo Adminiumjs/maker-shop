@@ -2,14 +2,14 @@
  * A Look preview's values over the live shop, worked out the way a saved row
  * is read (`door.ts`), so a preview can draw nothing a saved look could not.
  */
-import type { PreviewValues } from "../theme/preview.ts";
+import { listOf, type PreviewValues } from "../theme/preview.ts";
 import { catalogueFrom } from "./door.ts";
 import type { Catalogue, Studio } from "./port.ts";
 
 /** The studio's fields a preview replaces, read from its values exactly as a saved row is read. */
 export function previewedStudio(values: PreviewValues): Pick<Studio, "look" | "accent" | "accentDark" | "theme" | "footer" | "navPages" | "home"> {
   const studio = catalogueFrom(
-    { products: [], options: [], materials: [], services: [], settings: [{ id: 0, ...values.settings }], lookSections: values.lookSections, footerLinks: values.footerLinks, navPages: values.navPages },
+    { products: [], options: [], materials: [], services: [], settings: [{ id: 0, ...values.settings }], lookSections: listOf(values, "lookSections"), footerLinks: listOf(values, "footerLinks"), navPages: listOf(values, "navPages") },
     () => null,
     () => null,
   ).studio;

@@ -9,6 +9,7 @@
  * Stripe or PayPal page (through Adminium's pay page).
  */
 import { CircleAlert, FlaskConical, Globe, Info, Lock, Mail, ReceiptText, TrendingUp, TriangleAlert } from "lucide-react";
+import { ContractButton } from "@adminiumjs/skin-kit/react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { NEWS_TICK } from "../../manifest/people.ts";
@@ -28,6 +29,9 @@ function tickWords(locale: string): string {
   return text[locale] ?? text["en-US"]!;
 }
 
+/** The order button's id: the contract button, which the shop's tests and the screenshots find by it. */
+export const ORDER_BUTTON = "sh-order-button";
+
 export function CheckoutScreen() {
   const { t, locale } = useI18n();
   const s = useShop();
@@ -35,7 +39,6 @@ export function CheckoutScreen() {
   const online = paysOnline(pay);
   const [pressed, setPressed] = useState(0);
   const [notListed, setNotListed] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (pressed === 0) return;
     const bad = firstBadField();
@@ -61,7 +64,7 @@ export function CheckoutScreen() {
   const place = async () => {
     const done = await placeOrder();
     if (done === "fix") setPressed((n) => n + 1);
-    if (done === "moved") button.current?.focus();
+    if (done === "moved") document.getElementById(ORDER_BUTTON)?.focus();
   };
 
   const field = (name: Field, label: string, input: { value: string; onChange: (e: ChangeEvent<HTMLInputElement>) => void; type?: string; autoComplete: string; placeholder?: string; inputMode?: "tel"; line?: string }) => {
@@ -292,28 +295,25 @@ export function CheckoutScreen() {
             {s.failure !== null && (
               <div className="sh-note sh-note--bad" role="alert">
                 <TriangleAlert size={16} aria-hidden="true" />
-                <span>{t(s.failure === "unreachable" ? "shop.checkout.unreachable" : s.failure === "closed" ? "shop.checkout.closed" : "shop.checkout.refusedLine")}</span>
+                <span>{t(s.failure === "unreachable" ? "shop.checkout.unreachable" : s.failure === "closed" ? "shop.checkout.closed" : s.failure === "terms" ? "shop.checkout.termsMoved" : "shop.checkout.refusedLine")}</span>
               </div>
             )}
             {/* B0 (P4 E): the main points, the legal guarantee (EU) and the pages the button accepts, right above it. */}
             <BeforeOrder />
-            <button
-              ref={button}
+            {/* The contract button (the kit's): the law's own words whatever the way to pay (§ 312j(3) BGB), never the
+                amount (the total is above it), drawn outside every slot in the shop's own face, out of a skin's reach. */}
+            <ContractButton
+              id={ORDER_BUTTON}
               type="button"
               className="sh-button sh-button--accent sh-button--wide"
-              data-legal="order-button"
-              aria-busy={s.checking || pay.going}
-              aria-disabled={s.checking || pay.going || s.shownTotal === null}
+              busy={s.checking || pay.going}
+              disabled={s.shownTotal === null}
               onClick={() => {
                 if (!s.checking && !pay.going && s.shownTotal !== null) void place();
               }}
             >
-              {(s.checking || pay.going) && <span className="sh-spinner" aria-hidden="true" />}
-              <span>
-                {/* The law's own words whatever the way to pay (§ 312j(3) BGB): "zahlungspflichtig bestellen". */}
-                {pay.going ? t("pay.taking") : s.checking ? t("shop.checkout.checking") : t("legal.orderButton")}
-              </span>
-            </button>
+              {pay.going ? t("pay.taking") : s.checking ? t("shop.checkout.checking") : t("legal.orderButton")}
+            </ContractButton>
             {pay.going && (
               <span className="sh-sr" role="status">
                 {t("pay.taking")}

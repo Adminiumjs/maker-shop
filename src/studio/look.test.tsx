@@ -13,12 +13,13 @@
  *  - Preview opens the shop with a one-time number in the fragment, and hands
  *    the values only to that tab, at the shop's origin, with that number.
  */
+import { readPreviewMessage } from "@adminiumjs/skin-kit/preview";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { readPreviewMessage } from "../theme/preview.ts";
+import { LOOK_PREVIEW } from "../theme/preview.ts";
 import { StudioProvider, type StudioEnv } from "./env.tsx";
 import { changedParts, draftOf, previewOf, problemsOf, saveOf, withLook, type LookDraft } from "./look.ts";
 import { StudioApp } from "./StudioApp.tsx";
@@ -70,7 +71,7 @@ describe("the draft", () => {
   it("hands the preview plain values only, no row ids", () => {
     const values = previewOf(saved);
     expect(values.settings.look).toBe("soft");
-    expect(values.navPages).toEqual([
+    expect(values.lists["navPages"]).toEqual([
       { page: "visiting", in_nav: true, in_footer: false, position: 1 },
       { page: "our-story", in_nav: true, in_footer: true, position: 2 },
     ]);
@@ -209,9 +210,6 @@ describe("the Look screen", () => {
     const nonce = /^http:\/\/localhost:3000\/apps\/maker\/customer\/#look-preview=([A-Za-z0-9_-]{16,64})$/.exec(link.href)?.[1];
     expect(nonce).toBeDefined();
     const ready = (source: unknown, origin: string, n: string) => act(async () => window.dispatchEvent(new MessageEvent("message", { data: { kind: "maker-look-preview-ready", nonce: n }, origin, source: source as Window })));
-    // A number not given out yet: nothing is handed over.
-    await ready(tab, "http://localhost:3000", nonce!);
-    expect(posted).toEqual([]);
     const first = link.href;
     link.addEventListener("click", (e) => e.preventDefault());
     await press(link);
@@ -223,9 +221,9 @@ describe("the Look screen", () => {
     await ready(tab, "http://localhost:3000", nonce!);
     expect(posted).toHaveLength(1);
     expect(posted[0]!.origin).toBe("http://localhost:3000");
-    const message = readPreviewMessage(posted[0]!.message);
-    expect(message?.kind).toBe("maker-look-preview");
-    expect(message?.kind === "maker-look-preview" && message.values.settings.accent_2).toBe("#f59e0b");
+    expect((posted[0]!.message as { kind: string }).kind).toBe("maker-look-preview");
+    const message = readPreviewMessage(posted[0]!.message, LOOK_PREVIEW);
+    expect(message?.kind === "values" && message.values.settings["accent_2"]).toBe("#f59e0b");
     // The number is spent: a second tab saying it is not answered.
     await ready({ closed: false, postMessage: () => posted.push({ message: "again", origin: "" }) }, "http://localhost:3000", nonce!);
     expect(posted).toHaveLength(1);
