@@ -440,3 +440,35 @@ export async function addSample(caller: Caller, app = "maker"): Promise<void> {
     return undefined;
   }, "the sample's job to finish", 240_000);
 }
+
+/** One version of an install's legal texts as Adminium's Studio › Legal texts lists it. */
+export interface LegalVersionRow {
+  number: number;
+  cause: "publish" | "server" | "follow" | "import";
+  publishedAt: number;
+  publishedByName: string | null;
+}
+
+/**
+ * An install's legal texts as Adminium keeps them (0.3.86), through the routes
+ * its Studio › Legal texts uses: the install's key (`maker`, or `maker~<db>`
+ * for a further one), its drafts, a publish, its versions and one version's
+ * texts. As the operator who holds the privacy settings.
+ */
+export function legalStore(caller: Caller, connectionId?: string) {
+  // Several installs of one app share its key: the install is named by its database.
+  const on = connectionId === undefined ? "" : `?connectionId=${encodeURIComponent(connectionId)}`;
+  const at = (key: string, rest = "") => `/api/v1/legal/apps/${encodeURIComponent(key)}${rest}${on}`;
+  return {
+    /** The keys of the installs Adminium keeps legal texts for, by their connection. */
+    installs: async (): Promise<{ key: string; connectionId: string | null; number: number | null }[]> =>
+      ok(await caller.get<{ data: { installs: { key: string; connectionId: string | null; number: number | null; reads: boolean }[] } }>("/api/v1/legal")).data.installs.filter((one) => one.reads),
+    draft: async (key: string, kind: string, body: string): Promise<void> => {
+      ok(await caller.put(at(key, `/drafts/${kind}`), { body }));
+    },
+    publish: async (key: string): Promise<number> => ok(await caller.post<{ data: { number: number } }>(at(key, "/publish"), {})).data.number,
+    versions: async (key: string): Promise<LegalVersionRow[]> => ok(await caller.get<{ data: { versions: LegalVersionRow[] } }>(at(key, "/versions"))).data.versions,
+    version: async (key: string, number: number): Promise<Record<string, unknown>> => ok(await caller.get<{ data: Record<string, unknown> }>(at(key, `/versions/${String(number)}`))).data,
+    install: async (key: string): Promise<Record<string, unknown>> => ok(await caller.get<{ data: Record<string, unknown> }>(at(key))).data,
+  };
+}

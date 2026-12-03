@@ -17,12 +17,12 @@
  * - the EU switch: left alone it follows the studio's country (in the EU: on;
  *   in Great Britain: off), and the owner's yes or no wins; the shop reads
  *   `eu_on` and the legal texts, never the switch itself;
- * - the legal texts as published: an install starts at version 1; publishing
- *   locks the drafts as they stand as the next version, stamped when and by
- *   whom, never changed or deleted after; the shop draws the newest, and a
- *   draft reaches it only once published;
- * - an order records the version its checkout showed (a real one, or it is
- *   refused) and Adminium stamps when it was accepted; its confirmation
+ * - the legal texts, kept by Adminium for the install (0.3.86, Studio ›
+ *   Legal texts): the install's own empty first version stays the studio's,
+ *   read only and locked; Adminium numbers what the owner publishes, the shop
+ *   draws Adminium's newest, and a draft reaches it only once published;
+ * - an order records the Adminium version its checkout showed (the newest, or
+ *   it is refused) and Adminium stamps when it was accepted; its confirmation
  *   carries that version's terms, and while EU is on its withdrawal
  *   information and the model withdrawal form, even once a newer version is
  *   published.
@@ -39,7 +39,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import { type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, legalStore, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -80,9 +80,13 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
       const rows = async (ref: string): Promise<Row[]> => ok(await staff.get<{ data: Row[] }>(`/api/v1/data/${connectionId}/${table(ref)}?limit=200`)).data;
       const change = (ref: string, id: unknown, values: Row) => staff.patch(`/api/v1/data/${connectionId}/${table(ref)}/${String(id)}`, { values });
       const settings = async () => (await rows("settings"))[0]!;
-      /** Publishing: a version made with nothing in it but its state (a create names a column), each text filled by Adminium from its draft. */
-      const publish = async () => ok(await staff.post<{ data: Row }>(`/api/v1/data/${connectionId}/${table("legal_versions")}`, { values: { status: "published" } }), 201).data;
+      /** The studio's own versions (`legal_versions`), as the install wrote them: read only from 0.2.13. */
       const versions = async () => (await rows("legal_versions")).sort((a, b) => Number(a["version"]) - Number(b["version"]));
+      /** The install's legal texts in Adminium (Studio › Legal texts): its drafts and its publish. */
+      const store = () => legalStore(staff);
+      let installKey = "maker";
+      const draft = (kind: string, body: string) => store().draft(installKey, kind, body);
+      const publish = () => store().publish(installKey);
       const mailTo = (address: string, match: RegExp) =>
         until(async () => (await sinkMail(server.sink)).filter((m: Mail) => m.to.includes(address) && match.test(`${m.subject}\n${m.text}`)).at(-1), `an e-mail to ${address} matching ${String(match)}`, 90_000);
       const withdraw = (values: Row, key: string) =>
@@ -127,6 +131,7 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
         ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
         served = ok(await new Caller(server.base).get<typeof served>("/apps/maker/customer/surface-config.json"));
         settingsId = String((await settings())["id"]);
+        installKey = (await store().installs()).find((one) => one.connectionId === connectionId)!.key;
       }, 360_000);
 
       afterAll(async () => {
@@ -141,11 +146,15 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
           expect(Number((await settings())["eu_on"])).toBe(1);
           ok(await change("settings", settingsId, { sells_eu: false }));
           expect((await settings())["eu_on"] ?? null).toBeNull();
-          ok(await change("settings", settingsId, { sells_eu: true, home_country: "GB", terms: TERMS, withdrawal_info: WITHDRAWAL, legal_notice: "Birch Row, Settle" }));
+          ok(await change("settings", settingsId, { sells_eu: true, home_country: "GB" }));
           expect(Number((await settings())["eu_on"])).toBe(1);
 
-          // The drafts reach the shop once published.
-          await publish();
+          // The owner writes the texts in Adminium's Studio › Legal texts; they reach the shop once published.
+          await draft("terms", TERMS);
+          await draft("withdrawal_info", WITHDRAWAL);
+          await draft("legal_notice", "Birch Row, Settle");
+          await draft("privacy", "We keep your name and address to send your order.");
+          expect(await publish()).toBe(1);
           const catalogue = await browser().catalogue();
           expect(catalogue.studio).toMatchObject({ euOn: true, terms: TERMS, withdrawalInfo: WITHDRAWAL, legalNotice: "Birch Row, Settle" });
           const raw = ok(await new Caller(server.base, { origin: server.base, authorization: `Bearer ${served.publishableKey}` }).get<{ data: Row[] }>(`/api/v1/public/records/${tables()["settings"] ?? "maker_settings"}`));
@@ -154,32 +163,35 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
       });
 
       describe("the legal texts as published", () => {
-        it("start at version 1 at the install, and each publish locks the drafts as they stand as the next, stamped", async () => {
-          const all = await versions();
-          expect(all.map((v) => Number(v["version"]))).toEqual([1, 2]);
-          // The install wrote version 1 before the studio had any text.
-          expect([all[0]!["terms"] ?? null, all[0]!["withdrawal_info"] ?? null]).toEqual([null, null]);
-          expect(all[1]).toMatchObject({ terms: TERMS, withdrawal_info: WITHDRAWAL, legal_notice: "Birch Row, Settle", status: "published" });
-          expect(new Date(String(all[1]!["published_at"])).getTime()).toBeGreaterThan(THURSDAY - 120_000);
-          expect(all[1]!["published_by"]).toBeTruthy();
+        it("are Adminium's from 0.2.13: the install's own first version stays the studio's, empty and read only", async () => {
+          const own = await versions();
+          expect(own.map((v) => Number(v["version"]))).toEqual([1]);
+          expect([own[0]!["terms"] ?? null, own[0]!["withdrawal_info"] ?? null]).toEqual([null, null]);
+          // Nothing to copy from an empty version: Adminium's first is the owner's first publish.
+          const kept = await store().versions(installKey);
+          expect(kept.map((v) => [v.number, v.cause])).toEqual([[1, "publish"]]);
+          expect(kept[0]!.publishedAt).toBeGreaterThan(THURSDAY - 120_000);
+          expect(kept[0]!.publishedByName).toBeTruthy();
         });
 
-        it("are locked: a version is never changed or deleted, and what a writer sends for its stamps is dropped", async () => {
-          const v2 = (await versions())[1]!;
-          const changed = await change("legal_versions", v2["id"], { terms: "Changed afterwards." });
+        it("keep the studio's own versions locked: never changed or deleted, and no new one made", async () => {
+          const v1 = (await versions())[0]!;
+          const changed = await change("legal_versions", v1["id"], { terms: "Changed afterwards." });
           expect(changed.status).toBe(409);
-          const removed = await staff.send("DELETE", `/api/v1/data/${connectionId}/${table("legal_versions")}/${String(v2["id"])}`);
+          const removed = await staff.send("DELETE", `/api/v1/data/${connectionId}/${table("legal_versions")}/${String(v1["id"])}`);
           expect(removed.status).toBeGreaterThanOrEqual(400);
-          expect((await versions())[1]!["terms"]).toBe(TERMS);
+          expect((await versions())[0]!["terms"] ?? null).toBeNull();
         });
 
         it("reach the shop only once published: a draft is the owner's until then", async () => {
-          ok(await change("settings", settingsId, { terms: NEWER }));
+          await draft("terms", NEWER);
           const catalogue = await browser().catalogue();
           expect(catalogue.studio.terms).toBe(TERMS);
-          expect(catalogue.studio.legalVersion).toBe(2);
-          expect(String(catalogue.studio.legalVersionId)).toBe(String((await versions())[1]!["id"]));
-          // The shop never reads who published a version.
+          expect(catalogue.studio.legalVersion).toBe(1);
+          expect(catalogue.studio.legalFromAdminium).toBe(true);
+          // The config says where an order names the version it showed.
+          expect(catalogue.studio.legalColumn).toBe("legal_version");
+          // The shop never reads who published a version, and the studio's own versions stay readable.
           const raw = ok(await new Caller(server.base, { origin: server.base, authorization: `Bearer ${served.publishableKey}` }).get<{ data: Row[] }>(`/api/v1/public/records/${tables()["legal_versions"] ?? "maker_legal_versions"}`));
           expect(raw.data[0]).not.toHaveProperty("published_by");
         });
@@ -239,16 +251,20 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
           const service = catalogue.services[0]!.id;
           const body = orderBody({ ...SHOPPER, service_id: service }, [line]);
           const quoted = await shop.quote(body);
-          expect(String(body.values["legal_version_id"])).toBe(String(catalogue.studio.legalVersionId));
+          // The number of the version the checkout showed; never the studio's own version's key.
+          expect(body.values["legal_version"]).toBe(1);
+          expect(body.values["legal_version_id"]).toBeUndefined();
           const placed = await shop.place(body, KEYS.order, String(quoted.order["total"])).catch((error: unknown) => {
             throw new Error(`refused: ${JSON.stringify((error as { refused?: unknown }).refused ?? String(error)).slice(0, 800)}`);
           });
           // The owner publishes the newer draft at once: the order keeps the version it was shown.
-          const v3 = await publish();
-          expect(v3["terms"]).toBe(NEWER);
+          expect(await publish()).toBe(2);
           const order = (await rows("orders")).find((o) => String(o["id"]) === String(placed.order["id"]))!;
-          expect(String(order["legal_version_id"])).toBe(String(catalogue.studio.legalVersionId));
-          expect(new Date(String(order["terms_accepted_at"])).getTime()).toBeGreaterThan(THURSDAY - 120_000);
+          // Adminium keeps that version's own id, and stamps when the shopper accepted it.
+          expect(String(order["legal_version"])).toMatch(/^lgv_/);
+          expect(order["legal_version_id"] ?? null).toBeNull();
+          expect(new Date(String(order["legal_accepted_at"])).getTime()).toBeGreaterThan(THURSDAY - 120_000);
+          expect(order["legal_assumed"] ?? null).not.toBe(true);
           const confirmation = await mailTo(SHOPPER.email, /Muster-Widerrufsformular/);
           expect(confirmation.text).toContain(TERMS);
           expect(confirmation.text).not.toContain(NEWER);
@@ -256,7 +272,7 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
           expect(confirmation.text).toContain("Hiermit widerrufe(n) ich/wir");
         });
 
-        it("is refused for an order that names no published version", async () => {
+        it("is refused for an order that names a version that is not the newest", async () => {
           const shop = browser();
           const catalogue = await shop.catalogue();
           useShop.setState({ catalogue });
@@ -265,7 +281,13 @@ describe.skipIf(why !== null)(`the legal duties, on a built Adminium${why === nu
           const line: BasketLine = { id: "l1", productId: p.id, qty: 1, materialId: first("material"), sizeId: first("size"), finishId: first("finish"), lettering: null, design: null, features: [] };
           // The same order naming the version the shop shows is priced; naming one that is not there, it is refused.
           await shop.quote(orderBody({ ...SHOPPER, service_id: catalogue.services[0]!.id }, [line]));
-          await expect(shop.quote(orderBody({ ...SHOPPER, service_id: catalogue.services[0]!.id, legal_version_id: 987654 }, [line]))).rejects.toBeTruthy();
+          // Placing it is refused (the dry run prices it; the save judges the version), and nothing is made.
+          const before = (await rows("orders")).length;
+          const wrong = orderBody({ ...SHOPPER, service_id: catalogue.services[0]!.id, legal_version: 99 }, [line]);
+          const quoted = await shop.quote(wrong);
+          const refused = await shop.place(wrong, freshClientKey(), String(quoted.order["total"])).catch((error: unknown) => error);
+          expect((refused as { refused?: { code?: string } }).refused?.code).toBe("LEGAL_VERSION_MOVED");
+          expect((await rows("orders")).length).toBe(before);
         });
       });
     });
