@@ -42,16 +42,21 @@ export type Gap = "country" | "legalNotice" | "terms" | "withdrawal" | "unpublis
  * What the shop needs that is still empty: whether it sells in the EU (neither the switch nor the studio's country
  * says, so the EU parts stay off), the legal notice always, and the terms and withdrawal text while EU is on. A text
  * is what customers see: the newest published version's, where versions are read (the settings' draft otherwise).
- * Last, drafts that differ from what is published: written, but not shown to anyone yet.
+ * Last, drafts that differ from what is published: written, but not shown to anyone yet (only while the studio keeps
+ * its texts itself: where Adminium keeps them, its Studio › Legal texts says what an install still needs).
  */
-export function legalGaps(settings: Row | null, versionRows?: readonly Row[]): Gap[] {
+export function legalGaps(settings: Row | null, versionRows?: readonly Row[], adminiumRows?: readonly Row[] | null): Gap[] {
   if (settings === null) return [];
-  const versions = versionRows === undefined ? null : versionsOf(versionRows);
+  // Where Adminium keeps the texts, what customers see is its newest version (the studio's own while it has none);
+  // the settings' texts are no drafts any more, so nothing is "not published yet" here: Studio › Legal texts says so.
+  const kept = adminiumRows !== undefined && adminiumRows !== null;
+  const rows = kept && adminiumRows.length > 0 ? adminiumRows : versionRows;
+  const versions = rows === undefined ? null : versionsOf(rows);
   const shown = (key: LegalText): string => (versions === null ? (text(settings[key]) ?? "") : (versions[0]?.texts[key] ?? ""));
   const empty = (key: LegalText) => shown(key).trim() === "";
   const eu = euOn(settings);
   const unsaid = (settings["sells_eu"] === null || settings["sells_eu"] === undefined) && (text(settings["home_country"]) ?? "").trim() === "";
-  const drafts = versions !== null && unpublished(settings, versions).length > 0;
+  const drafts = !kept && versions !== null && unpublished(settings, versions).length > 0;
   return [
     ...(unsaid ? ["country" as const] : []),
     ...(empty("legal_notice") ? ["legalNotice" as const] : []),
@@ -83,7 +88,7 @@ export function LegalWarnings() {
   if (!may) return null;
   return (
     <>
-      {legalGaps(data.settings, data.legalVersions).map((gap) => (
+      {legalGaps(data.settings, data.legalVersions, data.adminiumLegal).map((gap) => (
         <div key={gap} className="lg-st-warn" role="note" data-legal-gap={gap}>
           <TriangleAlert size={16} aria-hidden="true" />
           <span>

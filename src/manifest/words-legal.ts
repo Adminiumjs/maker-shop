@@ -36,5 +36,8 @@ export const LEGAL_WORDS: Record<string, Translation> = {
   "Published by": { "de-DE": "Veröffentlicht von", "fr-FR": "Publiée par", "da-DK": "Offentliggjort af", "cs-CZ": "Zveřejnil(a)", "ar-EG": "نشره", "zh-CN": "发布人", "zh-TW": "發布人" },
   "Terms accepted": { "de-DE": "Akzeptierte Bedingungen", "fr-FR": "Conditions acceptées", "da-DK": "Accepterede betingelser", "cs-CZ": "Přijaté podmínky", "ar-EG": "الشروط المقبولة", "zh-CN": "已接受的条款", "zh-TW": "已接受的條款" },
   "Terms accepted at": { "de-DE": "Bedingungen akzeptiert am", "fr-FR": "Conditions acceptées le", "da-DK": "Betingelser accepteret den", "cs-CZ": "Podmínky přijaty dne", "ar-EG": "تاريخ قبول الشروط", "zh-CN": "接受条款时间", "zh-TW": "接受條款時間" },
+  "Legal texts accepted at": { "de-DE": "Rechtstexte akzeptiert am", "fr-FR": "Textes juridiques acceptés le", "da-DK": "Juridiske tekster accepteret den", "cs-CZ": "Právní texty přijaty dne", "ar-EG": "تاريخ قبول النصوص القانونية", "zh-CN": "接受法律文本时间", "zh-TW": "接受法律文字時間" },
+  "Legal texts taken for the shopper": { "de-DE": "Rechtstexte für den Kunden übernommen", "fr-FR": "Textes juridiques retenus pour le client", "da-DK": "Juridiske tekster valgt for kunden", "cs-CZ": "Právní texty převzaty za zákazníka", "ar-EG": "النصوص القانونية المعتمدة عن العميل", "zh-CN": "代顾客采用的法律文本", "zh-TW": "代顧客採用的法律文字" },
+  "Held": { "de-DE": "Zurückgehalten", "fr-FR": "Retenu", "da-DK": "Tilbageholdt", "cs-CZ": "Pozdrženo", "ar-EG": "محتجز", "zh-CN": "已暂缓", "zh-TW": "已暫緩" },
   "Safety and maker": { "de-DE": "Sicherheit und Hersteller", "fr-FR": "Sécurité et fabricant", "da-DK": "Sikkerhed og producent", "cs-CZ": "Bezpečnost a výrobce", "ar-EG": "السلامة والصانع", "zh-CN": "安全与制造者", "zh-TW": "安全與製造者" },
 };

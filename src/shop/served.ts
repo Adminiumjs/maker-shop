@@ -15,6 +15,7 @@
  * 0.3.83). A surface whose key was revoked, or a host whose surface is gone,
  * answers `503 SURFACE_CLOSED`: the shop is closed there, and says so.
  */
+import { servedLegalOf } from "../legal/engine.ts";
 import type { ShopServed } from "./door.ts";
 import type { ShopSurface } from "./port.ts";
 
@@ -134,6 +135,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     const rehearsal = doc["rehearsal"] as { csrfToken?: unknown } | null | undefined;
     const rehearsalToken = typeof rehearsal?.csrfToken === "string" && rehearsal.csrfToken !== "" ? rehearsal.csrfToken : undefined;
     const surface = surfaceOf(doc["surface"]);
+    // Adminium 0.3.86: this install's legal texts are kept by Adminium, and what an order sends of them.
+    const legal = servedLegalOf(doc["legal"]);
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
       publishableKey: key,
@@ -144,6 +147,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
       ...pagesOf(doc["pages"]),
       ...(surface === null ? {} : { surface }),
+      ...(legal === null ? {} : { legal }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

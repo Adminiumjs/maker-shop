@@ -14,7 +14,7 @@ import { loadExamples, useAfter } from "../after.ts";
 import { count, dayShort, money } from "../format.ts";
 import { shopCategories } from "../categories.ts";
 import type { Catalogue, Material, NavPageRow, PageEntry, Product, Studio, StudioHome } from "../port.ts";
-import type { Block, Inline, Section } from "../../legal/markdown.ts";
+import type { Block, Inline, Section } from "@adminiumjs/legal-kit";
 import { useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
 import { useSkinPages } from "./kit.tsx";

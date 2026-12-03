@@ -155,9 +155,36 @@ export function buildManifest(): Record<string, unknown> {
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
     shipping: SHIPPING,
+    legal: LEGAL,
     sampleData: { file: "seeds/maker.sample.json", addOns: { customiser: { file: "seeds/maker.customiser.sample.json" } } },
   };
 }
+
+/**
+ * THE LEGAL TEXTS, KEPT BY ADMINIUM FOR EACH INSTALL (0.3.86, Studio › Legal texts): the legal notice, privacy, the
+ * terms and the withdrawal information, the last needed only while the studio sells to consumers in the EU (`eu_on`,
+ * worked out from the owner's switch and the studio's country). The business named on the legal notice, the model
+ * form and the receipts is the studio's own settings while the owner has written none in Studio.
+ *
+ * The update copies the versions the studio published before (`legal_versions`) into Adminium once, each with its own
+ * number, date and publisher, so the record of what an old order was shown stays what it was. Those rows stay, read
+ * only, for the orders that name them; a new order names Adminium's version (`orders.legal_version`).
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
+  whenEu: ["withdrawal_info"],
+  eu: { table: "settings", column: "eu_on" },
+  identity: { table: "settings", name: "studio_name", address: ["address"], email: "email", phone: "phone" },
+  import: {
+    versions: {
+      table: "legal_versions",
+      number: "version",
+      publishedAt: "published_at",
+      publishedBy: "published_by",
+      columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" },
+    },
+  },
+};
 
 /**
  * The rows the app's tables start with: the first version of the legal texts, written once into an empty table, at an

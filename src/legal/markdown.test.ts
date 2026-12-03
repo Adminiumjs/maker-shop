@@ -7,12 +7,13 @@
  * versions: the newest first, when each text last changed, which versions
  * changed it, which drafts differ from what is published. And the shop's
  * catalogue: the newest version's texts and key, or the settings' own where
- * no version can be read.
+ * no version can be read. The Markdown is legal-kit's (`parse`), the same in
+ * every app; these hold Maker's use of it.
  */
 import { describe, expect, it } from "vitest";
 
 import { catalogueFrom } from "../shop/door.ts";
-import { inline, parse, sectionsOf, TOC_FROM, written } from "./markdown.ts";
+import { inline, parse, sectionsOf, TOC_FROM, written } from "@adminiumjs/legal-kit";
 import { changedIn, lastChanged, sameText, unpublished, versionsOf } from "./versions.ts";
 
 describe("the small Markdown", () => {
@@ -38,7 +39,8 @@ describe("the small Markdown", () => {
       { kind: "link", text: "mail", href: "mailto:a@b.c" },
       { kind: "text", text: "." },
     ]);
-    expect(inline("[click](javascript:alert(1))")).toEqual([{ kind: "text", text: "click (javascript:alert(1))" }]);
+    // Written out as typed (legal-kit's parser, shared by every app): never a link.
+    expect(inline("[click](javascript:alert(1))")).toEqual([{ kind: "text", text: "[click](javascript:alert(1))" }]);
   });
 
   it("cuts a text into numbered parts at its first two levels of heading, what comes first unnumbered", () => {

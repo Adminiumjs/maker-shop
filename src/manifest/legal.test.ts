@@ -5,6 +5,7 @@
  * and its default from the studio's country, and who may do what. Product
  * research, not legal advice.
  */
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 import { describe, expect, it } from "vitest";
 
 import { evaluateFormula } from "../testing/manifest/formula.ts";
@@ -41,11 +42,12 @@ describe("the withdrawals table", () => {
 describe("'Cancel a contract', the public write", () => {
   const entries = PUBLIC_ACCESS.filter((e) => e.table === "withdrawals") as Record<string, unknown>[];
 
-  it("is one POST behind the human check, capped per address and per IP, for anyone", () => {
+  it("is legal-kit's: one POST behind the human check, on every surface, capped per address, per IP and per install, for anyone", () => {
     expect(entries).toHaveLength(1);
     const [entry] = entries;
-    expect(entry).toMatchObject({ methods: ["POST"], humanCheck: true, clientKey: "client_key", requires: ["name", "order_ref", "scope", "email"] });
-    expect(entry!["anonymous"]).toMatchObject({ perValue: { columns: ["email"], n: 3 }, perIpHour: 6 });
+    expect(entry).toEqual(withdrawEntry());
+    expect(entry).toMatchObject({ methods: ["POST"], humanCheck: true, everySurface: true, clientKey: "client_key", requires: ["name", "order_ref", "scope", "email"] });
+    expect(entry!["anonymous"]).toMatchObject({ perValue: { columns: ["email"], n: 2 }, perIpHour: 3, perKeyHour: 30 });
     expect(entry!["level"]).toBeUndefined();
     expect(entry!["claimedBy"]).toBeUndefined();
     expect(PUBLIC_REFS.withdraw).toBe("maker_withdrawals");
@@ -96,7 +98,9 @@ describe("the EU switch", () => {
 describe("the e-mails", () => {
   it("the receipt goes at once to the address typed, the same e-mail whatever was typed", () => {
     const producer = OUTBOX.producers.find((p) => p.kind === "withdrawal-receipt")!;
-    expect(producer).toEqual({ kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } });
+    // Legal-kit's producer: at most 50 a day for the install, one past that held until released (the status offers `held`).
+    expect(producer).toEqual({ kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" }, dailyCap: 50 });
+    expect(column("messages", "status").enum).toContain("held");
     const json = JSON.stringify(blocks("withdrawal-receipt"));
     for (const v of ["withdrawal.number", "recipient.name", "withdrawal.order_ref", "withdrawal.scope.label", "withdrawal.received_at", "withdrawal.which"]) expect(json).toContain(`{{${v}}}`);
     expect(json).not.toMatch(/\{\{order\./);
@@ -104,20 +108,33 @@ describe("the e-mails", () => {
     expect(templateOf("withdrawal-receipt", "de-DE").subject).toBe("Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen");
   });
 
-  it.each(["order-received", "order-unpaid", "order-paid"] as const)("%s carries the terms of the version the order accepted, and while EU is on the made-to-design line, its withdrawal information and the model form", (kind) => {
+  it.each(["order-received", "order-unpaid", "order-paid"] as const)("%s carries the texts of the version the order was placed under (Adminium's, or for an older order the studio's own), and while EU is on the made-to-design line, its withdrawal information and the model form", (kind) => {
     const b = blocks(kind);
-    expect(b.map((x) => x.id).slice(-7)).toEqual(["made-to-design", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form"]);
+    expect(b.map((x) => x.id).slice(-9)).toEqual(["made-to-design", "terms-title", "terms", "terms-title-kept", "terms-kept", "withdraw-title", "withdraw", "form-title", "form"]);
     const only = (id: string) => b.find((x) => x.id === id)!.data["onlyWith"];
-    expect(only("terms-title")).toBe("order.legal_version.terms");
-    expect(only("terms")).toBe("order.legal_version.terms");
+    expect(only("terms-title")).toBe("order.legal.terms");
+    expect(only("terms")).toBe("order.legal.terms");
+    expect(only("terms-title-kept")).toBe("order.legal_version.terms");
+    expect(only("terms-kept")).toBe("order.legal_version.terms");
     for (const id of ["keep-it", "made-to-design", "withdraw-title", "withdraw", "form-title", "form"]) expect(only(id), id).toBe("practice.eu_on");
-    expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{order.legal_version.terms}}"]);
-    expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{order.legal_version.withdrawal_info|The studio has not written this text yet.}}"]);
-    // Never the drafts: the settings' texts change after the order, its version does not.
+    expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{order.legal.terms}}"]);
+    expect(b.find((x) => x.id === "terms-kept")!.data["paras"]).toEqual(["{{order.legal_version.terms}}"]);
+    // One of the two is filled for an order, never both: the one it was placed under prints.
+    expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{order.legal.withdrawal_info|}}{{order.legal_version.withdrawal_info|}}"]);
+    // The corrected made-to-design line (legal-kit's, V15): no right of withdrawal.
+    expect(b.find((x) => x.id === "made-to-design")!.data["paras"]).toEqual(["Made to your design: no right of withdrawal"]);
+    // Never the drafts nor today's published texts: those change after the order, its version does not.
     expect(JSON.stringify(b)).not.toMatch(/practice\.(terms|withdrawal_info|privacy|legal_notice)/);
+    expect(JSON.stringify(b)).not.toMatch(/\{\{legal\.(terms|withdrawal_info|privacy|legal_notice)/);
     const form = b.find((x) => x.id === "form")!.data["paras"] as string[];
-    expect(form[1]).toBe("To {{appName}}, {{practice.address|}}, {{practice.email|}}:");
+    expect(form[1]).toBe("To {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:");
     expect(form).toContain("Name of consumer(s),");
+  });
+
+  it("every copy of an order's confirmation carries its terms, withdrawal information and model form, whoever edited it", () => {
+    const templates = buildManifest()["emailTemplates"] as { key: string; mustCarry?: string[] }[];
+    for (const kind of ["order-received", "order-unpaid", "order-paid"]) expect(templates.find((t) => t.key === `maker-${kind}`)!.mustCarry, kind).toEqual(["terms", "withdraw", "form"]);
+    expect(templates.find((t) => t.key === "maker-proof-ready")!.mustCarry).toBeUndefined();
   });
 
   it("no other e-mail carries the legal parts", () => {
@@ -147,5 +164,54 @@ describe("who may do what", () => {
     expect(owner.permissions.filter((p) => p.startsWith("table:@withdrawals:")).sort()).toEqual(["table:@withdrawals:read", "table:@withdrawals:read_pii", "table:@withdrawals:update"]);
     expect((owner.limits as Record<string, unknown>)["withdrawals"]).toEqual({ writable: ["order_id", "checked", "staff_note"] });
     for (const key of ["maker", "packer"]) expect(ROLES.find((r) => r.key === key)!.permissions.filter((p) => p.includes("withdrawals")), key).toEqual([]);
+  });
+});
+
+describe("the legal texts, kept by Adminium for each install (0.3.86)", () => {
+  const manifest = buildManifest() as Record<string, unknown> & { legal: Record<string, unknown> };
+
+  it("names the four texts, the withdrawal information needed only while the EU parts are on, and the studio as the business", () => {
+    expect(manifest.legal).toMatchObject({
+      kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
+      whenEu: ["withdrawal_info"],
+      eu: { table: "settings", column: "eu_on" },
+      identity: { table: "settings", name: "studio_name", address: ["address"], email: "email", phone: "phone" },
+    });
+  });
+
+  it("copies the studio's own published versions once, with their numbers, dates and publishers", () => {
+    expect(manifest.legal["import"]).toEqual({
+      versions: { table: "legal_versions", number: "version", publishedAt: "published_at", publishedBy: "published_by", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } },
+    });
+    // The rows stay, read only, for the orders that name them.
+    expect(column("orders", "legal_version_id")).toMatchObject({ type: "fk", references: "legal_versions" });
+    const owner = ROLES.find((r) => r.key === "owner")!;
+    expect(owner.permissions.filter((p) => p.startsWith("table:@legal_versions:"))).toEqual(["table:@legal_versions:read"]);
+  });
+
+  it("records the version a new order was placed under, its moment and whether it was taken for the shopper", () => {
+    expect(column("orders", "legal_version")).toMatchObject({ type: "text", maxLength: 30, nullable: true, rules: { legalVersion: { acceptedAt: "legal_accepted_at", assumed: "legal_assumed" } } });
+    expect(column("orders", "legal_accepted_at")).toMatchObject({ type: "timestamptz", nullable: true });
+    expect(column("orders", "legal_accepted_at").rules).toBeUndefined();
+    expect(column("orders", "legal_assumed")).toMatchObject({ type: "bool", nullable: true });
+    const posts = (PUBLIC_ACCESS as Record<string, unknown>[]).filter((e) => e["table"] === "orders" && (e["methods"] as string[]).includes("POST"));
+    expect(posts.length).toBeGreaterThan(0);
+    for (const entry of posts) {
+      const writable = entry["writable"] as string[];
+      expect(writable, "the checkout sends the number it showed").toContain("legal_version");
+      expect(writable).not.toContain("legal_version_id");
+      expect(writable).not.toContain("legal_accepted_at");
+    }
+  });
+
+  it("lets the owner write and publish this install's texts and business, and nobody in the studio write an order's", () => {
+    const owner = ROLES.find((r) => r.key === "owner")!;
+    expect(owner.permissions).toContain("legal:@:edit");
+    for (const key of ["maker", "packer"]) expect(ROLES.find((r) => r.key === key)!.permissions, key).not.toContain("legal:@:edit");
+    const limits = (owner.limits as unknown as Record<string, { writable: string[]; creatable: string[] }>)["orders"]!;
+    for (const ref of ["legal_version_id", "legal_version", "legal_accepted_at", "legal_assumed"]) {
+      expect(limits.writable, ref).not.toContain(ref);
+      expect(limits.creatable, ref).not.toContain(ref);
+    }
   });
 });

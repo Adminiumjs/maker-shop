@@ -18,6 +18,8 @@
  * keeps, so an erasure finds and exports the words on a line and leaves them
  * there; a proof is not that record, so its words and its picture go.
  */
+import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
+
 import { CUSTOMISER } from "./postings.ts";
 
 /** The sentence shown beside the tick at checkout, and its version. */
@@ -85,6 +87,9 @@ export const PEOPLE = [
       { table: "commission_requests", column: "email", holds: "email" },
       { table: "problem_reports", column: "name", holds: "name" },
       { table: "problem_reports", column: "email", holds: "email" },
+      // A "Cancel a contract" declaration names nobody's account: found by the address it holds, downloaded with the
+      // person's data, and on erase kept with the row the law keeps for the contract's time (legal-kit's copies).
+      ...withdrawalPeopleCopies(),
       // The designs their order lines name: the address its link went to, and what they put on it.
       { addOn: CUSTOMISER, table: "designs", column: "email", holds: "email", via: "order_lines.design_id" },
       { addOn: CUSTOMISER, table: "designs", column: "values", holds: "details", via: "order_lines.design_id" },

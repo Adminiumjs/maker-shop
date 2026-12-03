@@ -295,7 +295,7 @@ export function CheckoutScreen() {
             {s.failure !== null && (
               <div className="sh-note sh-note--bad" role="alert">
                 <TriangleAlert size={16} aria-hidden="true" />
-                <span>{t(s.failure === "unreachable" ? "shop.checkout.unreachable" : s.failure === "closed" ? "shop.checkout.closed" : "shop.checkout.refusedLine")}</span>
+                <span>{t(s.failure === "unreachable" ? "shop.checkout.unreachable" : s.failure === "closed" ? "shop.checkout.closed" : s.failure === "terms" ? "shop.checkout.termsMoved" : "shop.checkout.refusedLine")}</span>
               </div>
             )}
             {/* B0 (P4 E): the main points, the legal guarantee (EU) and the pages the button accepts, right above it. */}

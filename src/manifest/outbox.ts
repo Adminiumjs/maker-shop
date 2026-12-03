@@ -30,6 +30,8 @@
  * with is Adminium's own, and a saved design's link is the Customiser's.
  */
 
+import { receiptProducer } from "@adminiumjs/legal-kit/manifest";
+
 export const KINDS = [
   "order-received",
   "order-unpaid",
@@ -128,9 +130,10 @@ export const OUTBOX = {
     { kind: "order-new-number", link: "order_id", onChange: { table: "orders", columns: ["number_told_at"], changed: true, where: { column: "number_told_at", isNull: false } } },
     { kind: "request-received", link: "request_id", onCreate: { table: "commission_requests" }, recipient: { column: "email", name: "name", language: "language" } },
     { kind: "problem-received", link: "problem_id", onCreate: { table: "problem_reports" }, recipient: { column: "email", name: "name", language: "language" } },
-    // B0: "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same
-    // e-mail whether an order of that number exists or not (D9).
-    { kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } },
+    // "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same e-mail
+    // whether an order of that number exists or not. Legal-kit's producer: at most 50 a day for this install, one past
+    // that kept, held, until someone releases it (the shopper is answered the same).
+    receiptProducer(),
     { kind: "request-copy", link: "request_id", onCreate: { table: "commission_requests" }, recipient: studio },
     { kind: "problem-copy", link: "problem_id", onCreate: { table: "problem_reports" }, recipient: studio },
     { kind: "change-asked", link: "proof_id", onChange: { table: "proofs", column: "state", to: "change_asked" }, recipient: studio },

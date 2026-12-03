@@ -25,6 +25,8 @@
  * What never leaves through these keys: anybody else's order, who in the
  * studio did what, the order's link code and retry key, the stock.
  */
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
+
 import { NEWS_TICK } from "./people.ts";
 
 /** What a shopper sees of an order: its progress, their details, what it cost. */
@@ -201,8 +203,10 @@ function placeOrder(payments: "on" | "off") {
     humanCheck: true,
     level: "verified",
     select: PLACED_SELECT,
-    // `legal_version_id`: the legal texts the checkout showed, accepted with the order button (Adminium stamps when).
-    writable: ["name", "email", "phone", "address_line1", "address_line2", "town", "postcode", "note", "language", "service_id", "client_key", "may_email", "legal_version_id"],
+    // `legal_version`: the number of the legal texts the checkout showed, accepted with the order button; Adminium keeps
+    // that version and stamps when (`rules.legalVersion`). The checkout sends it only where this install's config says
+    // it takes one: one customer build serves every install of the app, an install not yet updated among them.
+    writable: ["name", "email", "phone", "address_line1", "address_line2", "town", "postcode", "note", "language", "service_id", "client_key", "may_email", "legal_version"],
     requires: ["name", "email", "address_line1", "town", "postcode", "service_id"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },
@@ -245,22 +249,12 @@ function placeOrder(payments: "on" | "off") {
 
 /**
  * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice): what was
- * typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP (D9): nothing is read back but the reference
- * and the time, so the answer is the same whether an order of that number exists or not. Behind the human check,
- * with caps per address and per IP like the studio's other forms.
+ * typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP: nothing is read back but the reference and the
+ * time, so the answer is the same whether an order of that number exists or not. Legal-kit's entry, the same in every
+ * app: open on every customer surface (a closed one and one for invited customers only too), behind the human check,
+ * at most 2 a day per address, 3 an hour per visitor and 30 an hour for the install.
  */
-const WITHDRAW = {
-  table: "withdrawals",
-  methods: ["POST"],
-  humanCheck: true,
-  // Open on every customer surface, one switched off or for invited customers only too (Adminium 0.3.83).
-  everySurface: true,
-  select: ["id", "number", "scope", "received_at"],
-  writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
-  requires: ["name", "order_ref", "scope", "email"],
-  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name"] },
-  clientKey: "client_key",
-};
+const WITHDRAW = withdrawEntry();
 
 export const PUBLIC_ACCESS = [
   // ── the shopper who signs in with a link or code e-mailed to them ───────────

@@ -17,6 +17,7 @@ import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
 import { PAGE_ADDRESS } from "./route.ts";
 import { ShopError, type ShopSurface, type SurfaceGate, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
+import { isAdminiumVersion, publishedRows, servedLegalOf, type ServedLegal } from "../legal/engine.ts";
 import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
 
 export interface ShopServed {
@@ -38,6 +39,11 @@ export interface ShopServed {
   pages?: { base: string; list: string };
   /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
   surface?: ShopSurface;
+  /**
+   * What this install's config says of its legal texts (Adminium 0.3.86, `legal`): Adminium keeps them, and where it
+   * names the orders' column, an order names the version it showed. Absent for an install still on 0.2.12.
+   */
+  legal?: ServedLegal;
 }
 
 export interface ShopDoorOptions {
@@ -139,7 +145,9 @@ export function refusalOf(error: unknown): Refused | null {
   const params = error.params;
   const changed = error.priceChanged;
   return {
-    code: error.code,
+    // A newer legal texts version was published while the page was open: Adminium answers 409 with the newest number
+    // (`LEGAL_VERSION_MOVED`), which a client that does not know the code still carries in its params.
+    code: error.status === 409 && typeof params["latest"] === "number" ? "LEGAL_VERSION_MOVED" : error.code,
     status: error.status,
     column: typeof params["column"] === "string" ? params["column"] : null,
     child: typeof params["child"] === "string" ? params["child"] : null,
@@ -216,8 +224,10 @@ export interface CatalogueRows {
   materials: Row[];
   services: Row[];
   settings: Row[];
-  /** The legal texts' published versions; null where they cannot be read (the settings' texts are drawn then). */
+  /** The legal texts' published versions (Adminium's, or the studio's own); null where none can be read (the settings' texts are drawn then). */
   legalVersions?: Row[] | null;
+  /** Where an order names the Adminium version its checkout showed (`legal.legalVersion`); null where the install takes none. */
+  legalColumn?: string | null;
   /** The theme layer's lists, each in its own order; none where they cannot be read (the shop then draws as it did). */
   lookSections?: Row[] | null;
   footerLinks?: Row[] | null;
@@ -336,6 +346,7 @@ export function catalogueFrom(
       // B0: whether the EU parts show (Adminium works it out from the switch and the country).
       euOn: yes(studio["eu_on"]),
       ...legalTexts(studio, rows.legalVersions),
+      legalColumn: rows.legalColumn ?? null,
       home: homeOf(studio, picture, rows.lookSections),
     },
   };
@@ -345,21 +356,24 @@ export function catalogueFrom(
  * The four legal texts the pages draw: the newest published version's, with its key for the order and when each text
  * last changed; or, where no version can be read (the shop's key was not given the versions), the settings' own.
  */
-function legalTexts(studio: Row, rows: Row[] | null | undefined): Pick<Studio, "legalNotice" | "terms" | "privacy" | "withdrawalInfo" | "legalVersionId" | "legalVersion" | "legalChanged"> {
+function legalTexts(studio: Row, rows: Row[] | null | undefined): Pick<Studio, "legalNotice" | "terms" | "privacy" | "withdrawalInfo" | "legalVersionId" | "legalVersion" | "legalChanged" | "legalFromAdminium"> {
   const versions = versionsOf(rows);
   const newest = versions[0];
   if (newest === undefined) {
-    return { legalNotice: text(studio["legal_notice"]), terms: text(studio["terms"]), privacy: text(studio["privacy"]), withdrawalInfo: text(studio["withdrawal_info"]), legalVersionId: null, legalVersion: null, legalChanged: {} };
+    return { legalNotice: text(studio["legal_notice"]), terms: text(studio["terms"]), privacy: text(studio["privacy"]), withdrawalInfo: text(studio["withdrawal_info"]), legalVersionId: null, legalVersion: null, legalChanged: {}, legalFromAdminium: false };
   }
   const changed = (key: LegalText) => (text(newest.texts[key]) === null ? null : (lastChanged(versions, key)?.publishedAt ?? null));
+  const fromAdminium = isAdminiumVersion(newest.id);
   return {
     legalNotice: newest.texts.legal_notice,
     terms: newest.texts.terms,
     privacy: newest.texts.privacy,
     withdrawalInfo: newest.texts.withdrawal_info,
-    legalVersionId: newest.id,
+    // The studio's own version's key, for an order on an install that takes no Adminium version.
+    legalVersionId: fromAdminium ? null : newest.id,
     legalVersion: newest.version,
     legalChanged: { legalNotice: changed("legal_notice"), terms: changed("terms"), privacy: changed("privacy"), withdrawalInfo: changed("withdrawal_info") },
+    legalFromAdminium: fromAdminium,
   };
 }
 
@@ -464,10 +478,9 @@ export class AdminiumShop implements ShopPort {
 
   catalogue(): Promise<Catalogue> {
     return answer(async () => {
-      const [[products, categories, options, materials, services, settings], legalVersions] = await Promise.all([
+      const [[products, categories, options, materials, services, settings], { legalVersions, legalColumn }] = await Promise.all([
         Promise.all([this.refs.products, this.refs.categories, this.refs.options, this.refs.materials, this.refs.postageServices, this.refs.settings].map((ref) => this.list(ref))),
-        // Refused where the key was not given them (an update allowed no new entry): the settings' texts are drawn then.
-        this.list(this.refs.legalVersions).catch(() => null),
+        this.legalRows(),
       ]);
       // The theme layer's lists, refused the same way: the shop then draws as it did before the owner set any.
       const [lookSections, footerLinks, navPages] = await Promise.all([this.refs.lookSections, this.refs.footerLinks, this.refs.navPages].map((ref) => this.list(ref).catch(() => null)));
@@ -475,7 +488,38 @@ export class AdminiumShop implements ShopPort {
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.products, String(row["id"]), "photo", row["photo"]);
       const picture = (row: Row, column: string) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]);
       const categoryPicture = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.categories, String(row["id"]), "picture", row["picture"]);
-      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions, lookSections: lookSections ?? null, footerLinks: footerLinks ?? null, navPages: navPages ?? null }, photo, picture, categoryPicture);
+      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions, legalColumn, lookSections: lookSections ?? null, footerLinks: footerLinks ?? null, navPages: navPages ?? null }, photo, picture, categoryPicture);
+    });
+  }
+
+  /** What this install's config says of its legal texts: `surface-config.json`'s, else `/public/config`'s (a build of its own). */
+  private async servedLegal(): Promise<ServedLegal | null> {
+    if (this.served.legal !== undefined) return this.served.legal;
+    const config = (await this.clientConfig().catch(() => null)) as (PublicConfig & { legal?: unknown }) | null;
+    return servedLegalOf(config?.legal);
+  }
+
+  /**
+   * The legal texts' published versions, and where an order names the one it showed. Where this install's config
+   * says Adminium keeps its texts, Adminium's versions (read on every surface); while Adminium has none published, or
+   * cannot be read, the studio's own (`legal_versions`, refused where the key was not given them: the settings' texts
+   * are drawn then). Never decided from this build's own version: one build serves every install of the app.
+   */
+  private async legalRows(): Promise<{ legalVersions: Row[] | null; legalColumn: string | null }> {
+    const own = () => this.list(this.refs.legalVersions).catch(() => null);
+    const legal = await this.servedLegal();
+    if (legal === null) return { legalVersions: await own(), legalColumn: null };
+    const byRef = legal.legalVersion ?? {};
+    const legalColumn = byRef["orders"] ?? byRef[this.refs.placeOrder] ?? byRef[this.refs.placeOrderPaying] ?? null;
+    const published = await publishedRows({ baseUrl: this.served.baseUrl, publishableKey: this.served.publishableKey, ...(this.fetchImpl === undefined ? {} : { fetch: this.fetchImpl }) }).catch(() => []);
+    return { legalVersions: published.length > 0 ? (published as Row[]) : await own(), legalColumn };
+  }
+
+  /** The legal texts again, as published now: after Adminium said a newer version was published while the checkout was open. */
+  legal(): Promise<Pick<Studio, "legalNotice" | "terms" | "privacy" | "withdrawalInfo" | "legalVersionId" | "legalVersion" | "legalChanged" | "legalFromAdminium" | "legalColumn">> {
+    return answer(async () => {
+      const [settings, { legalVersions, legalColumn }] = await Promise.all([this.list(this.refs.settings), this.legalRows()]);
+      return { ...legalTexts(settings[0] ?? {}, legalVersions), legalColumn };
     });
   }
 
@@ -612,10 +656,10 @@ export class AdminiumShop implements ShopPort {
    */
   essentials(): Promise<Catalogue> {
     return answer(async () => {
-      const [settings, legalVersions, services] = await Promise.all([this.list(this.refs.settings), this.list(this.refs.legalVersions).catch(() => null), this.list(this.refs.postageServices).catch(() => [])]);
+      const [settings, { legalVersions, legalColumn }, services] = await Promise.all([this.list(this.refs.settings), this.legalRows(), this.list(this.refs.postageServices).catch(() => [])]);
       const config = await this.clientConfig().catch(() => null);
       const picture = (row: Row, column: string) => (config === null ? null : pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]));
-      return catalogueFrom({ products: [], options: [], materials: [], services, settings, legalVersions }, () => null, picture);
+      return catalogueFrom({ products: [], options: [], materials: [], services, settings, legalVersions, legalColumn }, () => null, picture);
     });
   }
 
