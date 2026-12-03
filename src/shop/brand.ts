@@ -14,10 +14,11 @@
  * dark pages. A colour that already reads is kept as it is. The focus ring is
  * the accent at full strength, so it clears 3:1 with room to spare.
  */
-import type { Studio } from "./port.ts";
-import { AA, contrast, parseHex } from "../theme/color.ts";
-import { holdAccent, resolveTheme, type OwnerTheme } from "../theme/hold.ts";
+import { AA_TEXT as AA, contrast, holdAccent, parseHex } from "@adminiumjs/skin-kit";
+
+import { resolveTheme, type OwnerTheme } from "../theme/hold.ts";
 import type { LookId } from "../theme/looks.ts";
+import type { Studio } from "./port.ts";
 
 export { AA, contrast, parseHex };
 

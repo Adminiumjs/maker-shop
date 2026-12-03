@@ -8,12 +8,17 @@
  * second accent carries its words. A colour that reads is kept as typed. Faces
  * come from the look's own list only, never a script face as text.
  */
+import { AA_EDGE as EDGE, AA_TEXT as AA, contrast, HOLD_EDGES, HOLD_TEXTS, holdGround, mix } from "@adminiumjs/skin-kit";
 import { describe, expect, it } from "vitest";
 
-import { AA, contrast, EDGE, mixHex } from "./color.ts";
-import { holdGround, resolveTheme } from "./hold.ts";
+import { resolveTheme } from "./hold.ts";
 import { sectionList, sectionsShown } from "./layout.ts";
-import { allowedFace, FACES, LOOK_IDS, LOOK_THEMES, SHAPE_RADII, TEXT_TOKENS, EDGE_TOKENS, type Theme } from "./looks.ts";
+import { allowedFace, FACES, LOOK_IDS, LOOK_THEMES, SHAPE_RADII, type Theme } from "./looks.ts";
+
+const TEXT_TOKENS = HOLD_TEXTS;
+const EDGE_TOKENS = HOLD_EDGES;
+/** `a` over `b` at `share` of `a`. */
+const mixHex = (a: string, b: string, share: number) => mix(a, b, share * 100);
 
 const THEMES: Theme[] = ["light", "dark"];
 
@@ -28,12 +33,13 @@ describe("the theme layer, over every look", () => {
           for (const typed of SAMPLES) {
             const owner = theme === "light" ? { bg: typed, surface: typed } : { bgDark: typed, surfaceDark: typed };
             const r = resolveTheme(look, owner);
-            const t = r.tokens[theme];
+            const t = r.tokens[theme] as Record<string, string>;
+            const own = LOOK_THEMES[look].tokens[theme] as Record<string, string>;
             for (const ground of ["--bg", "--surface", "--surface-2", "--surface-3"] as const) {
-              for (const text of TEXT_TOKENS) expect(contrast(t[text], t[ground]), `${typed} ${ground} ${text}`).toBeGreaterThanOrEqual(AA);
-              for (const edge of EDGE_TOKENS) expect(contrast(t[edge], t[ground]), `${typed} ${ground} ${edge}`).toBeGreaterThanOrEqual(EDGE);
+              for (const text of TEXT_TOKENS) expect(contrast(t[text]!, t[ground]!), `${typed} ${ground} ${text}`).toBeGreaterThanOrEqual(AA);
+              for (const edge of EDGE_TOKENS) expect(contrast(t[edge]!, t[ground]!), `${typed} ${ground} ${edge}`).toBeGreaterThanOrEqual(EDGE);
             }
-            const reads = TEXT_TOKENS.every((k) => contrast(LOOK_THEMES[look].tokens[theme][k], typed) >= AA) && EDGE_TOKENS.every((k) => contrast(LOOK_THEMES[look].tokens[theme][k], typed) >= EDGE);
+            const reads = TEXT_TOKENS.every((k) => contrast(own[k]!, typed) >= AA) && EDGE_TOKENS.every((k) => contrast(own[k]!, typed) >= EDGE);
             expect(r.held.bg[theme].shown === typed, `${typed} kept only when it reads`).toBe(reads);
           }
         });

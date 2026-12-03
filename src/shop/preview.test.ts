@@ -4,17 +4,21 @@
  * Only with the fragment's one-time number, only from its opener, only from an
  * origin it trusts, only values of the known shape; a shopper's tab (no
  * opener) asks nothing and shows nothing. The values are read as a saved row
- * is, so a preview can draw nothing a saved look could not.
+ * is, so a preview can draw nothing a saved look could not. The handshake is
+ * the skin kit's; these hold Maker's use of it.
  */
 import { afterEach, describe, expect, it } from "vitest";
 
-import { readPreviewMessage } from "../theme/preview.ts";
+import { readPreviewMessage as readKit } from "@adminiumjs/skin-kit/preview";
+
+import { LOOK_PREVIEW } from "../theme/preview.ts";
 import { previewNonceOf, startPreview, type PreviewWindow } from "./preview.tsx";
 import { previewedStudio } from "./previewed.ts";
 import { resetShop, useShop } from "./store.ts";
 
 const NONCE = "a".repeat(32);
-const VALUES = { settings: { look: "poster", page_bg: "#fff7ed", heading_face: "bricolage", announcement_text: "Winter kiln", announcement_shown: true }, lookSections: [], footerLinks: [{ label: "Instagram", url: "https://instagram.com/birchrow", position: 1 }], navPages: [] };
+const VALUES = { settings: { look: "poster", page_bg: "#fff7ed", heading_face: "bricolage", announcement_text: "Winter kiln", announcement_shown: true }, lists: { lookSections: [], footerLinks: [{ label: "Instagram", url: "https://instagram.com/birchrow", position: 1 }], navPages: [] } };
+const readPreviewMessage = (data: unknown) => readKit(data, LOOK_PREVIEW);
 
 function fakeWindow(opener: boolean) {
   const sent: { message: unknown; origin: string }[] = [];
@@ -64,7 +68,7 @@ describe("the preview tab", () => {
   });
 
   it("reads the values as a saved row is read", () => {
-    const studio = previewedStudio({ ...VALUES, footerLinks: [{ label: "Bad", url: "javascript:x", position: 1 }], navPages: [{ page: "../x", in_nav: true, in_footer: true, position: 1 }] });
+    const studio = previewedStudio({ ...VALUES, lists: { ...VALUES.lists, footerLinks: [{ label: "Bad", url: "javascript:x", position: 1 }], navPages: [{ page: "../x", in_nav: true, in_footer: true, position: 1 }] } });
     expect(studio.navPages).toEqual([]);
     expect(studio.home?.announcement).toBe("Winter kiln");
     // A link is kept as typed here and checked where it is drawn (`footerLines`), as a saved one is.
@@ -73,7 +77,9 @@ describe("the preview tab", () => {
 
   it("reads a message strictly", () => {
     expect(readPreviewMessage({ kind: "maker-look-preview", nonce: NONCE, values: { ...VALUES, extra: 1 } })).not.toBeNull();
-    expect(readPreviewMessage({ kind: "maker-look-preview", nonce: NONCE, values: { ...VALUES, navPages: [{ page: { a: 1 } }] } })).toBeNull();
+    expect(readPreviewMessage({ kind: "maker-look-preview", nonce: NONCE, values: { ...VALUES, lists: { ...VALUES.lists, navPages: [{ page: { a: 1 } }] } } })).toBeNull();
+    // The lists the studio wrote beside the settings before the kit's handshake are read too.
+    expect(readPreviewMessage({ kind: "maker-look-preview", nonce: NONCE, values: { settings: VALUES.settings, ...VALUES.lists } })).toEqual({ kind: "values", nonce: NONCE, values: VALUES });
     expect(readPreviewMessage({ kind: "maker-look-preview", nonce: NONCE, values: { ...VALUES, settings: { page_bg: "x".repeat(3000) } } })).toBeNull();
     expect(readPreviewMessage({ kind: "something-else", nonce: NONCE })).toBeNull();
     expect(readPreviewMessage("maker-look-preview")).toBeNull();
