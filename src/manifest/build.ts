@@ -73,9 +73,13 @@ export const VERSION = "0.2.12";
  * older one refuses the manifest. 0.3.83 serves an install several customer
  * surfaces and reads `publicAccess[].everySurface` (the legal texts and
  * "Cancel a contract" stay open on every one); an older one refuses the
- * manifest.
+ * manifest. 0.3.86 keeps the legal texts for each install (`legal`), copies
+ * the studio's own numbered versions into it once, records the version an
+ * order was placed under (`rules.legalVersion`), sends at most so many
+ * withdrawal receipts a day (`dailyCap`) and keeps the legal lines in an
+ * e-mail the owner edited (`mustCarry`); an older one refuses the manifest.
  */
-export const MIN_ADMINIUM = "0.3.83";
+export const MIN_ADMINIUM = "0.3.86";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
