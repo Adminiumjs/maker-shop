@@ -23,8 +23,10 @@
  *   rich    paragraphs of plain runs, drawn by the kit as text
  *   enum    one of a fixed set of words
  * The shop's words for a slot come as `t`, each already in the shopper's
- * language.
+ * language. The primitives (picture, figure, link, rich text) are the skin
+ * kit's, the same in every app's contract; the slots are the shop's.
  */
+import type { Figure, Image, Link as KitLink, Picture, Rich, RichBlock, RichRun } from "@adminiumjs/skin-kit";
 
 /** The fixed routes a slot may link to; `product:<code>` names one piece. */
 export const FIXED_ROUTES = [
@@ -49,20 +51,10 @@ export const FIXED_ROUTES = [
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
 export type RouteId = FixedRoute | `product:${string}` | `category:${string}` | `page:${string}`;
 
-/** A picture: drawn only through its address, with its words for a reader. */
-export interface Picture {
-  url: string;
-  alt: string;
-}
-export type Image = Picture | null;
+export type { Figure, Image, Picture, Rich, RichBlock, RichRun };
 
-/** Words in the shop's mono face: a price, a size, a count. Already formatted for the shopper's language. */
-export type Figure = string;
-
-export interface Link {
-  label: string;
-  to: RouteId;
-}
+/** A link a slot may follow: its words and one of the shop's route ids. */
+export type Link = KitLink<RouteId>;
 
 /** An owner-typed link, checked by the shop: one of its own pages by name, an `https:` address or a `mailto:` one. */
 export type Target = FixedRoute | `https:${string}` | `mailto:${string}`;
@@ -78,20 +70,6 @@ export interface HomeFigure {
   /** The words after it, in the shopper's language ("studio days"); null for a date. */
   unit: string | null;
 }
-
-/** One run of rich text: plain words, strong, or a link (a route id, or an address the shop checked). */
-export interface RichRun {
-  text: string;
-  strong?: boolean;
-  to?: string;
-}
-/**
- * One block of rich text, as the kit draws it: a paragraph or a list. A
- * paragraph marked `heading` is a sub-heading in the text: the shop's own
- * looks draw it as one, a skin as a paragraph of strong words.
- */
-export type RichBlock = { p: RichRun[]; heading?: true } | { ul: RichRun[][] } | { ol: RichRun[][] };
-export type Rich = RichBlock[];
 
 /** One part of a legal text: its number, its heading (none for the words before the first), its words. */
 export interface TextSection {

@@ -37,6 +37,12 @@ interface Allowed {
 const ALLOWED: Allowed[] = [
   {
     file: "src/shop/shop.css",
+    prop: "--app-contract-radius",
+    value: "var(--radius-control)",
+    why: "the order button's corner as the kit's contract button reads it under a worn skin: a token the kit names, set to the shop's own control radius",
+  },
+  {
+    file: "src/shop/shop.css",
     prop: "font-size",
     value: "calc(var(--text-4xl) + 12px)",
     why: "the home page's hero heading at its widest: P4 draws it at 56 px, one display size above the scale's last step; written on that step so a skin's scale still moves it",

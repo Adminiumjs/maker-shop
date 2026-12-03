@@ -184,7 +184,7 @@ const STATES: State[] = [
     looks: FULL,
     home: "off",
   },
-  { id: "checkout", path: "./", drive: checkoutFilled, proof: "[data-legal='order-button']", looks: FULL, home: "off" },
+  { id: "checkout", path: "./", drive: checkoutFilled, proof: "#sh-order-button[data-kit-contract]", looks: FULL, home: "off" },
   // A legal text, drawn by Poster's page.text.
   { id: "terms", path: "terms", proof: ".po-doc", looks: REDUCED, home: "off" },
   // The owner's page "Our story", a Landing page drawn inside Poster's header and footer.

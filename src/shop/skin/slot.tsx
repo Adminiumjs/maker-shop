@@ -11,8 +11,8 @@
  * page lays out as it always did; it marks where a slot's DOM begins and ends
  * (`data-slot`).
  */
-import { SkinSlot } from "@adminiumjs/skin-kit/react";
-import type { ComponentType } from "react";
+import { makeSlot } from "@adminiumjs/skin-kit/react";
+import type { ComponentType, ReactNode } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
 import { lookFor, lookOf } from "../looks/index.ts";
@@ -37,16 +37,19 @@ export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
 
 export type SlotInput<K extends SlotId> = Omit<SlotProps[K], "t">;
 
-export function Slot<K extends SlotId>({ id, props }: { id: K; props: SlotInput<K> }) {
-  const { t } = useI18n();
-  // The chosen built-in look's drawing where it has one; Workshop's otherwise.
+/** The chosen built-in look's drawing of a slot where it has one; Workshop's otherwise. */
+function useDrawing<K extends SlotId>(id: K): ComponentType<SlotProps[K]> {
   const look = useShop((s) => lookOf(s.catalogue?.studio.look));
-  const Draw = (lookFor(look).drawings[id] ?? WORKSHOP[id]) as ComponentType<SlotProps[K]>;
-  const all = { ...props, t: WORDS[id](t) } as SlotProps[K];
-  return (
-    <div className="sh-slot" data-slot={id}>
-      {/* A skin package's drawing of the slot when the shop wears one; Workshop otherwise, and wherever the kit refuses. */}
-      <SkinSlot name={id} props={all as unknown as Record<string, unknown>} fallback={<Draw {...all} />} />
-    </div>
-  );
+  return (lookFor(look).drawings[id] ?? WORKSHOP[id]) as ComponentType<SlotProps[K]>;
 }
+
+/**
+ * A slot point (the kit's `makeSlot`): a skin package's drawing of the slot when the shop wears one; the look's own
+ * otherwise, and wherever the kit refuses.
+ */
+export const Slot: <K extends SlotId>(input: { id: K; props: SlotInput<K> }) => ReactNode = makeSlot<SlotProps, TFunction>({
+  className: "sh-slot",
+  words: WORDS,
+  useT: () => useI18n().t,
+  useDrawing,
+});

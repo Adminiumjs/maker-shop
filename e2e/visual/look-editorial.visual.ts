@@ -175,7 +175,7 @@ const STATES: State[] = [
     looks: FULL,
     home: "off",
   },
-  { id: "checkout", path: "./", drive: checkoutFilled, proof: "[data-legal='order-button']", looks: FULL, home: "off" },
+  { id: "checkout", path: "./", drive: checkoutFilled, proof: "#sh-order-button[data-kit-contract]", looks: FULL, home: "off" },
   { id: "pieces", path: "pieces", drive: picturesIn, proof: ".sh-grid .ed-card", looks: REDUCED },
   { id: "terms", path: "terms", proof: ".ed-text", looks: REDUCED, home: "off" },
   { id: "withdrawal", path: "withdrawal", proof: ".lg-form", looks: REDUCED, home: "off" },

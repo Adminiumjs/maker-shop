@@ -417,6 +417,18 @@
   color: var(--accent-fg);
   font-weight: var(--weight-heavy);
 }
+/*
+ * The order button is the kit's contract button (`ContractButton`, `.kit-contract`). With no skin the shop's own
+ * classes draw it, in each look. Under a worn skin the kit's guard pins its face (the shop's text face), its case and
+ * its edges, and draws it in these colours: the accent pair the page is held to, as the button always was.
+ */
+.kit-contract {
+  --app-contract-bg: var(--accent);
+  --app-contract-fg: var(--accent-fg);
+  --app-contract-edge: transparent;
+  --app-contract-ring: var(--focus-ring);
+  --app-contract-radius: var(--radius-control);
+}
 .sh-button--accent:hover {
   filter: brightness(1.12);
   color: var(--accent-fg);

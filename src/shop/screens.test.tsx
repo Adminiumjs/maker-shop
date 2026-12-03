@@ -13,6 +13,7 @@
  * The Customiser's editor is the add-on's, swept by its own suite; here a
  * stand-in takes its place and records what the shop hands it.
  */
+import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import axe from "axe-core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -274,7 +275,9 @@ describe.each(["en-US", "ar-EG"] as const)("the shop's screens in %s", (locale) 
     expect(document.querySelector(".sh-moved")).not.toBeNull();
     // B0: the button keeps the law's words; the moved total stands in the main points right above it.
     if (english) expect(document.querySelector("[data-legal='before-order']")?.textContent).toContain("Total£28.95");
-    if (english) expect(document.querySelector("[data-legal='order-button']")?.textContent).toBe("Order and pay");
+    if (english) expect(document.querySelector("#sh-order-button[data-kit-contract]")?.textContent).toBe("Order and pay");
+    // The kit's contract button: outside every slot, its class and mark, no skin class, never the amount.
+    expect(contractButtonProblems(document)).toEqual([]);
     expect(port.calls.some((c) => c.call === "place")).toBe(false);
     await sweep(`${locale} · checkout, the price moved`);
 
