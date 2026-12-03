@@ -44,7 +44,7 @@ describe("manifest.json is what src/manifest/ writes", () => {
   it("is prefixed, keyed maker, at 0.2.12, and needs the engine that reads its rules", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("maker");
-    expect(manifest["version"]).toBe("0.2.12");
+    expect(manifest["version"]).toBe("0.2.13");
     expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.3.86");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);

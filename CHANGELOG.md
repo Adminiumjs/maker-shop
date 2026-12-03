@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.2.13 (not released yet)
+
+Needs Adminium 0.3.86, which keeps each shop's legal texts. Product research,
+not legal advice: the legal texts are the studio's own, and the app writes none
+of them.
+
+- **Adminium keeps your legal texts now.** You write and publish the legal
+  notice, privacy notice, terms and withdrawal information in Adminium's
+  **Studio › Legal texts** (`/studio/legal`), not on the studio's Legal pages
+  any more: those pages keep the "Sells to consumers in the EU" switch and link
+  you there. The update copies the versions you published before into
+  Adminium once, with the same numbers, dates and names, so every order keeps
+  the version it was placed under. Those earlier versions stay readable on the
+  studio's Legal pages. (A version the install wrote with no date of its own,
+  the first one, takes the moment of the update; an empty one is not copied.)
+- **New orders record Adminium's version.** The checkout names the version of
+  the texts it showed; Adminium keeps it and the moment the shopper accepted
+  it. If you publish while a shopper is at the checkout, they are told the
+  terms changed, read them again and press again. An order's e-mails print the
+  texts it was placed under, never ones published later, also for orders
+  placed before the update.
+- **The business on your legal notice, model form and receipts** is the one in
+  Studio › Legal texts, or while you have written none there, your studio's
+  name, address, e-mail and phone from Maker Shop › Settings.
+- **The withdrawal form's words, the order button's and the checkout's fixed
+  lines come from Adminium's shared legal kit**, in all eight languages. The
+  made-to-design line now says plainly that such a piece carries no right of
+  withdrawal, and the German order button reads "Zahlungspflichtig bestellen".
+  The order e-mails' legal parts use the kit's words; an e-mail template you
+  edited still carries the terms, the withdrawal information and the form.
+- **"Cancel a contract" is capped the shared way:** two a day per address, three
+  an hour per visitor, thirty an hour for the shop; at most 50 receipts go out a
+  day, and one past that waits as "Held" in the e-mails until you release it. A
+  cancellation's name and address are now found, downloaded and kept with a
+  person's data on a privacy request.
+- **Skins:** the order button is drawn the same in every look, and a worn skin
+  can no longer change its face, its case or its outline. On the screens with
+  rules (the basket, the legal pages, an order), a skin's heading face gives way
+  to the shop's own. Every built-in look and Fernlight otherwise draw as before.
+
+**After updating:** open Studio › Legal texts, check each text reads as you
+want, and check the business identity (name, address, e-mail) customers see.
+If you run several copies of Maker Shop on one server, update them back to
+back: a copy not yet updated keeps its own texts and keeps taking orders.
+
 ## 0.2.12 (1 December 2026)
 
 Needs the Adminium release that turns a retired column into links (0.3.83).
