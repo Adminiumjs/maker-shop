@@ -251,6 +251,8 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     // a developer's server runs it by name (the Landing pages add-on serves the shop's pages only once vouched for).
     // Ignored in production.
     ADMINIUM_ADD_ON_DEV_TRUST: "customiser,invoices,pages",
+    // Adminium reads that list only with NODE_ENV test or development, and refuses to boot with it otherwise.
+    NODE_ENV: "test",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),
     E2E_SMTP_PORT: String(port + 1),

@@ -81,9 +81,12 @@ export const VERSION = "0.2.13";
  * 0.3.87 keeps the state a writer saw on a table with a before hook (every
  * order, through `legalVersion`), so an undo of an order's move and the
  * "moved on since" check work again, and copies the studio's own versions
- * after the update's starting rows are written.
+ * after the update's starting rows are written. 0.3.91 reads a staff row's
+ * `requires` naming a write of one column (`column:@settings.look:update`,
+ * the Look row); a 0.3.89 or 0.3.90 server can't read that form and offers the
+ * row to nobody.
  */
-export const MIN_ADMINIUM = "0.3.87";
+export const MIN_ADMINIUM = "0.3.91";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
