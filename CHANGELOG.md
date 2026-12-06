@@ -1,6 +1,23 @@
 # Changelog
 
-## 0.2.13 (not released yet)
+## 0.2.14 (December 2026)
+
+Needs Adminium **0.3.91** (it was 0.3.87): update Adminium first. The update
+changes no table and asks nothing new: orders, their legal texts versions and
+the shop's look stay as they were. Product research, not legal advice.
+
+- **"How your contract is made"** above the order's main points and total in
+  the checkout, folded to its title and opened with one press, and open on the
+  terms page after your terms. The words are Adminium's legal kit's, in every
+  language the shop speaks: the steps to the contract and the button's own
+  words, that the studio keeps every order, that the confirmation e-mail
+  carries its terms, how to correct an entry before the press, the languages,
+  and that the studio follows no code of conduct.
+- The withdrawal form's title in French and Traditional Chinese in the order
+  e-mails follows Adminium's legal kit ("Modèle de formulaire de rétractation",
+  "撤銷表格範本").
+
+## 0.2.13 (December 2026)
 
 Needs Adminium 0.3.87, which keeps each shop's legal texts (0.3.86) and keeps
 an order's undo and its "changed meanwhile" check working with them (0.3.87). Product research,
