@@ -480,6 +480,7 @@ describe("the vocabulary ban, over built output", () => {
       "pro účetnictví",
       "pro odstoupení",
       "pro {ref}",
+      "pro vás",
     ]);
     // Each is a language fact, not a shop's: every entry names the language it
     // belongs to and what it means, which is what makes it reviewable.

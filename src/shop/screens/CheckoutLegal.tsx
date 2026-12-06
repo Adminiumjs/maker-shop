@@ -27,6 +27,7 @@ import { hrefOf } from "../route.ts";
 import { countryName, count, listOf, money } from "../format.ts";
 import { Mono } from "../parts.tsx";
 import { useShop, type ShopView } from "../store.ts";
+import { ContractStepsFold } from "./ContractSteps.tsx";
 import { rich } from "../words.tsx";
 
 /** P4 D: where the studio delivers and how one can pay, at the start of the checkout. */
@@ -85,7 +86,7 @@ function PageLink({ view, label }: { view: ShopView; label: MessageKey }) {
   );
 }
 
-/** P4 E: what stands directly above the order button: the main points, the guarantee (EU), and the pages it accepts. */
+/** P4 E: above the order button, how the contract is made (folded, owner 2026-12-04); then directly above it the main points, the guarantee (EU), and the pages it accepts. */
 export function BeforeOrder() {
   const { t, locale } = useI18n();
   const euOn = useShop((s) => s.catalogue?.studio.euOn === true);
@@ -95,6 +96,7 @@ export function BeforeOrder() {
   const lines = figures?.lines ?? [];
   return (
     <div className="lg-before" data-legal="before-order">
+      <ContractStepsFold />
       <section className="lg-points" aria-labelledby="lg-points-h">
         <h3 id="lg-points-h">{t("legal.co.points")}</h3>
         <ul>

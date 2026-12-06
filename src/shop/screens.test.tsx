@@ -13,6 +13,7 @@
  * The Customiser's editor is the add-on's, swept by its own suite; here a
  * stand-in takes its place and records what the shop hands it.
  */
+import { contractSteps } from "@adminiumjs/legal-kit";
 import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import axe from "axe-core";
 import { act } from "react";
@@ -311,5 +312,33 @@ describe.each(["en-US", "ar-EG"] as const)("the shop's screens in %s", (locale) 
     await sweep(`${locale} · not here`);
     await act(async () => useShop.setState({ loading: "failed" }));
     await sweep(`${locale} · the shop failed to open`);
+  });
+});
+
+describe("how your contract is made (legal-kit's contractSteps)", () => {
+  it("is folded to its title above the main points and their total, in the kit's words, the press named by the button's own", async () => {
+    await mount();
+    await walkToCheckout();
+    for (const [selector, value] of DETAILS) await type(selector, value);
+    const before = document.querySelector("[data-legal='before-order']")!;
+    const fold = before.querySelector<HTMLDetailsElement>("details[data-legal='contract-steps']")!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")?.textContent).toBe("How your contract is made");
+    expect(fold.textContent).toContain("Press “Order and pay”.");
+    expect(fold.textContent).toContain("Your confirmation e-mail carries the text of your contract");
+    expect(fold.compareDocumentPosition(before.querySelector(".lg-points-total")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(contractButtonProblems(document)).toEqual([]);
+    await click("[data-legal='before-order'] summary");
+    expect(fold.open).toBe(true);
+    await sweep("en-US · checkout, the steps open");
+  });
+
+  it("opens after the terms on the terms page, its title a heading of its own", async () => {
+    await mount("ar-EG");
+    await act(async () => goView("terms"));
+    await settle();
+    const block = document.querySelector("section[data-legal='contract-steps']")!;
+    expect(block.querySelector("h2")?.textContent).toBe(contractSteps("order", "ar-EG").title);
+    await sweep("ar-EG · the terms page with the steps");
   });
 });
