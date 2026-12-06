@@ -39,6 +39,7 @@ import { textPageProps } from "../skin/points.tsx";
 import { Slot } from "../skin/slot.tsx";
 import { TextPagePlace } from "../skin/workshop.tsx";
 import { PrintButton, printPart } from "../print.tsx";
+import { ContractStepsBlock } from "./ContractSteps.tsx";
 
 export { printPart };
 
@@ -94,8 +95,13 @@ export function LegalNoticeScreen() {
   return <TextPage id="lg-notice-title" title="legal.page.legalNotice" which="legalNotice" />;
 }
 
+/** The terms, and "How your contract is made" open after them (legal-kit's `contractSteps`, the shop's own block). */
 export function TermsScreen() {
-  return <TextPage id="lg-terms-title" title="legal.band.terms" which="terms" />;
+  return (
+    <TextPage id="lg-terms-title" title="legal.band.terms" which="terms">
+      <ContractStepsBlock />
+    </TextPage>
+  );
 }
 
 export function PrivacyScreen() {

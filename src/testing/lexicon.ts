@@ -148,6 +148,7 @@ export const PRO_PHRASES: readonly {
     language: "Czech",
     means: "the preposition “for” in front of an order-reference placeholder",
   },
+  { phrase: 'pro vás', language: 'Czech', means: '“for you”: legal-kit’s “How your contract is made” (“the text is not available online for you”)' },
 ];
 
 /**

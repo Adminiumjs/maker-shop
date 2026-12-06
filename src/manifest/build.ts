@@ -25,7 +25,7 @@ import { SEEDS, TABLES } from "./tables.ts";
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
 export const SKIN_CONTRACT = "1.1";
 
-export const VERSION = "0.2.13";
+export const VERSION = "0.2.14";
 
 /**
  * The Adminium release that first reads everything below: quantity breaks
@@ -81,9 +81,11 @@ export const VERSION = "0.2.13";
  * 0.3.87 keeps the state a writer saw on a table with a before hook (every
  * order, through `legalVersion`), so an undo of an order's move and the
  * "moved on since" check work again, and copies the studio's own versions
- * after the update's starting rows are written.
+ * after the update's starting rows are written. 0.3.91 is the floor the
+ * plan's apps share: its legal kit words "How your contract is made"
+ * (`contractSteps`, from 0.3.88) as the shop draws it.
  */
-export const MIN_ADMINIUM = "0.3.87";
+export const MIN_ADMINIUM = "0.3.91";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

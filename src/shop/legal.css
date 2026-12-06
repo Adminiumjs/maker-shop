@@ -541,3 +541,35 @@
     color: inherit;
   }
 }
+
+/* ── "How your contract is made" (legal-kit's `contractSteps`): folded above the order's main points and total, open
+   on the terms page. The shop's own tokens: no skin slot. ─────────────────────── */
+
+.lg-steps {
+  margin-block-start: 22px;
+}
+.lg-steps-h {
+  margin-block: 0 8px;
+}
+.lg-steps--fold {
+  margin: 0;
+  font-size: calc(var(--text-sm) + 0.5px);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.lg-steps-sum {
+  display: list-item;
+  min-block-size: 24px;
+  cursor: pointer;
+  font-weight: var(--weight-heavy);
+  color: var(--fg);
+}
+.lg-steps-body p,
+.lg-steps-body ol,
+.lg-steps-body ul {
+  margin-block: 6px 0;
+}
+.lg-steps-body ol,
+.lg-steps-body ul {
+  padding-inline-start: 22px;
+}
