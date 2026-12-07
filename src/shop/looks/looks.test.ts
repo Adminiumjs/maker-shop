@@ -10,14 +10,14 @@ import { LOOK_IDS, lookFor, lookOf } from "./index.ts";
 
 describe("the look", () => {
   it("is the studio's choice, or Workshop", () => {
-    expect(lookOf("soft", "")).toBe("soft");
-    expect(lookOf(null, "")).toBe("workshop");
-    expect(lookOf("brutal", "")).toBe("workshop");
+    expect(lookOf("soft", null, "")).toBe("soft");
+    expect(lookOf(null, null, "")).toBe("workshop");
+    expect(lookOf("brutal", null, "")).toBe("workshop");
   });
 
   it("takes the address's look only in the demo, and only one the shop has", () => {
-    expect(lookOf("soft", "?look=poster")).toBe(DEMO ? "poster" : "soft");
-    expect(lookOf("soft", "?look=brutal")).toBe("soft");
+    expect(lookOf("soft", null, "?look=poster")).toBe(DEMO ? "poster" : "soft");
+    expect(lookOf("soft", null, "?look=brutal")).toBe("soft");
   });
 
   it("has an entry for every look the manifest offers", () => {

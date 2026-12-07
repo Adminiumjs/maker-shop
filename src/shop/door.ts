@@ -19,6 +19,7 @@ import { ShopError, type ShopSurface, type SurfaceGate, type Catalogue, type Cat
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { isAdminiumVersion, publishedRows, servedLegalOf, type ServedLegal } from "../legal/engine.ts";
 import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
+import type { LookId } from "../theme/looks.ts";
 
 export interface ShopServed {
   baseUrl: string;
@@ -44,6 +45,11 @@ export interface ShopServed {
    * names the orders' column, an order names the version it showed. Absent for an install still on 0.2.12.
    */
   legal?: ServedLegal;
+  /**
+   * A built-in look the config asks this page load to wear over the studio's choice (a preview server's `look`),
+   * checked against the shop's own looks. Absent: the studio's choice.
+   */
+  look?: LookId;
 }
 
 export interface ShopDoorOptions {
@@ -641,6 +647,10 @@ export class AdminiumShop implements ShopPort {
 
   surface(): ShopSurface | null {
     return this.served.surface ?? null;
+  }
+
+  look(): LookId | null {
+    return this.served.look ?? null;
   }
 
   onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {

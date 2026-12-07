@@ -212,6 +212,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   const view = useShop(drawnView);
   const loading = useShop((s) => s.loading);
   const studio = useShop((s) => s.catalogue?.studio ?? null);
+  const servedLook = useShop((s) => s.servedLook);
   const [own, setOwn] = useState(initialTheme);
   const theme = held ?? own;
   const look = useMemo(
@@ -227,8 +228,9 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   );
   const main = useRef<HTMLElement>(null);
 
-  // The built-in look the shop wears: its sheet loaded, and named on the page for its tokens and rules.
-  const lookId = lookOf(studio?.look);
+  // The built-in look the shop wears (the studio's, or the one the served config names for this load): its sheet
+  // loaded, and named on the page for its tokens and rules.
+  const lookId = lookOf(studio?.look, servedLook);
   useEffect(() => {
     document.documentElement.setAttribute("data-look", lookId);
     void lookFor(lookId).sheet?.();
@@ -261,7 +263,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   // skin's grounds are what the owner's accent is held to.
   // A skin package's grounds when it wears one, else the built-in look's (Workshop's are brand.ts's own).
   const skinTokens = useLoadedSkin()?.tokens ?? null;
-  const grounds = skinTokens ?? lookFor(lookOf(studio?.look)).grounds ?? null;
+  const grounds = skinTokens ?? lookFor(lookId).grounds ?? null;
   useEffect(() => applyBrand(studio, { tab: ownTab, look: lookId, ...(grounds === null ? {} : { skin: grounds }) }), [studio, ownTab, grounds, lookId]);
 
   // A new screen starts at its top, with the reader's place at its heading.

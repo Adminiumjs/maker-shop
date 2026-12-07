@@ -37,9 +37,9 @@ export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
 
 export type SlotInput<K extends SlotId> = Omit<SlotProps[K], "t">;
 
-/** The chosen built-in look's drawing of a slot where it has one; Workshop's otherwise. */
+/** The worn built-in look's drawing of a slot where it has one; Workshop's otherwise. */
 function useDrawing<K extends SlotId>(id: K): ComponentType<SlotProps[K]> {
-  const look = useShop((s) => lookOf(s.catalogue?.studio.look));
+  const look = useShop((s) => lookOf(s.catalogue?.studio.look, s.servedLook));
   return (lookFor(look).drawings[id] ?? WORKSHOP[id]) as ComponentType<SlotProps[K]>;
 }
 

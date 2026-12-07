@@ -9,7 +9,9 @@
  * behaviour; a slot a look does not draw is Workshop's.
  *
  * Which drawing a slot gets, in order: an install's own skin package (the
- * kit), then the chosen built-in look's, then Workshop's.
+ * kit), then the worn built-in look's, then Workshop's. The worn look is the
+ * studio's choice, unless the served config names one for this page load (a
+ * preview server's `look`).
  */
 import type { ComponentType } from "react";
 
@@ -60,15 +62,18 @@ const isLook = (value: unknown): value is LookId => typeof value === "string" &&
 const OPENED_WITH = typeof window === "undefined" ? "" : window.location.search;
 
 /**
- * The look the shop wears: the studio's choice, or Workshop. The demo also
- * takes `?look=<id>`, read as the page opens, so the website's card and the
- * visual run can show each.
+ * The look the shop wears: the one the served config names for this page
+ * load (a preview server's `look`), else the studio's choice, else Workshop;
+ * an id the shop has no look for is passed over. The demo also takes
+ * `?look=<id>`, read as the page opens, so the website's card and the visual
+ * run can show each.
  */
-export function lookOf(chosen: string | null | undefined, search: string = OPENED_WITH): LookId {
+export function lookOf(chosen: string | null | undefined, served: string | null = null, search: string = OPENED_WITH): LookId {
   if (DEMO) {
     const asked = new URLSearchParams(search).get("look");
     if (isLook(asked)) return asked;
   }
+  if (isLook(served)) return served;
   return isLook(chosen) ? chosen : "workshop";
 }
 

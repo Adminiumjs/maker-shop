@@ -129,6 +129,11 @@ export interface ShopState {
    * whatever the shop keeps per surface.
    */
   surface: ShopSurface | null;
+  /**
+   * The built-in look the served config asks this page load to wear over the studio's choice (a preview server's
+   * `look`), as the door hands it; null: the studio's choice. Held for the page load only, never kept.
+   */
+  servedLook: string | null;
   /** Why Adminium keeps the shop from this visitor, while it does: the gate is drawn in place of the screen. */
   gate: SurfaceGate | null;
   config: ShopConfig;
@@ -212,6 +217,7 @@ function initial(): Omit<ShopState, "port"> {
   const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; serviceId: Id | null }>(BASKET_SLOT(), { lines: [], clientKey: null, serviceId: null });
   return {
     surface: null,
+    servedLook: null,
     gate: null,
     config: { timezone: "UTC", currency: null },
     catalogue: null,
@@ -325,7 +331,7 @@ export async function loadShop(): Promise<void> {
   // Every refusal for the surface's own reason, wherever it comes from, draws the gate.
   port.onSurfaceRefused?.(surfaceRefused);
   const surface = port.surface?.() ?? null;
-  set({ loading: "loading", surface });
+  set({ loading: "loading", surface, servedLook: port.look?.() ?? null });
   // Switched off by the owner: nothing but what every surface keeps open is asked for.
   if (surface !== null && !surface.open) {
     set({ gate: "closed" });

@@ -369,6 +369,8 @@ export interface ShopPort {
   pages?(): ShopPages | null;
   /** The customer surface the shop is drawn on; null (or absent) where Adminium names none (before 0.3.83, a build of its own). */
   surface?(): ShopSurface | null;
+  /** A built-in look the served config asks this page load to wear over the studio's choice; null (or absent): none. */
+  look?(): string | null;
   /**
    * What every surface keeps open, read when the shop itself is not: the studio's settings and its legal texts as
    * published, so its name, its look and its legal pages draw beside "closed" or "sign in". Absent: none.

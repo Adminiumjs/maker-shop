@@ -14,8 +14,13 @@
  * The config names the customer surface the page is on (`surface`, Adminium
  * 0.3.83). A surface whose key was revoked, or a host whose surface is gone,
  * answers `503 SURFACE_CLOSED`: the shop is closed there, and says so.
+ *
+ * A preview server's config may name one of the shop's built-in looks
+ * (`look`): the page wears it for this load only (`looks/`), over the
+ * studio's choice, and keeps nothing of it.
  */
 import { servedLegalOf } from "../legal/engine.ts";
+import { LOOK_IDS, type LookId } from "../theme/looks.ts";
 import type { ShopServed } from "./door.ts";
 import type { ShopSurface } from "./port.ts";
 
@@ -72,6 +77,11 @@ export function surfaceOf(value: unknown): ShopSurface | null {
   if (typeof audience !== "string" || !(AUDIENCES as readonly string[]).includes(audience)) return null;
   const words = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
   return { id, name: words(name), audience: audience as ShopSurface["audience"], open, primary: words(primary) };
+}
+
+/** The config's `look` entry: one of the shop's built-in looks, by its id as the studio stores it; anything else is none. */
+export function servedLookOf(value: unknown): LookId | null {
+  return typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value) ? (value as LookId) : null;
 }
 
 export interface ResolveOptions {
@@ -137,6 +147,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     const surface = surfaceOf(doc["surface"]);
     // Adminium 0.3.86: this install's legal texts are kept by Adminium, and what an order sends of them.
     const legal = servedLegalOf(doc["legal"]);
+    const look = servedLookOf(doc["look"]);
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
       publishableKey: key,
@@ -148,6 +159,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       ...pagesOf(doc["pages"]),
       ...(surface === null ? {} : { surface }),
       ...(legal === null ? {} : { legal }),
+      ...(look === null ? {} : { look }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.
