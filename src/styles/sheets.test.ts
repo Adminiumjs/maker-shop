@@ -43,6 +43,12 @@ const ALLOWED: Allowed[] = [
   },
   {
     file: "src/shop/shop.css",
+    prop: "--app-contract-radius",
+    value: "inherit",
+    why: "under a worn skin the order button takes the corner the contract pins (`contractRadius`, kit 1.2), which the kit writes on the page's root: the shop's own control radius, never the skin's",
+  },
+  {
+    file: "src/shop/shop.css",
     prop: "font-size",
     value: "calc(var(--text-4xl) + 12px)",
     why: "the home page's hero heading at its widest: P4 draws it at 56 px, one display size above the scale's last step; written on that step so a skin's scale still moves it",

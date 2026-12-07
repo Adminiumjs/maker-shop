@@ -429,6 +429,10 @@
   --app-contract-ring: var(--focus-ring);
   --app-contract-radius: var(--radius-control);
 }
+/* Under a worn skin the contract pins the corner (`contractRadius`, Workshop's control corner): no skin's reaches it. */
+:root[data-kit-skin] .kit-contract {
+  --app-contract-radius: inherit;
+}
 .sh-button--accent:hover {
   filter: brightness(1.12);
   color: var(--accent-fg);

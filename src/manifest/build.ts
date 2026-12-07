@@ -23,7 +23,7 @@ import { SHIPPING } from "./shipping.ts";
 import { SEEDS, TABLES } from "./tables.ts";
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
-export const SKIN_CONTRACT = "1.1";
+export const SKIN_CONTRACT = "1.2";
 
 export const VERSION = "0.2.14";
 
@@ -84,9 +84,9 @@ export const VERSION = "0.2.14";
  * after the update's starting rows are written. 0.3.91 is the floor the
  * plan's apps share: its legal kit words "How your contract is made"
  * (`contractSteps`, from 0.3.88) as the shop draws it. 0.3.93's skin kit
- * reads the contract's 1.2 minor (a page title's heading level, a price drawn
- * with its note, the contract button's corner, a card's own add button) and
- * marks a skin the server's admin chose for every shop (`set: "server"`).
+ * reads the contract's 1.2 minor (the order button's own corner, the tints
+ * worked out per theme), and its served config marks a skin the server's
+ * admin chose for every shop (`set: "server"`).
  */
 export const MIN_ADMINIUM = "0.3.93";
 

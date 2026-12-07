@@ -116,9 +116,21 @@ describe("the shop's skin contract", () => {
 
   it("shows the owner's pages at /p/, as kit 1.1 reads it, and resolves a page's route id", () => {
     expect(parseContract(contract).pages).toEqual({ prefix: "/p/" });
-    expect(contract.kit).toBe("1.1");
+    expect(contract.kit).toBe("1.2");
     expect(placeOfRoute("page:our-story")).toEqual({ view: "page", code: "our-story" });
     for (const bad of ["page:", "page:Our-Story", "page:a/b", "page:-a", `page:${"a".repeat(81)}`]) expect(placeOfRoute(bad), bad).toBeNull();
+  });
+
+  it("pins the order button's corner and works the tints out per theme, as the shop's own sheets do (1.2, kit 1.2)", () => {
+    // Workshop's control corner (`--radius-control` in tokens.css); the shop's own rule hands it to the button under a skin.
+    expect(contract.contractRadius).toBe("11px");
+    expect(readFileSync(join(root, "src/styles/tokens.css"), "utf8")).toContain("--radius-control: 11px;");
+    expect(readFileSync(join(root, "src/shop/shop.css"), "utf8")).toMatch(/:root\[data-kit-skin\] \.kit-contract \{\s*--app-contract-radius: inherit;/);
+    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", { light: 10, dark: 20 }], "--accent-hover": ["--accent", "--fg", { light: 84, dark: 88 }] });
+    // The page titles take no heading level: the 1.1 Fernlight names its sections by their title (`label: "{title}"`),
+    // which kit 1.2's heading rule refuses, and an installed skin drawn the same way would go dark.
+    expect(contract.slots["home.hero"]?.props["title"]).toEqual({ kind: "text" });
+    expect(contract.slots["page.text"]?.props["title"]).toEqual({ kind: "text" });
   });
 
   it("is the contract the manifest says the customer side speaks", () => {
