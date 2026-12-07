@@ -199,6 +199,43 @@ describe("the Look screen", () => {
     ]);
   });
 
+  it("says nothing of a skin package while the shop wears none", async () => {
+    await mount(door());
+    expect($("#lk-package")).toBeNull();
+  });
+
+  it("says a skin package is worn over the look, linking Studio › Skins only for someone who may open it", async () => {
+    const d = door();
+    d.package = { name: "Fernlight", server: false };
+    await mount(d);
+    const banner = $("#lk-package")!;
+    expect(banner.dataset["set"]).toBe("shop");
+    expect(banner.textContent).toContain("Your own skin package is worn over Workshop: Fernlight. Its layout is the package’s; your colours and corners still apply, and its own faces stay. It is chosen in Studio › Skins.");
+    expect(banner.querySelector("a")).toBeNull();
+    act(() => root?.unmount());
+
+    const may = door();
+    may.package = { name: "Fernlight", server: false };
+    may.skinsAt = "http://localhost:3000/studio/add-ons#skins";
+    host = document.createElement("div");
+    document.body.replaceChildren(host);
+    await mount(may);
+    const link = $("#lk-package a") as HTMLAnchorElement;
+    expect(link.textContent).toBe("Open Studio › Skins");
+    expect(link.href).toBe("http://localhost:3000/studio/add-ons#skins");
+    expect(link.target).toBe("_blank");
+    expect(link.rel).toBe("noopener");
+  });
+
+  it("says the server's admin chose the package for every shop", async () => {
+    const d = door();
+    d.package = { name: "Fernlight", server: true };
+    await mount(d);
+    const banner = $("#lk-package")!;
+    expect(banner.dataset["set"]).toBe("server");
+    expect(banner.textContent).toContain("Fernlight was chosen by the server’s admin for every shop, over Workshop. Its layout is the package’s; your colours and corners still apply. Only someone who manages Studio can change it.");
+  });
+
   it("opens the preview with a one-time number, and hands the values only to that tab, at the shop's origin", async () => {
     const posted: { message: unknown; origin: string }[] = [];
     const tab = { closed: false, postMessage: (message: unknown, origin: string) => posted.push({ message, origin }) };

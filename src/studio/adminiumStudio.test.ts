@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminiumStudio, MOMENTS, YES_NO } from "./adminiumStudio.ts";
 import type { StaffConfig } from "./transport/staffConnection.ts";
@@ -63,6 +63,7 @@ function transport(rows: Record<string, Row[]> = {}, refuse: Record<string, Sess
     tableId: async (name) => name,
     relation: async () => "rel",
     refresh: async () => {},
+    systemActions: async () => [],
     get: async <T,>(path: string): Promise<T> => {
       reads.push(path);
       const table = /\/api\/v1\/data\/conn-1\/([^?/]+)/.exec(path)?.[1] ?? "";
@@ -217,6 +218,43 @@ describe("the studio's reads", () => {
     expect(who.roles).toEqual(["maker"]);
     expect(who.can("proofs", "create")).toBe(true);
     expect(who.can("customers", "read")).toBe(false);
+  });
+
+  describe("the skin package the shop wears, and Studio › Skins", () => {
+    afterEach(() => vi.unstubAllGlobals());
+    const at = () => vi.stubGlobal("window", { location: { pathname: "/apps/maker/staff/", origin: "https://studio.example" } });
+    const served = (body: unknown, status = 200) => {
+      const asked: string[] = [];
+      const fetchImpl = (async (url: string) => {
+        asked.push(url);
+        return new Response(JSON.stringify(body), { status });
+      }) as unknown as typeof fetch;
+      return { asked, fetchImpl };
+    };
+
+    it("reads the package's name from the shop's own config, and whether the server's admin chose it for every shop", async () => {
+      at();
+      const own = served({ skin: { key: "fernlight", name: "Fernlight" } });
+      await expect(new AdminiumStudio(transport().t, config(), { fetchImpl: own.fetchImpl }).skinPackage()).resolves.toEqual({ name: "Fernlight", server: false });
+      expect(own.asked).toEqual(["https://studio.example/apps/maker/customer/surface-config.json"]);
+      const chosen = served({ skin: { key: "fernlight", set: "server" } });
+      await expect(new AdminiumStudio(transport().t, config(), { fetchImpl: chosen.fetchImpl }).skinPackage()).resolves.toEqual({ name: "fernlight", server: true });
+    });
+
+    it("says none while the shop wears none, or its config can't be read", async () => {
+      at();
+      for (const [body, status] of [[{ skin: null }, 200], [{}, 200], [{ skin: { key: "" } }, 200], [{ skin: { key: "x" } }, 404]] as const) {
+        await expect(new AdminiumStudio(transport().t, config(), { fetchImpl: served(body, status).fetchImpl }).skinPackage()).resolves.toBeNull();
+      }
+    });
+
+    it("links Studio › Skins only for someone who may manage Studio's packages", async () => {
+      at();
+      const { t } = transport();
+      await expect(new AdminiumStudio({ ...t, systemActions: async () => ["manifests.manage"] }, config()).studioSkinsAddress()).resolves.toBe("https://studio.example/studio/add-ons#skins");
+      await expect(new AdminiumStudio({ ...t, systemActions: async () => ["settings.manage"] }, config()).studioSkinsAddress()).resolves.toBeNull();
+      await expect(new AdminiumStudio(t, config()).studioSkinsAddress()).resolves.toBeNull();
+    });
   });
 
   it("reads the studio's week and add-ons from its configuration", () => {

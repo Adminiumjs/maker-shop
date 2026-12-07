@@ -257,6 +257,22 @@ describe("writes", () => {
     expect(calls.some((c) => c.url.startsWith("/api/v1/bootstrap") || c.url.startsWith("/api/v1/connections"))).toBe(false);
   });
 
+  it("says the Studio actions the bootstrap holds, read with discovery, and none where the bootstrap is refused", async () => {
+    const { calls, fetchImpl } = harness({}, { bootstrap: () => ({ data: { csrfToken: "c", systemActions: ["manifests.manage", 7, "settings.manage"] } }) });
+    const t = createSessionTransport({ tableOfRef: MAP, fetchImpl });
+    await t.port.config();
+    await expect(t.systemActions()).resolves.toEqual(["manifests.manage", "settings.manage"]);
+    expect(calls.filter((c) => c.url === "/api/v1/bootstrap")).toHaveLength(1);
+
+    // Booted from the staff config, the bootstrap is read only when asked, and a screens-only session it refuses holds none.
+    const refused = vi.fn(async () => new Response(JSON.stringify({ error: { code: "FORBIDDEN" } }), { status: 403 })) as unknown as typeof fetch;
+    const staff = createSessionTransport({ tableOfRef: MAP, connectionId: "conn-1", staff: { csrfToken: "s" }, fetchImpl: refused });
+    await expect(staff.systemActions()).resolves.toEqual([]);
+    // An older Adminium that says nothing: none.
+    const { fetchImpl: older } = harness({}, { bootstrap: () => ({ data: { csrfToken: "c" } }) });
+    await expect(createSessionTransport({ tableOfRef: MAP, connectionId: "conn-1", staff: { csrfToken: "s" }, fetchImpl: older }).systemActions()).resolves.toEqual([]);
+  });
+
   it("says which install it is on every call, reads and writes alike, when the config names one", async () => {
     const { calls, fetchImpl } = harness({
       "/api/v1/data/conn-2/payments": { data: [] },

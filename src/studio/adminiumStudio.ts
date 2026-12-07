@@ -655,6 +655,28 @@ export class AdminiumStudio implements StudioDoor {
     return `${this.options.origin ?? window.location.origin}/studio/legal`;
   }
 
+  /** The install's own skin package the shop wears, by its name, as a shopper's page reads it (`surface-config.json`). */
+  async skinPackage(): Promise<{ name: string; server: boolean } | null> {
+    const shop = this.shopAddress();
+    if (shop === null) return null;
+    try {
+      const res = await this.fetchImpl(`${shop}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return null;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown; set?: unknown } | null }).skin;
+      const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
+      return typeof name === "string" && name !== "" ? { name, server: skin?.set === "server" } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Adminium's Studio › Skins, on the server that serves this studio, for someone who may manage its packages. */
+  async studioSkinsAddress(): Promise<string | null> {
+    if (typeof window === "undefined") return null;
+    const held = await this.t.systemActions();
+    return held.includes("manifests.manage") ? `${this.options.origin ?? window.location.origin}/studio/add-ons#skins` : null;
+  }
+
   /** The shop beside this studio: Adminium serves an app's two sides as `/apps/<key>/staff/` and `/apps/<key>/customer/`. */
   shopAddress(): string | null {
     if (typeof window === "undefined") return null;

@@ -181,6 +181,7 @@ describe("the door, on the wire", () => {
       tableId: async (name) => name,
       relation: async () => "rel",
       refresh: async () => {},
+      systemActions: async () => [],
       get: async <T,>(path: string): Promise<T> => {
         reads.push(path);
         if (path.includes("holiday_calendars_holidays")) {

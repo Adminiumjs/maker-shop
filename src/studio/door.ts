@@ -329,6 +329,17 @@ export interface StudioDoor {
   landingPages?(): Promise<{ address: string; title: string }[]>;
   /** The shop's own address, where the Look screen opens its preview; null where the studio cannot reach it. */
   shopAddress?(): string | null;
+  /**
+   * The install's own skin package the shop wears over its look, as a shopper's page reads it (`surface-config.json`):
+   * its name, and whether the server's admin chose it for every shop (`set: "server"`). Null while the shop wears none
+   * or the studio cannot read the shop's config; absent where nothing serves one (the demo).
+   */
+  skinPackage?(): Promise<{ name: string; server: boolean } | null>;
+  /**
+   * Adminium's Studio › Skins, where a skin package is chosen, for someone who may open it (`manifests.manage`); null
+   * for anyone else, and where the studio cannot say. Discovery only: the server guards the page itself.
+   */
+  studioSkinsAddress?(): Promise<string | null>;
   /** Adminium's Studio › Legal texts, where the owner writes and publishes the texts; null where the studio cannot say. */
   legalTextsAddress?(): string | null;
   /**

@@ -95,6 +95,27 @@
   color: var(--fg-subtle);
   text-wrap: pretty;
 }
+/* The install's own skin package, worn over the look: what it changes, and Studio › Skins where it is chosen. */
+.lk-package {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background: var(--info-soft);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lk-package > span {
+  flex: 1 1 220px;
+}
+.lk-package > svg {
+  flex: 0 0 auto;
+  color: var(--info);
+}
 .lk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

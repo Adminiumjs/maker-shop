@@ -152,7 +152,13 @@ export function rateLimitWait(retryAfter: string | null): number {
  *   GET /api/v1/data/:conn/:table        → { data: [ … ], page: { … } }
  */
 interface BootstrapReply {
-  data?: { csrfToken?: string };
+  data?: { csrfToken?: string; systemActions?: unknown };
+}
+
+/** The Studio actions a bootstrap says this person holds (`manifests.manage`…); none where it says nothing. */
+function actionsOf(boot: BootstrapReply): readonly string[] {
+  const list = boot.data?.systemActions;
+  return Array.isArray(list) ? list.filter((a): a is string => typeof a === "string") : [];
 }
 
 interface ConnectionRow {
@@ -277,6 +283,8 @@ function buildTransport(opts: SessionPortOptions): SessionTransport {
    * discovery. Kept for one message only — see `pausedHint`.
    */
   let pausedNames: string[] = [];
+  /** The Studio actions the person holds, once a bootstrap said them (see `systemActions`). */
+  let heldActions: readonly string[] | null = null;
 
   const installId = typeof opts.installId === "string" && opts.installId.length > 0 ? opts.installId : null;
 
@@ -360,6 +368,7 @@ function buildTransport(opts: SessionPortOptions): SessionTransport {
     // Absent only if the server is unauthenticated, which `call` already threw
     // on — so this is a contract check, not a fallback.
     csrfToken = boot.data?.csrfToken ?? null;
+    heldActions = actionsOf(boot);
 
     /*
      * The connection list is fetched even when the id was supplied, because it
@@ -627,6 +636,17 @@ function buildTransport(opts: SessionPortOptions): SessionTransport {
       }
       const boot = await call<BootstrapReply>("/api/v1/bootstrap");
       csrfToken = boot.data?.csrfToken ?? null;
+      heldActions = actionsOf(boot);
+    },
+    async systemActions(): Promise<readonly string[]> {
+      if (heldActions !== null) return heldActions;
+      try {
+        heldActions = actionsOf(await call<BootstrapReply>("/api/v1/bootstrap"));
+        return heldActions;
+      } catch {
+        // A screens-only session the dashboard's bootstrap refuses holds none of them.
+        return [];
+      }
     },
     async get<T>(path: string): Promise<T> {
       // The connection is discovered first so a booted-from-config transport
@@ -703,6 +723,13 @@ export interface SessionTransport {
    * rotates with the session, and one retry with the new one is the answer.
    */
   refresh: () => Promise<void>;
+  /**
+   * The Studio actions this person holds, as `GET /api/v1/bootstrap` says them
+   * (`data.systemActions`: `manifests.manage`…), read once. Discovery only, to
+   * offer a link the server would answer: it guards every route itself. None
+   * where the bootstrap is refused (a screens-only session) or says nothing.
+   */
+  systemActions: () => Promise<readonly string[]>;
 }
 
 export function createSessionTransport(opts: SessionPortOptions): SessionTransport {

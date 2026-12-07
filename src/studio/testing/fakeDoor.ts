@@ -249,6 +249,18 @@ export class FakeDoor implements StudioDoor {
     return this.shop;
   }
 
+  /** The skin package the shop wears, as a test hands it in; none by default. */
+  package: { name: string; server: boolean } | null = null;
+  async skinPackage(): Promise<{ name: string; server: boolean } | null> {
+    return this.package;
+  }
+
+  /** Studio › Skins, for a test whose person may open it; null by default. */
+  skinsAt: string | null = null;
+  async studioSkinsAddress(): Promise<string | null> {
+    return this.skinsAt;
+  }
+
   /** A new version: each text its draft, numbered next, as Adminium fills it. */
   async publishLegal(): Promise<Row> {
     this.record("publishLegal", {});

@@ -30,7 +30,7 @@
 import { mix } from "@adminiumjs/skin-kit";
 import { createPreviewHost, type PreviewHost } from "@adminiumjs/skin-kit/preview";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Contrast, ExternalLink, Info, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Contrast, ExternalLink, Info, Package, Pencil, Plus, Trash2 } from "lucide-react";
 
 import "./look.css";
 
@@ -247,6 +247,19 @@ export function LookScreen() {
     };
   }, [door]);
 
+  // The install's own skin package, worn over the look (or chosen for every shop by the server's admin), and Studio ›
+  // Skins where it is chosen, for someone who may open it (discovery only: the server guards the page).
+  const [pkg, setPkg] = useState<{ name: string; server: boolean } | null>(null);
+  const [skinsAt, setSkinsAt] = useState<string | null>(null);
+  useEffect(() => {
+    let on = true;
+    void door.skinPackage?.().then((got) => on && setPkg(got));
+    void door.studioSkinsAddress?.().then((at) => on && setSkinsAt(at));
+    return () => {
+      on = false;
+    };
+  }, [door]);
+
   const saved = useMemo(() => (settings === null ? null : draftOf(settings, data, landing)), [settings, data, landing]);
   const savedKey = JSON.stringify(saved);
   const [state, setState] = useState<{ base: LookDraft; draft: LookDraft } | null>(saved === null ? null : { base: saved, draft: saved });
@@ -370,6 +383,17 @@ export function LookScreen() {
           </h2>
           <p className="lk-help">{t("look.skin.help")}</p>
         </div>
+        {pkg !== null && (
+          <p className="lk-package" id="lk-package" data-set={pkg.server ? "server" : "shop"}>
+            <Package size={15} aria-hidden="true" />
+            <span>{t(pkg.server ? "look.package.server" : "look.package", { skin: t(LOOK_NAME[base.look]), name: pkg.name })}</span>
+            {skinsAt !== null && (
+              <a className="st-btn st-btn--small st-btn--accent" href={skinsAt} target="_blank" rel="noopener">
+                {t("look.package.open")}
+              </a>
+            )}
+          </p>
+        )}
         <div role="radiogroup" aria-labelledby="lk-skin-h" className="lk-thumbs">
           {LOOK_IDS.map((look) => (
             <Thumb key={look} look={look} draft={draft} name={studioName} onPick={() => setState((prev) => (prev === null ? prev : { ...prev, draft: withLook(prev.draft, look) }))} />
