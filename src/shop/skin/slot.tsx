@@ -16,7 +16,7 @@ import type { ComponentType, ReactNode } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
 import { lookFor, lookOf } from "../looks/index.ts";
-import { useShop } from "../store.ts";
+import { servedLookWorn, useShop } from "../store.ts";
 import type { SlotId, SlotProps } from "./props.ts";
 import { WORKSHOP } from "./workshop.tsx";
 
@@ -39,7 +39,7 @@ export type SlotInput<K extends SlotId> = Omit<SlotProps[K], "t">;
 
 /** The worn built-in look's drawing of a slot where it has one; Workshop's otherwise. */
 function useDrawing<K extends SlotId>(id: K): ComponentType<SlotProps[K]> {
-  const look = useShop((s) => lookOf(s.catalogue?.studio.look, s.servedLook));
+  const look = useShop((s) => lookOf(s.catalogue?.studio.look, servedLookWorn(s)));
   return (lookFor(look).drawings[id] ?? WORKSHOP[id]) as ComponentType<SlotProps[K]>;
 }
 

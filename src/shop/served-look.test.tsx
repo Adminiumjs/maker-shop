@@ -9,6 +9,7 @@
  *    each look's id on <html>, its drawings in the slots.
  *  - Nothing of it is kept: no setting is written, nothing is put in the
  *    browser's storage, and the studio's own choice is untouched.
+ *  - In the Look screen's preview tab the owner's unsaved look wins over it.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -19,6 +20,7 @@ import { LOOK_IDS, type LookId } from "../theme/looks.ts";
 import { resetAfter } from "./after.ts";
 import { AdminiumShop } from "./door.ts";
 import { lookOf } from "./looks/index.ts";
+import { withPreview } from "./previewed.ts";
 import { readShop, servedLookOf } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
 import { resetShop, useShop } from "./store.ts";
@@ -146,5 +148,18 @@ describe("the shop, given a look by the served config", () => {
     host?.remove();
     await open("soft", null);
     expect(worn()).toBe("soft");
+  });
+
+  it("gives way, in the Look screen's preview tab, to the owner's unsaved look", async () => {
+    await open("soft", "poster");
+    expect(worn()).toBe("poster");
+    // What the preview tab does with the owner's draft (preview.tsx): its fields over the live studio.
+    act(() => useShop.setState((s) => ({ preview: { nonce: "n", studio: { look: "editorial" }, state: "shown" }, catalogue: s.catalogue === null ? null : withPreview(s.catalogue, { look: "editorial" }) })));
+    await settle();
+    expect(worn()).toBe("editorial");
+    // A draft that leaves the look alone keeps the served one.
+    act(() => useShop.setState((s) => ({ preview: { nonce: "n", studio: {}, state: "shown" }, catalogue: s.catalogue === null ? null : withPreview(s.catalogue, { look: "soft" }) })));
+    await settle();
+    expect(worn()).toBe("poster");
   });
 });

@@ -16,7 +16,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { applyBrand } from "./brand.ts";
 import { PreviewBanner } from "./preview.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
-import { backFromPaying, drawnView, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, useShop, type DrawnView } from "./store.ts";
+import { backFromPaying, drawnView, goView, loadPages, loadShop, onShopNavigate, openCatalogue, openProduct, servedLookWorn, useShop, type DrawnView } from "./store.ts";
 import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
 import { BasketScreen } from "./screens/Basket.tsx";
 import { CheckoutScreen } from "./screens/Checkout.tsx";
@@ -212,7 +212,7 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   const view = useShop(drawnView);
   const loading = useShop((s) => s.loading);
   const studio = useShop((s) => s.catalogue?.studio ?? null);
-  const servedLook = useShop((s) => s.servedLook);
+  const servedLook = useShop(servedLookWorn);
   const [own, setOwn] = useState(initialTheme);
   const theme = held ?? own;
   const look = useMemo(

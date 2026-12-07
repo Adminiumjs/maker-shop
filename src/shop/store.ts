@@ -304,6 +304,14 @@ export function surfaceRefused(gate: SurfaceGate): void {
  * The screen the page draws: the one the address names, or the gate while the visitor may not see it. A gated shop
  * that could read nothing at all (no key for it) has no legal texts to show either: the gate alone.
  */
+/**
+ * The served config's look as this tab wears it: none while the tab is the Look screen's preview of an unsaved look,
+ * since the owner's draft is what that tab is for; the served one otherwise (over the studio's saved choice).
+ */
+export function servedLookWorn(s: Pick<ShopState, "servedLook" | "preview">): string | null {
+  return typeof s.preview?.studio.look === "string" ? null : s.servedLook;
+}
+
 export function drawnView(s: Pick<ShopState, "view" | "gate" | "catalogue">): DrawnView {
   if (s.gate === null) return s.view;
   return s.catalogue !== null && OPEN_PAST_GATE[s.gate].includes(s.view) ? s.view : "gate";
