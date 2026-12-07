@@ -83,9 +83,12 @@ export const VERSION = "0.2.14";
  * "moved on since" check work again, and copies the studio's own versions
  * after the update's starting rows are written. 0.3.91 is the floor the
  * plan's apps share: its legal kit words "How your contract is made"
- * (`contractSteps`, from 0.3.88) as the shop draws it.
+ * (`contractSteps`, from 0.3.88) as the shop draws it. 0.3.93's skin kit
+ * reads the contract's 1.2 minor (a page title's heading level, a price drawn
+ * with its note, the contract button's corner, a card's own add button) and
+ * marks a skin the server's admin chose for every shop (`set: "server"`).
  */
-export const MIN_ADMINIUM = "0.3.91";
+export const MIN_ADMINIUM = "0.3.93";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
