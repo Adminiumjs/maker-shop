@@ -84,6 +84,12 @@
       "version": "0.2.14",
       "integrity": "sha512-JUtY1YQoldE37LCHNrk0q0oiqI4D4sbLLDXUdG6k0Shj/YfN/tMHx7BGbFhYcLvr0OkMn0cu0KZKOPIacwdaCA==",
       "publishedAt": "2026-12-06T13:19:32.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-maker",
+      "version": "0.2.15",
+      "integrity": "sha512-Qe88IsM5xogX+lYp7wpD8+HmK+qqZAk6m21ik7O1gbWbd8E75EiGb6QI6NApdPsYYIcF/Z9KembEM0hPloHIDg==",
+      "publishedAt": "2026-12-08T10:23:03.000Z"
     }
   ]
 }
