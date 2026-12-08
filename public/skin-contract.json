@@ -9,6 +9,28 @@
     "JetBrains Mono",
     "Noto Sans Arabic"
   ],
+  "looks": [
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "author": "the Maker Shop authors"
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "author": "the Maker Shop authors"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "author": "the Maker Shop authors"
+    },
+    {
+      "id": "poster",
+      "name": "Poster",
+      "author": "the Maker Shop authors"
+    }
+  ],
   "derived": {
     "--accent-soft": [
       "--accent",
