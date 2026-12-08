@@ -108,10 +108,10 @@ describe("the shop's skin contract", () => {
     expect(HOME_SLOTS.every((id) => id in contract.slots)).toBe(true);
     expect(contract.routes).toContain("pieces");
     // 1.1 only adds to 1.0: the new slots, the route to the catalogue, the text page's Print button, and the owner's
-    // pages (shown at /p/, and given to the header and footer); 1.2 the studio's own lines in the footer.
+    // pages (shown at /p/, and given to the header and footer); 1.2 the studio's own lines in the footer, the order button's corner and the per-theme tints.
     const changes = diffContracts(read("skin-contracts/1.0.json") as SkinContract, contract);
     expect(changes.filter((c) => c.kind === "breaking")).toEqual([]);
-    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", "pages shows pages at /p/", "slots.header.props.pages added", "slots.footer.props.pages added", "slots.footer.props.contact added", "slots.footer.props.links added", ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
+    expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", "pages shows pages at /p/", "slots.header.props.pages added", "slots.footer.props.pages added", "slots.footer.props.contact added", "slots.footer.props.links added", "contractRadius unset became 11px", 'derived.--accent-hover ["--accent","--fg",84] became ["--accent","--fg",{"light":84,"dark":88}]', 'derived.--accent-soft ["--accent","--surface",10] became ["--accent","--surface",{"light":10,"dark":20}]', ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
   });
 
   it("shows the owner's pages at /p/, as kit 1.1 reads it, and resolves a page's route id", () => {
