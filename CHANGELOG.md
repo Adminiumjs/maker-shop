@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.15 (December 2026)
+
+Needs Adminium **0.3.93** (it was 0.3.91): update Adminium first. The update
+changes no table; orders, their legal texts and the shop's look stay as they
+were.
+
+- **Skins on the published contract may be under any licence.** The Maker
+  Shop is AGPL-3.0, with a permission under section 7 of that licence: a skin
+  that uses only the published skin contract is its own work and may carry
+  any licence. The built-in skin files (tokens and faces) are MIT.
+- **The Look screen says when a skin package is worn or chosen.** When the
+  server's admin has chosen a skin package in Adminium, the screen says so
+  and links to Studio > Skins instead of offering a choice that would change
+  nothing.
+- **Skin contract 1.2** only adds: the order button's corner is pinned at the
+  shop's own, and a skin may tint a colour per theme (the soft and hover
+  accent). A skin written for 1.1 works unchanged.
+- **Built-in looks, listed for copies.** The skin contract names the four
+  built-in looks (Workshop, Soft, Editorial and Poster) so a copy of the shop
+  can show and wear them. A preview tab's unsaved look wins over the served one.
+- Studio's tab is named "Skins", as the dashboard names it, in every language.
+
 ## 0.2.14 (December 2026)
 
 Needs Adminium **0.3.91** (it was 0.3.87): update Adminium first. The update
