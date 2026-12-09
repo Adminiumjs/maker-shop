@@ -25,7 +25,7 @@ import { SEEDS, TABLES } from "./tables.ts";
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
 export const SKIN_CONTRACT = "1.3";
 
-export const VERSION = "0.2.15";
+export const VERSION = "0.2.16";
 
 /**
  * The Adminium release that first reads everything below: quantity breaks
