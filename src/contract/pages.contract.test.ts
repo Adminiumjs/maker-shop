@@ -3,51 +3,70 @@
  *
  * The shop installed with its sample, the Landing pages add-on installed on
  * the same database and attached to it, the privacy notice set (the pages
- * door's rule), and two pages: "Our story" live, another a draft. Then:
- *  - the shop's config names its `_pages/` folder, and its list names only the
- *    live page;
- *  - in a real browser, `/p/our-story` draws the page inside the shop's header
- *    and footer, its title in the tab, and the nav names it;
+ * door's rule), and two pages: "Our story" live, another a draft. Then, on a
+ * server with sites (`ADMINIUM_EXPERIMENTAL_SITES`), where the shop asks for
+ * the site page format:
+ *  - the shop's config, asked with `?pages=2`, names its `_pages/` folder and
+ *    a list in that format (`?v=2`), which names only the live page; asked as
+ *    an older build asks, it names no pages at all;
+ *  - a page read with `?v=2` is a one-page site document; read as an older
+ *    build reads it, it is the one same 404;
+ *  - in a real browser, `/p/our-story` draws the site-format page inside the
+ *    shop's header and footer, its title in the tab (and in the document's
+ *    own `<head>`, which the contract's `pages.format: 2` asks for), and the
+ *    nav names it;
  *  - the draft's address is the shop's own "that page isn't here", and its
  *    document is the same 404 as an address nobody made.
+ * And on a server without sites, with a Landing pages that writes version 1
+ * pages (skipped where the checkout's writes the site format, which needs
+ * sites), the same shop shows the same page from version 1, as before.
  *
- * It runs with `CONTRACT=1` where a built Adminium (one that serves a shop its
- * pages, 0.3.83) and a built add-ons checkout are, after `npm run build:surface`.
+ * It runs with `CONTRACT=1` where a built Adminium (one that serves the site
+ * format, 0.3.96) and a built add-ons checkout are, after `npm run build:surface`.
  * Its ports start at `CONTRACT_PORT_BASE` (5660), three an engine.
  */
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { ADD_ONS_REPO, addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
 import { engineAtLeast } from "./release.ts";
 
 const built = existsSync(join(__dirname, "..", "..", "dist-surface", "maker", "customer", "index.html"));
-const why = missing() ?? missingAddOn("customiser") ?? missingAddOn("pages") ?? (built ? null : "no built customer surface (npm run build:surface)") ?? (engineAtLeast("0.3.83") || process.env["CONTRACT_PAGES"] === "1" ? null : "an Adminium before the shop's own pages (0.3.83)");
+const why = missing() ?? missingAddOn("customiser") ?? missingAddOn("pages") ?? (built ? null : "no built customer surface (npm run build:surface)") ?? (engineAtLeast("0.3.96") || process.env["CONTRACT_PAGES"] === "1" ? null : "an Adminium before the site page format (0.3.96)");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the pages contract must run here, and cannot: ${why}`);
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5660);
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 const CLOCK = Date.parse("2026-12-01T10:00:00Z");
+/** Whether the checkout's Landing pages writes its pages in the site format (`addOn.landing.format: 2`), which needs sites. */
+const pagesWritesSites = (() => {
+  try {
+    return (JSON.parse(readFileSync(join(ADD_ONS_REPO, "packages", "pages", "manifest.json"), "utf8")) as { addOn?: { landing?: { format?: unknown } } }).addOn?.landing?.format === 2;
+  } catch {
+    return false;
+  }
+})();
 
 type Row = Record<string, unknown>;
 /** A Landing page's published document. */
 const doc = (title: string, text: string) => ({ v: 1, title, description: `${title}: how it started.`, blocks: [{ id: "h", kind: "hero", heading: title, text }, { id: "t", kind: "text", text: "Ada cut the first one.\n\nNell had a wheel and a kiln." }] });
 
-describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
+/** One server, with sites or without: the same shop and pages on each. */
+function onAServer(sites: boolean, slot: number) {
   ENGINES.forEach(([engine, available], index) => {
-    describe.skipIf(!available || engine !== "sqlite")(`on ${engine}`, () => {
+    describe.skipIf(!available || engine !== "sqlite" || (!sites && pagesWritesSites))(`on ${engine}${!sites && pagesWritesSites ? " — skipped: the checkout's Landing pages writes the site format, which needs sites" : ""}`, () => {
       let server: Server;
       let staff: Caller;
       let connectionId = "";
       let pagesTable = "";
 
       beforeAll(async () => {
-        server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, CLOCK, { database: `maker_pages_${engine}` });
+        server = await boot(engine as Engine, PORT_BASE + (slot * ENGINES.length + index) * PORTS_PER_ENGINE, CLOCK, { database: `maker_pages_${sites ? "sites" : "v1"}_${engine}`, env: { ADMINIUM_EXPERIMENTAL_SITES: sites ? "true" : "false" } });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
-        const file = join(tmpdir(), `maker-pages-contract-${String(PORT_BASE)}.db`);
+        const file = join(tmpdir(), `maker-pages-contract-${String(PORT_BASE)}-${sites ? "sites" : "v1"}.db`);
         rmSync(file, { force: true });
         writeFileSync(file, "");
         connectionId = ok(await staff.post<{ id: string }>("/api/v1/connections", { name: "birch-row", engine: "sqlite", dsn: `sqlite:${file}` }), 201).id;
@@ -88,16 +107,32 @@ describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Admi
       const base = "/apps/maker/customer/";
 
       it("names its pages folder in the shop's config, and lists the live page only", async () => {
-        const config = ok(await new Caller(server.base).get<{ pages?: { base: string; list: string } }>(`${base}surface-config.json`));
-        expect(config.pages).toEqual({ base: `${base}_pages/`, list: `${base}_pages/index.json` });
-        const list = ok(await new Caller(server.base).get<{ pages: { address: string; title: string }[] }>(config.pages!.list));
+        const visitor = new Caller(server.base);
+        const config = ok(await visitor.get<{ pages?: { base: string; list: string } }>(`${base}surface-config.json?pages=2`));
+        expect(config.pages).toEqual({ base: `${base}_pages/`, list: `${base}_pages/index.json${sites ? "?v=2" : ""}` });
+        // A build that does not ask for the site format is named no pages on a server with sites.
+        const older = ok(await visitor.get<{ pages?: unknown }>(`${base}surface-config.json`));
+        if (sites) expect(older.pages).toBeUndefined();
+        else expect(older.pages).toEqual(config.pages);
+        const list = ok(await visitor.get<{ pages: { address: string; title: string }[] }>(config.pages!.list));
         expect(list.pages.map((p) => [p.address, p.title])).toEqual([["our-story", "Our story"]]);
-        const draft = await fetch(`${server.base}${base}_pages/a-draft`);
-        const nobody = await fetch(`${server.base}${base}_pages/nobody-made-this`);
+        // The page as the shop reads it: the site format on a server with sites, version 1 without.
+        const story = ok(await visitor.get<Row>(`${base}_pages/our-story?v=2`));
+        if (sites) expect(story).toMatchObject({ v: 2, pages: [{ id: expect.any(String) }] });
+        else expect(story).toMatchObject({ v: 1, title: "Our story" });
+        const asBefore = await fetch(`${server.base}${base}_pages/our-story`);
+        expect(asBefore.status).toBe(sites ? 404 : 200);
+        const draft = await fetch(`${server.base}${base}_pages/a-draft?v=2`);
+        const nobody = await fetch(`${server.base}${base}_pages/nobody-made-this?v=2`);
         expect([draft.status, nobody.status]).toEqual([404, 404]);
         // The same answer either way, but for the request's own id.
         const bare = async (res: Response) => ({ ...((await res.json()) as { error: Row }).error, requestId: null });
         expect(await bare(draft)).toEqual(await bare(nobody));
+      });
+
+      it("draws the page's own head on its address, for a crawler that runs no script", async () => {
+        const html = await (await fetch(`${server.base}${base}p/our-story`)).text();
+        expect(html).toMatch(/<title>Our story(?: — [^<]*)?<\/title>/);
       });
 
       it("draws the live page at /p/our-story inside the shop, and the draft as the shop's own 404", async () => {
@@ -109,6 +144,7 @@ describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Admi
           page.on("pageerror", (e) => errors.push(String(e)));
           await page.goto(`${server.base}${base}p/our-story`);
           await page.waitForSelector("main .kit-page h1", { timeout: 20_000 });
+          expect(await page.locator("main .kit-page").getAttribute("data-format")).toBe(sites ? "2" : "1");
           expect(await page.locator("main .kit-page h1").textContent()).toBe("Our story");
           expect(await page.locator("main .kit-page").textContent()).toContain("Nell had a wheel and a kiln.");
           expect(await page.locator(".sh-header").count()).toBe(1);
@@ -133,4 +169,9 @@ describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Admi
       }, 180_000);
     });
   });
+}
+
+describe.skipIf(why !== null)(`the owner's pages inside the shop on a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
+  describe("with sites, in the site page format", () => onAServer(true, 0));
+  describe("without sites, in version 1 as before", () => onAServer(false, 1));
 });
