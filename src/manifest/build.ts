@@ -23,7 +23,7 @@ import { SHIPPING } from "./shipping.ts";
 import { SEEDS, TABLES } from "./tables.ts";
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
-export const SKIN_CONTRACT = "1.2";
+export const SKIN_CONTRACT = "1.3";
 
 export const VERSION = "0.2.15";
 
@@ -86,9 +86,12 @@ export const VERSION = "0.2.15";
  * (`contractSteps`, from 0.3.88) as the shop draws it. 0.3.93's skin kit
  * reads the contract's 1.2 minor (the order button's own corner, the tints
  * worked out per theme), and its served config marks a skin the server's
- * admin chose for every shop (`set: "server"`).
+ * admin chose for every shop (`set: "server"`). 0.3.96's skin kit (kit 1.3)
+ * reads the contract's 1.3 minor, and on a server with sites serves the
+ * owner's Landing pages in the site page format to a shop that asks for it
+ * (`?pages=2`); an older one refuses a kit 1.3 contract.
  */
-export const MIN_ADMINIUM = "0.3.93";
+export const MIN_ADMINIUM = "0.3.96";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

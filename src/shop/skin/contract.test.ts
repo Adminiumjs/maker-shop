@@ -114,11 +114,18 @@ describe("the shop's skin contract", () => {
     expect(changes.map((c) => `${c.path} ${c.what}`).sort()).toEqual(['routes "pieces" added', "hosts.print added", "pages shows pages at /p/", "slots.header.props.pages added", "slots.footer.props.pages added", "slots.footer.props.contact added", "slots.footer.props.links added", "contractRadius unset became 11px", 'derived.--accent-hover ["--accent","--fg",84] became ["--accent","--fg",{"light":84,"dark":88}]', 'derived.--accent-soft ["--accent","--surface",10] became ["--accent","--surface",{"light":10,"dark":20}]', ...SLOT_IDS.filter((id) => !["header", "footer", "product.card"].includes(id)).map((id) => `slots.${id} added`)].sort());
   });
 
-  it("shows the owner's pages at /p/, as kit 1.1 reads it, and resolves a page's route id", () => {
-    expect(parseContract(contract).pages).toEqual({ prefix: "/p/" });
-    expect(contract.kit).toBe("1.2");
+  it("shows the owner's pages at /p/, in the site format kit 1.3 reads, and resolves a page's route id", () => {
+    expect(parseContract(contract).pages).toEqual({ prefix: "/p/", format: 2 });
+    expect(contract.kit).toBe("1.3");
     expect(placeOfRoute("page:our-story")).toEqual({ view: "page", code: "our-story" });
     for (const bad of ["page:", "page:Our-Story", "page:a/b", "page:-a", `page:${"a".repeat(81)}`]) expect(placeOfRoute(bad), bad).toBeNull();
+  });
+
+  it("takes its pages in the site format and changes nothing else (1.3, kit 1.3): a 1.2 skin fits as it is", () => {
+    const changes = diffContracts(read("skin-contracts/1.2.json") as SkinContract, contract);
+    expect(changes.map((c) => `${c.kind} ${c.path} ${c.what}`)).toEqual(["additive pages.format takes its pages in the site format"]);
+    const manifest = fernlightHomeManifest(read("skins/fernlight/manifest.json") as Record<string, unknown>) as { addOn: { skin: { assets: string[] } } };
+    expect(validateSkin(fernlightHome(read("skins/fernlight/skin.json") as Record<string, unknown>), contract, { files: manifest.addOn.skin.assets }).problems).toEqual([]);
   });
 
   it("pins the order button's corner and works the tints out per theme, as the shop's own sheets do (1.2, kit 1.2)", () => {
