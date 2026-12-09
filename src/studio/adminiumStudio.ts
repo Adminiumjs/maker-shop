@@ -615,9 +615,10 @@ export class AdminiumStudio implements StudioDoor {
     const shop = this.shopAddress();
     if (shop === null) return [];
     try {
-      const config = (await (await this.fetchImpl(`${shop}surface-config.json`, { credentials: "same-origin", cache: "no-store" })).json()) as { pages?: { list?: unknown } };
+      // Asked as the shop asks (`?pages=2`, the site format): a server with sites names the pages to no one else.
+      const config = (await (await this.fetchImpl(`${shop}surface-config.json?pages=2`, { credentials: "same-origin", cache: "no-store" })).json()) as { pages?: { list?: unknown } };
       const list = config.pages?.list;
-      if (typeof list !== "string" || !/^\/(?!\/)[^\s?#]*$/.test(list)) return [];
+      if (typeof list !== "string" || !/^\/(?!\/)[^\s?#]*(?:\?v=2)?$/.test(list)) return [];
       const doc = (await (await this.fetchImpl(list, { credentials: "same-origin", cache: "no-store" })).json()) as { pages?: unknown };
       return Array.isArray(doc.pages)
         ? doc.pages.flatMap((p: unknown) => {

@@ -33,8 +33,75 @@ const option = (o: Partial<Option> & Pick<Option, "id" | "productId" | "kind" | 
 const breaks = (productId: Id, from: number, steps: [number, number][]): Option[] =>
   steps.map(([qty, off], i) => option({ id: from + i, productId, kind: "break", code: `from-${qty}`, name: `${qty} or more`, minQty: qty, percentOff: `${off}.00` }));
 
-/** A live Landing page as the shop's read serves it: "Our story", a hero, a heading, some words and a button to another page. */
+/** A page's title and language as `_pages/index.json` names them, from either format. */
+function listed(page: ServedPage): { title: string; language: string } {
+  if (page.v === 1) return { title: page.title, language: page.language ?? "" };
+  return { title: page.words[page.defaultLanguage]?.["page.title"] ?? "", language: page.defaultLanguage };
+}
+
+/**
+ * A live Landing page as the shop's read serves it on a server with sites (the site format): "Our story", a hero with
+ * a picture, a heading, some words and a button to another page.
+ */
 export function samplePage(title = "Our story", link = "visiting"): ServedPage {
+  return {
+    v: 2,
+    rev: 0,
+    defaultLanguage: "en-GB",
+    languages: ["en-GB"],
+    pages: [
+      {
+        id: "page",
+        title: "page.title",
+        description: "page.description",
+        sections: [
+          {
+            id: "hero",
+            kind: "section",
+            children: [
+              {
+                id: "hero-grid",
+                kind: "grid",
+                style: { columns: 2, gap: "l", align: "center" },
+                phone: { columns: 1 },
+                children: [
+                  {
+                    id: "hero-words",
+                    kind: "stack",
+                    style: { gap: "m" },
+                    children: [
+                      { id: "hero-heading", kind: "text", as: "heading", level: 1, text: "hero.heading" },
+                      { id: "hero-text", kind: "text", as: "paragraph", text: "hero.text" },
+                    ],
+                  },
+                  { id: "hero-picture", kind: "picture", picture: { src: "/p-pictures/nook.jpg", alt: "hero.alt" } },
+                ],
+              },
+            ],
+          },
+          { id: "h", kind: "section", children: [{ id: "h-1", kind: "text", as: "heading", level: 2, text: "h.text" }] },
+          { id: "t", kind: "section", children: [{ id: "t-1", kind: "text", as: "paragraph", text: "t.text" }] },
+          { id: "b", kind: "section", children: [{ id: "b-1", kind: "button", label: "b.label", link: { kind: "page", page: link } }] },
+        ],
+      },
+    ],
+    words: {
+      "en-GB": {
+        "page.title": title,
+        "page.description": "How two people, a laser and a kiln ended up in a yard behind the station.",
+        "hero.heading": title,
+        "hero.text": "How it started.",
+        "hero.alt": "A book nook",
+        "h.text": "It started with a house sign",
+        "t.text": "Ada cut the first one.\n\nNell had a wheel and a kiln.",
+        "b.label": "Visiting",
+      },
+    },
+  };
+}
+
+/** The same page as a server without sites (or an Adminium before 0.3.96) serves it: version 1. */
+export function samplePageV1(title = "Our story", link = "visiting"): ServedPage {
   return {
     v: 1,
     title,
@@ -213,7 +280,7 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
       port.served === null
         ? null
         : {
-            list: async () => Object.entries(port.served!).map(([address, p]) => ({ address, title: p.title, language: p.language ?? "" })),
+            list: async () => Object.entries(port.served!).map(([address, p]) => ({ address, ...listed(p) })),
             page: async (address: string) => structuredClone(port.served![address] ?? null),
           },
     refuseStart: (code: string, status = 409) => {
