@@ -239,7 +239,7 @@ export interface BootOptions {
   database?: string;
   /** The built Adminium checkout to run (default `ADMINIUM_REPO`). */
   adminium?: string;
-  /** More of the server's environment (a switch it reads at boot, such as `ADMINIUM_EXPERIMENTAL_SITES`). */
+  /** More of the server's environment (a switch its e2e boot reads, such as `E2E_EXPERIMENTAL_SITES`). */
   env?: NodeJS.ProcessEnv;
 }
 

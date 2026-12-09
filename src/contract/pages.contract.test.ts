@@ -4,8 +4,8 @@
  * The shop installed with its sample, the Landing pages add-on installed on
  * the same database and attached to it, the privacy notice set (the pages
  * door's rule), and two pages: "Our story" live, another a draft. Then, on a
- * server with sites (`ADMINIUM_EXPERIMENTAL_SITES`), where the shop asks for
- * the site page format:
+ * server with sites (the e2e boot's `E2E_EXPERIMENTAL_SITES`), where the
+ * shop asks for the site page format:
  *  - the shop's config, asked with `?pages=2`, names its `_pages/` folder and
  *    a list in that format (`?v=2`), which names only the live page; asked as
  *    an older build asks, it names no pages at all;
@@ -63,7 +63,7 @@ function onAServer(sites: boolean, slot: number) {
       let pagesTable = "";
 
       beforeAll(async () => {
-        server = await boot(engine as Engine, PORT_BASE + (slot * ENGINES.length + index) * PORTS_PER_ENGINE, CLOCK, { database: `maker_pages_${sites ? "sites" : "v1"}_${engine}`, env: { ADMINIUM_EXPERIMENTAL_SITES: sites ? "true" : "false" } });
+        server = await boot(engine as Engine, PORT_BASE + (slot * ENGINES.length + index) * PORTS_PER_ENGINE, CLOCK, { database: `maker_pages_${sites ? "sites" : "v1"}_${engine}`, env: { E2E_EXPERIMENTAL_SITES: sites ? "true" : "false" } });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
         const file = join(tmpdir(), `maker-pages-contract-${String(PORT_BASE)}-${sites ? "sites" : "v1"}.db`);
