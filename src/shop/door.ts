@@ -493,6 +493,10 @@ export class AdminiumShop implements ShopPort {
     void this.client.get(this.refs.products, String(productId)).catch(() => undefined);
   }
 
+  visits(): PublicClient {
+    return this.client;
+  }
+
   config(): Promise<ShopConfig> {
     return answer(async () => {
       const config = await this.clientConfig();

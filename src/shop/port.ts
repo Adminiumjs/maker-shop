@@ -8,6 +8,7 @@
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import type { AfterPort } from "./after-port.ts";
 import type { OwnerTheme } from "../theme/hold.ts";
+import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -411,6 +412,11 @@ export interface ShopPort {
    * never is). Its answer is not needed; nothing throws. Absent (the demo): nothing is read.
    */
   looked?(productId: Id): void;
+  /**
+   * The client the visit banner asks and answers (`VisitBanner`, Adminium 0.3.97): what this browser said and is
+   * asked here, in the server's words. Null or absent (the demo): no banner is drawn.
+   */
+  visits?(): VisitChoiceClient | null;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

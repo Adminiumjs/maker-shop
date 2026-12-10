@@ -40,6 +40,7 @@ import { isRulesScreen, ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
 import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { useCountedVisits } from "./visits.ts";
+import { ShopVisitBanner } from "./Visits.tsx";
 
 const THEME_SLOT = () => browserKey(KEYS.theme);
 
@@ -295,6 +296,8 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
 
           <LimitSheet />
           <Toasts />
+          {/* The visit banner, the server's own words: outside every slot, so no skin reaches it. */}
+          <ShopVisitBanner />
         </div>
       </ShopSkin>
     </LookContext.Provider>
