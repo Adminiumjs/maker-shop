@@ -122,6 +122,13 @@ function underOrder(key?: string) {
   ];
 }
 
+/**
+ * What a look at one of the shop's pieces is counted under on the owner's Visitors tab ("Products: views", "Top:
+ * Products"): a read of one product's row, by the piece's page, and never a list. Nothing else the shop reads is a
+ * look at something for sale: an order, a basket line or a shopper's details never is.
+ */
+export const COUNTED_PRODUCTS = "Products";
+
 export const PRODUCT_SELECT = [
   "id",
   "code",
@@ -271,7 +278,8 @@ export const PUBLIC_ACCESS = [
   ...underOrder(),
 
   // ── the catalogue, the post and the calendar ─────────────────────────────────
-  { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"] },
+  // A look at one piece's page is counted for the owner's Visitors tab (Adminium 0.3.97), under the name Studio gives them.
+  { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"], counted: COUNTED_PRODUCTS },
   // The shop's own categories, each with its picture: the filter lists the ones with a product in the shop.
   { table: "categories", methods: ["GET"], select: CATEGORY_SELECT, pictures: ["picture"] },
   { table: "options", methods: ["GET"], select: OPTION_SELECT, filters: [{ column: "active", op: "eq", value: true }] },

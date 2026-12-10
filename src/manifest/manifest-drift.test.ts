@@ -197,6 +197,14 @@ describe("a shopper reads nothing of anyone else's, and nothing the studio keeps
     }
   });
 
+  it("counts a look at one piece for the Visitors tab, and nothing else", () => {
+    const counted = manifest.publicAccess.filter((e) => e["counted"] !== undefined);
+    expect(counted.map((e) => [e.key ?? "customer", e.table, e["counted"]])).toEqual([["customer", "products", "Products"]]);
+    // Only an entry anyone reads, that only reads: never a shopper's own row.
+    expect(counted[0]!.methods).toEqual(["GET"]);
+    for (const word of ["claim", "claimedBy", "visibleWith", "level"]) expect(counted[0]![word], word).toBeUndefined();
+  });
+
   it("reads orders only through a signed-in shopper, or one order by its own link", () => {
     for (const entry of manifest.publicAccess.filter((e) => e.table === "orders" && e.methods.includes("GET"))) {
       const claimed = entry["claimedBy"] !== undefined && entry["level"] === "verified";

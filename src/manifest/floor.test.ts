@@ -216,4 +216,12 @@ describe(`the manifest at its floor, ${MIN_ADMINIUM}`, () => {
   it("is refused by the validator at an older floor, so its words cannot ship early", () => {
     expect(validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: "0.3.46" } }).ok).toBe(false);
   });
+
+  // Adminium 0.3.97: a look at one piece is counted for the Visitors tab; an older floor refuses the word.
+  it("counts a look at one piece from 0.3.97, and an older floor refuses it", () => {
+    const counted = (shipped["publicAccess"] as Json[]).filter((e) => e["counted"] !== undefined);
+    expect(counted.map((e) => e["table"])).toEqual(["products"]);
+    const older = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: "0.3.96" } });
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("counted")]);
+  });
 });
