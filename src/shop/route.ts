@@ -55,8 +55,8 @@ export function placeOf(relative: string): Place {
   const parts = relative.split("/").filter((p) => p !== "").map((p) => decodeURIComponent(p));
   if (parts.length === 0) return { view: "shop", code: null };
   const [first, code, more] = parts;
-  // `/piece` alone (the manifest's product route, with no piece named): the shop's pieces.
-  if (first === "piece" && code === undefined) return { view: "shop", code: null };
+  // `/piece` or `/p` alone (the manifest's product and page routes, with no piece or page named): the shop's pieces.
+  if ((first === "piece" || first === "p") && code === undefined) return { view: "shop", code: null };
   // `/p/<address>`: one of the owner's pages (a Landing page, or the worn skin's own); a bad address is no page.
   if (first === "p" && parts.length === 2) return PAGE_ADDRESS.test(code!) ? { view: "page", code: code! } : { view: "missing", code: null };
   if (first === "piece" && code !== undefined) {

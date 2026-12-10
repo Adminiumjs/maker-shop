@@ -484,6 +484,15 @@ export class AdminiumShop implements ShopPort {
     return rows.sort(byPosition);
   }
 
+  seen(screen: string): void {
+    this.client.pageSeen(screen);
+  }
+
+  looked(productId: Id): void {
+    // The piece's one row, read by its key: Adminium counts that as a look at it. What it answers is not needed.
+    void this.client.get(this.refs.products, String(productId)).catch(() => undefined);
+  }
+
   config(): Promise<ShopConfig> {
     return answer(async () => {
       const config = await this.clientConfig();

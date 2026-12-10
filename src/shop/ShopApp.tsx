@@ -39,6 +39,7 @@ import { LookContext } from "./skin/hosts.tsx";
 import { isRulesScreen, ShopSkin, useLoadedSkin } from "./skin/kit.tsx";
 import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
+import { useCountedVisits } from "./visits.ts";
 
 const THEME_SLOT = () => browserKey(KEYS.theme);
 
@@ -265,6 +266,9 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
   const skinTokens = useLoadedSkin()?.tokens ?? null;
   const grounds = skinTokens ?? lookFor(lookId).grounds ?? null;
   useEffect(() => applyBrand(studio, { tab: ownTab, look: lookId, ...(grounds === null ? {} : { skin: grounds }) }), [studio, ownTab, grounds, lookId]);
+
+  // Each screen the shopper is shown, and each piece they look at, told to Adminium once a change (Visitors).
+  useCountedVisits();
 
   // A new screen starts at its top, with the reader's place at its heading.
   useEffect(() => {

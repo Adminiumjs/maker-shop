@@ -83,7 +83,11 @@
         "privacy": "/privacy",
         "withdrawal": "/withdrawal",
         "withdraw": "/withdraw",
-        "customiserDesign": "/design"
+        "customiserDesign": "/design",
+        "search": "/search",
+        "confirm": "/checkout",
+        "customise": "/piece",
+        "page": "/p"
       },
       "instances": true,
       "skin": {

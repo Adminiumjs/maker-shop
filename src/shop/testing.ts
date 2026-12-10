@@ -218,6 +218,10 @@ export interface FakePort extends ShopPort {
   served: Record<string, ServedPage> | null;
   /** Answer a payment's own state (Adminium 0.3.61); none while it is null. */
   paymentState: "none" | "open" | "confirming" | "paid" | "failed" | "expired" | undefined;
+  /** The screens told to Adminium for the Visitors tab, by their route names, in order. */
+  screens: string[];
+  /** The pieces whose one row was read (a look at each), by id, in order. */
+  looks: string[];
 }
 
 export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
@@ -300,6 +304,10 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
       ...(port.paymentState === undefined ? {} : { state: async () => port.paymentState! }),
     }),
     calls,
+    screens: [] as string[],
+    looks: [] as string[],
+    seen: (screen: string) => port.screens.push(screen),
+    looked: (productId: Id) => port.looks.push(String(productId)),
     customiserApi: api,
     afterFake,
     after: () => afterFake,

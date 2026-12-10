@@ -130,6 +130,13 @@ export const CUSTOMER_ROUTES = {
   withdraw: "/withdraw",
   // A saved design's link: the key the Customiser's own e-mail looks for.
   customiserDesign: "/design",
+  // The screens the shop counts for the owner's Visitors tab by these names (Adminium 0.3.97), beside those above: the
+  // search, the confirmation (the checkout's last step, at its address), a piece's Customise screen (under its page,
+  // `/piece/<code>/customise`) and one of the owner's pages (`/p/<address>`).
+  search: "/search",
+  confirm: "/checkout",
+  customise: "/piece",
+  page: "/p",
 };
 
 export function buildManifest(): Record<string, unknown> {

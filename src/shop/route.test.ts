@@ -36,7 +36,10 @@ describe("the shop's paths", () => {
     for (const path of paths) expect(placeOf(path).view, path).not.toBe("missing");
     // Those drawn by the order's later screens keep the manifest's paths.
     for (const [key, path] of Object.entries(ELSEWHERE)) if (key in CUSTOMER_ROUTES || key === "problem") expect(paths).toContain(path);
-    // A piece's page sits under the manifest's `/piece`.
+    // A piece's page sits under the manifest's `/piece`, and an owner's page under `/p`: each alone opens the shop.
     expect(CUSTOMER_ROUTES.product).toBe("/piece");
+    expect(CUSTOMER_ROUTES.page).toBe("/p");
+    expect(placeOf("p")).toEqual({ view: "shop", code: null });
+    expect(placeOf("p/our-story")).toEqual({ view: "page", code: "our-story" });
   });
 });
