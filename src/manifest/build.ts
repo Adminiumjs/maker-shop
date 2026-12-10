@@ -89,9 +89,13 @@ export const VERSION = "0.2.16";
  * admin chose for every shop (`set: "server"`). 0.3.96's skin kit (kit 1.3)
  * reads the contract's 1.3 minor, and on a server with sites serves the
  * owner's Landing pages in the site page format to a shop that asks for it
- * (`?pages=2`); an older one refuses a kit 1.3 contract.
+ * (`?pages=2`); an older one refuses a kit 1.3 contract. 0.3.97 counts
+ * what shoppers look at, for the owner's Visitors tab: a look at one of the
+ * shop's pieces (`publicAccess[].counted`; an older one refuses the word),
+ * the shop's own screens by their route names (`pageSeen`), and the visit
+ * banner the skin kit draws from the server's own words.
  */
-export const MIN_ADMINIUM = "0.3.96";
+export const MIN_ADMINIUM = "0.3.97";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
