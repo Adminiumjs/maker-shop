@@ -89,13 +89,13 @@ export const VERSION = "0.2.16";
  * admin chose for every shop (`set: "server"`). 0.3.96's skin kit (kit 1.3)
  * reads the contract's 1.3 minor, and on a server with sites serves the
  * owner's Landing pages in the site page format to a shop that asks for it
- * (`?pages=2`); an older one refuses a kit 1.3 contract. 0.3.97 counts
+ * (`?pages=2`); an older one refuses a kit 1.3 contract. 0.3.98 counts
  * what shoppers look at, for the owner's Visitors tab: a look at one of the
  * shop's pieces (`publicAccess[].counted`; an older one refuses the word),
  * the shop's own screens by their route names (`pageSeen`), and the visit
  * banner the skin kit draws from the server's own words.
  */
-export const MIN_ADMINIUM = "0.3.97";
+export const MIN_ADMINIUM = "0.3.98";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -130,7 +130,7 @@ export const CUSTOMER_ROUTES = {
   withdraw: "/withdraw",
   // A saved design's link: the key the Customiser's own e-mail looks for.
   customiserDesign: "/design",
-  // The screens the shop counts for the owner's Visitors tab by these names (Adminium 0.3.97), beside those above: the
+  // The screens the shop counts for the owner's Visitors tab by these names (Adminium 0.3.98), beside those above: the
   // search, the confirmation (the checkout's last step, at its address), a piece's Customise screen (under its page,
   // `/piece/<code>/customise`) and one of the owner's pages (`/p/<address>`).
   search: "/search",

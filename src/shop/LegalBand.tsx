@@ -6,7 +6,7 @@
  * shipping and payment (the postage page), and apart from them the
  * withdrawal button "Cancel a contract" (EU; § 356a BGB, "Vertrag
  * widerrufen"), which needs no sign-in. "Visit counting" sits beside the
- * links wherever the server counts something here (Adminium 0.3.97). Drawn after the footer on every
+ * links wherever the server counts something here (Adminium 0.3.98). Drawn after the footer on every
  * screen, the checkout included. It is the shop's own and never a slot, so
  * no skin reaches it (A1 cuts the slots round it; the kit's scan checks it is
  * there and seen, `[data-kit-band]`). Product research, not legal advice.
@@ -43,7 +43,7 @@ export function LegalBand() {
             {t(l.label)}
           </button>
         ))}
-        {/* "Visit counting" (Adminium 0.3.97): drawn only where the server says something is counted here. */}
+        {/* "Visit counting" (Adminium 0.3.98): drawn only where the server says something is counted here. */}
         <ShopVisitLink className="lg-band-link" />
         {euOn && (
           <button type="button" className="lg-band-cancel" data-band-cancel="" aria-current={here === "withdraw" ? "page" : undefined} onClick={() => goView("withdraw")}>

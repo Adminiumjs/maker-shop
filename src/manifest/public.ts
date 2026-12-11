@@ -278,7 +278,7 @@ export const PUBLIC_ACCESS = [
   ...underOrder(),
 
   // ── the catalogue, the post and the calendar ─────────────────────────────────
-  // A look at one piece's page is counted for the owner's Visitors tab (Adminium 0.3.97), under the name Studio gives them.
+  // A look at one piece's page is counted for the owner's Visitors tab (Adminium 0.3.98), under the name Studio gives them.
   { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"], counted: COUNTED_PRODUCTS },
   // The shop's own categories, each with its picture: the filter lists the ones with a product in the shop.
   { table: "categories", methods: ["GET"], select: CATEGORY_SELECT, pictures: ["picture"] },

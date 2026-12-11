@@ -1,5 +1,5 @@
 /**
- * THE VISIT BANNER AND "VISIT COUNTING" (Adminium 0.3.97), as the skin kit draws them.
+ * THE VISIT BANNER AND "VISIT COUNTING" (Adminium 0.3.98), as the skin kit draws them.
  *
  * The banner is mounted once in the shop's layout, outside every slot; "Visit counting" sits in the legal band beside
  * the legal pages. Every word is the server's, in the shop's language; what is asked, and whether anything is drawn
