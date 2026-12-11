@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.17 (December 2026)
+
+Needs Adminium **0.3.98** (it was 0.3.96): update Adminium first. The update
+changes no table; orders, the owner's pages and the shop's look stay as they
+were.
+
+- **Visits for the owner's Visitors tab.** The shop tells Adminium which screen
+  a shopper is on, by the screen names in the manifest's customer routes (the
+  search, the confirmation, a piece's Customise screen and the owner's pages
+  are named now too). Nothing is sent for an address that names nothing.
+- **A look at a piece is counted under Products.** Opening a piece's page reads
+  that piece's own row, which Adminium counts as a view; the catalogue's lists
+  are never counted.
+- **The visit banner and "Visit counting".** Where the server counts visits,
+  the shop draws the skin kit's visit banner, in the shop's language with the
+  server's words, and a "Visit counting" link in the legal band, where a
+  shopper can change their answer or delete their history. The shop keeps no
+  consent of its own; Adminium decides what is asked and counted.
+- `/p` alone opens the shop's pieces, as `/piece` alone does.
+
 ## 0.2.16 (December 2026)
 
 Needs Adminium **0.3.96** (it was 0.3.93): update Adminium first. The update
