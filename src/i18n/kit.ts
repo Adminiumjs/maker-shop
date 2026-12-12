@@ -10,7 +10,8 @@
  * in Arabic and Chinese. Product research, not legal advice. The button never
  * carries the amount: the total stands above it.
  *
- * Every line is read through the kit's resolver (`kitWordsIn`): in the kit's
+ * Every line is read through the kit's resolver (`kitSetIn`, handed each set
+ * by name, so the bundle carries only these sets): in the kit's
  * eight languages its own words, which are locked there whatever anyone wrote;
  * in a language the server added (Adminium 0.3.99), the kit's English with the
  * words a person wrote on the server for every app laid over it, by the kit's
@@ -23,7 +24,7 @@
  * reads here and never from `translations/`, so no translation of the app's
  * own words can soften one.
  */
-import { kitWordsIn, type Guarantee } from "@adminiumjs/legal-kit";
+import { BUTTON_WORDS, CHECKOUT_WORDS, GUARANTEE, kitSetIn, MODEL_FORM, NO_WITHDRAWAL, type Guarantee } from "@adminiumjs/legal-kit";
 
 /** The kit's words a person wrote on the server, by the kit's ids. */
 export type WrittenKitWords = Readonly<Record<string, string>>;
@@ -50,9 +51,9 @@ export const isKitKey = (key: string): key is KitKey => KIT.has(key);
 
 /** The kit's lines by message key, in a language (`de-DE`, `sw-KE`). */
 export function kitMessages(tag: string, written: WrittenKitWords = {}): Record<KitKey, string> {
-  const buttons = kitWordsIn("buttons", tag, written);
-  const checkout = kitWordsIn("checkout", tag, written);
-  const noWithdrawal = kitWordsIn("noWithdrawal", tag, written);
+  const buttons = kitSetIn(BUTTON_WORDS, "buttons", tag, written);
+  const checkout = kitSetIn(CHECKOUT_WORDS, "checkout", tag, written);
+  const noWithdrawal = kitSetIn(NO_WITHDRAWAL, "noWithdrawal", tag, written);
   return {
     "legal.co.delivers": checkout.delivers,
     "legal.co.countries": checkout.deliversTo,
@@ -67,7 +68,7 @@ export function kitMessages(tag: string, written: WrittenKitWords = {}): Record<
 }
 
 /** The legal-guarantee box above the order button (EU only), in a language. */
-export const guarantee = (tag: string, written: WrittenKitWords = {}): Guarantee => kitWordsIn("guarantee", tag, written);
+export const guarantee = (tag: string, written: WrittenKitWords = {}): Guarantee => kitSetIn(GUARANTEE, "guarantee", tag, written);
 
 /** The EU's model withdrawal form, in a language. */
-export const modelForm = (tag: string, written: WrittenKitWords = {}) => kitWordsIn("modelForm", tag, written);
+export const modelForm = (tag: string, written: WrittenKitWords = {}) => kitSetIn(MODEL_FORM, "modelForm", tag, written);
