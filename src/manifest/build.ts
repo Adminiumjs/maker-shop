@@ -93,9 +93,15 @@ export const VERSION = "0.2.17";
  * what shoppers look at, for the owner's Visitors tab: a look at one of the
  * shop's pieces (`publicAccess[].counted`; an older one refuses the word),
  * the shop's own screens by their route names (`pageSeen`), and the visit
- * banner the skin kit draws from the server's own words.
+ * banner the skin kit draws from the server's own words. 0.3.99 serves
+ * the words people changed in Adminium for this app, read by its screens over
+ * its own (the config's `translations: { v, base }` and
+ * `_words/<part>/<tag>.json`), offers the server's own languages on both sides
+ * (the config's `languages`), and the legal kit's words written there in a
+ * language the kit does not ship (`_words/legal`, read through the kit's
+ * `kitWordsIn`, first in the 0.3.99 kit).
  */
-export const MIN_ADMINIUM = "0.3.98";
+export const MIN_ADMINIUM = "0.3.99";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
