@@ -161,6 +161,57 @@ app on new tables:
    exactly as they are, row for row, and nothing is carried over from them.
    Drop them yourself once you no longer need them.
 
+## This app's words
+
+Every word the app shows is in `translations/`, the folder Adminium reads from
+0.3.99 (format `adminium-translations/1`), in eight languages: English (US),
+German, French, Danish, Czech, Arabic (Egypt) and Chinese (Simplified and
+Traditional). On a server, the people who run it can change any of these
+words, add a language of their own, and switch one off; the app reads what
+they wrote over its own words, offers the server's languages on both sides,
+and shows English for a word nobody wrote in a language. Adminium is updated
+first: an older one never names a change, and the app's own words stand.
+
+- **The parts.** `translations/customer/<tag>.json` holds the shop's words,
+  `staff/` the studio's, `shared/` the words both show (and any word no screen
+  names in its source), and `manifest/` the dashboard's labels for this app,
+  keyed by their English. A key is in one part only.
+- **Changing a word.** Edit it in every language's file and run `npm test`.
+  The build writes `manifest.json`'s labels from `translations/manifest`
+  (`npm run manifest`), and a test fails when the two differ.
+- **A new key.** Add it to every language's file of a part, then run
+  `npm run words`: it moves the key to the part its screens name (a key the
+  shop and the studio both name goes to `shared`), and `npm run words
+  -- --check` says whether a file would change.
+- **Plurals.** A word that counts is written `{count} piece|{count} pieces`:
+  one form for each of the language's plural categories as `Intl` names them,
+  in the order zero, one, two, few, many, other. English, German and Danish
+  take two forms, French three, Czech four, Arabic six and Chinese one.
+- **No locked words.** The one sentence Adminium's consent log keeps, the
+  newsletter tick's at checkout, is the tick's own wording, versioned with it
+  in `src/manifest/people.ts`, and not a word of the folder; so `index.json`
+  locks nothing, and a test fails if that sentence ever turns up in it.
+- **The legal lines.** The order button, the checkout's fixed lines, the
+  made-to-design line, the guarantee box and the model withdrawal form are the
+  legal kit's, locked in its eight languages and never in `translations/`. In
+  a language the server added they read the words written there for the kit,
+  else the English.
+- **The add-ons' words.** DHL Shipping and the shipping kit, vendored under
+  `src/add-ons/vendor/`, keep their own words there, as their releases ship
+  them; a connected add-on brings its own.
+- **Who has read them.** No word is added, changed or removed in any language
+  unless somebody reads it: `translations/status/<tag>.json` pins each of that
+  language's words, and `src/i18n/reviewedCopy.test.ts` fails, naming the
+  language and the key, until a person has read the new word and run it with
+  `UPDATE_COPY_LEDGER=1`. The status files are not shipped.
+- **Checking it.** `adminium words check .` reads the folder as a server does;
+  `src/i18n/translations-folder.test.ts` runs a copy of the server's reader
+  over it.
+
+The scripts in `scripts/words/` are generic: `config.mjs` says where this
+app's words were kept before the folder and which source files are the shop's
+and which the studio's.
+
 ## Local development
 
 ```bash
@@ -172,11 +223,12 @@ npm run dev        # the demo: the shop and the studio on Birch Row's sample, in
 | --- | --- |
 | `npm run dev` | Start the Vite dev server on the in-browser demo. |
 | `npm run dev:staff` | The dev server on the studio's hosted side (it reads its session from the Adminium that serves it). |
-| `npm run build` | Type-check and build to `dist/` (the demo). |
+| `npm run build` | Write `manifest.json`, type-check and build to `dist/` (the demo). |
 | `npm run build:demo` | Build the website's demo, at base `/demo/maker-shop/app/`, with its `demo.json`. |
-| `npm run build:surface` | Build the two sides Adminium serves (`dist-surface/maker/`). |
+| `npm run build:surface` | Write `manifest.json` and build the two sides Adminium serves (`dist-surface/maker/`). |
 | `npm run manifest` | Write `manifest.json` from `src/manifest/`. A test fails when the two disagree. |
 | `npm run manifest:check` | Validate `manifest.json` with the vendored validator. |
+| `npm run words` | File each key of `translations/` in the part its screens name; `-- --check` only compares. |
 | `npm run sample` | Write the sample bundle (`seeds/`) from `src/sample/`. |
 | `npm run sync:customiser` | Vendor the Customiser's editor from its release (`vendor/customiser/`). |
 | `npm test` | Run the suite. |
@@ -186,6 +238,7 @@ npm run dev        # the demo: the shop and the studio on Birch Row's sample, in
 
 ```
 manifest.json  what Adminium installs (written from src/manifest/)
+translations/  every word the app shows, by part and language (see "This app's words")
 seeds/         the sample bundle, the app's rows and the Customiser's (written from src/sample/)
 src/
   manifest/    the tables and their rules, the pages, the roles, the shop's doors,
@@ -198,7 +251,7 @@ src/
   demo/        the in-browser demo for the website's card (never in a hosted build)
   sample/      Birch Row's Thursday, which both the bundle and the demo are made from
   contract/    the contract with a built Adminium (`npm run contract`)
-  i18n/        the 8-locale runtime and the keyed strings
+  i18n/        the 8-locale runtime: the shipped words, the words changed in Adminium
   styles/      design tokens and base styles
   testing/     the product's manifest validator, vendored for the tests
 vendor/        the Customiser's editor, as its release ships it
