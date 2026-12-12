@@ -1,8 +1,9 @@
 /**
  * The message bundle's own suite: parity, placeholders, and the vocabulary ban.
  *
- * Parity is already a COMPILE error in `messages/index.ts`, so what this adds
- * is the three things a type cannot see — that a translation still carries the
+ * Parity is also held by Adminium's own reader over `translations/`
+ * (`translations-folder.test.ts`); what this adds is the merged bundle the
+ * runtime looks words up in, and three things a reader cannot see — that a translation still carries the
  * placeholders its English does, that nobody has reached for a banned word in
  * ANY of the eight languages, and that the craft traps named for this shop are
  * absent from the English copy that produces them.
@@ -11,7 +12,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CRAFT_TRAPS, TIERING_WORDS, bannedSubstringsIn } from "../testing/lexicon.ts";
-import { LOCALE_TAGS, type LocaleTag } from "./locales.ts";
+import { LOCALE_TAGS, type ShippedTag } from "./locales.ts";
 import { MESSAGES } from "./messages/index.ts";
 
 /** Placeholder names are not copy — `{limit}` is a number, not a word. */
@@ -36,7 +37,7 @@ describe("every locale carries every key", () => {
     expect(english.length).toBeGreaterThan(300);
   });
 
-  for (const locale of LOCALE_TAGS.filter((l): l is LocaleTag => l !== "en-US")) {
+  for (const locale of LOCALE_TAGS.filter((l): l is Exclude<ShippedTag, "en-US"> => l !== "en-US")) {
     it(`${locale} matches English key for key`, () => {
       expect(Object.keys(MESSAGES[locale]).sort()).toEqual([...english].sort());
     });
@@ -87,7 +88,7 @@ describe("every locale carries every key", () => {
      * always "which ones?" and a bare number never answers it.
      */
     const CEILING = 0.04;
-    for (const locale of LOCALE_TAGS.filter((l): l is LocaleTag => l !== "en-US")) {
+    for (const locale of LOCALE_TAGS.filter((l): l is Exclude<ShippedTag, "en-US"> => l !== "en-US")) {
       const same = english.filter((k) => MESSAGES[locale][k] === MESSAGES["en-US"][k]);
       const share = same.length / english.length;
       expect(

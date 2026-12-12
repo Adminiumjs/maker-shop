@@ -18,7 +18,7 @@ import "../styles/base.css";
 import "./studio.css";
 import "./making.css";
 
-import { I18nProvider, useI18n } from "../i18n/index.tsx";
+import { I18nProvider, preloadChangedWords, useI18n } from "../i18n/index.tsx";
 import { resolveLocale } from "../i18n/locales.ts";
 import { AdminiumStudio } from "./adminiumStudio.ts";
 import { reload, StudioProvider, type StudioEnv } from "./env.tsx";
@@ -99,6 +99,9 @@ export async function bootStudio(mount: HTMLElement): Promise<void> {
   });
   useStudio.subscribe(sync.reflect);
 
+  // The words people changed in Adminium for the language the page opens in, before the first frame (none asked when
+  // the config names no folder).
+  await preloadChangedWords();
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>

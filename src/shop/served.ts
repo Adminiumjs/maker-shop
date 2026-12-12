@@ -19,6 +19,7 @@
  * (`look`): the page wears it for this load only (`looks/`), over the
  * studio's choice, and keeps nothing of it.
  */
+import { setServedWords } from "../i18n/served.ts";
 import { servedLegalOf } from "../legal/engine.ts";
 import { LOOK_IDS, type LookId } from "../theme/looks.ts";
 import type { ShopServed } from "./door.ts";
@@ -141,6 +142,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     if (!res.ok) return (await closedAnswer(res)) ? "closed" : null;
     const doc = (await res.json()) as Record<string, unknown> | null;
     if (doc === null || typeof doc !== "object") return null;
+    // Where the words people changed are read, and the server's own languages (Adminium 0.3.99).
+    setServedWords(doc, "customer");
     const key = doc["publishableKey"];
     if (typeof key !== "string" || key === "") return null;
     const served = doc["baseUrl"];

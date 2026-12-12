@@ -28,8 +28,7 @@ import "../legal.css";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
 import { parse, sectionsOf, TOC_FROM, written } from "@adminiumjs/legal-kit";
-import { MODEL_FORM } from "@adminiumjs/legal-kit";
-import type { Tag } from "../../manifest/labels.ts";
+import { modelForm } from "../../i18n/kit.ts";
 import { freshClientKey } from "../door.ts";
 import { isShopError, type Row, type Studio } from "../port.ts";
 import { goView, useShop, type ShopView } from "../store.ts";
@@ -118,8 +117,8 @@ export function WithdrawalInfoScreen() {
 
 /** The EU's model withdrawal form, after the studio's own text: its name, address and e-mail fill the first line. */
 export function ModelFormBlock() {
-  const { t, locale } = useI18n();
-  const form = MODEL_FORM[locale as Tag] ?? MODEL_FORM["en-US"];
+  const { t, locale, legal } = useI18n();
+  const form = modelForm(locale, legal);
   const studio = useStudio();
   const trader = [studio?.name ?? null, studio?.address ?? null, studio?.email ?? null].filter((p) => p !== null && p.trim() !== "").join(", ");
   return (

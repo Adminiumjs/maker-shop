@@ -86,6 +86,24 @@ const BUILD_TIME = ["testing/", "manifest/", "sample/", "contract/"];
 const SHIPPED = ALL.filter((f) => !/\.test\.tsx?$/.test(f.rel) && !BUILD_TIME.some((dir) => f.rel.startsWith(dir)));
 
 /**
+ * The screens' words, which every bundle carries: `translations/<part>/<tag>.json`,
+ * beside `src/` rather than in it, read by the rules below that are about words
+ * (raw bytes, an address, scarcity copy) like a source file. A JSON file has no
+ * comments, so its code is its text.
+ */
+const WORDS_FILES = ["shared", "customer", "staff"].flatMap((part) => {
+  const dir = join(SRC, "..", "translations", part);
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .sort()
+    .map((name) => {
+      const path = join(dir, name);
+      const text = readFileSync(path, "utf8");
+      return { path, rel: `translations/${part}/${name}`, text, code: text };
+    });
+});
+
+/**
  * ── EVERY SOURCE FILE IS TEXT, OR THE TOOLS STOP READING IT ─────────────────
  *
  * [Added 2026-08-12, with the three files it found.]
@@ -101,7 +119,8 @@ const SHIPPED = ALL.filter((f) => !/\.test\.tsx?$/.test(f.rel) && !BUILD_TIME.so
  */
 describe("every source file is text a tool will read", () => {
   it("writes control characters as escapes, never as raw bytes", () => {
-    const offenders = ALL.flatMap(({ rel, text }) => rawControlOffences(rel, text));
+    expect(WORDS_FILES.length, "no words file was read").toBe(24);
+    const offenders = [...ALL, ...WORDS_FILES].flatMap(({ rel, text }) => rawControlOffences(rel, text));
     expect(offenders, `\n${RAW_CONTROL_EXPLANATION}\n${offenders.join("\n")}\n`).toEqual([]);
   });
 
@@ -333,7 +352,7 @@ describe("nothing here can reach a host we do not control", () => {
    * sends, and both static nets hold over them.)
    */
   it("names no address outside the ones declared inert", () => {
-    const offenders = SHIPPED.flatMap((f) =>
+    const offenders = [...SHIPPED, ...WORDS_FILES].flatMap((f) =>
       offendingAddresses(f.code, INERT).map((url) => `${f.rel} → ${url}`),
     );
     expect(offenders).toEqual([]);
@@ -674,13 +693,10 @@ describe("no finished-goods stock, verifiable by grep (criterion 14)", () => {
    * untranslated. Comments stripped, because this repo's prose legitimately
    * discusses the rule it is obeying.
    */
-  const SHOPPER_SOURCES = SHIPPED.filter(
-    (f) =>
-      f.rel.startsWith("shop/") ||
-      f.rel.startsWith("studio/") ||
-      f.rel.startsWith("demo/") ||
-      f.rel.startsWith("i18n/strings/"),
-  );
+  const SHOPPER_SOURCES = [
+    ...SHIPPED.filter((f) => f.rel.startsWith("shop/") || f.rel.startsWith("studio/") || f.rel.startsWith("demo/")),
+    ...WORDS_FILES,
+  ];
 
   /**
    * The sentences inside a source file, as against its code.

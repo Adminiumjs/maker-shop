@@ -21,8 +21,7 @@ import { CreditCard, Truck } from "lucide-react";
 import "../legal.css";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { GUARANTEE } from "@adminiumjs/legal-kit";
-import type { Tag } from "../../manifest/labels.ts";
+import { guarantee } from "../../i18n/kit.ts";
 import { hrefOf } from "../route.ts";
 import { countryName, count, listOf, money } from "../format.ts";
 import { Mono } from "../parts.tsx";
@@ -58,8 +57,8 @@ export function CheckoutStartLines({ online }: { online: boolean }) {
 
 /** The legal-guarantee box, while the EU parts are on (`../../legal/texts.ts` has its words and why). */
 export function GuaranteeBox() {
-  const { locale } = useI18n();
-  const g = GUARANTEE[locale as Tag] ?? GUARANTEE["en-US"];
+  const { locale, legal } = useI18n();
+  const g = guarantee(locale, legal);
   return (
     <div className="lg-guarantee" role="note" aria-labelledby="lg-guarantee-h" data-legal="guarantee">
       <span className="lg-guarantee-mark" aria-hidden="true">
