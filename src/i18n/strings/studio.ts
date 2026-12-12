@@ -57,7 +57,7 @@ export const studio = {
     "studio.order.designedPlain": "Designed by the customer",
     "studio.order.makeProof": "Make the proof",
     "studio.order.makeFiles": "Make the files",
-    "studio.order.spoiled": "{count} spoiled and remade",
+    "studio.order.spoiled": "{count} spoiled and remade|{count} spoiled and remade",
     "studio.order.held": "{count} piece waits on its proof.|{count} pieces wait on their proof.",
     "studio.order.nothingToMove": "Nothing on this order can move there now.",
     "studio.log.sent": "Proof {version} sent",
