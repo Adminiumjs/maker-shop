@@ -150,6 +150,10 @@ Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
 
+**Moving from 0.2.17?** Update Adminium to 0.3.99 or later first, then update
+Maker Shop in place. No table changes; from then on, the shop's and the
+studio's words can be changed in Studio › Translations.
+
 **Coming from 0.1.x?** The 0.1 Maker Shop was an example with its own database,
 and the Live personalizer add-on in place of the Customiser. 0.2 is a different
 app on new tables:

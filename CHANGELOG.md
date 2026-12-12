@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.18 (December 2026)
+
+Needs Adminium **0.3.99** or later (it was 0.3.98): update Adminium first. The
+update takes an install on 0.2.17 in place and changes no table; orders, the
+owner's pages, the shop's look and the words the shop shows stay as they were.
+
+- **Change the shop's and the studio's words on the server.** In Adminium's
+  Studio › Translations, a word the shop or the studio shows can be changed for
+  this install or for every install, in any of the eight languages. The change
+  stays across updates of Maker Shop.
+- **Languages the server adds.** A language added on the server is offered on
+  the shop and the studio too, with the server's name and reading direction for
+  it. A word nobody has written there yet reads in English, never as a blank or
+  a code.
+- **The law's lines stay the law's.** The order button, the checkout's lines on
+  delivery, payment and the total, the made-to-design line, the legal-guarantee
+  box and the model withdrawal form keep their fixed wording in the eight
+  languages, whatever is changed on the server. In a language the server added
+  they read the words written there for them, or else English.
+- **The newsletter tick is not a word to change.** The sentence beside it at
+  checkout is the one Adminium's consent log keeps with each yes, so it reads
+  as the shop ships it.
+- **Counted words in French and Czech** follow the plural forms the language
+  itself has (French three, Czech four). Every count reads as it did.
+
 ## 0.2.17 (December 2026)
 
 Needs Adminium **0.3.98** (it was 0.3.96): update Adminium first. The update
