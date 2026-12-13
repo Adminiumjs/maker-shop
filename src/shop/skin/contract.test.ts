@@ -30,7 +30,7 @@ const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path)
 const contract = read("public/skin-contract.json") as SkinContract;
 
 /** Every screen the shop's router draws, by its view's name. */
-const VIEWS = ["shop", "pieces", "page", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "gate"] as const;
+const VIEWS = ["shop", "pieces", "page", "product", "customise", "basket", "checkout", "confirm", "order", "find", "ask", "problem", "postage", "care", "about", "search", "design", "link", "missing", "legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "reviews", "review", "gate"] as const;
 const kebab = (v: string) => v.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const t = ((key: string) => key) as unknown as TFunction;
 
@@ -122,8 +122,25 @@ describe("the shop's skin contract", () => {
   });
 
   it("takes its pages in the site format and changes nothing else (1.3, kit 1.3): a 1.2 skin fits as it is", () => {
-    const changes = diffContracts(read("skin-contracts/1.2.json") as SkinContract, contract);
+    // 1.3 against 1.2, as released: 1.4 adds more (below).
+    const changes = diffContracts(read("skin-contracts/1.2.json") as SkinContract, read("skin-contracts/1.3.json") as SkinContract);
     expect(changes.map((c) => `${c.kind} ${c.path} ${c.what}`)).toEqual(["additive pages.format takes its pages in the site format"]);
+    const manifest = fernlightHomeManifest(read("skins/fernlight/manifest.json") as Record<string, unknown>) as { addOn: { skin: { assets: string[] } } };
+    expect(validateSkin(fernlightHome(read("skins/fernlight/skin.json") as Record<string, unknown>), contract, { files: manifest.addOn.skin.assets }).problems).toEqual([]);
+  });
+
+  it("adds the reviews' two rules screens and their route, and changes nothing else (1.4, plan 91): a 1.3 skin fits as it is", () => {
+    expect(contract.contract).toBe("1.4");
+    expect(contract.kit).toBe("1.3");
+    const changes = diffContracts(read("skin-contracts/1.3.json") as SkinContract, contract);
+    expect(changes.every((c) => c.kind === "additive"), JSON.stringify(changes)).toBe(true);
+    expect(changes.map((c) => c.path).filter((p) => !/route|screen|rules/.test(p))).toEqual([]);
+    expect(contract.routes).toContain("reviews");
+    expect(contract.screens.rules).toEqual(expect.arrayContaining(["reviews", "review"]));
+    expect(isRulesScreen("reviews")).toBe(true);
+    expect(isRulesScreen("review")).toBe(true);
+    expect(placeOfRoute("reviews")).toEqual({ view: "reviews", code: null });
+    expect(read("skin-contracts/1.4.json")).toEqual(contract);
     const manifest = fernlightHomeManifest(read("skins/fernlight/manifest.json") as Record<string, unknown>) as { addOn: { skin: { assets: string[] } } };
     expect(validateSkin(fernlightHome(read("skins/fernlight/skin.json") as Record<string, unknown>), contract, { files: manifest.addOn.skin.assets }).problems).toEqual([]);
   });

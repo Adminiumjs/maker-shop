@@ -33,6 +33,9 @@ export const ELSEWHERE = {
   withdraw: "withdraw",
   // The sign-in link Adminium e-mails: `/c#<code>`.
   link: "c",
+  // Plan 91: every published review (`/reviews?about=<piece>` on one piece), and the review mail's page (`/review#<token>`).
+  reviews: "reviews",
+  review: "review",
 } as const;
 export type Elsewhere = keyof typeof ELSEWHERE;
 
@@ -93,6 +96,9 @@ export function pathOf(place: Place): string {
     // The catalogue standing on a category carries it in the query: `pieces?category=coasters`.
     case "pieces":
       return place.code === null ? "pieces" : `pieces?category=${encodeURIComponent(place.code)}`;
+    // The reviews page standing on one piece carries it in the query: `reviews?about=12`.
+    case "reviews":
+      return place.code === null ? "reviews" : `reviews?about=${encodeURIComponent(place.code)}`;
     default:
       return ELSEWHERE[place.view];
   }
@@ -125,7 +131,9 @@ export function attachShopUrl(go: (place: Place) => void): { push: (place: Place
   const current = () => {
     const place = placeOf(relativePath(window.location.pathname, mountBase()));
     // `/pieces?category=<slug>`: the catalogue, standing on that category.
-    const category = place.view === "pieces" ? new URLSearchParams(window.location.search).get("category") : null;
+    // `/reviews?about=<piece>`: the reviews page, standing on that piece.
+    const query = place.view === "pieces" ? "category" : place.view === "reviews" ? "about" : null;
+    const category = query === null ? null : new URLSearchParams(window.location.search).get(query);
     return category === null || category === "" ? place : { ...place, code: category };
   };
   const onPop = () => go(current());
@@ -134,7 +142,7 @@ export function attachShopUrl(go: (place: Place) => void): { push: (place: Place
     current,
     push(place) {
       const path = `${base()}${pathOf(place)}`;
-      if (path === `${window.location.pathname}${window.location.search}` || (place.view !== "pieces" && path === window.location.pathname)) return;
+      if (path === `${window.location.pathname}${window.location.search}` || (place.view !== "pieces" && place.view !== "reviews" && path === window.location.pathname)) return;
       window.history.pushState(window.history.state, "", path);
     },
     detach: () => window.removeEventListener("popstate", onPop),

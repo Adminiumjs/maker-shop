@@ -221,6 +221,12 @@ export class FakeDoor implements StudioDoor {
     return row;
   }
 
+  /** Plan 91: a review moved or answered, written into the fixture's reviews as Forms & surveys would store it. */
+  async saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
+    this.record("saveReview", { id: review.id, values });
+    return this.update((this.data.reviews ??= []), review.id as Id, values);
+  }
+
   async saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     this.record("saveSettings", { id: settings.id, values });
     this.data.settings = { ...this.data.settings!, ...values };

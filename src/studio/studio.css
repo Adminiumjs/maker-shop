@@ -438,3 +438,24 @@ textarea.st-input { font-size: 13.5px; line-height: 1.5; resize: vertical; }
 .st-sheet-text { display: flex; flex-direction: column; gap: 3px; min-inline-size: 0; }
 .st-settings { display: flex; flex-direction: column; gap: 12px; }
 .st-ship-wait { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ── plan 91: the studio's reviews ── */
+.rv-screen { display: flex; flex-direction: column; gap: 14px; }
+.rv-settings { display: flex; flex-direction: column; gap: 4px; }
+.rv-settings .lt-eu { padding-inline: 0; padding-block: 10px; border-block-start: 1px solid var(--border); }
+.rv-told { padding-block-start: 10px; border-block-start: 1px solid var(--border); }
+.rv-count { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; margin-inline-start: 4px; }
+.rv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rv-card { display: flex; flex-direction: column; gap: 8px; }
+.rv-card-top { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; }
+.rv-card-name { margin: 0; font-size: 14px; font-weight: 800; }
+.rv-card-title { margin: 0; font-weight: 700; }
+.rv-card-body { margin: 0; line-height: 1.5; white-space: pre-line; }
+.rv-stars { display: inline-flex; gap: 2px; flex-shrink: 0; }
+.rv-star--on { color: var(--accent); fill: currentColor; }
+.rv-star--off { color: var(--border-strong); }
+.rv-reply { border-inline-start: 3px solid var(--border-strong); padding-inline-start: 10px; }
+.rv-reply p { margin: 3px 0 0; }
+.rv-moves { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-hide { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.rv-hide-reason { display: flex; align-items: center; gap: 8px; font-size: 13px; }

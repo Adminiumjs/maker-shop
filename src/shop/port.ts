@@ -10,6 +10,8 @@ import type { AfterPort } from "./after-port.ts";
 import type { OwnerTheme } from "../theme/hold.ts";
 import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 
+import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
+
 export type Id = string | number;
 export type Row = Record<string, unknown>;
 
@@ -175,6 +177,12 @@ export interface Studio {
    * live page then shows in both, in the order Adminium lists them).
    */
   navPages?: NavPageRow[];
+  /** Plan 91: whether the studio e-mails a review request after an order (`reviews_on`): the checkout's box shows with it. */
+  reviewsOn?: boolean;
+  /** Plan 91: whether the shop shows the studio's reviews (`reviews_public`); off, no block, no reviews page. */
+  reviewsPublic?: boolean;
+  /** The studio's own page on a review site, offered after every review (`review_link`). */
+  reviewLink?: string | null;
   /**
    * B0: while on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee box, the
    * made-to-design line). Adminium works it out from the owner's switch and the studio's country (`eu_on`).
@@ -417,6 +425,21 @@ export interface ShopPort {
    * asked here, in the server's words. Null or absent (the demo): no banner is drawn.
    */
   visits?(): VisitChoiceClient | null;
+  /**
+   * Plan 91: the studio's reviews, kept by Forms & surveys: the published ones as the reviews module reads them, and a
+   * review mail's link (`/review#<token>`), read and sent. Null or absent (the demo without them): none.
+   */
+  reviews?(): ShopReviews | null;
+}
+
+/** The studio's reviews, through the shop's own key (plan 91). */
+export interface ShopReviews {
+  /** The published reviews and their totals: the product block and the full page. One per door. */
+  source(): RvSource;
+  /** What a review mail's link is for; a thrown `ShopError` for one that no longer works. */
+  readLink(token: string): Promise<RvOpen>;
+  /** The review sent through that link; a thrown `ShopError` for a refusal (taken already, out of date). */
+  sendLink(token: string, review: RvSent): Promise<void>;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

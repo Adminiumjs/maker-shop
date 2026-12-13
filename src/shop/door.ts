@@ -13,9 +13,10 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Held
 
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
-import { KEYS, shopRefs, type ShopRefs } from "./refs.ts";
+import { KEYS, REVIEW_REFS, shopRefs, type ShopRefs } from "./refs.ts";
+import { reviewsSource, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
 import { PAGE_ADDRESS } from "./route.ts";
-import { ShopError, type ShopSurface, type SurfaceGate, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
+import { ShopError, type ShopSurface, type SurfaceGate, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type ShopReviews, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { isAdminiumVersion, publishedRows, servedLegalOf, type ServedLegal } from "../legal/engine.ts";
 import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
@@ -349,6 +350,10 @@ export function catalogueFrom(
       navPages: navPagesOf(rows.navPages),
       // B0: whether the EU parts show (Adminium works it out from the switch and the country).
       euOn: yes(studio["eu_on"]),
+      // Plan 91. A row a release behind has neither switch: no review request is sent, and no review is shown.
+      reviewsOn: yes(studio["reviews_on"]),
+      reviewsPublic: studio["reviews_public"] === undefined || studio["reviews_public"] === null ? true : yes(studio["reviews_public"]),
+      reviewLink: text(studio["review_link"]),
       ...legalTexts(studio, rows.legalVersions),
       legalColumn: rows.legalColumn ?? null,
       home: homeOf(studio, picture, rows.lookSections),
@@ -431,6 +436,9 @@ export class AdminiumShop implements ShopPort {
   private refused: ((gate: SurfaceGate) => void) | null = null;
   /** Where the last sign-in link or code said it opens, when that is another surface; taken once. */
   private readonly said: { elsewhere: string | null } = { elsewhere: null };
+  /** The fetch every client sends through (it listens for the surface's refusals): the review reads send through it too. */
+  private readonly listening: typeof fetch;
+  private reviews$: ShopReviews | null = null;
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
@@ -443,6 +451,7 @@ export class AdminiumShop implements ShopPort {
         this.said.elsewhere = home;
       },
     });
+    this.listening = listening;
     // Each client keeps its session for the tab: a reload of the order's page is still signed in.
     const make = (publishableKey: string, humanCheck: ShopDoorOptions["humanCheck"], purpose: string) => {
       const held = keptSession(purpose);
@@ -495,6 +504,47 @@ export class AdminiumShop implements ShopPort {
 
   visits(): PublicClient {
     return this.client;
+  }
+
+  /**
+   * A request sent as it is, through the shop's own key: the module's reads (a counted list's rows, which the client
+   * loses) and the review link's two routes, which the client has no call for. Refusals come back as the client's errors.
+   */
+  private async raw<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers: Record<string, string> = {
+      authorization: `Bearer ${this.served.publishableKey}`,
+      ...(init.body === undefined ? {} : { "content-type": "application/json" }),
+      ...(init.method !== undefined && init.method !== "GET" && this.served.rehearsalToken !== undefined ? { "x-adminium-csrf": this.served.rehearsalToken } : {}),
+    };
+    let res: Response;
+    try {
+      res = await this.listening(`${this.served.baseUrl}${path}`, { ...init, headers });
+    } catch (cause) {
+      throw new PublicApiError("PUBLIC_NETWORK_UNAVAILABLE" as never, 0, `could not reach ${this.served.baseUrl}: ${String(cause)}`, undefined, {});
+    }
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; params?: Row; details?: Row } } | null;
+    if (!res.ok) {
+      const err = body?.error ?? {};
+      throw new PublicApiError((err.code ?? "PUBLIC_QUERY_REFUSED") as never, res.status, err.message ?? "refused", undefined, err.params ?? err.details ?? {});
+    }
+    return body as T;
+  }
+
+  reviews(): ShopReviews {
+    if (this.reviews$ !== null) return this.reviews$;
+    const source: RvSource = reviewsSource((path) => this.raw(path), REVIEW_REFS, "products");
+    this.reviews$ = {
+      source: () => source,
+      readLink: (token: string) => answer(async () => (await this.raw<{ data: RvOpen }>("/api/v1/public/review-link", { method: "POST", body: JSON.stringify({ token }) })).data),
+      sendLink: (token: string, review: RvSent) =>
+        answer(async () => {
+          await this.raw("/api/v1/public/review-link/take", {
+            method: "POST",
+            body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }),
+          });
+        }),
+    };
+    return this.reviews$;
   }
 
   config(): Promise<ShopConfig> {

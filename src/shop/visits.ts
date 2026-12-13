@@ -36,6 +36,9 @@ export const SCREENS: Readonly<Record<ShopView, string | null>> = {
   privacy: "privacy",
   withdrawalInfo: "withdrawal",
   withdraw: "withdraw",
+  // Plan 91.
+  reviews: "reviews",
+  review: "review",
   missing: null,
 };
 

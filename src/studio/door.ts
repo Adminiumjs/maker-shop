@@ -70,7 +70,7 @@ export type Table =
 export type LookList = "look_sections" | "footer_links" | "nav_pages";
 
 /** The add-ons' tables the studio reads: the Customiser's design a line names and its versions, and Holiday calendars' days. */
-export type AddOnTable = "designs" | "design_versions" | "version_files" | "holidays";
+export type AddOnTable = "designs" | "design_versions" | "version_files" | "holidays" | "reviews" | "review_totals";
 
 export type Action = "read" | "create" | "update" | "delete";
 
@@ -147,6 +147,12 @@ export interface StudioData {
    * add-on is not attached or its table is not one this person may read.
    */
   holidays: Row[] | null;
+  /**
+   * Plan 91: the studio's reviews as Forms & surveys keeps them (`reviews`: waiting, published, hidden, newest first),
+   * and their totals per piece (`review_totals`); absent where Forms is not attached or this person reads neither.
+   */
+  reviews?: Row[];
+  reviewTotals?: Row[];
 }
 
 /** The studio's facts that are not rows: its zone, money, working week, clock and add-ons. */
@@ -348,6 +354,11 @@ export interface StudioDoor {
    * Absent where nothing keeps versions.
    */
   publishLegal?(): Promise<Row>;
+  /**
+   * Plan 91: a review moved or answered, as Forms & surveys keeps it: published, hidden with one of its reasons, or a
+   * reply. The owner's grant writes nothing else of it. Absent where nothing keeps reviews (the demo without them).
+   */
+  saveReview?(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row>;
   /** B0: a cancellation linked to an order, or checked. What the shopper typed is never written. */
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** Corrects the phone number a carrier is given for an order going abroad. */

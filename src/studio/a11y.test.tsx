@@ -174,6 +174,19 @@ const versionsDoor = () =>
   });
 
 /** The shop's look as an owner set it: Soft, a second accent that reads, a page background the shop moves, two live pages. */
+/** Plan 91: the studio's reviews, as Forms keeps them: one waiting, one published, one hidden at its author's ask. */
+const REVIEWS_FIXTURE = (): FakeDoor["data"]["lines"] => [
+  { id: 3, state: "waiting", stars: 4, title: "Lovely grain", body: "The walnut is darker than the photo, which I like.", shown_name: "Bex T.", submitted_at: "2026-08-14T10:20:00Z", about_key: "3", about_name: "Stoneware mug", about_detail: null, subject_key: 111, reply: null, hide_reason: null },
+  { id: 2, state: "published", stars: 5, title: null, body: "Exactly as the proof showed.", shown_name: "Sam O.", submitted_at: "2026-08-10T08:00:00Z", about_key: "1", about_name: "Engraved walnut coasters", about_detail: null, subject_key: 121, reply: "Thank you, Sam.", hide_reason: null },
+  { id: 1, state: "hidden", stars: 2, title: null, body: "Please take this down.", shown_name: "Iris P.", submitted_at: "2026-08-02T08:00:00Z", about_key: "1", about_name: "Engraved walnut coasters", about_detail: null, subject_key: 132, reply: null, hide_reason: "author-asked" },
+];
+const reviewsDoor = (settings: Record<string, unknown> = { reviews_on: true, reviews_public: true, reviews_public_since: null }) =>
+  doorWith((d) => {
+    Object.assign(d.settings!, settings);
+    d.reviews = REVIEWS_FIXTURE();
+    d.reviewTotals = [{ id: 1, about_key: "1", about_table: "maker_products", count: 1, sum: 5 }];
+  });
+
 const lookDoor = () => {
   const door = doorWith((d) => {
     Object.assign(d.settings!, { look: "soft", accent_2: "#f59e0b", page_bg: "#333333", home_sections: true, heading_face: "pacifico", shape: "round", footer_contact: "Unit 4, Station Yard" });
@@ -368,6 +381,12 @@ const STATES: Row[] = [
   { view: "look", state: "a colour that can't be saved", door: lookDoor, go: () => type("#lk-c-surface-light", "walnut"), shows: ".lk-cmsg--danger", says: "Not a hex colour" },
   { view: "look", state: "a section moved, not yet live", door: lookDoor, go: () => click("#lk-sec-categories-up"), shows: ".lk-bar[data-tone='accent']", says: "1 unsaved change" },
   { view: "look", state: "a packer at the look: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
+  // Plan 91: the studio's reviews and their switches.
+  { view: "reviews", state: "waiting, with the switches on", door: () => reviewsDoor(), shows: ".rv-card", says: "Lovely grain" },
+  { view: "reviews", state: "asking nobody yet, the shop showing none", door: () => reviewsDoor({ reviews_on: false, reviews_public: false }), shows: ".lt-switch[role='switch']", says: "doesn't ask for reviews yet" },
+  { view: "reviews", state: "a review being hidden", door: () => reviewsDoor(), go: () => click(".rv-moves button", 1), shows: ".rv-hide input[type='radio']", says: "The author asked" },
+  { view: "reviews", state: "a reply being written", door: () => reviewsDoor(), go: () => click(".rv-moves button", 2), shows: ".rv-card textarea", says: "Your reply" },
+  { view: "reviews", state: "a packer at the reviews: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
   // The 404
   { view: "notfound", state: "an address with no screen", shows: "h1", says: "Nothing on this bench" },
   { view: "notfound", state: "a packer at an address with no screen", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
@@ -392,6 +411,7 @@ const VIEWS = {
   shipments: true,
   legal: true,
   look: true,
+  reviews: true,
   notfound: true,
 } as const satisfies Record<View, true>;
 

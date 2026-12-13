@@ -416,6 +416,8 @@ const VIEWS = {
   privacy: true,
   withdrawalInfo: true,
   withdraw: true,
+  reviews: true,
+  review: true,
 } as const satisfies Record<ShopView, true>;
 
 const LOCALES = [

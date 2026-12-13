@@ -34,6 +34,8 @@ import { createRegistry, type AddOnRegistry } from "../add-ons/host.ts";
 
 const APP_KEY = "maker";
 const CUSTOMISER = "customiser";
+/** Forms & surveys: it keeps the studio's reviews (plan 91). */
+const FORMS = "forms";
 const PAGE = 200;
 
 /** The moments each table holds: SQLite hands them back without a zone. */
@@ -386,7 +388,36 @@ export class AdminiumStudio implements StudioDoor {
         ...(["look_sections", "footer_links", "nav_pages"] as const).map((table) => this.list(table, "position.asc,id.asc").catch(() => [] as Row[])),
       ]);
       const adminiumLegal = await this.adminiumLegal();
-      return { withdrawals, receipts, legalVersions, adminiumLegal, lookSections, footerLinks, navPages, settings: settings![0] ?? null, products: products!, options: options!, materials: materials!, machines: machines!, services: services!, closures: closures!, customers: customers!, orders: orders!, lines: lines!, features: features!, proofs: proofs!, bookings: bookings!, batches: batches!, movements: movements!, designs, versions, files, holidays, payments: payments! };
+      const reviews = await this.reviews();
+      return { ...reviews, withdrawals, receipts, legalVersions, adminiumLegal, lookSections, footerLinks, navPages, settings: settings![0] ?? null, products: products!, options: options!, materials: materials!, machines: machines!, services: services!, closures: closures!, customers: customers!, orders: orders!, lines: lines!, features: features!, proofs: proofs!, bookings: bookings!, batches: batches!, movements: movements!, designs, versions, files, holidays, payments: payments! };
+    });
+  }
+
+  /**
+   * Plan 91: the studio's reviews and their totals, as Forms & surveys keeps them, for whoever reads them (the owner);
+   * nothing without Forms attached or the read.
+   */
+  private async reviews(): Promise<Pick<StudioData, "reviews" | "reviewTotals">> {
+    if (!this.facts().addOns.includes(FORMS) || !this.readsAddOn("reviews", FORMS)) return {};
+    try {
+      const [reviews, reviewTotals] = await Promise.all([
+        this.listReal("reviews", this.realAddOn("reviews", FORMS), { order: "submitted_at.desc" }),
+        this.readsAddOn("review_totals", FORMS) ? this.listReal("review_totals", this.realAddOn("review_totals", FORMS)) : Promise.resolve([] as Row[]),
+      ]);
+      return { reviews, reviewTotals };
+    } catch (error) {
+      // Someone Forms' tables are closed to sees no Reviews screen.
+      if (error instanceof SessionPortError && (error.status === 403 || error.status === 404)) return {};
+      throw error;
+    }
+  }
+
+  saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
+    return this.run(async () => {
+      const real = this.realAddOn("reviews", FORMS);
+      const saved = (await this.t.mutate<{ data: Row }>(await this.path(real, `/${encodeURIComponent(String(review.id))}`), "PATCH", { values })).data;
+      // The reply is partial: what was written, over the row held.
+      return { ...review, ...saved };
     });
   }
 

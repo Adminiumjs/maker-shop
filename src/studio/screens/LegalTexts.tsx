@@ -28,7 +28,7 @@
  * research, not legal advice.
  */
 import { useState } from "react";
-import { ExternalLink, Eye, FilePenLine, Lock, PenLine, Scale } from "lucide-react";
+import { ExternalLink, Eye, FilePenLine, Info, Lock, PenLine, Scale } from "lucide-react";
 
 import "./legal-texts.css";
 
@@ -307,6 +307,13 @@ export function LegalTextsScreen() {
       <p className="lt-lead">{t("studio.lt.lead")}</p>
       {kept && <AdminiumNote />}
       <EuSwitch settings={settings} />
+      {/* Plan 91 (LEG-13): what the privacy text should say while the studio asks for reviews. */}
+      {settings["reviews_on"] === true && (
+        <p className="lt-note lt-note--info lt-reviews-line" role="note">
+          <Info size={15} aria-hidden="true" />
+          <span>{t("studio.lt.reviewsLine")}</span>
+        </p>
+      )}
       <p className="lt-note lt-note--plain" role="note">
         <Scale size={15} aria-hidden="true" />
         <span>{t("studio.lt.arbitration")}</span>

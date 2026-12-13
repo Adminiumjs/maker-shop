@@ -8,7 +8,7 @@
  * owner and the maker. What their roles cannot do, Adminium refuses anyway.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Eye, LayoutGrid, Layers, LogOut, Menu, Moon, Package, Palette, ReceiptText, ScrollText, Search, Settings, Sun, Trees, Truck, Users, X, Zap } from "lucide-react";
+import { Eye, LayoutGrid, Layers, LogOut, Menu, Moon, Package, Palette, ReceiptText, ScrollText, Search, Settings, Star, Sun, Trees, Truck, Users, X, Zap } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
 import { productOf } from "./facts.ts";
@@ -26,6 +26,7 @@ import { BatchPageScreen, CutListScreen } from "./screens/Batches.tsx";
 import { SettingsScreen, settingsShown } from "./screens/Payments.tsx";
 import { ShipmentsScreen, shipFromShown } from "./screens/Shipment.tsx";
 import { LegalTextsScreen, legalTextsShown } from "./screens/LegalTexts.tsx";
+import { ReviewsScreen, reviewsShown } from "./screens/Reviews.tsx";
 import { LookScreen, lookShown } from "./screens/Look.tsx";
 import { useCarrierAttached } from "./dispatch.tsx";
 import { useI18n, useT } from "../i18n/index.tsx";
@@ -264,6 +265,8 @@ function Screen({ view, reach }: { view: View; reach: string[] }) {
       return <LegalDoor reach={reach} />;
     case "look":
       return <LookDoor reach={reach} />;
+    case "reviews":
+      return <ReviewsDoor reach={reach} />;
     default:
       return <NotFoundScreen home={homeOf(reach)} />;
   }
@@ -281,6 +284,13 @@ function SettingsDoor({ reach }: { reach: string[] }) {
 function LegalDoor({ reach }: { reach: string[] }) {
   const { door } = useEnv();
   return legalTextsShown(door.who()) ? <LegalTextsScreen /> : <NotFoundScreen home={homeOf(reach)} />;
+}
+
+/** The studio's reviews, for whoever may write the settings once Forms keeps them; for anyone else, no screen. */
+function ReviewsDoor({ reach }: { reach: string[] }) {
+  const data = useData();
+  const { door } = useEnv();
+  return reviewsShown(door, data) ? <ReviewsScreen /> : <NotFoundScreen home={homeOf(reach)} />;
 }
 
 /** The shop's look, for whoever may write the settings; for anyone else, an address the studio has no screen for. */
@@ -348,6 +358,12 @@ function Nav({ view, reach }: { view: View; reach: string[] }) {
         <button type="button" className="st-nav-item" aria-current={lit === "look" ? "page" : undefined} onClick={() => go("look")}>
           <Palette size={17} aria-hidden="true" />
           {t("look.nav")}
+        </button>
+      )}
+      {reviewsShown(door, data) && (
+        <button type="button" className="st-nav-item" aria-current={lit === "reviews" ? "page" : undefined} onClick={() => go("reviews")}>
+          <Star size={17} aria-hidden="true" />
+          {t("studio.rv.title")}
         </button>
       )}
     </nav>

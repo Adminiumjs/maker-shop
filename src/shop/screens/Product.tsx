@@ -19,6 +19,7 @@ import { catalogueOf } from "../home.ts";
 import { Mono, PieceIcon, Swatch, Tile } from "../parts.tsx";
 import { addChoiceToBasket, breaksOf, choose, figuresFor, goView, openProduct, optionById, optionsOf, productOf, requoteProduct, toast, useShop } from "../store.ts";
 import { rich } from "../words.tsx";
+import { PieceReviews } from "../reviews.tsx";
 
 const ANGLES = ["shop.product.angle.front", "shop.product.angle.threeQuarter", "shop.product.angle.top", "shop.product.angle.detail"] as const;
 
@@ -335,6 +336,8 @@ export function ProductScreen() {
           )}
         </div>
       </div>
+      {/* Plan 91: the piece's published reviews (`#reviews`); nothing until it has one. */}
+      <PieceReviews productId={product.id} />
     </section>
   );
 }

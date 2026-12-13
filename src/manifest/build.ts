@@ -23,7 +23,7 @@ import { SHIPPING } from "./shipping.ts";
 import { SEEDS, TABLES } from "./tables.ts";
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
-export const SKIN_CONTRACT = "1.3";
+export const SKIN_CONTRACT = "1.4";
 
 export const VERSION = "0.2.18";
 
@@ -143,6 +143,10 @@ export const CUSTOMER_ROUTES = {
   confirm: "/checkout",
   customise: "/piece",
   page: "/p",
+  // Plan 91: every published review, and the page a review mail's link opens (`/review#<token>`, the outbox's
+  // `reviewLinks.page`).
+  reviews: "/reviews",
+  review: "/review",
 };
 
 export function buildManifest(): Record<string, unknown> {

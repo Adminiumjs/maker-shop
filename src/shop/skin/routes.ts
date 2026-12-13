@@ -29,6 +29,7 @@ const FIXED: Record<FixedRoute, Place> = {
   privacy: { view: "privacy", code: null },
   withdrawal: { view: "withdrawalInfo", code: null },
   withdraw: { view: "withdraw", code: null },
+  reviews: { view: "reviews", code: null },
 };
 
 /** A piece's code as the studio writes them: letters, digits and `-_.~`, nothing that could leave the path. */

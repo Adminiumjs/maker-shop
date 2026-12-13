@@ -41,6 +41,7 @@ import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { useCountedVisits } from "./visits.ts";
 import { ShopVisitBanner } from "./Visits.tsx";
+import { ReviewLinkScreen, ReviewsScreen } from "./reviews.tsx";
 
 const THEME_SLOT = () => browserKey(KEYS.theme);
 
@@ -119,6 +120,11 @@ function Screen({ view, home }: { view: DrawnView; home: boolean }): ReactNode {
       return <WithdrawalInfoScreen />;
     case "withdraw":
       return <WithdrawScreen />;
+    // Plan 91: every published review, and the review mail's page.
+    case "reviews":
+      return <ReviewsScreen />;
+    case "review":
+      return <ReviewLinkScreen />;
   }
 }
 
@@ -284,12 +290,21 @@ export default function ShopApp({ theme: held, onTheme, ownTab = true }: ShopApp
           <AnnouncementPoint />
           <HeaderPoint />
 
-          <main ref={main} id="main" className="sh-main">
-            {/* On a rules screen the main content keeps the shop's own text faces, whatever a skin's. */}
-            <div className="sh-page" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
-              {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} home={sectionsOn(studio)} />}
+          {/* The review mail's page draws its own `<main id="main">` (the reviews module's): one main, where the skip link points. */}
+          {view === "review" && loading === "ok" ? (
+            <div className="sh-main">
+              <div className="sh-page">
+                <Screen view={view} home={sectionsOn(studio)} />
+              </div>
             </div>
-          </main>
+          ) : (
+            <main ref={main} id="main" className="sh-main">
+              {/* On a rules screen the main content keeps the shop's own text faces, whatever a skin's. */}
+              <div className="sh-page" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
+                {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} home={sectionsOn(studio)} />}
+              </div>
+            </main>
+          )}
 
           <FooterPoint />
           <LegalBand />

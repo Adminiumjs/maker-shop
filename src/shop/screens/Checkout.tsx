@@ -102,6 +102,9 @@ export function CheckoutScreen() {
     );
   };
   const typed = (key: keyof Details) => (e: ChangeEvent<HTMLInputElement>) => setDetails({ [key]: e.target.value });
+  // Plan 91: the review request's box and notice show while the studio asks for reviews.
+  const reviewsOn = s.catalogue.studio.reviewsOn === true;
+  const reviewEmail = s.catalogue.studio.email ?? s.catalogue.studio.name;
 
   if (notListed && countries.length > 0) {
     const studioEmail = s.catalogue.studio.email ?? null;
@@ -171,6 +174,19 @@ export function CheckoutScreen() {
                     {t("shop.checkout.newsLine")}
                   </span>
                 </div>
+                {/* Plan 91: while the studio asks for reviews, the notice beside the e-mail field (LEG-5) and the
+                    shopper's own "no" for this order (Q10). */}
+                {reviewsOn && (
+                  <div className="sh-tick">
+                    <label className="sh-tick-label">
+                      <input type="checkbox" checked={s.details.noReview === true} onChange={(e) => setDetails({ noReview: e.target.checked })} aria-describedby="sh-ck-review-line" />
+                      <span>{t("shop.checkout.reviewsNo")}</span>
+                    </label>
+                    <span id="sh-ck-review-line" className="sh-tick-line">
+                      {t("shop.checkout.reviewsLine", { email: reviewEmail })}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
             <div className="sh-form-grid">

@@ -14,4 +14,6 @@ export const SHOP_NAV = [
   { id: "basket", path: "basket", view: "basket", side: "customer", labelKey: "header.basket" },
   { id: "order", path: "order", view: "order", side: "customer", labelKey: "nav.order" },
   { id: "about", path: "about", view: "about", side: "customer", labelKey: "nav.about" },
+  // Plan 91: every published review (empty until the studio publishes one).
+  { id: "reviews", path: "reviews", view: "reviews", side: "customer", labelKey: "nav.reviews" },
 ] as const satisfies readonly ShopNavEntry[];

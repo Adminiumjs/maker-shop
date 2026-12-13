@@ -44,6 +44,12 @@ export function shopRefs(tables: Readonly<Record<string, string>> = {}): ShopRef
   return out;
 }
 
+/**
+ * The studio's reviews, which Forms & surveys serves on the app's own key (plan 91): its published reviews and their
+ * totals, by the add-on's refs (never the app's table names).
+ */
+export const REVIEW_REFS = { reviews: "forms_reviews", totals: "forms_review_totals" } as const;
+
 /** The browser keys the shop uses beside its own, by the purpose Adminium serves them under. */
 export const KEYS = {
   /** One order, by its own link (the manifest's `order` key). */
