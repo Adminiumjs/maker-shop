@@ -303,8 +303,12 @@ describe("the vendored DHL client, the one place an inline style is drawn", () =
   const shipped = walk(SRC).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !/[/\\]testing[/\\]|testing\.ts$/.test(f));
   const styled = (file: string) => readFileSync(file, "utf8").split("\n").some((line) => /\bstyle=\{|\bstyle="/.test(line));
 
-  it("is the only shipped code with one", () => {
-    expect(shipped.filter(styled).filter((f) => !f.startsWith(VENDORED)).map((f) => relative(ROOT, f))).toEqual([]);
+  // And the reviews module (plan 91): a byte-for-byte copy of the master, held by `scripts/reviews-module-hash.mjs`.
+  // Its one inline style is a star bar's share, as a logical `inlineSize`, which an RTL page draws from the right.
+  const MODULE_BAR = join(SRC, "reviews-module", "parts.tsx");
+  it("is the only shipped code with one, beside the reviews module's star bar", () => {
+    expect(shipped.filter(styled).filter((f) => !f.startsWith(VENDORED) && f !== MODULE_BAR).map((f) => relative(ROOT, f))).toEqual([]);
+    expect(readFileSync(MODULE_BAR, "utf8").split("\n").filter((line) => /\bstyle=\{|\bstyle="/.test(line)).map((line) => line.trim())).toEqual(['<span className="rv-bar-fill" style={{ inlineSize: `${String(share)}%` }} />']);
     expect(shipped.filter(styled).some((f) => f.startsWith(VENDORED))).toBe(true);
   });
 

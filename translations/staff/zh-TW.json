@@ -605,7 +605,7 @@
   "studio.rv.set.reviewsPublic": "在商店中展示評價",
   "studio.rv.set.reviewsPublicHint": "關閉：商店不展示評價和星等，期間送出的評價永不發布。",
   "studio.rv.set.reviewsPublicOff": "在 Adminium 下一個版本之前，已發布的評價仍可透過商店的公開金鑰讀取。如需立即撤下，請在「評價」頁面將其隱藏。",
-  "studio.rv.told.say": "請唸出：「之後我們會寄郵件請您評價，並提醒一次。您可隨時免費拒絕：使用該郵件中的連結，或寫信至 {email}。」說完後再勾選。",
+  "studio.rv.told.say": "請唸出：「之後我們會寄郵件請您評價，並提醒一次。您可隨時拒絕，不收取任何費用：使用該郵件中的連結，或寫信至 {email}。」說完後再勾選。",
   "studio.rv.told.title": "已告知評價郵件",
   "studio.rv.ask.title": "工作室尚未邀請評價",
   "studio.rv.ask.body": "在下方開啟「邀請顧客評價」：訂單寄出一週後，顧客會收到一封詢問感受的郵件，以及一次提醒。",

@@ -470,6 +470,6 @@
   "shop.product.aCustomer": "一位顾客",
   "shop.product.reviewsNote": "每条评价都来自订购了所评作品的顾客，通过作品寄出后我们发送的邮件中的链接提交。每条评价发布前我们都会阅读。",
   "shop.checkout.reviewsNo": "请勿就这笔订单请我评价",
-  "shop.checkout.reviewsLine": "下单后，我们会发邮件请您评价，并提醒一次。您可随时免费拒绝：使用该邮件中的链接，或写信至 {email}。",
+  "shop.checkout.reviewsLine": "下单后，我们会发邮件请您评价，并提醒一次。您可随时拒绝，不收取任何费用：使用该邮件中的链接，或写信至 {email}。",
   "nav.reviews": "评价"
 }

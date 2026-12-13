@@ -470,6 +470,6 @@
   "shop.product.aCustomer": "一位顧客",
   "shop.product.reviewsNote": "每則評價都來自訂購了所評作品的顧客，透過作品寄出後我們寄送的郵件中的連結提交。每則評價發布前我們都會閱讀。",
   "shop.checkout.reviewsNo": "請勿就這筆訂單請我評價",
-  "shop.checkout.reviewsLine": "下單後，我們會寄郵件請您評價，並提醒一次。您可隨時免費拒絕：使用該郵件中的連結，或寫信至 {email}。",
+  "shop.checkout.reviewsLine": "下單後，我們會寄郵件請您評價，並提醒一次。您可隨時拒絕，不收取任何費用：使用該郵件中的連結，或寫信至 {email}。",
   "nav.reviews": "評價"
 }

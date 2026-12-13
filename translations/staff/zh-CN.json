@@ -605,7 +605,7 @@
   "studio.rv.set.reviewsPublic": "在店铺中展示评价",
   "studio.rv.set.reviewsPublicHint": "关闭：店铺不展示评价和星级，期间提交的评价永不发布。",
   "studio.rv.set.reviewsPublicOff": "在 Adminium 下一个版本之前，已发布的评价仍可通过店铺的公开密钥读取。如需立即撤下，请在“评价”页面将其隐藏。",
-  "studio.rv.told.say": "请念出：“之后我们会发邮件请您评价，并提醒一次。您可随时免费拒绝：使用该邮件中的链接，或写信至 {email}。”说完后再勾选。",
+  "studio.rv.told.say": "请念出：“之后我们会发邮件请您评价，并提醒一次。您可随时拒绝，不收取任何费用：使用该邮件中的链接，或写信至 {email}。”说完后再勾选。",
   "studio.rv.told.title": "已告知评价邮件",
   "studio.rv.ask.title": "工作室尚未邀请评价",
   "studio.rv.ask.body": "在下方开启“邀请顾客评价”：订单寄出一周后，顾客会收到一封询问感受的邮件，以及一次提醒。",

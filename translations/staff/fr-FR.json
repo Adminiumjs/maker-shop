@@ -605,7 +605,7 @@
   "studio.rv.set.reviewsPublic": "Afficher les avis sur la boutique",
   "studio.rv.set.reviewsPublicHint": "Désactivé : la boutique n'affiche ni avis ni étoiles, et un avis envoyé pendant ce temps n'est jamais publié.",
   "studio.rv.set.reviewsPublicOff": "Jusqu'à la prochaine version d'Adminium, les avis déjà publiés restent lisibles par la clé publique de la boutique. Pour en retirer un tout de suite, masquez-le dans l'écran Avis.",
-  "studio.rv.told.say": "À lire : « Ensuite, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, gratuitement : avec le lien de cet e-mail ou en écrivant à {email}. » Ne cochez qu'une fois la phrase dite.",
+  "studio.rv.told.say": "À lire : « Ensuite, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, sans frais : avec le lien de cet e-mail ou en écrivant à {email}. » Ne cochez qu'une fois la phrase dite.",
   "studio.rv.told.title": "Informé de l'e-mail de demande d'avis",
   "studio.rv.ask.title": "L’atelier ne demande pas encore d’avis",
   "studio.rv.ask.body": "Activez « Demander un avis aux clients » ci-dessous : une semaine après l’expédition, le client reçoit un e-mail lui demandant son avis, puis un rappel.",

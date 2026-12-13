@@ -470,6 +470,6 @@
   "shop.product.aCustomer": "En kunde",
   "shop.product.reviewsNote": "Hver anmeldelse er fra en kunde, der har bestilt det stykke, de anmelder, sendt via linket i den e-mail, vi sender, når det er afsendt. Vi læser hver enkelt, før den kommer op.",
   "shop.checkout.reviewsNo": "Bed mig ikke om at anmelde denne ordre",
-  "shop.checkout.reviewsLine": "Efter din ordre skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, gratis: brug linket i den e-mail, eller skriv til {email}.",
+  "shop.checkout.reviewsLine": "Efter din ordre skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, uden omkostninger: brug linket i den e-mail, eller skriv til {email}.",
   "nav.reviews": "Anmeldelser"
 }

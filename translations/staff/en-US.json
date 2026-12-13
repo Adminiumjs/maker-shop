@@ -605,7 +605,7 @@
   "studio.rv.set.reviewsPublic": "Show reviews on the shop",
   "studio.rv.set.reviewsPublicHint": "Off: the shop shows no reviews and no stars, and a review sent while it is off is never published.",
   "studio.rv.set.reviewsPublicOff": "Until the next Adminium release, reviews already published can still be read through the shop's public key. To take one down now, hide it on the Reviews screen.",
-  "studio.rv.told.say": "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, free: use the link in that e-mail or write to {email}.” Tick only once you have said it.",
+  "studio.rv.told.say": "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to {email}.” Tick only once you have said it.",
   "studio.rv.told.title": "Told about the review e-mail",
   "studio.rv.ask.title": "The studio doesn't ask for reviews yet",
   "studio.rv.ask.body": "Turn on “Ask customers for a review” below: a week after an order is posted, the customer gets one e-mail asking how it went, and one reminder.",

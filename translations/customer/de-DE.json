@@ -470,6 +470,6 @@
   "shop.product.aCustomer": "Ein Kunde",
   "shop.product.reviewsNote": "Jede Bewertung stammt von jemandem, der das bewertete Stück bei uns bestellt hat, gesendet über den Link in der E-Mail, die wir nach dem Versand schicken. Wir lesen jede, bevor sie erscheint.",
   "shop.checkout.reviewsNo": "Bitten Sie mich nicht, diese Bestellung zu bewerten",
-  "shop.checkout.reviewsLine": "Nach Ihrer Bestellung bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit kostenlos widersprechen: über den Link in dieser E-Mail oder mit einer Nachricht an {email}.",
+  "shop.checkout.reviewsLine": "Nach Ihrer Bestellung bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit ohne Kosten widersprechen: über den Link in dieser E-Mail oder mit einer Nachricht an {email}.",
   "nav.reviews": "Bewertungen"
 }

@@ -470,6 +470,6 @@
   "shop.product.aCustomer": "Un client",
   "shop.product.reviewsNote": "Chaque avis vient d’un client qui a commandé la pièce qu’il évalue, envoyé par le lien de l’e-mail que nous lui écrivons une fois la pièce expédiée. Nous lisons chacun avant sa publication.",
   "shop.checkout.reviewsNo": "Ne me demandez pas d’avis sur cette commande",
-  "shop.checkout.reviewsLine": "Après votre commande, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, gratuitement : avec le lien de cet e-mail ou en écrivant à {email}.",
+  "shop.checkout.reviewsLine": "Après votre commande, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, sans frais : avec le lien de cet e-mail ou en écrivant à {email}.",
   "nav.reviews": "Avis"
 }

@@ -28,7 +28,7 @@ type Field = Record<string, unknown>;
  * language the studio works in.
  */
 export const TOLD_REVIEWS_SAY =
-  "Read out: “After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, free: use the link in that e-mail or write to us.”";
+  "Read out: “After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.”";
 const f = (column: string, more: Field = {}): Field => ({ column, ...more });
 const title = (column: string): Field => ({ column, control: "title", span: 2 });
 const wide = (column: string, control = "textarea"): Field => ({ column, control, span: 2 });

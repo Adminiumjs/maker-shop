@@ -605,7 +605,7 @@
   "studio.rv.set.reviewsPublic": "Bewertungen im Shop zeigen",
   "studio.rv.set.reviewsPublicHint": "Aus: Der Shop zeigt keine Bewertungen und keine Sterne, und eine Bewertung, die in dieser Zeit kommt, wird nie veröffentlicht.",
   "studio.rv.set.reviewsPublicOff": "Bis zur nächsten Adminium-Version können bereits veröffentlichte Bewertungen weiter über den öffentlichen Schlüssel des Shops gelesen werden. Um eine sofort zu entfernen, blenden Sie sie in der Bewertungsansicht aus.",
-  "studio.rv.told.say": "Vorlesen: „Danach bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit kostenlos widersprechen: über den Link in dieser E-Mail oder mit einer Nachricht an {email}.“ Erst ankreuzen, wenn Sie es gesagt haben.",
+  "studio.rv.told.say": "Vorlesen: „Danach bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit ohne Kosten widersprechen: über den Link in dieser E-Mail oder mit einer Nachricht an {email}.“ Erst ankreuzen, wenn Sie es gesagt haben.",
   "studio.rv.told.title": "Über die Bewertungs-E-Mail informiert",
   "studio.rv.ask.title": "Die Werkstatt bittet noch nicht um Bewertungen",
   "studio.rv.ask.body": "Schalten Sie unten „Kunden um eine Bewertung bitten“ ein: Eine Woche nach dem Versand erhält der Kunde eine E-Mail mit der Frage, wie es war, und eine Erinnerung.",

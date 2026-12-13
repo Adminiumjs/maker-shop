@@ -605,7 +605,7 @@
   "studio.rv.set.reviewsPublic": "Vis anmeldelser i butikken",
   "studio.rv.set.reviewsPublicHint": "Fra: butikken viser ingen anmeldelser og ingen stjerner, og en anmeldelse sendt imens bliver aldrig offentliggjort.",
   "studio.rv.set.reviewsPublicOff": "Indtil næste Adminium-version kan allerede offentliggjorte anmeldelser stadig læses via butikkens offentlige nøgle. Skjul den på skærmen Anmeldelser for at fjerne en med det samme.",
-  "studio.rv.told.say": "Læs op: ”Bagefter skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, gratis: brug linket i den e-mail, eller skriv til {email}.” Sæt først flueben, når du har sagt det.",
+  "studio.rv.told.say": "Læs op: ”Bagefter skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, uden omkostninger: brug linket i den e-mail, eller skriv til {email}.” Sæt først flueben, når du har sagt det.",
   "studio.rv.told.title": "Fortalt om anmeldelses-e-mailen",
   "studio.rv.ask.title": "Værkstedet beder ikke om anmeldelser endnu",
   "studio.rv.ask.body": "Slå “Bed kunder om en anmeldelse” til herunder: en uge efter at en ordre er sendt, får kunden én e-mail, der spørger, hvordan det gik, og én påmindelse.",

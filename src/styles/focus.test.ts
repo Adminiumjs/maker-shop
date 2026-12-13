@@ -160,13 +160,18 @@ function contrast(a: Rgba, b: Rgba): number {
  *
  * Walked rather than listed: a stylesheet added tomorrow is swept tomorrow.
  * The vendored Customiser's own sheet (`vendor/customiser/`) is the
- * Customiser's to measure, in its own repo.
+ * Customiser's to measure, in its own repo. The reviews module's sheet
+ * (`src/reviews-module/`, plan 91) is a byte-for-byte copy of the master, held
+ * by its hash check: its rings are `var(--accent)`, which is this app's
+ * `--focus-ring` (`REVIEWS_MODULE_SHEET` below holds both).
  */
+const REVIEWS_MODULE = join(process.cwd(), "src", "reviews-module");
 function everyStylesheet(): string[] {
   const out: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
+      if (full === REVIEWS_MODULE) continue;
       if (statSync(full).isDirectory()) walk(full);
       else if (entry.endsWith(".css")) out.push(full);
     }
@@ -371,6 +376,14 @@ describe("the focus ring is visible to the person using it", () => {
     }
     return out;
   };
+
+  it("draws the reviews module's rings in the colour the measured token is here (REVIEWS_MODULE_SHEET)", () => {
+    const sheet = readFileSync(join(REVIEWS_MODULE, "reviews.css"), "utf8");
+    const rings = [...sheet.matchAll(/:focus-visible\s*\{([^}]*)\}/g)].map((m) => /outline:\s*([^;]+);/.exec(m[1]!)?.[1]?.trim() ?? "");
+    expect(rings.length).toBeGreaterThan(0);
+    expect([...new Set(rings)]).toEqual(["2px solid var(--accent)"]);
+    expect(/--focus-ring:\s*var\(--accent\);/.test(readFileSync(join(process.cwd(), "src", "styles", "tokens.css"), "utf8"))).toBe(true);
+  });
 
   it("draws every focus ring from the measured token, in every stylesheet", () => {
     const files = everyStylesheet();

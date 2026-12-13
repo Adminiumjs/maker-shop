@@ -470,6 +470,6 @@
   "shop.product.aCustomer": "A customer",
   "shop.product.reviewsNote": "Every review is from a customer who ordered the piece they review, sent through the link in the e-mail we send once it was posted. We read each one before it goes up.",
   "shop.checkout.reviewsNo": "Don't ask me to review this order",
-  "shop.checkout.reviewsLine": "After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, free: use the link in that e-mail or write to {email}.",
+  "shop.checkout.reviewsLine": "After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to {email}.",
   "nav.reviews": "Reviews"
 }

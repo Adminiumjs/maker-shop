@@ -40,9 +40,10 @@ const PAGE = 200;
 
 /** The moments each table holds: SQLite hands them back without a zone. */
 export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly string[]>>> = {
+  settings: ["reviews_public_since"],
   customers: ["forgotten_at", "created_at"],
-  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at", "terms_accepted_at", "legal_accepted_at"],
-  order_lines: ["placed_at", "started_at", "finishing_at", "made_at"],
+  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at", "terms_accepted_at", "legal_accepted_at", "review_ask_from"],
+  order_lines: ["placed_at", "started_at", "finishing_at", "made_at", "cancelled_at", "reviewed_at"],
   proofs: ["sent_at", "answered_at", "reminded_at"],
   batches: ["started_at", "done_at"],
   machine_bookings: ["starts_at", "ends_at"],
@@ -58,7 +59,7 @@ export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly strin
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
-  settings: ["taking_orders", "pay_first", "sells_eu", "home_sections", "announcement_shown"],
+  settings: ["taking_orders", "pay_first", "sells_eu", "home_sections", "announcement_shown", "reviews_on", "reviews_public"],
   look_sections: ["shown"],
   nav_pages: ["in_nav", "in_footer"],
   machines: ["active"],
@@ -68,7 +69,7 @@ export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
   postage_services: ["tracked", "active", "abroad"],
   closures: ["active"],
   customers: ["may_email"],
-  orders: ["link_stopped", "may_email", "pay_online", "waits_pay", "abroad", "legal_assumed"],
+  orders: ["link_stopped", "may_email", "pay_online", "waits_pay", "abroad", "legal_assumed", "told_reviews", "no_review_request", "customer_proved"],
   withdrawals: ["checked"],
 };
 
