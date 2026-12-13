@@ -432,5 +432,21 @@
   "Fraunces": "Fraunces",
   "Libre Franklin": "Libre Franklin",
   "Bricolage Grotesque": "Bricolage Grotesque",
-  "DM Sans": "DM Sans"
+  "DM Sans": "DM Sans",
+  "Ask customers for a review": "邀请顾客评价",
+  "Asked for a review": "已邀请评价",
+  "By staff": "由员工",
+  "Line a review is asked for": "请求评价的商品行",
+  "No review request": "不发送评价请求",
+  "Review reminder": "评价提醒",
+  "Review request": "评价请求",
+  "Review request possible from": "可发送评价请求的起始时间",
+  "Review us elsewhere (link)": "在其他平台评价我们（链接）",
+  "Reviewed": "评价时间",
+  "Reviews": "评价",
+  "Reviews shown since": "评价展示起始时间",
+  "Show reviews on the shop": "在店铺中展示评价",
+  "Signed in when ordering": "下单时已登录",
+  "Take reviews from customers who bought.": "收集已购买顾客的评价。",
+  "Told about the review e-mail": "已告知评价邮件"
 }

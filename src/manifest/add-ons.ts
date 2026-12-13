@@ -21,6 +21,8 @@ import { CUSTOMISER } from "./postings.ts";
 
 /** The add-ons' release whose orders take two designs, with the owner's own-rows set-up and shop settings. */
 export const ADD_ONS_RANGE = "^1.0.26";
+/** Plan 91: Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
+export const FORMS_RANGE = "^1.0.34";
 
 export const ADD_ONS = {
   requires: [{ key: CUSTOMISER, range: ADD_ONS_RANGE, reason: l("Shoppers make a piece their own: their words, their logo, a ready-made design.") }],
@@ -30,6 +32,7 @@ export const ADD_ONS = {
     { key: "barcode-labels", range: ADD_ONS_RANGE, reason: l("Print a label for each piece and each parcel.") },
     { key: "inventory", range: ADD_ONS_RANGE, reason: l("Keep sheets, blanks, filament and glaze in stock, with what each batch takes.") },
     { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Send a receipt with each order, and print one from the dashboard.") },
+    { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Take reviews from customers who bought.") },
     { key: "holiday-calendars", range: ADD_ONS_RANGE, reason: l("Close the studio for public holidays in a tap.") },
   ],
   features: [
@@ -39,5 +42,7 @@ export const ADD_ONS = {
     { id: "stock", label: l("Stock through Inventory"), requires: ["inventory"] },
     { id: "receipts", label: l("Receipts"), requires: ["invoices"] },
     { id: "holiday-closures", label: l("Public holidays as closures"), requires: ["holiday-calendars"] },
+    // Plan 91: reviews of the pieces, kept by Forms & surveys; the review e-mails wait for it.
+    { id: "reviews", label: l("Reviews"), requires: ["forms"] },
   ],
 };

@@ -134,7 +134,7 @@ describe("the Customiser is bound as its README asks", () => {
   it("requires it at the release that carries it, and names the page its saved-design mail opens", () => {
     expect(manifest.addOns.requires).toEqual([expect.objectContaining({ key: "customiser", range: "^1.0.26" })]);
     expect(CUSTOMER_ROUTES.customiserDesign).toBe("/design");
-    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "barcode-labels", "inventory", "invoices", "holiday-calendars"]);
+    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "barcode-labels", "inventory", "invoices", "forms", "holiday-calendars"]);
   });
 
   it("links a product to its base, and a line to its design by the design's code only", () => {

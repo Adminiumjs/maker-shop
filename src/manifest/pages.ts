@@ -21,6 +21,14 @@ export const NAV_GROUPS = [
 ];
 
 type Field = Record<string, unknown>;
+
+/**
+ * What staff read out to the buyer before they tick "Told about the review e-mail" (LEG-6): the shop's notice line.
+ * A form's help is one text in Adminium 0.3.99, so it is in English here; Studio's Reviews screen shows it in every
+ * language the studio works in.
+ */
+export const TOLD_REVIEWS_SAY =
+  "Read out: “After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, free: use the link in that e-mail or write to us.”";
 const f = (column: string, more: Field = {}): Field => ({ column, ...more });
 const title = (column: string): Field => ({ column, control: "title", span: 2 });
 const wide = (column: string, control = "textarea"): Field => ({ column, control, span: 2 });
@@ -71,6 +79,16 @@ const SPECS: PageSpec[] = [
       [toggle("pay_online"), toggle("waits_pay"), f("paid", { control: "currency" }), f("refunded", { control: "currency" }), f("pay_due", { control: "currency" }), f("paid_at", { control: "datetime" }), f("paid_post_by", { control: "date" })],
       // The legal texts the checkout showed and the shopper accepted, and when.
       [f("legal_version_id", { control: "reference" }), f("terms_accepted_at", { control: "datetime" })],
+      // Plan 91: how it was made, and its review request. An order made here is asked only when staff tell the buyer,
+      // and the sentence to read out sits under the tick (LEG-6). The tick is said when the order is made, never after.
+      [
+        f("channel", { control: "segmented" }),
+        { ...toggle("told_reviews"), help: TOLD_REVIEWS_SAY },
+        toggle("no_review_request"),
+        f("review_ask_from", { control: "datetime" }),
+        f("line_id"),
+        f("review_ask", { control: "number" }),
+      ],
     ),
   },
   {
@@ -121,6 +139,8 @@ const SPECS: PageSpec[] = [
       [title("product_name"), f("order_id", { control: "reference" }), f("qty", { control: "stepper" }), f("stage", { control: "segmented" })],
       [f("lettering"), f("design_code"), f("proof_state", { control: "segmented" }), f("spoiled", { control: "number" })],
       [f("each", { control: "currency" }), f("line_total", { control: "currency" }), f("post_by", { control: "date" }), f("made_at", { control: "datetime" })],
+      // Plan 91: stamped by Adminium, never typed.
+      [f("cancelled_at", { control: "datetime" }), f("reviewed_at", { control: "datetime" })],
     ),
   },
   {
@@ -339,6 +359,8 @@ const SPECS: PageSpec[] = [
     config: form(
       [title("studio_name"), f("phone", { control: "phone" }), f("email", { control: "email" }), wide("address", "text"), wide("about")],
       [f("ref_prefix"), f("first_order_number", { control: "number" }), f("proof_reminder_days", { control: "stepper" }), f("packaging_grams", { control: "number" }), toggle("taking_orders"), toggle("pay_first")],
+      // Plan 91: asking for reviews, showing them on the shop, and the studio's page on a review site.
+      [toggle("reviews_on"), toggle("reviews_public"), f("reviews_public_since", { control: "datetime" }), f("review_link")],
       // The shop's look: what the customer pages show in place of the tree, the tagline, walnut and Manrope.
       [f("look", { control: "select" }), f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
       // The theme layer, as plain fields: the studio's Look screen edits the same values with its thumbnails,

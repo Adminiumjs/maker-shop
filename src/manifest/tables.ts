@@ -63,10 +63,45 @@ export interface Table {
   check?: Record<string, unknown>;
   keep?: { law: "tax" | "health" | "contract" | "safety" };
   occupies?: Record<string, unknown>;
+  /** Plan 91: what a review of a row is about, kept by an add-on (Forms & surveys). */
+  review?: Record<string, unknown>;
   /** Columns the app no longer declares, kept in the table: made optional and turned into links by the update that retires them. */
   retired?: Record<string, unknown>[];
   columns: Column[];
 }
+
+/**
+ * Whether an order is asked for a review (`orders.review_ask`, plan 91): every condition, nested, since a formula has no
+ * "not". Written after the update (`review_ask_from`), a customer's, with a piece to ask about (`line_id`), the box at
+ * checkout left unticked, posted, and made through the shop or by staff who told the buyer (`told_reviews`). 1 while
+ * posted only, so the review word's `when` reads it alone.
+ */
+const REVIEW_ASK = {
+  if: [
+    { isNull: "review_ask_from" },
+    0,
+    {
+      if: [
+        { isNull: "customer_id" },
+        0,
+        {
+          if: [
+            { isNull: "line_id" },
+            0,
+            {
+              if: [
+                { eq: ["no_review_request", true] },
+                0,
+                // Posted: what the review e-mails hear, and what the review word's `when` reads (one path, so it is here).
+                { if: [{ and: [{ eq: ["status", "posted"] }, { or: [{ eq: ["channel", "online"] }, { eq: ["told_reviews", true] }] }] }, 1, 0] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 /** The record of a sale and its money, kept for the tax years whoever asks to be forgotten. */
 const KEPT_FOR_TAX = { law: "tax" } as const;
@@ -555,6 +590,17 @@ export const TABLES: Table[] = [
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
       choice("font", "Typeface", { manrope: "Manrope (as shipped)", system: "The device's own", serif: "Serif", rounded: "Rounded" }, opt),
+      // ── reviews (plan 91) ──
+      // Off until the owner turns it on, on a new install and an updated one alike: the settings row is the owner's own
+      // (the studio's name, which nobody may invent), so no seed can turn it on for a new install.
+      bool("reviews_on", "Ask customers for a review", false),
+      // The shop's pages show the studio's published reviews.
+      bool("reviews_public", "Show reviews on the shop", true),
+      // When the switch was last turned on: a review taken before it was taken while the shop showed none, and is not
+      // offered for publishing. Empty: on since the install.
+      at("reviews_public_since", "Reviews shown since", { ...opt, rules: { personal: false, ...stamp("now", { column: "reviews_public", values: [true] }) } }),
+      // The studio's own page on a review site, offered to everyone who sent a review, whatever their stars.
+      text("review_link", 400, "Review us elsewhere (link)", { ...opt, rules: { personal: false, validation: { format: "url" } } }),
       ...HOME_SETTINGS,
       ...THEME_SETTINGS,
       ...LEGAL_SETTINGS,
@@ -919,6 +965,25 @@ export const TABLES: Table[] = [
       { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "legal_accepted_at", assumed: "legal_assumed" } } },
       at("legal_accepted_at", "Legal texts accepted at", opt),
       { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts taken for the shopper") },
+      // ── the review request (plan 91) ──
+      // Where it was made: through the shop's own pages, or by staff (the dashboard). Adminium's, never typed. Empty on
+      // an order from before, which is never asked.
+      choice("channel", "Made", { online: "Online", desk: "By staff" }, { ...opt, rules: { personal: false, stamp: { set: { byOrigin: { public: "online", staff: "desk" } }, on: onCreate, strict: true } } }),
+      // Set when it is written, so an order from before the update (empty) is never asked for a review.
+      at("review_ask_from", "Review request possible from", { ...opt, rules: { personal: false, stamp: { set: "now", on: onCreate, strict: true } } }),
+      // An order made by staff is asked only when they told the buyer about the review e-mail (said when it is made).
+      bool("told_reviews", "Told about the review e-mail", false),
+      // The checkout's box, "Don't ask me to review this order": the shopper's own, for this order only (Q10).
+      bool("no_review_request", "No review request", false),
+      // Whether the shopper was signed in when they ordered: what lets the order's own link take a review (MOD-7). No
+      // word of Adminium 0.3.99 fills it outside Offers' price question, so it stays empty: an order's own link never
+      // reviews, and a review comes from the review e-mail's link or the customer's signed-in account only.
+      { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering") },
+      // The line a review request is about: the dearest of the order, a cancelled piece left out.
+      { ref: "line_id", type: "int", nullable: true, label: l("Line a review is asked for"), rules: { personal: false, rollup: { from: "order_lines", via: "order_id", latest: { of: "id", by: "line_total" }, unlessSet: "cancelled_at" } } },
+      // 1 when the order may be asked for a review: written after the update, a customer's, with a piece, not refused,
+      // and made online or by staff who told the buyer. What both review e-mails wait on.
+      { ref: "review_ask", type: "int", nullable: true, label: l("Asked for a review"), rules: { personal: false, formula: REVIEW_ASK } },
     ],
   },
   {
@@ -943,6 +1008,19 @@ export const TABLES: Table[] = [
     },
     check: { by: { addOn: CUSTOMISER }, design: "design_id", paid: { table: "order_line_features", via: "line_id", feature: "feature" } },
     postings: [DESIGN_POSTING],
+    // Plan 91: a posted piece may be reviewed once, by its customer, kept by Forms & surveys. Only an order the studio
+    // may ask (`review_ask`, which holds the posting too), so an order from before the update is never reviewed.
+    review: {
+      by: { addOn: "forms" },
+      needs: "reviews",
+      about: { link: "product_id", name: "product_name", detail: "summary" },
+      when: { path: ["order_id", "review_ask"], in: [1] },
+      person: ["order_id", "customer_id"],
+      // A guest's order typed in somebody's address proves nothing: its own link reviews only a proved order (MOD-7).
+      proved: ["order_id", "customer_proved"],
+      shownName: { full: "name" },
+      stamp: "reviewed_at",
+    },
     columns: [
       id,
       fk("order_id", "orders", "Order", { index: true }),
@@ -1031,6 +1109,10 @@ export const TABLES: Table[] = [
       at("made_at", "Made", { ...opt, rules: stamp("now", onState("stage", "ready")) }),
       text("made_by", 80, "Made by", { ...opt, rules: stamp("user-name", onState("stage", "ready")) }),
       int("spoiled", "Spoiled and remade", { default: 0, rules: { validation: { min: 0 } } }),
+      // When the line was cancelled: a cancelled piece is never the one a review request asks about (plan 91).
+      at("cancelled_at", "Cancelled", { ...opt, rules: { personal: false, ...stamp("now", onState("stage", "cancelled")) } }),
+      // Stamped by Adminium when its review is taken: a line is reviewed once (plan 91).
+      at("reviewed_at", "Reviewed", opt),
     ],
   },
   {
@@ -1271,6 +1353,8 @@ export const TABLES: Table[] = [
       text("to_address", 254, "Sent to", { ...opt, semantic: "email" }),
       text("language", 16, "Language", opt),
       fk("order_id", "orders", "Order", opt),
+      // The line a review request is about: what its link reviews (copied from the order's own `line_id`).
+      fk("line_id", "order_lines", "Order line", opt),
       fk("proof_id", "proofs", "Proof", opt),
       fk("request_id", "commission_requests", "Request", opt),
       fk("problem_id", "problem_reports", "Problem", opt),

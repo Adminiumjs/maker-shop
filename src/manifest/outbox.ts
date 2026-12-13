@@ -17,6 +17,16 @@
  *   proof-reminder       the studio's one nudge about a proof still waiting;
  *   order-posted         the parcel went: the service, and the tracking number
  *                        with a "Track it" button when DHL carried it;
+ *   review-request       plan 91: at 10 seven days after the parcel was
+ *                        posted (nobody knows when it arrives), "how is
+ *                        it?", about the order's dearest piece;
+ *   review-reminder      four days after the request, only while that piece
+ *                        has no review. Both are sent for the `surveys`
+ *                        purpose: each carries Adminium's stop link, and a
+ *                        "no" to it stops them. Only for an order the studio
+ *                        may ask (`orders.review_ask`), while "Ask customers
+ *                        for a review" is on and Forms & surveys keeps
+ *                        reviews;
  *   request-received     a copy of what "Ask us for something" sent;
  *   problem-received     a copy of what "Something's wrong" sent.
  * and to whoever used "Cancel a contract" (B0), at the address they typed:
@@ -41,6 +51,8 @@ export const KINDS = [
   "proof-reminder",
   "order-posted",
   "order-new-number",
+  "review-request",
+  "review-reminder",
   "request-received",
   "problem-received",
   "withdrawal-receipt",
@@ -63,6 +75,8 @@ export const KIND_NAMES: Record<Kind, string> = {
   "proof-reminder": "Proof reminder",
   "order-posted": "Order posted",
   "order-new-number": "New tracking number",
+  "review-request": "Review request",
+  "review-reminder": "Review reminder",
   "request-received": "Request received",
   "problem-received": "Problem received",
   "withdrawal-receipt": "Cancellation received",
@@ -79,6 +93,29 @@ const UNTIL_PAID = [
   { column: "status", eq: "cancelled", reason: "void" },
 ];
 
+/** The review request's reminder: four days after the request, as Bookings (plan 91). */
+export const REVIEW_REMINDER_DAYS = 4;
+/** Nobody knows when a parcel arrives: the request goes a week after it was posted. */
+export const REVIEW_AFTER_POSTED_DAYS = 7;
+
+/**
+ * Both review e-mails hear the order's move to posted, only for an order the studio may ask (`review_ask`), and only
+ * while the switch is on and Forms keeps reviews. The reminder overtakes a request still waiting; one due after the
+ * piece was reviewed is skipped as reviewed. An order is never posted back, so nothing undoes the move.
+ */
+const reviewMail = (kind: "review-request" | "review-reminder") => ({
+  kind,
+  link: "order_id",
+  gate: { feature: "reviews", setting: { table: "settings", column: "reviews_on" } },
+  onChange: { table: "orders", column: "status", to: "posted", where: { column: "review_ask", eq: 1 } },
+  due: { date: "posted_at", days: kind === "review-request" ? REVIEW_AFTER_POSTED_DAYS : REVIEW_AFTER_POSTED_DAYS + REVIEW_REMINDER_DAYS, at: "10:00" },
+  supersede: "review",
+  dropWhen: [{ column: "review_ask", eq: 0, reason: "no-longer-needed" }],
+});
+
+/** The two review e-mails: a "no" to the `surveys` purpose stops them, and each prints its piece's review link. */
+export const REVIEW_KINDS = ["review-request", "review-reminder"] as const satisfies readonly Kind[];
+
 export const OUTBOX = {
   table: "messages",
   columns: {
@@ -92,7 +129,7 @@ export const OUTBOX = {
     skipReason: "skip_reason",
     repeatKey: "repeat_key",
   },
-  links: { order: "order_id", proof: "proof_id", request: "request_id", problem: "problem_id", customer: "customer_id", withdrawal: "withdrawal_id" },
+  links: { order: "order_id", line: "line_id", proof: "proof_id", request: "request_id", problem: "problem_id", customer: "customer_id", withdrawal: "withdrawal_id" },
   recipient: {
     via: "customer_id",
     table: "customers",
@@ -108,6 +145,10 @@ export const OUTBOX = {
   pages: { manage: "/order", booking: "/" },
   kinds: Object.fromEntries(KINDS.map((kind) => [kind, `maker-${kind}`])),
   classes: Object.fromEntries(KINDS.filter((kind) => !TO_STUDIO.has(kind)).map((kind) => [kind, "service"])),
+  // The review e-mails are the only ones a shopper may refuse (plan 91): Adminium's stop link in each.
+  purposes: Object.fromEntries(REVIEW_KINDS.map((kind) => [kind, "surveys"])),
+  // Each prints `{{reviewLink}}`: a link that reviews its one piece and nothing else, opening the shop's `/review`.
+  reviewLinks: { kinds: [...REVIEW_KINDS], link: "line", page: "/review" },
   producers: [
     // While the studio takes no payments online (as Adminium judges it when the order comes in): at once, as it always was.
     { kind: "order-received", link: "order_id", onCreate: { table: "orders" }, payments: "off" },
@@ -126,6 +167,9 @@ export const OUTBOX = {
     { kind: "proof-ready", link: "proof_id", onChange: { table: "proofs", columns: ["picture"], changed: true, where: { column: "picture", isNull: false } } },
     { kind: "proof-reminder", link: "proof_id", onChange: { table: "proofs", columns: ["reminded_at"], changed: true } },
     { kind: "order-posted", link: "order_id", onChange: { table: "orders", column: "status", to: "posted" } },
+    // Plan 91: "How is it?", a week after it was posted, and one reminder.
+    reviewMail("review-request"),
+    reviewMail("review-reminder"),
     // Only when staff press "New number: tell the customer": a number changing by itself mails nobody.
     { kind: "order-new-number", link: "order_id", onChange: { table: "orders", columns: ["number_told_at"], changed: true, where: { column: "number_told_at", isNull: false } } },
     { kind: "request-received", link: "request_id", onCreate: { table: "commission_requests" }, recipient: { column: "email", name: "name", language: "language" } },

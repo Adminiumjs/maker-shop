@@ -6,7 +6,8 @@
  *            shopper paid online for an order; the studio's own
  *            screens; the Customiser's set-up page (what shoppers make their
  *            own); Holiday calendars' closed days (its settings); and
- *            finding and erasing a customer (Studio → Privacy).
+ *            finding and erasing a customer (Studio → Privacy); moderating
+ *            the studio's reviews (Forms & surveys keeps them).
  *   maker    the studio's screens, never the dashboard: the board and the
  *            orders' lines, the proofs (send one, remind, send again: the
  *            one before is answered by Adminium),
@@ -182,8 +183,24 @@ const typed = (ref: string, ...leaveOut: string[]): string[] =>
     .columns.map((c) => c.ref)
     .filter((c) => !decided(ref).has(c) && !leaveOut.includes(c));
 
-/** What only the shopper gives, on their own order: the tick for the studio's news. */
-export const SHOPPERS_OWN = ["may_email", "link_token", "client_key"];
+/** What only the shopper gives, on their own order: the tick for the studio's news, and the box "Don't ask me to review this order". */
+export const SHOPPERS_OWN = ["may_email", "link_token", "client_key", "no_review_request"];
+
+/**
+ * Plan 91 (MOD-6): what Adminium decides of a review request, never a role: whether the shopper was signed in when
+ * they ordered (empty while no word fills it), and a line's review stamp (set when its review is taken, so a line is
+ * reviewed once). Every other new review column is a stamp, a rollup or a formula, which no role types anyway.
+ */
+export const REVIEW_DECIDED_ON_ORDERS = ["customer_proved"];
+export const REVIEW_DECIDED_ON_LINES = ["reviewed_at"];
+/** Said by staff when they make an order, and only then: that they told the buyer about the review e-mail (MOD-6). */
+export const REVIEW_SAID_AT_SALE = ["told_reviews"];
+
+/** The studio's reviews, kept by Forms & surveys: read and moderated (publish, hide with a reason, reply), its own only. */
+const REVIEWS = [
+  { addOn: "forms", table: "reviews", actions: ["read", "update"], limit: { writable: ["state", "hide_reason", "reply"] } },
+  { addOn: "forms", table: "review_totals", actions: ["read"] },
+];
 
 /** The legal texts an order was placed under, and when and how they were accepted: the shopper's and Adminium's. */
 const ACCEPTED = ["legal_version_id", "legal_version", "legal_accepted_at", "legal_assumed"];
@@ -248,12 +265,18 @@ export const ROLES = [
     ],
     limits: {
       // The legal texts an order accepted are the shopper's, at the checkout: no one in the studio writes them.
-      orders: { writable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED), creatable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED) },
+      // The review tick is said when the order is made ("Told about the review e-mail"), never changed after (MOD-6).
+      orders: {
+        writable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS, ...REVIEW_SAID_AT_SALE),
+        creatable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS),
+      },
+      // A line's review stamp is Adminium's (plan 91).
+      order_lines: { writable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES), creatable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES) },
       // What the shopper typed stays as typed: the studio links the order, checks it, and notes.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },
     // The public holidays Holiday calendars keeps, read to add one as a closure.
-    tables: [...CUSTOMISER_SET_UP, { addOn: HOLIDAYS, table: "holidays", actions: ["read"] }],
+    tables: [...CUSTOMISER_SET_UP, { addOn: HOLIDAYS, table: "holidays", actions: ["read"] }, ...REVIEWS],
   },
   {
     key: "maker",
