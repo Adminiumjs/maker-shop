@@ -1,7 +1,7 @@
 /**
- * Plan 91 in the demo: Birch Row's reviews as Forms & surveys would keep them, one for each piece the sample posted
- * (every review is from the customer who ordered that piece, sent a week after it went), six published and one
- * waiting; the shop's reads of the published ones (`RvSource`), and the studio's moves.
+ * Plan 91 in the demo: Birch Row's reviews as Forms & surveys would keep them, from the customers who ordered the
+ * pieces the sample posted (each sent a week after it went), four published and one waiting; the photo block's customer has a link and
+ * has not used it. The walnut and ply coasters have none, so the pages the visual run already draws stay as they were; the shop's reads of the published ones (`RvSource`), and the studio's moves.
  *
  * Demo world only: the install's sample data carries no review (LEG-14).
  *
@@ -16,20 +16,16 @@ export const DEMO_REVIEWS = "forms_reviews";
 
 /** What each posted piece's customer wrote, by the line's product: stars, title, words, and the studio's reply. */
 const WRITTEN: Record<string, { stars: number; title: string | null; body: string | null; reply?: string; state?: "waiting" }> = {
-  "coast-wal": { stars: 5, title: "Better than the photo", body: "The grain on each coaster is different and the engraving is crisp. They came well wrapped.", reply: "Thank you, Hana. We picked the four boards with the most figure." },
   "book-wal": { stars: 5, title: null, body: "A lovely little gift. The lettering is small but very clean." },
   "key-acr": { stars: 4, title: "Bright and sturdy", body: "Exactly the colour I chose. The ring is a bit stiff to open." },
-  "pot-3d": { stars: 4, title: null, body: "Looks good on the windowsill. I wish it had a drip tray." },
-  "mark-slate": { stars: 5, title: "They survived the frost", body: "Easy to read from the path and the white filling has not faded." },
-  "board-cut": { stars: 3, title: "Nice board, slow post", body: "The board itself is beautiful, but it took longer to arrive than I hoped.", reply: "Sorry it was slow, Priya: the courier held it a day. We have changed the service we use for boards." },
+  "pot-3d": { stars: 4, title: null, body: "Looks good on the windowsill. I wish it had a drip tray.", state: "waiting" },
+  "mark-slate": { stars: 5, title: "They survived the frost", body: "Easy to read from the path and the white filling has not faded.", reply: "Thank you, Bex. Glad they made it through the winter." },
+  "board-cut": { stars: 3, title: "Nice board, slow post", body: "The board itself is beautiful, but it took longer to arrive than I hoped.", reply: "Sorry it was slow, Priya, and thank you for telling us." },
 };
 
-/**
- * The review mail's link the demo "sent" for the one posted piece nobody reviewed yet (Devon's photo block): it opens
- * the "How was it?" page at `/review#<token>`, and a review sent there waits in the studio's Reviews.
- */
-export const DEMO_REVIEW_TOKEN = "demo-review-link-for-the-photo-block-0000000000";
-export const DEMO_REVIEW_PIECE = "block-photo";
+import { DEMO_REVIEW_PIECE, DEMO_REVIEW_TOKEN } from "./review-token.ts";
+
+export { DEMO_REVIEW_PIECE, DEMO_REVIEW_TOKEN };
 
 const DAY = 86_400_000;
 
@@ -152,8 +148,11 @@ export function demoReviewSource(rows: () => readonly Kept[]): RvSource {
       const match = published(rows())
         .filter((r) => (query.about === null || String(r["about_key"]) === query.about) && (query.stars === null || Number(r["stars"]) === query.stars))
         .sort(newestFirst);
-      const list = match.slice(query.offset, query.offset + query.limit).map(reviewOf);
-      return { list, count: query.offset === 0 ? { rows: match.length, atLeast: false } : null };
+      // Past the offsets, by cursor: here a cursor is where the page after it starts ("" the newest).
+      const by = query.after !== undefined && query.after !== null;
+      const from = (by && query.after !== "" ? Number(query.after) : 0) + query.offset;
+      const to = from + query.limit;
+      return { list: match.slice(from, to).map(reviewOf), count: from === 0 ? { rows: match.length, atLeast: false } : null, next: by && to < match.length ? String(to) : null };
     },
   };
 }
