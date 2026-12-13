@@ -134,3 +134,17 @@ one passes axe with contrast and target size on.
   `categories` table, the owner's words), so the Arabic page shows the sample
   studio's English names where it used to show the built-in groups' Arabic
   ones, as it already did for the pieces' names.
+
+## 7. Plan 91: the review requests (skin contract 1.4)
+
+**States added (18):** `reviews` (8: every customer review, both themes, 390 and
+1280, en-US and ar-EG), `piece-reviews` (5: the slate markers' page with its
+reviews under the piece) and `review-link` (5: the review e-mail's page, opened
+on the fourth star as the e-mail's star link opens it). Each passes axe with
+contrast and target size on. Their baselines were made in the PC's Playwright
+image with `--update-snapshots -g "(reviews|review-link)--"` and nothing else.
+
+**States moved: none.** The demo's sample reviews are of the pieces its sample
+posted, and none is of the walnut or ply coasters, the pieces the existing
+states draw; the checkout's "Don't ask me to review this order" box shows only
+while the studio asks for reviews, which a new install and the demo do not.

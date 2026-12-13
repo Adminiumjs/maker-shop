@@ -34,7 +34,8 @@
  *
  *   FULL     the shop (every piece), a piece (the walnut coasters), the
  *            basket (the ply coasters with words on), the checkout (Priya's
- *            details in, postage chosen), the home page with its sections
+ *            details in, postage chosen), the home page with its sections,
+ *            every customer review at `/reviews` (plan 91)
  *   REDUCED  every other routed view: search (results), a piece with words
  *            typed, the checkout with a price that moved, the confirmation,
  *            your order (find it; one open with a proof waiting), order
@@ -43,7 +44,8 @@
  *            contract, 404; the overlay: a line too long to cut; the
  *            announcement over a piece, the catalogue at `/pieces`, the
  *            catalogue-only home under the announcement, and the owner's page
- *            "Our story" at `/p/our-story`
+ *            "Our story" at `/p/our-story`; a piece's reviews (the slate
+ *            markers) and the review e-mail's page, a star chosen (plan 91)
  *
  * THE HOME PAGE. The website's demo opens on Birch Row's home page, its
  * sections on and its announcement above the header. Every state that is not
@@ -62,6 +64,8 @@
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+
+import { DEMO_REVIEW_TOKEN } from "../../src/demo/review-token.ts";
 
 // ── the matrix ──────────────────────────────────────────────────────────────
 
@@ -179,6 +183,11 @@ async function checkoutFilled(page: Page): Promise<void> {
   await expect(page.locator(".sh-summary .sh-sum-total")).toBeVisible();
 }
 
+/** The piece's reviews in, scrolled to: the block sits below the piece. */
+async function reviewsIn(page: Page): Promise<void> {
+  await expect(page.locator("#reviews .rv-card").first()).toBeVisible({ timeout: 15_000 });
+}
+
 /** Every picture on the page loaded. */
 async function picturesIn(page: Page): Promise<void> {
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0));
@@ -250,6 +259,11 @@ const STATES: State[] = [
   { id: "home-catalogue", path: "./", proof: ".sh-intro", looks: REDUCED, home: "catalogue" },
   // The owner's page "Our story", a Landing page drawn inside the shop.
   { id: "page-story", path: "p/our-story", drive: picturesIn, proof: ".kit-page h1", looks: REDUCED },
+  // Plan 91: every customer review, a piece's own (the slate markers: the coasters have none, so their states stay as
+  // they were), and the review e-mail's page opened on the star tapped in it (the demo's one link, `DEMO_REVIEW_TOKEN`).
+  { id: "reviews", path: "reviews", proof: ".rv-page .rv-card", looks: FULL, home: "off" },
+  { id: "piece-reviews", path: "piece/mark-slate", drive: reviewsIn, proof: "#reviews .rv-card", looks: REDUCED, home: "off" },
+  { id: "review-link", path: `review?home=off#${DEMO_REVIEW_TOKEN}&star=4`, proof: '.rv-form [aria-checked="true"]', looks: REDUCED },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
