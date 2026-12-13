@@ -8,13 +8,14 @@
  * studio. A review is about a piece (`products`), never about one order's line: every order of a coaster reviews the
  * same coaster.
  */
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
 import { ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvSent, type RvSource, type RvThing, type RvWords } from "../reviews-module/index.ts";
 import "../reviews-module/reviews.css";
 import { isShopError, type Id } from "./port.ts";
 import { hrefOf } from "./route.ts";
+import { MissingScreen } from "./screens/Pages.tsx";
 import { goView, useShop } from "./store.ts";
 
 /** Each of the module's words, by the shop's key for it. */
@@ -120,7 +121,31 @@ export function ReviewsScreen() {
     () => [...(products ?? [])].sort((a, b) => a.name.localeCompare(b.name, locale)).map((p) => ({ key: String(p.id), name: p.name })),
     [products, locale],
   );
-  if (!shown || source === null) return null;
+  // Whether the studio has any published review: none yet, and the page says so under its heading.
+  const [any, setAny] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (source === null) return;
+    let on = true;
+    source
+      .totals(null)
+      .then((totals) => on && setAny(totals !== null && totals.count > 0))
+      .catch(() => on && setAny(false));
+    return () => {
+      on = false;
+    };
+  }, [source]);
+  // Reviews hidden, or no Forms: the address leads nowhere.
+  if (!shown || source === null) return <MissingScreen />;
+  if (any === false) {
+    return (
+      <section className="sh-screen sh-reviews-page" aria-labelledby="sh-reviews-none">
+        <h1 id="sh-reviews-none" className="sh-h1">
+          {words("page.title")}
+        </h1>
+        <p className="sh-small">{t("shop.reviews.none")}</p>
+      </section>
+    );
+  }
   return (
     <section className="sh-screen sh-reviews-page">
       <ReviewsPage source={source} words={words} locale={locale} things={things} howChecked={t("shop.product.reviewsNote")} fallbackName={t("shop.product.aCustomer")} business={business} about={about} />

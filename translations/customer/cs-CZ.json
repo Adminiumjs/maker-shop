@@ -466,6 +466,7 @@
   "shop.rv.expired.title": "Tento odkaz na recenzi už nefunguje",
   "shop.rv.loading": "Načítání",
   "shop.rv.page.takenDown": "Recenzi odstraníme, jen pokud je urážlivá, jmenuje někoho, kdo není z našeho týmu, netýká se nás, vypadá falešně nebo o to požádá autor či autorka. Nikdy kvůli počtu hvězdiček.",
+  "shop.reviews.none": "Zatím žádné recenze.",
   "shop.product.aCustomer": "Zákazník",
   "shop.product.reviewsNote": "Každá recenze je od zákazníka, který si hodnocený kousek objednal, a přišla přes odkaz v e-mailu, který posíláme po odeslání. Každou čteme, než ji zveřejníme.",
   "shop.checkout.reviewsNo": "Nežádejte mě o recenzi této objednávky",

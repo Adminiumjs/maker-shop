@@ -29,7 +29,7 @@ import { SHOP_NAV } from "./nav.ts";
 import { ELSEWHERE } from "./route.ts";
 import ShopApp from "./ShopApp.tsx";
 import { goView, resetShop, useShop, type ShopView } from "./store.ts";
-import { fakePort, sampleHome, samplePage, type FakePort } from "./testing.ts";
+import { fakePort, sampleHome, samplePage, sampleReviews, type FakePort } from "./testing.ts";
 
 vi.mock("../../vendor/customiser/index.js", () => ({
   CustomiserEditor: (props: CustomiserEditorProps) => (
@@ -193,6 +193,16 @@ const announcementOn = () => set(() => useShop.setState((s) => ({ catalogue: s.c
 /** B0: the studio's EU parts on, as Adminium works them out from its country. */
 const euOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, euOn: true } } })));
 
+/** Plan 91: Forms on, with its reviews; and the review mail's link Adminium answers. */
+const reviewsOn = () => void (port.reviewRows = sampleReviews());
+const REVIEW_TOKEN = "r".repeat(48);
+const linkOpen = () => {
+  reviewsOn();
+  port.reviewLinks[REVIEW_TOKEN] = { open: true, reviewedAt: null, shownName: "Bex T.", about: "Slate house sign", detail: null };
+};
+/** The studio asks for reviews: the checkout shows the box and the notice. */
+const askingOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, reviewsOn: true, email: "studio@birchrow.example" } } })));
+
 // ── the states ────────────────────────────────────────────────────────────
 
 interface Row {
@@ -237,6 +247,7 @@ const STATES: Row[] = [
   },
   { view: "product", state: "being priced", path: "/piece/coast-ply", before: () => void port.hold(), shows: ".sh-each[aria-busy='true']" },
   { view: "product", state: "its price failed", path: "/piece/coast-ply", before: () => port.refuseNext({ code: "UNREACHABLE" }), shows: ".sh-options [role='alert']" },
+  { view: "product", state: "with its reviews", path: "/piece/coast-wal", before: reviewsOn, shows: "#reviews .rv-card" },
   { view: "product", state: "another angle, material and quantity", path: "/piece/coast-wal", go: async () => (await click(".sh-thumb", 2), await click(".sh-choice--material", 1), await click(".sh-break", 1)), shows: ".sh-thumb[aria-pressed='true']" },
   { view: "product", state: "words near the edge", path: "/piece/coast-ply", go: () => type("#sh-words", "Ann and Tom, 14 June 20"), shows: "#sh-words-help" },
   { view: "product", state: "words over the limit", path: "/piece/coast-ply", go: () => type("#sh-words", "The Bellamy-Hart Kitchen Co."), shows: "#sh-words[aria-invalid='true']" },
@@ -256,6 +267,7 @@ const STATES: Row[] = [
   // The checkout
   { view: "checkout", state: "empty", path: "/checkout", shows: ".sh-empty-card" },
   { view: "checkout", state: "the form", go: toCheckout, shows: "#sh-ck-name" },
+  { view: "checkout", state: "the form, the studio asking for reviews", go: async () => (await askingOn(), await toCheckout()), shows: "#sh-ck-review-line" },
   { view: "checkout", state: "the form's errors", go: async () => (await toCheckout(), await click(placeButton)), shows: "#sh-ck-name[aria-invalid='true']" },
   { view: "checkout", state: "refused on a field", go: async () => (await filledCheckout(), port.refuseNext({ code: "PUBLIC_WRITE_REFUSED", column: "postcode", reason: "plain-text" }), await click(placeButton)), shows: "#sh-ck-postcode-err" },
   {
@@ -374,6 +386,14 @@ const STATES: Row[] = [
   { view: "withdraw", state: "step 2", path: "/withdraw", go: fillWithdraw, shows: ".lg-facts" },
   { view: "withdraw", state: "too many tries", path: "/withdraw", go: async () => (await fillWithdraw(), port.afterFake.refuseNext({ code: "PUBLIC_LIMIT_REACHED" }), await click(".lg-card .lg-go")), shows: "#wd-err" },
   { view: "withdraw", state: "received", path: "/withdraw", go: async () => (await fillWithdraw(), await click(".lg-card .lg-go")), shows: ".lg-done" },
+  // Plan 91: every review, and the review mail's page
+  { view: "reviews", state: "every review", path: "/reviews", before: reviewsOn, shows: ".rv-page .rv-card" },
+  { view: "reviews", state: "one piece's", path: "/reviews?about=1", before: reviewsOn, shows: ".rv-page .rv-card" },
+  { view: "reviews", state: "none yet", path: "/reviews", before: () => void (port.reviewRows = []), shows: "#sh-reviews-none" },
+  { view: "reviews", state: "no Forms", path: "/reviews", shows: "#sa-missing-title" },
+  { view: "review", state: "a star chosen in the e-mail", path: `/review#${REVIEW_TOKEN}&star=4`, before: linkOpen, shows: '.rv-form [aria-checked="true"]' },
+  { view: "review", state: "sent", path: `/review#${REVIEW_TOKEN}&star=5`, before: linkOpen, go: () => click(".rv-form button[type='submit']"), shows: ".rv-status" },
+  { view: "review", state: "a link that no longer works", path: `/review#${"x".repeat(48)}`, before: reviewsOn, shows: ".rv-status" },
   { view: "checkout", state: "the EU parts", go: async () => (await euOn(), await toCheckout()), shows: "[data-legal='guarantee']" },
   // Search
   { view: "search", state: "hits", go: () => set(() => searchFor("coasters")), shows: ".sh-piece" },

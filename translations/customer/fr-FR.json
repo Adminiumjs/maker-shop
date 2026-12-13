@@ -466,6 +466,7 @@
   "shop.rv.expired.title": "Ce lien d'avis ne fonctionne plus",
   "shop.rv.loading": "Chargement",
   "shop.rv.page.takenDown": "Nous ne retirons un avis que s'il est injurieux, nomme une personne extérieure à notre équipe, ne nous concerne pas, semble faux, ou si son auteur le demande. Jamais pour ses étoiles.",
+  "shop.reviews.none": "Pas encore d’avis.",
   "shop.product.aCustomer": "Un client",
   "shop.product.reviewsNote": "Chaque avis vient d’un client qui a commandé la pièce qu’il évalue, envoyé par le lien de l’e-mail que nous lui écrivons une fois la pièce expédiée. Nous lisons chacun avant sa publication.",
   "shop.checkout.reviewsNo": "Ne me demandez pas d’avis sur cette commande",

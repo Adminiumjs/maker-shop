@@ -16,12 +16,13 @@ import { dayIn, momentOf } from "../studio/time.ts";
 import { closuresIn, deriveAll, nextStudioDay, type Tables } from "./rules.ts";
 import { assetUrl } from "./files.ts";
 import { DEMO_START, DEMO_ZONE, sampleTables, type Row } from "./sample.ts";
+import { DEMO_REVIEWS, demoReviews } from "./reviews.ts";
 
 /** Tables the sample adds no rows to, which the screens still read or write. */
 const EMPTY = ["batches", "commission_requests", "problem_reports", "version_files", "order_line_features", "proofs", "postage_rates", "closures", "payments"];
 
-/** The add-ons a new demo starts with: the Customiser the app requires, and Invoices, which the install ticks. */
-export const START_ADD_ONS = ["customiser", "invoices"] as const;
+/** The add-ons a new demo starts with: the Customiser the app requires, and Invoices and Forms, which the install ticks. */
+export const START_ADD_ONS = ["customiser", "invoices", "forms"] as const;
 
 /** The add-ons the demo card switches, by their marketplace keys. */
 export const CARD_ADD_ONS = ["shipping-dhl", "barcode-labels", "inventory", "invoices", "holiday-calendars"] as const;
@@ -107,6 +108,8 @@ export class DemoWorld {
     demoOwnLook(this);
     this.pagesOn = HOME_ASKED !== "off";
     deriveAll(this.tables);
+    // Plan 91: Forms' reviews of the pieces the sample posted (the demo world's only; the install's sample has none).
+    this.tables[DEMO_REVIEWS] = demoReviews(this.tables);
     // The legal texts' first version, as an install writes it: the texts the settings start with, published.
     if (this.all("legal_versions").length === 0) {
       const s = this.settings();

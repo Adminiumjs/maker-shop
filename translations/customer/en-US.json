@@ -466,6 +466,7 @@
   "shop.rv.expired.title": "This review link no longer works",
   "shop.rv.loading": "Loading",
   "shop.rv.page.takenDown": "We take a review down only if it is abusive, names someone who isn't on our team, isn't about us, looks fake, or its author asks. Never for its stars.",
+  "shop.reviews.none": "No reviews yet.",
   "shop.product.aCustomer": "A customer",
   "shop.product.reviewsNote": "Every review is from a customer who ordered the piece they review, sent through the link in the e-mail we send once it was posted. We read each one before it goes up.",
   "shop.checkout.reviewsNo": "Don't ask me to review this order",

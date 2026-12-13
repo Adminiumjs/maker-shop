@@ -466,6 +466,7 @@
   "shop.rv.expired.title": "Dieser Bewertungslink funktioniert nicht mehr",
   "shop.rv.loading": "Wird geladen",
   "shop.rv.page.takenDown": "Wir nehmen eine Bewertung nur heraus, wenn sie beleidigend ist, jemanden nennt, der nicht zu unserem Team gehört, uns nicht betrifft, gefälscht wirkt oder wenn die Person, die sie geschrieben hat, darum bittet. Nie wegen der Sterne.",
+  "shop.reviews.none": "Noch keine Bewertungen.",
   "shop.product.aCustomer": "Ein Kunde",
   "shop.product.reviewsNote": "Jede Bewertung stammt von jemandem, der das bewertete Stück bei uns bestellt hat, gesendet über den Link in der E-Mail, die wir nach dem Versand schicken. Wir lesen jede, bevor sie erscheint.",
   "shop.checkout.reviewsNo": "Bitten Sie mich nicht, diese Bestellung zu bewerten",

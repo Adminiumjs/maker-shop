@@ -7,8 +7,10 @@
  * Tests only; nothing that ships imports it.
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
+import { demoReviewSource } from "../demo/reviews.ts";
+import type { RvOpen, RvSent } from "../reviews-module/index.ts";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type StudioHome } from "./port.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type Option, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type ShopConfig, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type ShopReviews, type StudioHome } from "./port.ts";
 
 const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "unit" | "price" | "leadDays">): Product => ({
   categoryId: null,
@@ -222,6 +224,22 @@ export interface FakePort extends ShopPort {
   screens: string[];
   /** The pieces whose one row was read (a look at each), by id, in order. */
   looks: string[];
+  /** Plan 91: Forms' reviews as it keeps them (every state); null (no Forms) unless a test sets them. */
+  reviewRows: Row[] | null;
+  /** The review mail's links Adminium answers, by token. */
+  reviewLinks: Record<string, RvOpen>;
+  /** The reviews sent through a link, in order. */
+  reviewsSent: { token: string; review: RvSent }[];
+}
+
+/** A few of Forms' reviews of Birch Row's pieces as the fake keeps them: two published, one waiting. */
+export function sampleReviews(): Row[] {
+  const review = (id: number, about: number, name: string, stars: number, at: string, body: string, more: Row = { id }): Row => ({ id, state: "published", stars, title: null, body, shown_name: name, submitted_at: at, about_table: "maker_products", about_key: String(about), about_name: "", about_detail: null, reply: null, ...more });
+  return [
+    review(1, 1, "Hana W.", 5, "2026-07-28T09:00:00Z", "The grain on each coaster is different and the engraving is crisp.", { id: 1, title: "Better than the photo", reply: "Thank you, Hana." }),
+    review(2, 1, "Sam O.", 4, "2026-08-02T09:00:00Z", "Lovely, though one was a shade darker."),
+    review(3, 3, "Bex T.", 5, "2026-08-04T09:00:00Z", "Easy to read from the road.", { id: 3, state: "waiting" }),
+  ];
 }
 
 export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
@@ -346,6 +364,30 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
       });
     },
     customiser: () => api,
+    reviewRows: null as Row[] | null,
+    reviewLinks: {} as Record<string, RvOpen>,
+    reviewsSent: [] as { token: string; review: RvSent }[],
+    reviews: () => {
+      if (port.reviewRows === null) return null;
+      reviewDoor ??= {
+        source: (() => {
+          const source = demoReviewSource(() => port.reviewRows ?? []);
+          return () => source;
+        })(),
+        readLink: async (token: string) => {
+          const open = port.reviewLinks[token];
+          if (open === undefined) throw new ShopError({ code: "PUBLIC_REVIEW_LINK_INVALID", status: 404, column: null, child: null, index: null, reason: null, changed: null, raw: null }, "gone");
+          return structuredClone(open);
+        },
+        sendLink: async (token: string, review: RvSent) => {
+          port.reviewsSent.push({ token, review });
+          const open = port.reviewLinks[token];
+          if (open !== undefined) port.reviewLinks[token] = { ...open, open: false, reviewedAt: "2026-08-06T15:40:00.000Z" };
+        },
+      };
+      return reviewDoor;
+    },
   } as FakePort;
+  let reviewDoor: ShopReviews | null = null;
   return port;
 }

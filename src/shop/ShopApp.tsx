@@ -62,6 +62,8 @@ export function openPlace(place: Place): void {
   if (place.view === "product" || place.view === "customise") openProduct(place.code, place.view);
   else if (place.view === "pieces" && place.code !== null) openCatalogue(place.code);
   else if (place.view === "page") goView("page", place.code);
+  // `/reviews?about=<piece>`: the reviews page standing on that piece.
+  else if (place.view === "reviews") goView("reviews", place.code);
   else if (place.view === "confirm") goView("checkout");
   else goView(place.view);
 }
