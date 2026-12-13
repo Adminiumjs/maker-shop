@@ -49,16 +49,17 @@ export function reviewOf(row: Row): RvReview {
 }
 
 /**
- * The engine's keyset cursor after a review: the list's sort tuple (`submitted_at` desc, then the key), as the
- * server writes one (`base64url` of `{"k":[…]}`). A shopper's offset stops at 1,000; older pages go on from the last
- * review shown.
+ * Past a shopper's offset (it stops at 1,000), older pages go on from the last review shown: the reviews after it in
+ * the list's order (`submitted_at` desc, then the key desc), as two plain filters the engine coerces per column on
+ * every engine. (A cursor built here would carry the date as the API writes it, which SQLite does not store; and the
+ * engine nests filter groups only two deep, so the ties and the older ones are two reads.)
  */
-export function cursorAfter(review: RvReview): string {
+export function afterFilters(review: RvReview): { ties: Row[]; older: Row[] } {
   const key: unknown = /^\d+$/.test(review.id) && Number.isSafeInteger(Number(review.id)) ? Number(review.id) : review.id;
-  const bytes = new TextEncoder().encode(JSON.stringify({ k: [review.at, key] }));
-  let text = "";
-  for (const byte of bytes) text += String.fromCharCode(byte);
-  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return {
+    ties: [{ column: "submitted_at", op: "eq", value: review.at }, { column: "id", op: "lt", value: key }],
+    older: [{ column: "submitted_at", op: "lt", value: review.at }],
+  };
 }
 
 const whereOf = (conditions: Row[]): string | null => {
@@ -111,14 +112,21 @@ export function reviewsSource(get: Get, refs: RvRefs, aboutTable?: string): RvSo
       const conditions: Row[] = [];
       if (query.stars !== null) conditions.push({ column: "stars", op: "eq", value: query.stars });
       if (query.about !== null) conditions.push({ column: "about_key", op: "eq", value: query.about });
-      const p = new URLSearchParams({ order: "submitted_at.desc", limit: String(query.limit) });
-      const where = whereOf(conditions);
-      if (where !== null) p.set("where", where);
-      // A cursor and an offset are never sent together.
-      if (query.after !== undefined && query.after !== null) p.set("cursor", cursorAfter(query.after));
-      else p.set("offset", String(query.offset));
+      const read = (more: Row[], offset: number) => {
+        const p = new URLSearchParams({ order: "submitted_at.desc,id.desc", limit: String(query.limit), offset: String(offset) });
+        const where = whereOf([...conditions, ...more]);
+        if (where !== null) p.set("where", where);
+        return list(refs.reviews, p);
+      };
       try {
-        const reply = await list(refs.reviews, p);
+        if (query.after !== undefined && query.after !== null) {
+          // The page after a review: first the ones sent in the same moment, then the older ones. No count past page 1.
+          const { ties, older } = afterFilters(query.after);
+          const same = (await read(ties, 0)).data;
+          const rest = same.length >= query.limit || query.after.at === null ? [] : (await read(older, 0)).data;
+          return { list: [...same, ...rest].slice(0, query.limit).map(reviewOf), count: null };
+        }
+        const reply = await read([], query.offset);
         return { list: reply.data.map(reviewOf), count: reply.count ?? null };
       } catch (error) {
         if (isNotShown(error)) return { list: [], count: null };

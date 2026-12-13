@@ -10,7 +10,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { cursorAfter, ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, reviewsSource, RV_KEYS, type RvKey, type RvSource, type RvTotals, type RvWords } from "./index.ts";
+import { afterFilters, ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, reviewsSource, RV_KEYS, type RvKey, type RvSource, type RvTotals, type RvWords } from "./index.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -217,16 +217,32 @@ describe("reading through the app's key", () => {
     expect(page.count).toEqual({ rows: 1, atLeast: false });
     const asked = new URL(`https://x${paths[1]!}`);
     expect(JSON.parse(asked.searchParams.get("where")!)).toEqual({ and: [{ column: "stars", op: "eq", value: 4 }, { column: "about_key", op: "eq", value: "7" }] });
-    expect(asked.searchParams.get("order")).toBe("submitted_at.desc");
+    expect(asked.searchParams.get("order")).toBe("submitted_at.desc,id.desc");
   });
 });
 
 describe("past the numbered pages", () => {
-  it("writes the engine's cursor from the last review: its day and its key, as the list sorts", () => {
+  it("reads the page after a review as two plain filters: the same moment with a lower key, then older ones", async () => {
     const review = { id: "1042", stars: 5, title: null, body: null, name: null, at: "2026-12-01T10:00:00.000Z", about: "7", reply: null };
-    const text = cursorAfter(review).replace(/-/g, "+").replace(/_/g, "/");
-    expect(JSON.parse(atob(text.padEnd(Math.ceil(text.length / 4) * 4, "=")))).toEqual({ k: ["2026-12-01T10:00:00.000Z", 1042] });
-    expect(cursorAfter(review)).not.toMatch(/[+/=]/);
+    expect(afterFilters(review)).toEqual({
+      ties: [{ column: "submitted_at", op: "eq", value: review.at }, { column: "id", op: "lt", value: 1042 }],
+      older: [{ column: "submitted_at", op: "lt", value: review.at }],
+    });
+    const paths: string[] = [];
+    const row = (id: number, at: string) => ({ id, stars: 5, about_key: "7", shown_name: null, submitted_at: at, body: null, title: null, reply: null });
+    const source = reviewsSource(async (path) => {
+      paths.push(path);
+      const where = JSON.parse(new URL(`https://x${path}`).searchParams.get("where")!) as { and: { column: string; op: string }[] };
+      return { data: where.and.some((c) => c.op === "eq" && c.column === "submitted_at") ? [row(1041, review.at)] : [row(1030, "2026-11-30T09:00:00.000Z"), row(1029, "2026-11-29T09:00:00.000Z")] };
+    }, { reviews: "forms_reviews", totals: "forms_review_totals" });
+    const page = await source.page({ about: "7", stars: null, limit: 2, offset: 0, after: review });
+    expect([page.list.map((r) => r.id), page.count]).toEqual([["1041", "1030"], null]);
+    // Never a cursor, never past the engine's two levels of groups: each read is one flat "and".
+    for (const path of paths) {
+      const asked = new URL(`https://x${path}`).searchParams;
+      expect([asked.get("cursor"), asked.get("offset")]).toEqual([null, "0"]);
+      expect(JSON.parse(asked.get("where")!)).toEqual({ and: expect.any(Array) });
+    }
   });
 
   it("goes on past page 100 from the last review shown, and back", async () => {
