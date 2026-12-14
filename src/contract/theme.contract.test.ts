@@ -30,8 +30,8 @@ import { brandCss } from "../shop/brand.ts";
 import { catalogueFrom, type CatalogueRows } from "../shop/door.ts";
 import { chosenPages, footerLines } from "../shop/skin/points.tsx";
 import { sectionsShown } from "../theme/layout.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
-import { MANIFEST_TEXT } from "./release.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/contract-harness.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 
 const why = missing() ?? missingAddOn("customiser");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the theme layer's update contract must run here, and cannot: ${why}`);

@@ -48,12 +48,12 @@ import { moveLine, moveOrderLines, postOrders, sendProofs, spoil } from "../stud
 import { AdminiumStudio } from "../studio/adminiumStudio.ts";
 import type { StudioData } from "../studio/door.ts";
 import { fileIdOf, fileSrc, linesOf, proofsOf } from "../studio/facts.ts";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
 import { ApiError, num, type Row } from "../studio/wire.ts";
 import { delivered, mailCount, plain, sinkMail, subjectOf } from "./mail.ts";
-import { MANIFEST_TEXT } from "./release.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, newPassword, ok, png, PORTS_PER_ENGINE, type Engine, type Server } from "./studio-harness.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, newPassword, ok, png, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/studio-harness.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);

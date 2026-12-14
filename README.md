@@ -220,9 +220,9 @@ first: an older one never names a change, and the app's own words stand.
   `src/i18n/translations-folder.test.ts` runs a copy of the server's reader
   over it.
 
-The scripts in `scripts/words/` are generic: `config.mjs` says where this
-app's words were kept before the folder and which source files are the shop's
-and which the studio's.
+`npm run words` (`adminium-app words`, from `@adminiumjs/app-kit`) files
+each word in the part of the side that shows it; `scripts/words/config.mjs`
+says which source files are the shop's and which the studio's.
 
 ## Local development
 

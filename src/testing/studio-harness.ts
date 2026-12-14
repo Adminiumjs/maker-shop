@@ -11,12 +11,18 @@
  * Tests only; nothing that ships imports it.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { deflateSync, gzipSync } from "node:zlib";
+import { deflateSync } from "node:zlib";
+
+import { bundle as kitBundle, engineReleasePreload, filesUnder, until } from "@adminiumjs/app-kit/testing";
+
+import { refuseBadPorts } from "./contract-harness.ts";
+
+export { until } from "@adminiumjs/app-kit/testing";
 
 export type Engine = "sqlite" | "postgres" | "mysql";
 
@@ -52,31 +58,6 @@ export const ENGINES: [Engine, boolean][] = [
 
 // ── the packages, as an operator uploads them ───────────────────────────────
 
-const BLOCK = 512;
-
-/** An npm-shaped tarball (`package/…` members), which is what the server's hardened unpacker reads. */
-function tarball(files: Record<string, Buffer>): Buffer {
-  const members: Buffer[] = [];
-  const put = (block: Buffer, at: number, length: number, value: string) => Buffer.from(value, "latin1").subarray(0, length).copy(block, at);
-  for (const [path, body] of Object.entries(files)) {
-    const header = Buffer.alloc(BLOCK);
-    put(header, 0, 100, `package/${path}`);
-    put(header, 100, 8, "0000644\0");
-    put(header, 124, 12, `${body.length.toString(8).padStart(11, "0")}\0`);
-    put(header, 136, 12, "00000000000\0");
-    put(header, 156, 1, "0");
-    put(header, 257, 6, "ustar\0");
-    put(header, 263, 2, "00");
-    header.fill(0x20, 148, 156);
-    let sum = 0;
-    for (const byte of header) sum += byte;
-    put(header, 148, 8, `${sum.toString(8).padStart(6, "0")}\0 `);
-    members.push(header, body, Buffer.alloc((BLOCK - (body.length % BLOCK)) % BLOCK));
-  }
-  members.push(Buffer.alloc(BLOCK * 2));
-  return gzipSync(Buffer.concat(members), { mtime: 0 } as never);
-}
-
 export interface Bundle {
   buffer: Buffer;
   integrity: string;
@@ -84,10 +65,7 @@ export interface Bundle {
   version: string;
 }
 
-const bundle = (files: Record<string, Buffer>, key: string, version: string): Bundle => {
-  const buffer = tarball(files);
-  return { buffer, integrity: `sha512-${createHash("sha512").update(buffer).digest("base64")}`, key, version };
-};
+const bundle = (files: Record<string, Buffer>, key: string, version: string): Bundle => ({ ...kitBundle(files), key, version });
 
 /** The version the app asks of an add-on (`^x.y.z` or `>=x.y.z`): its floor. */
 function floorOf(key: string): string | null {
@@ -131,15 +109,6 @@ export function addOnBundle(key: string): Bundle {
   return bundle(files, manifest.key, version);
 }
 
-/** Every file under a folder, at its path from `into`. */
-function seedFiles(root: string, into: string, files: Record<string, Buffer>): void {
-  for (const name of readdirSync(root)) {
-    const absolute = join(root, name);
-    if (statSync(absolute).isDirectory()) seedFiles(absolute, `${into}${name}/`, files);
-    else files[`${into}${name}`] = readFileSync(absolute);
-  }
-}
-
 /** This app's package: its manifest (or the text given: the same app written for another floor), its sample files, and a placeholder page for each side. */
 export function appBundle(options: { manifest?: string } = {}): Bundle {
   const text = options.manifest ?? read(join(REPO, "manifest.json"));
@@ -153,7 +122,7 @@ export function appBundle(options: { manifest?: string } = {}): Bundle {
     files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
     for (const section of Object.values(manifest.sampleData.addOns ?? {})) files[section.file] = readFileSync(join(REPO, section.file));
     // …and the files its rows name (`seeds/showcase/`: photos, models, cut files), packed as the release packs all of `seeds/`.
-    seedFiles(join(REPO, "seeds"), "seeds/", files);
+    filesUnder(join(REPO, "seeds"), "seeds/", files);
   }
   return bundle(files, manifest.key, manifest.version);
 }
@@ -173,6 +142,7 @@ export interface Server {
 export const PORTS_PER_ENGINE = 3;
 
 export async function boot(engine: Engine, port: number, now: number, database: string): Promise<Server> {
+  refuseBadPorts(port);
   const clockFile = join(tmpdir(), `maker-contract-clock-${String(port)}`);
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -188,7 +158,7 @@ export async function boot(engine: Engine, port: number, now: number, database: 
     E2E_DATABASE: database,
     CONTRACT_NOW: String(now),
     CONTRACT_CLOCK_FILE: clockFile,
-    NODE_OPTIONS: [process.env["NODE_OPTIONS"] ?? "", `--import=${pathToFileURL(fileURLToPath(new URL("./studio-clock.mjs", import.meta.url))).href}`, ...(process.env["CONTRACT_ENGINE_RELEASE"] === undefined ? [] : [`--import=${pathToFileURL(fileURLToPath(new URL("./engine-release.mjs", import.meta.url))).href}`])].join(" ").trim(),
+    NODE_OPTIONS: [process.env["NODE_OPTIONS"] ?? "", `--import=${pathToFileURL(fileURLToPath(new URL("../contract/studio-clock.mjs", import.meta.url))).href}`, `--import=${engineReleasePreload()}`].join(" ").trim(),
   };
   const child: ChildProcess = spawn(process.execPath, [E2E_SERVER], { cwd: join(ADMINIUM_REPO, "apps", "e2e"), env, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
@@ -311,16 +281,6 @@ export function ok<T>(reply: Reply<T>, status = 200): T {
   if (reply.status !== status) throw new Error(`expected ${String(status)}, got ${String(reply.status)}: ${JSON.stringify(reply.body).slice(0, 1500)}`);
   return reply.body;
 }
-
-export const until = async <T>(look: () => Promise<T | undefined>, label: string, ms = 120_000): Promise<T> => {
-  const deadline = Date.now() + ms;
-  for (;;) {
-    const found = await look();
-    if (found !== undefined) return found;
-    if (Date.now() > deadline) throw new Error(`waited ${String(ms / 1000)} s for ${label}`);
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
-  }
-};
 
 /**
  * Add the app's sample and wait for its job to finish: the status route says

@@ -2,8 +2,11 @@
 /**
  * THIS APP'S WORDS: WHERE THEY WERE, AND WHICH FILES ARE WHICH SIDE'S.
  *
- * `convert.mjs` reads this. The other scripts here are the same in every app;
- * an app that copies them writes its own of this file.
+ * `adminium-app words` (the kit's) reads this. The folder is the words' only
+ * source now: the old area modules and the manifest's label modules are gone.
+ * The legal kit's lines (the order button, the checkout's fixed lines, the
+ * made-to-design line) are the kit's, read through it (`src/i18n/kit.ts`), so
+ * the folder never holds them.
  */
 export default {
   /** `|` plural forms, one per plural category of the language. */
@@ -11,7 +14,7 @@ export default {
 
   /**
    * The plural categories the app's own runtime wrote each language's `|` forms in before the folder (its
-   * `PLURAL_ORDER`): a word moves with every category given the form that runtime showed (`pipe.mjs`).
+   * `PLURAL_ORDER`): a word moves with every category given the form that runtime showed.
    */
   pluralOrder: {
     'en-US': ['one', 'other'],
@@ -22,35 +25,6 @@ export default {
     'zh-CN': ['other'],
     'zh-TW': ['other'],
     'ar-EG': ['zero', 'one', 'two', 'few', 'many', 'other'],
-  },
-
-  /**
-   * The screens' words before the folder: area modules, every language in one (layout `areas`), in the registry's
-   * order. `fromKit` are the keys an area took from `@adminiumjs/legal-kit` (the order button, the checkout's fixed
-   * lines and the made-to-design line): they are the kit's, read through it (`src/i18n/kit.ts`), so the folder never
-   * holds them.
-   */
-  screens: {
-    layout: 'areas',
-    dir: 'src/i18n/strings',
-    areas: ['chrome', 'bench', 'shop', 'studio', 'making', 'after', 'pay', 'ship', 'legal', 'look', 'gate'],
-    fromKit: ['legal.co.payInvoice', 'legal.madeToDesign', 'legal.co.delivers', 'legal.co.pays', 'legal.co.countries', 'legal.co.payOnline', 'legal.co.points', 'legal.co.total', 'legal.orderButton'],
-  },
-
-  /**
-   * The manifest's labels before the folder: modules keyed by the English label (layout `english-keyed`). `l()` in
-   * `labels.ts` took the first module that had a label, whole (`firstWins`): `words-legal.ts`'s "Reference" was never
-   * shown, since `words.ts` has it too.
-   */
-  manifest: {
-    layout: 'english-keyed',
-    firstWins: true,
-    modules: [
-      { file: 'src/manifest/words.ts', name: 'WORDS' },
-      { file: 'src/manifest/words-legal.ts', name: 'LEGAL_WORDS' },
-      { file: 'src/manifest/words-home.ts', name: 'HOME_WORDS' },
-      { file: 'src/manifest/words-theme.ts', name: 'THEME_WORDS' },
-    ],
   },
 
   /**
@@ -72,7 +46,7 @@ export default {
   /**
    * The review ledger before the folder. This app's is a copy ledger (`reviewed-copy.json`, mode `copy`): a
    * fingerprint per key, which a person updates only after reading a changed word in every language. In the folder
-   * each language pins its own words (`status.mjs`).
+   * each language pins its own words (`translations/status/`).
    */
   status: {
     mode: 'copy',

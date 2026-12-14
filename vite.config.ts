@@ -1,64 +1,46 @@
+import { adminiumApp } from "@adminiumjs/app-kit/vite";
 import { defineConfig, type UserConfig } from "vite";
+import type { InlineConfig } from "vitest/node";
 import react from "@vitejs/plugin-react";
 
-import { surfaceJsonPlugin } from "./surface-emit.ts";
-import { demoJsonPlugin } from "./demo-emit.ts";
 import { CARD_MESSAGES, DEMO_CARD } from "./src/demo/card.ts";
 import { MESSAGES } from "./src/i18n/messages/index.ts";
 import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
 
 /*
- * Every build-time flag is defined, always, even when unset: Vite replaces
- * `import.meta.env` with an object of the variables it loaded, so an unset
- * one compiles to a lookup no minifier folds, and code meant for one build
- * ships in another. `define` always writes a literal, so `SURFACE_SIDE` and
- * the rest in `src/surface.ts` fold in every build.
+ * Vite's config type plus the block vitest reads out of the same file. Vitest
+ * carries its own Vite, so its `test` key is typed here rather than through its
+ * augmentation of that copy, which would make `tsc -b` refuse the React plugin
+ * (a `PluginOption` from one Vite is not one from the other).
  */
-const FLAGS = [
-  "VITE_ADMINIUM_SURFACE_SIDE",
-  "VITE_ADMINIUM_API_BASE_URL",
-  "VITE_ADMINIUM_PUBLISHABLE_KEY",
-  "VITE_ADMINIUM_ORDER_KEY",
-  "VITE_ADMINIUM_DESIGN_KEY",
-] as const;
-const define = Object.fromEntries(FLAGS.map((name) => [`import.meta.env.${name}`, JSON.stringify(process.env[name] ?? "")]));
+type ViteWithVitest = UserConfig & { test: InlineConfig };
 
-/**
- * Vite's config type plus the block vitest reads out of the same file.
- *
- * NOT `import { defineConfig } from "vitest/config"`, and not
- * `/// <reference types="vitest/config" />` either. The import drags in the copy
- * of Vite nested under `vitest/`, and `tsc -b` then refuses the React plugin —
- * a `PluginOption` from one Vite is not assignable to `PluginOption` from the
- * other — which fails a build whose first half IS `tsc -b`. The triple-slash
- * reference does not augment under this tsconfig's resolution at all. One local
- * interface types the two settings that are actually used, keeps the plugin
- * types on Vite's own copy, and is checked like everything else.
- */
-interface ViteWithVitest extends UserConfig {
-  test: { testTimeout: number; hookTimeout: number };
-}
+/** The studio's own flags beside the kit's three: the shop's order and design keys (blanked in a hosted build). */
+const APP_FLAGS = ["VITE_ADMINIUM_ORDER_KEY", "VITE_ADMINIUM_DESIGN_KEY"];
 
 // https://vite.dev/config/
 // `base` defaults to "/" (root deploy). The `build:demo` script overrides it
 // with --base=/demo/maker-shop/app/, where the website frames the demo.
 const config: ViteWithVitest = {
-  define,
   plugins: [
     react(),
     /*
-     * `surface.json` beside `index.html`, on surface builds only: Adminium
-     * reads it to list the app's sections. A build with no side writes
-     * nothing, so the demo and standalone builds stay as they were.
+     * The kit's plugin. Every build flag is defined, always, so `SURFACE_SIDE`
+     * and the rest in `src/surface.ts` fold in every build, and the studio's
+     * two keys with them; a hosted build takes no address and no key from the
+     * machine that built it (Adminium tells the page those). No dev proxy: the
+     * studio and the shop each run on their own. `surface.json` beside a
+     * surface build's index, from the same nav the app routes with, and
+     * `demo.json` beside the demo build only, for the website's card.
      */
-    surfaceJsonPlugin({ appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES }),
-    /*
-     * `demo.json` beside the demo build's `index.html`, for the website's demo
-     * card: the shopper's screens and the studio's, the shortcuts, the two
-     * people, the clock and the add-ons, in the card's eight languages. Only a
-     * `/demo/` build writes it.
-     */
-    demoJsonPlugin({ ...DEMO_CARD, messages: CARD_MESSAGES }),
+    adminiumApp({
+      flags: APP_FLAGS,
+      proxy: false,
+      emit: {
+        surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES },
+        demo: { ...DEMO_CARD, messages: CARD_MESSAGES },
+      },
+    }),
   ],
   /*
    * How long a suite may take, here rather than as a flag on the command

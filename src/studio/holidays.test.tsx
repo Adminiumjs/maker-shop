@@ -22,8 +22,9 @@ import { StudioApp } from "./StudioApp.tsx";
 import { useStudio } from "./store.ts";
 import { FakeDoor } from "./testing/fakeDoor.ts";
 import { fixture, THURSDAY, UK_HOLIDAYS } from "./testing/fixture.ts";
+import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import type { StaffConfig } from "./transport/staffConnection.ts";
-import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
+import { SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import type { Row } from "./wire.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -153,6 +154,7 @@ describe("which country, and the closure written", () => {
 
 describe("the door, on the wire", () => {
   const config = (more: Partial<StaffConfig> = {}): StaffConfig => ({
+    ...parseStaffConfig({})!,
     connectionId: "conn-1",
     installId: null,
     appName: "Birch Row",
@@ -167,7 +169,7 @@ describe("the door, on the wire", () => {
     csrfToken: "tok-1",
     publicKeys: {},
     access: null,
-    addOns: { customiser: { version: "1.0.16", settings: {} }, "holiday-calendars": { version: "1.0.16", settings: { days: [] } } },
+    addOns: { customiser: { version: "1.0.16", settings: {}, tables: {} }, "holiday-calendars": { version: "1.0.16", settings: { days: [] }, tables: {} } },
     sharedTables: {},
     ...more,
   });
@@ -182,6 +184,8 @@ describe("the door, on the wire", () => {
       relation: async () => "rel",
       refresh: async () => {},
       systemActions: async () => [],
+      onSessionEnded: () => {},
+      csrf: () => "tok-1",
       get: async <T,>(path: string): Promise<T> => {
         reads.push(path);
         if (path.includes("holiday_calendars_holidays")) {
@@ -209,7 +213,7 @@ describe("the door, on the wire", () => {
 
   it("reads none without the add-on attached, and none when the table is closed to the person", async () => {
     const off = transport(UK_HOLIDAYS);
-    expect((await new AdminiumStudio(off.t, config({ addOns: { customiser: { version: "1.0.16", settings: {} } } })).load()).holidays).toBeNull();
+    expect((await new AdminiumStudio(off.t, config({ addOns: { customiser: { version: "1.0.16", settings: {}, tables: {} } } })).load()).holidays).toBeNull();
     expect(off.reads.some((p) => p.includes("holiday_calendars_holidays"))).toBe(false);
     const closed = transport(UK_HOLIDAYS, new SessionPortError("No.", 403, "FORBIDDEN"));
     expect((await new AdminiumStudio(closed.t, config()).load()).holidays).toBeNull();

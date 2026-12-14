@@ -9,6 +9,9 @@
  * address is kept in step with the URL, and, inside the dashboard, with the
  * host's sidebar, theme and language.
  */
+import { connectToHost } from "@adminiumjs/app-kit/embed";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
+import { attachUrlSync, surfaceBase } from "@adminiumjs/app-kit/url";
 import { PaidLabelSlot } from "../add-ons/paid-label.tsx";
 import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -26,7 +29,6 @@ import { STUDIO_NAV, STUDIO_PLACES, APP_KEY, signInAfterSignOut } from "./nav.ts
 import { drawLettering } from "./picture.ts";
 import { currentView, go, useStudio } from "./store.ts";
 import { StudioApp } from "./StudioApp.tsx";
-import { createSessionTransport } from "./transport/sessionSource.ts";
 import { loadStaffConfig } from "./transport/staffConnection.ts";
 
 /** The host's language, as the dashboard last said it; null until it says. */
@@ -85,10 +87,8 @@ export async function bootStudio(mount: HTMLElement): Promise<void> {
   };
 
   // The address and the screen in step; inside the dashboard, its sidebar too.
-  const { attachUrlSync, surfaceBase } = await import("../urlSync.ts");
   let bridge: { navigated: (path: string) => void } | null = null;
-  const sync = attachUrlSync({ nav: [...STUDIO_NAV, ...STUDIO_PLACES], side: "staff", go: (view) => go(view), current: currentView, onPath: (path) => bridge?.navigated(path) });
-  const { connectToHost } = await import("../embed.ts");
+  const sync = attachUrlSync({ nav: [...STUDIO_NAV, ...STUDIO_PLACES], side: "staff", bakedBase: import.meta.env.BASE_URL, go: (view) => go(view), current: currentView, onPath: (path) => bridge?.navigated(path) });
   bridge = await connectToHost(APP_KEY, "staff", sync.path(), {
     onTheme: (theme) => useStudio.setState({ theme }),
     onLocale: (locale) => {

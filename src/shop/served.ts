@@ -19,30 +19,13 @@
  * (`look`): the page wears it for this load only (`looks/`), over the
  * studio's choice, and keeps nothing of it.
  */
+import { configBase } from "@adminiumjs/app-kit/staff";
+
 import { setServedWords } from "../i18n/served.ts";
 import { servedLegalOf } from "../legal/engine.ts";
 import { LOOK_IDS, type LookId } from "../theme/looks.ts";
 import type { ShopServed } from "./door.ts";
 import type { ShopSurface } from "./port.ts";
-
-/**
- * Where to ask for the config document: the app's own mount, a database's
- * mount (its name before the side), or `/` on a domain of the shop's own.
- */
-export function configBase(bakedBase: string, pathname: string): string {
-  const baked = bakedBase.endsWith("/") ? bakedBase : `${bakedBase}/`;
-  const b = baked.split("/").filter((p) => p !== "");
-  if (b.length !== 3 || b[0] !== "apps") return baked;
-  const [, appKey, side] = b;
-  const parts = pathname.split("/").filter((p) => p !== "");
-  const [root, app, slug, foundSide] = parts;
-  if (root === "apps" && app === appKey && slug === side) return baked;
-  if (parts.length >= 4 && root === "apps" && app === appKey && foundSide === side && slug !== undefined && slug !== "staff" && slug !== "customer") {
-    return `/apps/${appKey}/${slug}/${side}/`;
-  }
-  if (root !== "apps") return "/";
-  return baked;
-}
 
 /** A map of strings to strings, or null: anything else is ignored. */
 function strings(value: unknown): Record<string, string> | null {

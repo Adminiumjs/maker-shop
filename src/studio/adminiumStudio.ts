@@ -23,7 +23,7 @@ import { deleteReview, readHolds } from "../reviews-module/staff.ts";
 import type { RvHold, RvReason } from "../reviews-module/types.ts";
 import { askPaidLabelFirst, movePaidLabel, paidLabelHeaders } from "../add-ons/paid-label.tsx";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
-import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
+import { SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import { momentOf } from "./time.ts";
 import { publishedRows, servedLegalOf } from "../legal/engine.ts";
 import type { AbroadDoor, Action, AddOnTable, LookList, PanelDoor, PanelList, PanelOpen, PanelUploaded, Person, OrderRefund, ProofPicture, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts, Table } from "./door.ts";
@@ -201,7 +201,7 @@ export class AdminiumStudio implements StudioDoor {
   }
   private async change(table: Table, id: Id, values: Record<string, unknown>, from?: string, keep: readonly string[] = []): Promise<Row> {
     const body = from === undefined ? { values } : { values, from };
-    return this.row(table, (await this.t.mutate<{ data: Row }>(await this.path(this.real(table), `/${encodeURIComponent(String(id))}`), "PATCH", body, paidLabelHeaders(keep))).data);
+    return this.row(table, (await this.t.mutate<{ data: Row }>(await this.path(this.real(table), `/${encodeURIComponent(String(id))}`), "PATCH", body, { headers: paidLabelHeaders(keep) })).data);
   }
 
   // ── the Customiser's panels ───────────────────────────────────────────────

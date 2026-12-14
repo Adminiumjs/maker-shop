@@ -20,12 +20,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ORDER_SELECT } from "../manifest/public.ts";
 import { postOrders } from "../studio/actions.ts";
 import { AdminiumStudio } from "../studio/adminiumStudio.ts";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
 import type { Row } from "../studio/wire.ts";
 import { delivered, mailCount, plain, subjectOf } from "./mail.ts";
-import { MANIFEST_TEXT } from "./release.ts";
-import { boot, ENGINES, installStudio, missing, ok, personWith, PORTS_PER_ENGINE, type Caller, type Engine, type Server } from "./studio-harness.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
+import { boot, ENGINES, installStudio, missing, ok, personWith, PORTS_PER_ENGINE, type Caller, type Engine, type Server } from "../testing/studio-harness.ts";
 
 const why = missing();
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5030);

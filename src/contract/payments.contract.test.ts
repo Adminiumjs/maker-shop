@@ -34,8 +34,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AdminiumShop } from "../shop/door.ts";
 import { isShopError, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, solve, until, type Engine, type Server } from "./harness.ts";
-import { MANIFEST_TEXT } from "./release.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, solve, until, type Engine, type Server } from "../testing/contract-harness.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 
 const why = missing() ?? missingAddOn("customiser");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the payments contract must run here, and cannot: ${why}`);

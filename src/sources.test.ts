@@ -273,6 +273,10 @@ const ALLOWED_MODULES: readonly AllowedModule[] = [
     name: "@adminiumjs/public-client",
     why: "the connected mode\u2019s client for this studio\u2019s own Adminium instance. It DOES issue requests, which is what it is for, and the address it may reach is not forgiven here \u2014 it is `connectedBackend`\u2019s single declared origin, checked over every file and over the built output",
   },
+  {
+    name: "@adminiumjs/app-kit",
+    why: "the plumbing every app shares: the studio\u2019s session door (`/staff`), the staff config it boots from, the address bar kept in step with the screen (`/url`) and the frame Adminium shows it in (`/embed`). The door DOES issue requests, through the signed-in person\u2019s own session to paths on the address that served the page, never a host; net one holds over the built output, where the kit\u2019s code is",
+  },
 ];
 
 const OURS: readonly InertOrigin[] = [];
@@ -311,7 +315,6 @@ const HOSTED_STAFF: Readonly<Record<string, readonly string[]>> = {
   // The add-ons Adminium has for this app: its own list over the session, and the bundles it names, fetched and
   // checked; a bundle URL not on this origin under /api/v1/add-ons/ is refused (add-ons/connected.test.ts).
   "add-ons/connected.ts": ["fetch reached through a global"],
-  "studio/transport/sessionSource.ts": ["fetch reached through a global"],
   "studio/adminiumStudio.ts": ["fetch reached through a global", "Date.now() \u2014 the real clock"],
   "studio/boot.tsx": ["location.assign()/replace(), a navigation", "Date.now() \u2014 the real clock"],
   // The shop's one way out of itself: to the pay link Adminium answered for the order (its own pay page, on the
@@ -326,7 +329,7 @@ const allowedHere = (rel: string, means: string): boolean => HOSTED_STAFF[rel]?.
 const DECLARED_DYNAMIC_IMPORT = "add-ons/connected.ts";
 /**
  * The other one: Adminium's kit, for a refund's own two steps, from the path the staff config names — taken only when
- * it is a same-origin script path (`kitOf` in `studio/transport/staffConnection.ts`), and only on the hosted studio.
+ * it is a same-origin script path (the staff config, read by `@adminiumjs/app-kit/staff`), and only on the hosted studio.
  */
 const DECLARED_KIT_IMPORT = "studio/screens/Payments.tsx";
 
@@ -1013,11 +1016,12 @@ describe("test-only code never ships", () => {
    * devDependency pinned to the floor, which imports `zod`: neither is a
    * runtime dependency the host carries, so one import from a screen would
    * put a validator — and a package the customer's browser never loads —
-   * into the shipped bundle.
+   * into the shipped bundle. The kit's test helpers and its Node-only words
+   * tools are the same: a test's or a build's, never a screen's.
    */
   it("never lets shipped code reach the test-only directory, the validator, or zod", () => {
     const offenders = SHIPPED.filter((file) =>
-      /from ['"][^'"]*\/testing\/|from ['"]zod['"]|from ['"]@adminiumjs\/manifest['"]/.test(file.code),
+      /from ['"][^'"]*\/testing\/|from ['"]zod['"]|from ['"]@adminiumjs\/manifest['"]|from ['"]@adminiumjs\/app-kit\/(?:testing|words)['"]/.test(file.code),
     );
     expect(offenders.map((file) => file.rel)).toEqual([]);
   });

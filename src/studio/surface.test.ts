@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { buildSurfaceJson } from "../../surface-emit.ts";
+import { buildSurfaceJson } from "@adminiumjs/app-kit/vite";
 import { MESSAGES } from "../i18n/messages/index.ts";
 import { LOCALE_TAGS } from "../i18n/locales.ts";
 import { APP_KEY, STUDIO_NAV } from "./nav.ts";

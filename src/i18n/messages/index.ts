@@ -10,7 +10,7 @@
  *
  * A word is changed in the folder, never here (see "This app's words" in the
  * README); a new key goes into every language's file of its part, and
- * `node scripts/words/convert.mjs` files it where its screen is.
+ * `npm run words` (the kit's `adminium-app words`) files it where its screen is.
  *
  * PARITY IS A TEST, NOT A RUNTIME FALLBACK. `translations-folder.test.ts` reads
  * the folder as Adminium does and fails on a word one language lacks, so an

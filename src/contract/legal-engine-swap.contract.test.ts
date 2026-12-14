@@ -34,9 +34,9 @@ import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import { type Row } from "../shop/port.ts";
 import { readShop } from "../shop/served.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, legalStore, missing, missingAddOn, ok, until, type Server } from "./harness.ts";
+import { ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, legalStore, missing, missingAddOn, ok, until, type Server } from "../testing/contract-harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
-import { MANIFEST_TEXT } from "./release.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 
 const FROM_ADMINIUM = process.env["CONTRACT_FROM_ADMINIUM"] ?? "";
 const keeps = (checkout: string) => existsSync(join(checkout, "apps", "e2e", "scripts", "e2e-server.mjs")) && readFileSync(join(checkout, "apps", "e2e", "scripts", "e2e-server.mjs"), "utf8").includes("E2E_KEEP_DIR");

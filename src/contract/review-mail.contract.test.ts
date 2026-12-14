@@ -35,9 +35,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AdminiumShop } from "../shop/door.ts";
 import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { plain, sinkMail, subjectOf } from "./mail.ts";
-import { MANIFEST_TEXT } from "./release.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 
 const ADD_ONS = ["customiser", "forms"] as const;
 const why = missing() ?? ADD_ONS.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;

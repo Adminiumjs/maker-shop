@@ -57,11 +57,11 @@ import { AdminiumStudio } from "../studio/adminiumStudio.ts";
 import type { PanelDoor, StudioData } from "../studio/door.ts";
 import { dueForProof, fileIdOf, linesOf } from "../studio/facts.ts";
 import { PanelScopeProvider } from "../studio/panels/host.tsx";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
 import type { Row } from "../studio/wire.ts";
-import { MANIFEST_TEXT } from "./release.ts";
-import { ADD_ONS_REPO, boot, Caller, ENGINES, installStudio, missing, ok, personWith, png, PORTS_PER_ENGINE, type Engine, type Server } from "./studio-harness.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
+import { ADD_ONS_REPO, boot, Caller, ENGINES, installStudio, missing, ok, personWith, png, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/studio-harness.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

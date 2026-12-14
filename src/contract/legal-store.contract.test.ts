@@ -40,9 +40,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AdminiumShop, freshClientKey, type ShopServed } from "../shop/door.ts";
 import { type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, legalStore, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, legalStore, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
-import { engineAtLeast, MANIFEST_TEXT } from "./release.ts";
+import { engineAtLeast, MANIFEST_TEXT } from "../testing/contract-release.ts";
 
 const why = missing() ?? missingAddOn("customiser") ?? (engineAtLeast("0.3.86") ? null : "an Adminium before it kept legal texts (0.3.86)");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the legal store contract must run here, and cannot: ${why}`);

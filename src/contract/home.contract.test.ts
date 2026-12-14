@@ -25,8 +25,8 @@ import { HOME_SELECT } from "../manifest/public.ts";
 import { catalogueFrom } from "../shop/door.ts";
 import { sectionsOn } from "../shop/home.ts";
 import { announcementProps, storyProps } from "../shop/skin/points.tsx";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
-import { MANIFEST_TEXT } from "./release.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/contract-harness.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 
 const why = missing() ?? missingAddOn("customiser");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the home page's update contract must run here, and cannot: ${why}`);

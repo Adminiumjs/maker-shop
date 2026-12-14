@@ -32,8 +32,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumShop } from "../shop/door.ts";
 import { servedLegalOf } from "../legal/engine.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, legalStore, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
-import { MANIFEST_TEXT } from "./release.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, legalStore, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/contract-harness.ts";
+import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 
 const why = missing() ?? missingAddOn("customiser");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the legal update contract must run here, and cannot: ${why}`);

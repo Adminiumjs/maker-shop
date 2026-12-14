@@ -8,9 +8,10 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminiumStudio, MOMENTS, YES_NO } from "./adminiumStudio.ts";
+import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import type { StaffConfig } from "./transport/staffConnection.ts";
-import type { SessionTransport } from "./transport/sessionSource.ts";
-import { SessionPortError } from "./transport/sessionSource.ts";
+import type { SessionTransport } from "@adminiumjs/app-kit/staff";
+import { SessionPortError } from "@adminiumjs/app-kit/staff";
 import { THURSDAY } from "./testing/fixture.ts";
 import { ApiError, type Row } from "./wire.ts";
 
@@ -30,6 +31,7 @@ const TABLES: Record<string, string> = {
 
 function config(more: Partial<StaffConfig> = {}): StaffConfig {
   return {
+    ...parseStaffConfig({})!,
     connectionId: "conn-1",
     installId: null,
     appName: "Birch Row",
@@ -47,7 +49,7 @@ function config(more: Partial<StaffConfig> = {}): StaffConfig {
       tables: { orders: ["read", "update"], order_lines: ["read", "update"], proofs: ["read", "create", "update"], customiser_designs: ["read"], customiser_design_versions: ["read", "create", "update"], customiser_version_files: ["read", "create", "update", "delete"] },
       roles: [{ slug: "maker-maker", name: "Maker" }, { slug: "other-app-owner", name: "Owner of another app" }],
     },
-    addOns: { customiser: { version: "1.0.16", settings: {} } },
+    addOns: { customiser: { version: "1.0.16", settings: {}, tables: {} } },
     sharedTables: {},
     ...more,
   };
@@ -64,6 +66,8 @@ function transport(rows: Record<string, Row[]> = {}, refuse: Record<string, Sess
     relation: async () => "rel",
     refresh: async () => {},
     systemActions: async () => [],
+    onSessionEnded: () => {},
+    csrf: () => "tok-1",
     get: async <T,>(path: string): Promise<T> => {
       reads.push(path);
       const table = /\/api\/v1\/data\/conn-1\/([^?/]+)/.exec(path)?.[1] ?? "";
@@ -384,7 +388,7 @@ describe("the add-ons' screens on a real install", () => {
   const dhl = { key: "shipping-dhl", name: "DHL Shipping", shortName: "DHL", lineKey: "l", whatKey: "w", monogram: "DH", category: "delivery", connect: "api-key", permissions: [], settings: [], namesCompany: false, fills: [{ slot: "order.dispatch.actions", order: 0, render: () => "booked with DHL" }] };
 
   /** This install's config: DHL attached to it, switched on and installed. */
-  const withDhl = { addOns: { customiser: { version: "1.0.16", settings: {} }, "shipping-dhl": { version: "1.0.17", settings: {} } } };
+  const withDhl = { addOns: { customiser: { version: "1.0.16", settings: {}, tables: {} }, "shipping-dhl": { version: "1.0.17", settings: {}, tables: {} } } };
 
   function door(list: unknown, more: Partial<StaffConfig> = withDhl) {
     const asked: string[] = [];
@@ -435,7 +439,7 @@ describe("the add-ons' screens on a real install", () => {
     });
 
     it("draws nothing of DHL on the second, where it is off, though the first has it on", async () => {
-      const { asked, studio } = door(list, { addOns: { customiser: { version: "1.0.16", settings: {} } }, installId: "inst-2" });
+      const { asked, studio } = door(list, { addOns: { customiser: { version: "1.0.16", settings: {}, tables: {} } }, installId: "inst-2" });
       expect((await studio.addOnRegistry()).all).toEqual([]);
       expect(asked).toEqual(["https://studio.example/api/v1/add-ons"]);
     });

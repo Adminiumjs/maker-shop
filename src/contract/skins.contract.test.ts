@@ -28,7 +28,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { fernlightHome, fernlightHomeManifest, HOME_CSS } from "./fernlight-home.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, type Bundle, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, type Bundle, type Engine, type Server } from "../testing/contract-harness.ts";
 
 const built = existsSync(join(__dirname, "..", "..", "dist-surface", "maker", "customer", "skin-contract.json"));
 const why = missing() ?? missingAddOn("customiser") ?? (built ? null : "no built customer surface with its skin contract (npm run build:surface)");

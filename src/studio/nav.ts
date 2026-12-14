@@ -1,12 +1,12 @@
 /**
  * The studio's screens with an address of their own, as data: the staff
- * build routes by them (`urlSync.ts`), Adminium's sidebar offers them
+ * build routes by them (the kit's URL sync), Adminium's sidebar offers them
  * (`surface.json`), and the studio's own sidebar lists them. Labels are
  * message keys every locale already carries. An order or a product opens
  * over its list and keeps the list's address.
  */
 import type { MessageKey } from "../i18n/messages/index.ts";
-import type { SurfaceNavEntry } from "../surface-types.ts";
+import type { SurfaceNavEntry } from "@adminiumjs/app-kit/url";
 import type { View } from "./store.ts";
 
 export const APP_KEY = "maker";

@@ -12,7 +12,7 @@
  * baselines in the same commit and says so in its message.
  *
  * What it drives. The demo build (`npm run build:demo`), served as the website
- * frames it (`serve.mjs`), with no Adminium anywhere: the demo holds Birch Row
+ * frames it (the kit's `adminium-app serve-demo`), with no Adminium anywhere: the demo holds Birch Row
  * in the page and mounts the same `ShopApp` a real shop does. A state is
  * reached by its address, by clicking what a shopper clicks, or by the demo
  * card's own messages (`adminium:demo:go` / `do` / `set`, the protocol in

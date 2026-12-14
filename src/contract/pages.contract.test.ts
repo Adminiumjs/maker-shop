@@ -31,8 +31,8 @@ import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ADD_ONS_REPO, addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
-import { engineAtLeast } from "./release.ts";
+import { ADD_ONS_REPO, addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/contract-harness.ts";
+import { engineAtLeast } from "../testing/contract-release.ts";
 
 const built = existsSync(join(__dirname, "..", "..", "dist-surface", "maker", "customer", "index.html"));
 const why = missing() ?? missingAddOn("customiser") ?? missingAddOn("pages") ?? (built ? null : "no built customer surface (npm run build:surface)") ?? (engineAtLeast("0.3.96") || process.env["CONTRACT_PAGES"] === "1" ? null : "an Adminium before the site page format (0.3.96)");
