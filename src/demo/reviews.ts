@@ -81,15 +81,21 @@ export function demoReadLink(tables: Record<string, Row[]>, token: string): RvOp
   return { open: reviewedAt === null, reviewedAt, shownName: String(found.customer?.["name"] ?? ""), about: String(found.product["name"] ?? ""), detail: null };
 }
 
-/** The review sent through the demo's link: it waits for the studio, and the line is stamped, once. */
-export function demoTakeLink(tables: Record<string, Row[]>, token: string, review: RvSent, now: string): boolean {
+/**
+ * The review sent through the demo's link, as the studio's settings send it out: published at once, or waiting for the
+ * studio (checked first, or the shop shows none). The demo has no filter. The line is stamped, once; null when the link
+ * takes no review.
+ */
+export function demoTakeLink(tables: Record<string, Row[]>, token: string, review: RvSent, now: string): "published" | "waiting" | null {
   const open = demoReadLink(tables, token);
   const found = linkedLine(tables);
-  if (open === null || !open.open || found === null) return false;
+  if (open === null || !open.open || found === null) return null;
+  const settings = tables["settings"]?.[0] ?? {};
+  const state = settings["reviews_public"] !== false && (settings["reviews_publish"] === "hold" || settings["reviews_publish"] === "open") ? "published" : "waiting";
   const rows = (tables[DEMO_REVIEWS] ??= []);
   rows.push({
     id: Math.max(0, ...rows.map((r) => Number(r.id))) + 1,
-    state: "waiting",
+    state,
     stars: review.stars,
     title: review.title,
     body: review.body,
@@ -104,7 +110,7 @@ export function demoTakeLink(tables: Record<string, Row[]>, token: string, revie
     hide_reason: null,
   });
   found.line["reviewed_at"] = now;
-  return true;
+  return state;
 }
 
 /** A review as Forms keeps it (the demo's rows, or a test's). */

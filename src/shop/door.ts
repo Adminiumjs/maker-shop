@@ -14,7 +14,7 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Held
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, afterRefs, type AfterPort } from "./after-port.ts";
 import { KEYS, REVIEW_REFS, shopRefs, type ShopRefs } from "./refs.ts";
-import { reviewsSource, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
+import { modeOf, reviewsSource, takenOf, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
 import { PAGE_ADDRESS } from "./route.ts";
 import { ShopError, type ShopSurface, type SurfaceGate, type Catalogue, type Category, type Figures, type Id, type Material, type Option, type OptionKind, type OrderBody, type PayOffer, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type PageEntry, type ServedPage, type ShopPages, type ShopPayments, type ShopPort, type ShopReviews, type Studio, type StudioHome, type HomeSectionRow, type NavPageRow } from "./port.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
@@ -354,6 +354,8 @@ export function catalogueFrom(
       reviewsOn: yes(studio["reviews_on"]),
       reviewsPublic: studio["reviews_public"] === undefined || studio["reviews_public"] === null ? true : yes(studio["reviews_public"]),
       reviewLink: text(studio["review_link"]),
+      // How a review goes out: what the review page promises. A row a release behind has none: every review waits.
+      reviewsPublish: modeOf(studio["reviews_publish"]),
       ...legalTexts(studio, rows.legalVersions),
       legalColumn: rows.legalColumn ?? null,
       home: homeOf(studio, picture, rows.lookSections),
@@ -538,10 +540,13 @@ export class AdminiumShop implements ShopPort {
       readLink: (token: string) => answer(async () => (await this.raw<{ data: RvOpen }>("/api/v1/public/review-link", { method: "POST", body: JSON.stringify({ token }) })).data),
       sendLink: (token: string, review: RvSent) =>
         answer(async () => {
-          await this.raw("/api/v1/public/review-link/take", {
-            method: "POST",
-            body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }),
-          });
+          // Whether it went on the shop now or waits to be checked; never why.
+          return takenOf(
+            await this.raw("/api/v1/public/review-link/take", {
+              method: "POST",
+              body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }),
+            }),
+          );
         }),
     };
     return this.reviews$;

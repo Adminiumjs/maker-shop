@@ -230,6 +230,8 @@ export interface FakePort extends ShopPort {
   reviewLinks: Record<string, RvOpen>;
   /** The reviews sent through a link, in order. */
   reviewsSent: { token: string; review: RvSent }[];
+  /** What the engine says of a review sent through a link: published, waiting, or nothing (an older one). */
+  reviewTaken: "published" | "waiting" | null;
 }
 
 /** A few of Forms' reviews of Birch Row's pieces as the fake keeps them: two published, one waiting. */
@@ -367,6 +369,7 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
     reviewRows: null as Row[] | null,
     reviewLinks: {} as Record<string, RvOpen>,
     reviewsSent: [] as { token: string; review: RvSent }[],
+    reviewTaken: "waiting" as "published" | "waiting" | null,
     reviews: () => {
       if (port.reviewRows === null) return null;
       reviewDoor ??= {
@@ -383,6 +386,7 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
           port.reviewsSent.push({ token, review });
           const open = port.reviewLinks[token];
           if (open !== undefined) port.reviewLinks[token] = { ...open, open: false, reviewedAt: "2026-08-06T15:40:00.000Z" };
+          return { state: port.reviewTaken };
         },
       };
       return reviewDoor;

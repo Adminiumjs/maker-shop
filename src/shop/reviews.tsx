@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
-import { ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvSent, type RvSource, type RvThing, type RvWords } from "../reviews-module/index.ts";
+import { promiseOf, ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvMode, type RvSent, type RvSource, type RvThing, type RvWords } from "../reviews-module/index.ts";
 import "../reviews-module/reviews.css";
 import { isShopError, type Id } from "./port.ts";
 import { hrefOf } from "./route.ts";
@@ -45,13 +45,19 @@ export const RV_WORDS: Record<RvKey, MessageKey> = {
   "form.titleLabel": "shop.rv.form.titleLabel",
   "form.body": "shop.rv.form.body",
   "form.errAddress": "shop.rv.form.errAddress",
-  "form.shownAs": "shop.rv.form.shownAs",
+  "form.sentAs": "shop.rv.form.sentAs",
   "form.promisePrivate": "shop.rv.form.promisePrivate",
   "form.promiseChecked": "shop.rv.form.promiseChecked",
+  "form.promiseNow": "shop.rv.form.promiseNow",
+  "form.mayShow": "shop.rv.form.mayShow",
+  "form.notTicked": "shop.rv.form.notTicked",
+  "form.nameLegend": "shop.rv.form.nameLegend",
   "form.send": "shop.rv.form.send",
   "form.failed": "shop.rv.form.failed",
   "form.takeDown": "shop.rv.form.takeDown",
   "thanks.title": "shop.rv.thanks.title",
+  "thanks.published": "shop.rv.thanks.published",
+  "thanks.waiting": "shop.rv.thanks.waiting",
   "thanks.elsewhere": "shop.rv.thanks.elsewhere",
   "thanks.back": "shop.rv.thanks.back",
   "already.title": "shop.rv.already.title",
@@ -82,11 +88,24 @@ function useSource(): RvSource | null {
 /** Whether the shop shows the studio's reviews: its switch, on a row that has it. */
 export const useReviewsShown = (): boolean => useShop((s) => s.catalogue?.studio.reviewsPublic ?? true);
 
+/** How a new review goes out, as the studio's settings say; a row a release behind: checked first. */
+const useReviewMode = (): RvMode => useShop((s) => s.catalogue?.studio.reviewsPublish ?? "check");
+
+const NOTE_OF: Record<RvMode, MessageKey> = { check: "shop.product.reviewsChecked", hold: "shop.product.reviewsHeld", open: "shop.product.reviewsNow" };
+
+/** The one true line on how the reviews are checked: who sends them, and how they go up in the studio's mode. */
+function useHowChecked(): string {
+  const { t } = useI18n();
+  const mode = useReviewMode();
+  return `${t("shop.product.reviewsNote")} ${t(NOTE_OF[mode])}`;
+}
+
 /** A piece's reviews on its page (`#reviews`): nothing until it has a published one, nothing while reviews are hidden. */
 export function PieceReviews({ productId }: { productId: Id }) {
   const { t, locale } = useI18n();
   const words = useRvWords();
   const shown = useReviewsShown();
+  const howChecked = useHowChecked();
   const business = useShop((s) => s.catalogue?.studio.name ?? "");
   const source = useSource();
   const goTo = useGo();
@@ -98,7 +117,7 @@ export function PieceReviews({ productId }: { productId: Id }) {
       about={String(productId)}
       words={words}
       locale={locale}
-      howChecked={t("shop.product.reviewsNote")}
+      howChecked={howChecked}
       fallbackName={t("shop.product.aCustomer")}
       business={business}
       allHref={hrefOf({ view: "reviews", code: String(productId) })}
@@ -112,6 +131,7 @@ export function ReviewsScreen() {
   const { t, locale } = useI18n();
   const words = useRvWords();
   const shown = useReviewsShown();
+  const howChecked = useHowChecked();
   const business = useShop((s) => s.catalogue?.studio.name ?? "");
   const about = useShop((s) => s.productCode);
   const products = useShop((s) => s.catalogue?.products);
@@ -148,7 +168,7 @@ export function ReviewsScreen() {
   }
   return (
     <section className="sh-screen sh-reviews-page">
-      <ReviewsPage source={source} words={words} locale={locale} things={things} howChecked={t("shop.product.reviewsNote")} fallbackName={t("shop.product.aCustomer")} business={business} about={about} />
+      <ReviewsPage source={source} words={words} locale={locale} things={things} howChecked={howChecked} fallbackName={t("shop.product.aCustomer")} business={business} about={about} />
     </section>
   );
 }
@@ -158,9 +178,10 @@ export function ReviewsScreen() {
  * links). The module draws the page's own `<main id="main">`, so the shop draws this screen without its own.
  */
 export function ReviewLinkScreen() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const words = useRvWords();
   const shown = useReviewsShown();
+  const mode = useReviewMode();
   const studio = useShop((s) => s.catalogue?.studio ?? null);
   const port = useShop((s) => s.port);
   const { token, star } = useMemo(() => reviewLinkFromHash(typeof window === "undefined" ? "" : window.location.hash), []);
@@ -173,7 +194,8 @@ export function ReviewLinkScreen() {
       const reviews = port?.reviews?.() ?? null;
       if (token === null || reviews === null) throw new Error("no link");
       try {
-        await reviews.sendLink(token, review);
+        // What the engine said of it: on the shop now, or waiting to be checked.
+        return await reviews.sendLink(token, review);
       } catch (error) {
         // The module reads a refusal by its code (an address in the words: `PUBLIC_WRITE_REJECTED`).
         throw isShopError(error) ? Object.assign(new Error(error.message), { code: error.refused.code }) : error;
@@ -186,7 +208,8 @@ export function ReviewLinkScreen() {
       load={load}
       send={send}
       words={words}
-      promise={shown ? "checked" : "private"}
+      promise={promiseOf(shown, mode)}
+      locale={locale}
       fallbackName={t("shop.product.aCustomer")}
       contactEmail={studio?.email ?? null}
       elsewhere={studio?.reviewLink ?? null}

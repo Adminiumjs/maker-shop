@@ -188,8 +188,10 @@ export class DemoShop implements ShopPort {
         return open;
       },
       sendLink: async (token, review) => {
-        if (!demoTakeLink(this.world.tables, token, review, this.world.nowIso())) throw refusal("PUBLIC_REVIEW_TAKEN", 409);
+        const state = demoTakeLink(this.world.tables, token, review, this.world.nowIso());
+        if (state === null) throw refusal("PUBLIC_REVIEW_TAKEN", 409);
         this.world.changed();
+        return { state };
       },
     };
     return this.reviews$;

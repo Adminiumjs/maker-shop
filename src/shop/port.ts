@@ -10,9 +10,10 @@ import type { AfterPort } from "./after-port.ts";
 import type { OwnerTheme } from "../theme/hold.ts";
 import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 
-import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
+import type { RvMode, RvOpen, RvSent, RvSource, RvTaken } from "../reviews-module/types.ts";
 
 export type Id = string | number;
+
 export type Row = Record<string, unknown>;
 
 export interface Product {
@@ -183,6 +184,8 @@ export interface Studio {
   reviewsPublic?: boolean;
   /** The studio's own page on a review site, offered after every review (`review_link`). */
   reviewLink?: string | null;
+  /** How a new review goes out (`reviews_publish`): checked first, or published at once (flagged ones held, or not). */
+  reviewsPublish?: RvMode;
   /**
    * B0: while on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee box, the
    * made-to-design line). Adminium works it out from the owner's switch and the studio's country (`eu_on`).
@@ -438,8 +441,11 @@ export interface ShopReviews {
   source(): RvSource;
   /** What a review mail's link is for; a thrown `ShopError` for one that no longer works. */
   readLink(token: string): Promise<RvOpen>;
-  /** The review sent through that link; a thrown `ShopError` for a refusal (taken already, out of date). */
-  sendLink(token: string, review: RvSent): Promise<void>;
+  /**
+   * The review sent through that link, and whether it went on the shop now (`published`) or waits to be checked;
+   * a thrown `ShopError` for a refusal (taken already, out of date).
+   */
+  sendLink(token: string, review: RvSent): Promise<RvTaken>;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

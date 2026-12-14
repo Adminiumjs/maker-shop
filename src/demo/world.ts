@@ -110,6 +110,9 @@ export class DemoWorld {
     deriveAll(this.tables);
     // Plan 91: Forms' reviews of the pieces the sample posted (the demo world's only; the install's sample has none).
     this.tables[DEMO_REVIEWS] = demoReviews(this.tables);
+    // How new reviews go out, as a new install's row is written: published at once, flagged ones held. Asking stays as
+    // the sample leaves it (off), so the shop's pages are drawn as they were.
+    Object.assign(this.settings(), { reviews_publish: "hold", reviews_publish_asked: true });
     // The legal texts' first version, as an install writes it: the texts the settings start with, published.
     if (this.all("legal_versions").length === 0) {
       const s = this.settings();

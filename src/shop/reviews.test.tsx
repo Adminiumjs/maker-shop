@@ -54,6 +54,7 @@ let port: FakePort;
 let rows: Row[];
 let links: Record<string, RvOpen>;
 let sent: { token: string; review: RvSent }[];
+let taken: "published" | "waiting" | null;
 let root: Root | null = null;
 let host: HTMLDivElement;
 
@@ -85,7 +86,8 @@ async function mount(path = "/", studio: Partial<Studio> = {}): Promise<void> {
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector);
-const main = () => (document.body.textContent ?? "").replace(/\s+/g, " ");
+// The module sets names and addresses apart from the sentence around them (FSI … PDI): read as the words alone.
+const main = () => (document.body.textContent ?? "").replace(/[\u2068\u2069]/g, "").replace(/\s+/g, " ");
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -96,6 +98,7 @@ beforeEach(() => {
   rows = [review(1, 1, 5, "2026-08-01T10:00:00Z"), review(2, 1, 4, "2026-08-03T10:00:00Z", { reply: "Thank you." }), review(3, 3, 3, "2026-08-04T10:00:00Z"), review(4, 1, 2, "2026-08-05T10:00:00Z", { state: "waiting" })];
   links = {};
   sent = [];
+  taken = "waiting";
   port = fakePort();
   const source = demoReviewSource(() => rows);
   port.reviews = () => ({
@@ -107,6 +110,7 @@ beforeEach(() => {
     },
     sendLink: async (token, sentReview) => {
       sent.push({ token, review: sentReview });
+      return { state: taken };
     },
   });
 });
@@ -152,6 +156,20 @@ describe("a piece's reviews", () => {
     expect(block!.textContent).toContain("Every review is from a customer who ordered the piece they review, sent through the link in the e-mail we send once it was posted.");
     // The waiting one is never shown.
     expect(block!.textContent).not.toContain("Review 4");
+    expect(block!.textContent).toContain("We read each one before it goes up.");
+  });
+
+  it("says truly how they go up in each of the studio's three ways", async () => {
+    const said = { check: "We read each one before it goes up.", hold: "Each goes up as it is sent, unless our filter flags it for us to read first.", open: "Each goes up as it is sent." };
+    for (const mode of Object.keys(said)) {
+      await mount("/", { reviewsPublish: mode as "check" | "hold" | "open" });
+      await act(async () => goView("product", "coast-wal"));
+      await settle();
+      const text = $("#reviews")!.textContent ?? "";
+      for (const [other, words] of Object.entries(said)) expect(text.includes(words), `${mode} says ${other}`).toBe(other === mode);
+      await act(async () => root?.unmount());
+      host.remove();
+    }
   });
 
   it("shows nothing for a piece with no published review, and nothing anywhere while the studio hides them", async () => {
@@ -200,7 +218,33 @@ describe("the review mail's page", () => {
     await settle();
     expect(sent).toEqual([{ token: TOKEN, review: { stars: 4, title: null, body: null } }]);
     expect(main()).toContain("Thank you for your review");
+    // Checked first: the engine says it waits, and the thanks say so, never why.
+    expect(main()).toContain("We'll check it before it goes up.");
     expect($<HTMLAnchorElement>('a[href="https://reviews.example/birch-row"]')).not.toBeNull();
+  });
+
+  it("promises it goes up now while the studio publishes at once, and says it is up once the engine says so", async () => {
+    for (const mode of ["hold", "open"] as const) {
+      links[TOKEN] = { open: true, reviewedAt: null, shownName: "Bex T.", about: "Engraved walnut coasters", detail: null };
+      taken = "published";
+      await mount(`/review#${TOKEN}&star=5`, { reviewsPublish: mode });
+      expect(main(), mode).toContain("It goes on our site now, as “Bex T.”.");
+      await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
+      await settle();
+      expect(main(), mode).toContain("It's on our site now.");
+      await act(async () => root?.unmount());
+      host.remove();
+    }
+  });
+
+  it("says a review held by the filter waits, as the engine answers, though the page promised now", async () => {
+    links[TOKEN] = { open: true, reviewedAt: null, shownName: "Bex T.", about: "Engraved walnut coasters", detail: null };
+    taken = "waiting";
+    await mount(`/review#${TOKEN}&star=2`, { reviewsPublish: "hold" });
+    await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
+    await settle();
+    expect(main()).toContain("We'll check it before it goes up.");
+    expect(main()).not.toContain("It's on our site now.");
   });
 
   it("promises the review stays with the studio while the shop shows none, and reads a dead link plainly", async () => {
