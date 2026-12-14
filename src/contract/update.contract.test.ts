@@ -379,9 +379,9 @@ describe.skipIf(why !== null)(`a studio on the old example takes the rework${why
         const order = orderBody({ ...SHOPPER, service_id: catalogue.services.find((s) => s.code === "second")!.id }, [line]);
         const quoted = await door.quote(order);
         const placed = await door.place(order, `maker-update-${engine}-0000000001`, String(quoted.order["total"]));
-        expect(placed.order["number"]).toBe("BR-2291");
+        expect(placed.order["number"]).toBe("BR-1001");
         const theirs = ok(await staff.get<{ data: { number: string }[] }>(`/api/v1/data/${connectionId}/maker_orders?limit=200`)).data;
-        expect(theirs.map((o) => o.number)).toContain("BR-2291");
+        expect(theirs.map((o) => o.number)).toContain("BR-1001");
         expect(await snapshot(place)).toEqual(before);
       }, 120_000);
     });

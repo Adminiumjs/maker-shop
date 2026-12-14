@@ -17,7 +17,7 @@
  * - the shopper lays their words out on the coasters' Ring in the Customiser
  *   (a design saved through the shop's key, behind the human check);
  * - the order goes in as one write, held to the total the shopper saw:
- *   BR-2291, £34.00 + Second class £3.95 = £37.95, post by Tue 11 Aug, the
+ *   BR-1001, £34.00 + Second class £3.95 = £37.95, post by Tue 11 Aug, the
  *   line naming the design; a retry answers the same order; the order's own
  *   link is open at once, and its e-mail, which carries that link, is sent,
  *   listing the line (the piece × its quantity, what it is made of, its
@@ -179,7 +179,7 @@ describe.skipIf(why !== null)(`a shopper buys on a built Adminium${why === null 
       const clientKey = `maker-contract-${engine}-0123456789`;
       const basket = () => [lineOf("coast-wal", 1, { design: { id: 0, code, base_id: 0, ready_design_id: null, values: { parts: {} }, state: "draft", updatedAt: null, session: null, files: {} } })];
 
-      it("places BR-2291 with the customised coasters at the comp's total, held to the total shown", async () => {
+      it("places BR-1001 with the customised coasters at the comp's total, held to the total shown", async () => {
         const body = orderBody({ ...SHOPPER, service_id: second() }, basket());
         expect(body.children.order_lines[0]!.values.design_code).toBe(code);
         const quoted = await door.quote(body);
@@ -187,7 +187,7 @@ describe.skipIf(why !== null)(`a shopper buys on a built Adminium${why === null 
         placed = await door.place(body, clientKey, String(quoted.order["total"]));
         expect(placed.replayed).toBe(false);
         const order = placed.order;
-        expect([order["number"], Number(order["pieces_total"]), Number(order["postage"]), Number(order["total"]), String(order["post_by"]).slice(0, 10)]).toEqual(["BR-2291", 34, 3.95, 37.95, "2026-08-11"]);
+        expect([order["number"], Number(order["pieces_total"]), Number(order["postage"]), Number(order["total"]), String(order["post_by"]).slice(0, 10)]).toEqual(["BR-1001", 34, 3.95, 37.95, "2026-08-11"]);
         // The shopper's own details are never answered back.
         expect(order["email"]).toBeUndefined();
         const line: Row = placed.lines[0]!;
@@ -196,14 +196,14 @@ describe.skipIf(why !== null)(`a shopper buys on a built Adminium${why === null 
         expect(placed.link?.token).toMatch(/^[0-9A-Za-z]{16}$/);
         expect(door.orderClient?.session()).not.toBeNull();
         const own = await door.orderClient!.list<Row>("maker_orders_claimed");
-        expect(own.data.map((o) => [o["number"], Number(o["total"])])).toEqual([["BR-2291", 37.95]]);
+        expect(own.data.map((o) => [o["number"], Number(o["total"])])).toEqual([["BR-1001", 37.95]]);
         // Its e-mail is sent, and carries the same link.
         const { mail } = await delivered({
           sink: server.sink,
           manifest: MANIFEST_TEXT,
           kind: "order-received",
           to: SHOPPER.email,
-          known: { "order.number": "BR-2291" },
+          known: { "order.number": "BR-1001" },
           body: new RegExp(`/order#${placed.link!.token}\\b`),
           row: async () => (await rows("messages")).find((m) => m["kind"] === "order-received" && String(m["order_id"]) === String(order["id"])),
         });
@@ -222,7 +222,7 @@ describe.skipIf(why !== null)(`a shopper buys on a built Adminium${why === null 
         expect(words).toMatch(/Post by \S.*11/);
       }, 120_000);
 
-      it.skipIf(!INVOICES)(`draws BR-2291's receipt: the line at its price with its features, the pieces, no tax, and the total${INVOICES ? "" : " — skipped: no built invoices add-on beside this checkout"}`, async () => {
+      it.skipIf(!INVOICES)(`draws BR-1001's receipt: the line at its price with its features, the pieces, no tax, and the total${INVOICES ? "" : " — skipped: no built invoices add-on beside this checkout"}`, async () => {
         const render = await staff.post<{ printUrl: string }>("/api/v1/apps/maker/documents/render", { kind: "receipt", ref: "orders", pk: { id: placed.order["id"] }, locale: "en-US" });
         expect([200, 201], JSON.stringify(render.body).slice(0, 800)).toContain(render.status);
         const printed = ok(await staff.get<unknown>(render.body.printUrl.replace(server.base, "")));
@@ -237,7 +237,7 @@ describe.skipIf(why !== null)(`a shopper buys on a built Adminium${why === null 
 
       it("answers a retry with the order already made", async () => {
         const again = await door.place(orderBody({ ...SHOPPER, service_id: second() }, basket()), clientKey, "37.95");
-        expect([again.replayed, again.order["number"]]).toEqual([true, "BR-2291"]);
+        expect([again.replayed, again.order["number"]]).toEqual([true, "BR-1001"]);
       });
 
       it("refuses a total that moved, with the figures the save came to, and keeps nothing", async () => {

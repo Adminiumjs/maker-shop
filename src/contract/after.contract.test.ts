@@ -207,7 +207,9 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
 
       it("finds the order by the e-mailed code, reads the proof's picture, and approves it by the shopper's own write", async () => {
         first1 = await place(shop, lineOf("coast-ply", 1, { lettering: "Mill Lane" }), `maker-after-${engine}-0000000001`);
-        expect(first1.order["number"]).toBe("BR-2291");
+        // A new install's settings row is seeded before the sample, which fills only what that row leaves empty: the
+        // studio numbers from its own first order number (1001), after the sample's BR-2241 to BR-2290.
+        expect(first1.order["number"]).toBe("BR-1001");
         const line = (await rows("order_lines")).find((l) => String(l["order_id"]) === String(first1.order["id"]))!;
         proof1 = await sendProof(first1.order, line, "Set in Fenwick, 6 mm.");
 
@@ -225,7 +227,7 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
 
         // Their own orders, and nobody else's: the sample's BR-2288 is Iris's.
         const mine = await door.myOrders();
-        expect(mine.map((o) => o["number"])).toEqual(["BR-2291"]);
+        expect(mine.map((o) => o["number"])).toEqual(["BR-1001"]);
         const read = await door.myRows();
         const theirs = read.lines.filter((l) => String(l["order_id"]) === String(first1.order["id"]));
         expect(theirs.map((l) => [l["lettering"], l["stage"], l["proof_state"], "design_code" in l])).toEqual([["Mill Lane", "make", "sent", true]]);
@@ -256,9 +258,9 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
       it("opens an order by its own link and asks for a change through it, in the shopper's words", async () => {
         // Typed with capitals: kept as the customer's address is, so it is the same shopper's.
         const made = await place(shop, lineOf("sign-house", 1, { lettering: "Mill House" }), `maker-after-${engine}-0000000002`, MIXED_CASE);
-        expect(made.order["number"]).toBe("BR-2292");
+        expect(made.order["number"]).toBe("BR-1002");
         const placedRow = (await rows("orders")).find((o) => String(o["id"]) === String(made.order["id"]))!;
-        expect([placedRow["email"], String(placedRow["customer_id"])]).toEqual([SHOPPER.email, String((await rows("orders")).find((o) => o["number"] === "BR-2291")!["customer_id"])]);
+        expect([placedRow["email"], String(placedRow["customer_id"])]).toEqual([SHOPPER.email, String((await rows("orders")).find((o) => o["number"] === "BR-1001")!["customer_id"])]);
         const line = (await rows("order_lines")).find((l) => String(l["order_id"]) === String(made.order["id"]))!;
         const proof = await sendProof(made.order, line, "Slate, lettering 40 mm.");
 
@@ -267,15 +269,15 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
         expect(token).toMatch(/^[0-9A-Za-z]{16}$/);
         // Its e-mail is sent, the order's own link in it; and the proof's, the proof's picture inside it (the sink's
         // parser turns the message's own `cid:` picture into a `data:` one).
-        await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "order-received", to: SHOPPER.email, known: { "order.number": "BR-2292" }, body: new RegExp(`/order#${token}\\b`), row: messageOf("order-received", "order_id", made.order["id"]) });
-        await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "proof-ready", to: SHOPPER.email, known: { "order.number": "BR-2292", "proof.line_code": "BR-2292/1", "proof.version": "1" }, body: /BR-2292\/1 · Slate house sign[\s\S]*<img src="(?:cid:|data:image\/png;base64,)[^"]+" alt="Your proof"/, row: messageOf("proof-ready", "proof_id", proof["id"]) });
+        await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "order-received", to: SHOPPER.email, known: { "order.number": "BR-1002" }, body: new RegExp(`/order#${token}\\b`), row: messageOf("order-received", "order_id", made.order["id"]) });
+        await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "proof-ready", to: SHOPPER.email, known: { "order.number": "BR-1002", "proof.line_code": "BR-1002/1", "proof.version": "1" }, body: /BR-1002\/1 · Slate house sign[\s\S]*<img src="(?:cid:|data:image\/png;base64,)[^"]+" alt="Your proof"/, row: messageOf("proof-ready", "proof_id", proof["id"]) });
 
         const door: AfterPort = browser().after();
         expect(door.sharedHeld()).toBe(false);
         expect(await door.openShared("AAAAAAAAAAAAAAAA")).toBe("unknown");
         expect(await door.openShared(token)).toBe("opened");
         const read = (await door.readShared())!;
-        expect([read.order["number"], read.lines.length, read.proofs.map((p) => p["state"])]).toEqual(["BR-2292", 1, ["sent"]]);
+        expect([read.order["number"], read.lines.length, read.proofs.map((p) => p["state"])]).toEqual(["BR-1002", 1, ["sent"]]);
         // Only that order: the first is not reached by this link.
         expect(read.lines.every((l) => String(l["order_id"]) === String(made.order["id"]))).toBe(true);
 
@@ -285,7 +287,7 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
         const held = (await rows("order_lines")).find((l) => String(l["id"]) === String(line["id"]))!;
         expect([held["proof_state"], Number(held["proof_ok"])]).toEqual(["change_asked", 0]);
         // The studio hears of it, at its own address.
-        await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "change-asked", to: STUDIO, known: { "order.number": "BR-2292", "proof.line_code": "BR-2292/1", "proof.version": "1" }, body: /BR-2292\/1 · Slate house sign/, row: messageOf("change-asked", "proof_id", proof["id"]) });
+        await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "change-asked", to: STUDIO, known: { "order.number": "BR-1002", "proof.line_code": "BR-1002/1", "proof.version": "1" }, body: /BR-1002\/1 · Slate house sign/, row: messageOf("change-asked", "proof_id", proof["id"]) });
       }, 180_000);
 
       it("keeps a proof made as a PDF, as the Customiser's proof of a design's version may be", async () => {
@@ -339,16 +341,16 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
       }, 60_000);
 
       it("takes a problem about the address's own order by its number, links it to that order, and e-mails both", async () => {
-        const own = (await rows("orders")).find((o) => o["number"] === "BR-2291")!;
-        expect(own["number_code"]).toBe("BR2291");
+        const own = (await rows("orders")).find((o) => o["number"] === "BR-1001")!;
+        expect(own["number_code"]).toBe("BR1001");
         const door = browser().after();
         // Typed as a shopper types it: small letters, no dash, and the address with capitals the order was not sent to.
-        const reported = await door.report({ order_ref: "br 2291", name: "Priya Shah", email: MIXED_CASE, language: "en-US", what: "damaged", details: "One coaster came cracked.", client_key: `maker-after-${engine}-fix-000001` });
+        const reported = await door.report({ order_ref: "br 1001", name: "Priya Shah", email: MIXED_CASE, language: "en-US", what: "damaged", details: "One coaster came cracked.", client_key: `maker-after-${engine}-fix-000001` });
         expect(reported["ref"]).toMatch(/^FIX-\d{4}$/);
         const problem = (await rows("problem_reports")).find((r) => r["ref"] === reported["ref"])!;
         expect(String(problem["order_id"])).toBe(String(first1.order["id"]));
         expect(problem["email"]).toBe(SHOPPER.email);
-        const known = { "problem.ref": String(reported["ref"]), "order.number": "BR-2291" };
+        const known = { "problem.ref": String(reported["ref"]), "order.number": "BR-1001" };
         await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "problem-received", to: SHOPPER.email, known, row: messageOf("problem-received", "problem_id", problem["id"]) });
         await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "problem-copy", to: STUDIO, known, row: messageOf("problem-copy", "problem_id", problem["id"]) });
       }, 180_000);
@@ -357,7 +359,7 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
         type Source = { app: string | null; ref: string | null; keptByLaw: unknown; count: number; keys: string[] };
         const found = ok(await staff.post<{ data: { sources: Source[] } }>("/api/v1/privacy/find", { address: SHOPPER.email })).data.sources;
         const of = (ref: string) => found.filter((s) => s.app === "maker" && s.ref === ref);
-        const placed = (await rows("orders")).filter((o) => ["BR-2291", "BR-2292"].includes(String(o["number"])));
+        const placed = (await rows("orders")).filter((o) => ["BR-1001", "BR-1002"].includes(String(o["number"])));
         const ids = new Set(placed.map((o) => String(o["id"])));
         const lines = (await rows("order_lines")).filter((l) => ids.has(String(l["order_id"])));
         const proofs = (await rows("proofs")).filter((p) => ids.has(String(p["order_id"])));

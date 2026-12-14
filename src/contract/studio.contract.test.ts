@@ -205,7 +205,7 @@ describe.skipIf(why !== null)(`the studio against a built Adminium${why === null
         const made = placed.order;
         data = await maker.load();
         const mine = () => data.orders.find((o) => String(o.id) === String(made.id))!;
-        expect(mine()["number"]).toBe("BR-2291");
+        expect(mine()["number"]).toBe("BR-1001");
         const line = linesOf(data, mine())[0]!;
         expect([line["lettering"], line["stage"], line["proof_state"] ?? null, num(line["proof_ok"])]).toEqual(["Mill House", "make", null, 0]);
 
@@ -234,10 +234,10 @@ describe.skipIf(why !== null)(`the studio against a built Adminium${why === null
         // Adminium e-mails each proof, the first and the second alike, to the shopper: each its own e-mail.
         const messageOf = (kind: string) => async () => (await rows("messages")).filter((m) => m["kind"] === kind && String(m["order_id"]) === String(made.id)).at(-1);
         const ofProof = (kind: string, proof: Row) => async () => (await rows("messages")).find((m) => m["kind"] === kind && String(m["proof_id"]) === String(proof.id));
-        const known = { "order.number": "BR-2291", "proof.line_code": "BR-2291/1" };
+        const known = { "order.number": "BR-1001", "proof.line_code": "BR-1001/1" };
         for (const proof of proofs) {
           // Named by its piece: its label code and what it is.
-          await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "proof-ready", to: SHOPPER, known: { ...known, "proof.version": String(proof["version"]) }, body: /BR-2291\/1 · Slate house sign/, row: ofProof("proof-ready", proof) });
+          await delivered({ sink: server.sink, manifest: MANIFEST_TEXT, kind: "proof-ready", to: SHOPPER, known: { ...known, "proof.version": String(proof["version"]) }, body: /BR-1001\/1 · Slate house sign/, row: ofProof("proof-ready", proof) });
         }
         // A reminder of the second, e-mailed once.
         await maker.remind(proofs[1]!);

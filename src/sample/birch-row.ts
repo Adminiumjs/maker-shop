@@ -39,8 +39,10 @@
  * every moment that has passed counts back from the adding day, so none
  * lands after it, but a posted order's: weeks old, it keeps its weekday too,
  * so no parcel goes on a day the studio is closed. The orders carry
- * their own numbers (BR-2241 to BR-2290) and no running number, so the
- * studio's own next order is BR-2291. Addresses end in `.example`, which
+ * their own numbers (BR-2241 to BR-2290) and no running number. The
+ * settings row's first order number (2291) and proof reminder (a day) go in
+ * only where the row leaves them empty: a new install's row is seeded
+ * before the sample, so it keeps its own (1001, and three days). Addresses end in `.example`, which
  * Adminium never mails.
  */
 import CUSTOMISER_ROWS from "./customiser-rows.json" with { type: "json" };
