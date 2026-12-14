@@ -654,7 +654,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "لا تريد هذه الرسائل؟ اكتب إلى {{practice.email}} ولن نسألك مرة أخرى.",
     whyReview: "تصلك هذه الرسالة لأنك طلبت من {{appName}}. نسأل مرة واحدة مع تذكير واحد.",
     reviewPublic: "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء.",
-    stars: ["1 نجمة", "2 نجمتان", "3 نجوم", "4 نجوم", "5 نجوم"],
+    stars: ["١ نجمة", "٢ نجمتان", "٣ نجوم", "٤ نجوم", "٥ نجوم"],
     "order-received": {
       name: "استُلم الطلب",
       subject: "وصلنا طلبك {{order.number}}",
