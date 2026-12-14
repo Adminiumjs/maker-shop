@@ -13,6 +13,8 @@ interface ImportMetaEnv {
   readonly VITE_ADMINIUM_SURFACE_SIDE?: string;
   readonly VITE_ADMINIUM_API_BASE_URL?: string;
   readonly VITE_ADMINIUM_PUBLISHABLE_KEY?: string;
+  readonly VITE_ADMINIUM_ORDER_KEY?: string;
+  readonly VITE_ADMINIUM_DESIGN_KEY?: string;
 }
 
 interface ImportMeta {

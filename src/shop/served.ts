@@ -121,12 +121,12 @@ async function closedAnswer(res: Response): Promise<boolean> {
  * the host's surface is gone); null where it is not connected at all.
  */
 export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | "closed" | null> {
-  const env = import.meta.env as Record<string, string | undefined>;
+  // Each flag read by its full name, so the build's `define` writes it in as a literal.
   const baked = opts.baked ?? {
-    baseUrl: env["VITE_ADMINIUM_API_BASE_URL"],
-    publishableKey: env["VITE_ADMINIUM_PUBLISHABLE_KEY"],
-    orderKey: env["VITE_ADMINIUM_ORDER_KEY"],
-    designKey: env["VITE_ADMINIUM_DESIGN_KEY"],
+    baseUrl: import.meta.env.VITE_ADMINIUM_API_BASE_URL,
+    publishableKey: import.meta.env.VITE_ADMINIUM_PUBLISHABLE_KEY,
+    orderKey: import.meta.env.VITE_ADMINIUM_ORDER_KEY,
+    designKey: import.meta.env.VITE_ADMINIUM_DESIGN_KEY,
   };
   if (baked.baseUrl && baked.publishableKey) {
     const publicKeys: Record<string, string> = {};
