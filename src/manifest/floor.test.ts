@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { validateManifest } from "../testing/manifest/index.ts";
+import { validateManifest } from "@adminiumjs/manifest";
 import { buildManifest, MIN_ADMINIUM } from "./build.ts";
 import { LETTERING_FITS } from "./public.ts";
 import APP_GRANTS from "../../vendor/customiser/app-grants.json" with { type: "json" };

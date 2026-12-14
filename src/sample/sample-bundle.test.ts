@@ -20,8 +20,8 @@ import { describe, expect, it } from "vitest";
 
 import { hashText } from "../../scripts/hash-showcase.ts";
 import { sampleText, sectionText } from "../../scripts/write-sample.ts";
-import { sampleBundleIssues, sampleBundleSchema, sampleSectionIssues } from "../testing/manifest/sample.ts";
-import type { AppManifest, Manifest } from "../testing/manifest/schema.ts";
+import { sampleBundleIssues, sampleBundleSchema, sampleSectionIssues } from "@adminiumjs/manifest";
+import type { AppManifest, Manifest } from "@adminiumjs/manifest";
 import CUSTOMISER_ROWS from "./customiser-rows.json" with { type: "json" };
 import { postBy, STUDIO_DAYS } from "./birch-row.ts";
 

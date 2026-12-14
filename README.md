@@ -231,7 +231,7 @@ npm run dev        # the demo: the shop and the studio on Birch Row's sample, in
 | `npm run build:demo` | Build the website's demo, at base `/demo/maker-shop/app/`, with its `demo.json`. |
 | `npm run build:surface` | Write `manifest.json` and build the two sides Adminium serves (`dist-surface/maker/`). |
 | `npm run manifest` | Write `manifest.json` from `src/manifest/`. A test fails when the two disagree. |
-| `npm run manifest:check` | Validate `manifest.json` with the vendored validator. |
+| `npm run manifest:check` | Validate `manifest.json` with the published validator (`@adminiumjs/manifest`, pinned to the floor). |
 | `npm run words` | File each key of `translations/` in the part its screens name; `-- --check` only compares. |
 | `npm run sample` | Write the sample bundle (`seeds/`) from `src/sample/`. |
 | `npm run sync:customiser` | Vendor the Customiser's editor from its release (`vendor/customiser/`). |
@@ -257,7 +257,7 @@ src/
   contract/    the contract with a built Adminium (`npm run contract`)
   i18n/        the 8-locale runtime: the shipped words, the words changed in Adminium
   styles/      design tokens and base styles
-  testing/     the product's manifest validator, vendored for the tests
+  testing/     the suites' own helpers (the manifest validator is `@adminiumjs/manifest`)
 vendor/        the Customiser's editor, as its release ships it
 ```
 

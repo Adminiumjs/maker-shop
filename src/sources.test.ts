@@ -1008,18 +1008,16 @@ describe("this app keeps no list of allowed origins", () => {
 
 describe("test-only code never ships", () => {
   /*
-   * `src/testing/` holds the suites' own helpers, and it only started to
-   * MATTER when `src/testing/manifest/` arrived here: that directory imports
-   * `zod`, which is a devDependency and a runtime dependency the host does not
-   * carry, so one import from a screen would put a validator — and a
-   * package the customer's browser never loads — into the shipped bundle.
-   *
-   * The vendored barrel's own header claims this test exists. It is asserted
-   * here so that claim is true rather than aspirational.
+   * `src/testing/` holds the suites' own helpers. The manifest validator the
+   * tests check `manifest.json` with is `@adminiumjs/manifest`, a
+   * devDependency pinned to the floor, which imports `zod`: neither is a
+   * runtime dependency the host carries, so one import from a screen would
+   * put a validator — and a package the customer's browser never loads —
+   * into the shipped bundle.
    */
-  it("never lets shipped code reach the test-only directory, or zod", () => {
+  it("never lets shipped code reach the test-only directory, the validator, or zod", () => {
     const offenders = SHIPPED.filter((file) =>
-      /from ['"][^'"]*\/testing\/|from ['"]zod['"]/.test(file.code),
+      /from ['"][^'"]*\/testing\/|from ['"]zod['"]|from ['"]@adminiumjs\/manifest['"]/.test(file.code),
     );
     expect(offenders.map((file) => file.rel)).toEqual([]);
   });

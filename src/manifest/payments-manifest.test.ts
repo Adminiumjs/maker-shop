@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { validateManifest } from "../testing/manifest/index.ts";
+import { validateManifest } from "@adminiumjs/manifest";
 import { buildManifest } from "./build.ts";
 import { EMAIL_EN, emailTemplates } from "./emails.ts";
 import { KINDS, OUTBOX } from "./outbox.ts";
