@@ -150,9 +150,17 @@ Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
 
-**Moving from 0.2.17?** Update Adminium to 0.3.99 or later first, then update
-Maker Shop in place. No table changes; from then on, the shop's and the
-studio's words can be changed in Studio › Translations.
+**Updating to 0.2.19 (from 0.2.18).** Update Maker Shop in place on Adminium
+0.3.99 or later; every row stays. The shop can now ask a customer for a review
+a week after their piece is posted, by e-mail, with one reminder. **Asking
+starts off, after an update and on a new install alike:** the owner turns it
+on in the studio's Reviews screen ("Ask customers for a review"). Forms &
+surveys keeps the reviews (a suggested add-on, ticked). In the dashboard, allow
+what the update asks: the owner role's access to Forms & surveys' reviews and
+review totals, and the wider public columns (the settings `reviews_on`,
+`reviews_public` and `review_link`, and the checkout's `no_review_request`).
+Nothing is published unless the owner publishes it on the Reviews screen while
+"Show reviews on the shop" is on.
 
 **Coming from 0.1.x?** The 0.1 Maker Shop was an example with its own database,
 and the Live personalizer add-on in place of the Customiser. 0.2 is a different

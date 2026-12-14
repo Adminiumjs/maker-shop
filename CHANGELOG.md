@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.2.19 (December 2026)
+
+Needs Adminium **0.3.99** or later, as 0.2.18 did. The update takes an install
+on 0.2.18 in place and keeps every row: orders, customers, the owner's pages
+and the shop's look stay as they were. It adds columns to orders, order lines,
+messages and the settings; no order from before the update is ever asked for a
+review, and the update queues no e-mail.
+
+- **Ask for a review a week after a piece is posted.** At 10:00 seven days
+  after an order is posted, its customer gets one e-mail asking how the
+  dearest piece of the order went, with five stars to tap, and one reminder
+  four days later only if no review came. Each e-mail has a one-click link to
+  stop review requests (or, where Adminium can make none, the studio's address
+  to write to instead) and the studio's postal address, in the eight languages.
+- **Asking starts off.** After the update, and on a new install too, nobody is
+  asked until the owner turns on "Ask customers for a review" on the studio's
+  new Reviews screen (or in the dashboard's settings). Then an order placed
+  through the shop is asked, unless the shopper ticked "Don't ask me to review
+  this order" at checkout, where the notice beside it says what comes. An
+  order made on the dashboard is asked only when staff ticked "Told about the
+  review e-mail" after reading out the sentence beside it.
+- **Forms & surveys keeps the reviews.** It is suggested and ticked, from
+  1.0.34. Without it no review e-mail goes out and the Reviews screen does not
+  show.
+- **Nothing is published by itself.** Every review waits on the Reviews screen
+  until the owner publishes it; the owner can also hide one with a reason, or
+  reply under it. "Show reviews on the shop" (on unless turned off) decides
+  whether the shop shows any, and a review sent while it is off is never
+  published. Legal pages says what the privacy text should add while the
+  studio asks for reviews.
+- **On the shop.** A piece's page shows its published reviews, and `/reviews`
+  lists every one, newest first, with filters by stars and by piece from ten
+  reviews on. The e-mail's link opens "How was it?", which takes one review of
+  that piece; a second is refused.
+- **Allow the update in the dashboard.** It asks for two things, and both must
+  be allowed: the owner role's access to Forms & surveys' reviews and review
+  totals (read, and publish, hide or reply), and wider public columns: the
+  settings `reviews_on`, `reviews_public` and `review_link` the shop reads, and
+  the checkout's `no_review_request` box.
+
 ## 0.2.18 (December 2026)
 
 Needs Adminium **0.3.99** or later (it was 0.3.98): update Adminium first. The
