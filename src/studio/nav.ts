@@ -41,7 +41,7 @@ export const STUDIO_PLACES = [
   { id: "legal", path: "legal", view: "legal", side: "staff", icon: "scroll-text", labelKey: "studio.lt.nav" },
   // The shop's look: its colours, faces, corners, home page, announcement and footer, for whoever may write the settings.
   { id: "look", path: "look", view: "look", side: "staff", icon: "palette", labelKey: "look.nav" },
-  // Plan 91: the studio's reviews and their two switches, for whoever may write the settings, once Forms keeps them.
+  // The studio's reviews and their two switches, for whoever may write the settings, once Forms keeps them.
   { id: "reviews", path: "reviews", view: "reviews", side: "staff", icon: "star", labelKey: "studio.rv.title" },
 ] as const satisfies readonly StudioNavEntry[];
 

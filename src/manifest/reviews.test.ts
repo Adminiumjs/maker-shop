@@ -1,6 +1,6 @@
 /**
- * PLAN 91 IN THE MANIFEST: what a review is about, who may be asked, the two review e-mails and their words in every
- * language, the columns no role types, and an install's sample that carries no review (LEG-14).
+ * THE REVIEWS IN THE MANIFEST: what a review is about, who may be asked, the two review e-mails and their words in every
+ * language, the columns no role types, and an install's sample that carries no review.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -143,7 +143,7 @@ describe("Forms & surveys and the floor", () => {
   });
 });
 
-describe("no role types what Adminium decides (MOD-6)", () => {
+describe("no role types what Adminium decides", () => {
   const limits = (table: string) => (ROLES as Any[]).map((r) => ({ role: r.key as string, limit: r.limits?.[table] as Any | undefined, can: (action: string) => (r.permissions as string[]).some((p) => p === `table:@${table}:${action}`) }));
   const ADMINIUMS_ON_ORDERS = [...REVIEW_DECIDED_ON_ORDERS, "no_review_request", "channel", "review_ask_from", "line_id", "review_ask"];
   it("keeps the review stamp, the proof and the shopper's box off every role, and the tick off every change", () => {
@@ -161,12 +161,12 @@ describe("no role types what Adminium decides (MOD-6)", () => {
     const updaters = ["orders", "order_lines"].flatMap((table) => limits(table).filter((r) => r.can("update")).map((r) => ({ ...r, table })));
     expect(updaters.length).toBeGreaterThan(2);
     for (const { role, limit, table } of updaters) expect(limit?.writable, `${role} ${table}`).toBeDefined();
-    // The owner says "told them" as they make an order on the dashboard (LEG-6).
+    // The owner says "told them" as they make an order on the dashboard.
     expect((ROLES as Any[]).find((r) => r.key === "owner")?.limits.orders.creatable).toContain("told_reviews");
   });
 });
 
-describe("the dashboard's order form (LEG-6)", () => {
+describe("the dashboard's order form", () => {
   const tick = (): Any => {
     const fields = (pages() as Any[]).flatMap((p) => (p.config?.form?.sections ?? []).flatMap((s: Any) => s.fields ?? []));
     return fields.find((f: Any) => f.column === "told_reviews");
@@ -188,7 +188,7 @@ describe("the dashboard's order form (LEG-6)", () => {
   });
 });
 
-describe("the settings (Q12)", () => {
+describe("the settings", () => {
   it("start an updated install asking nobody, showing reviews, checking each first, never shown since", () => {
     expect(column("settings", "reviews_on").default).toBe(false);
     expect(column("settings", "reviews_public").default).toBe(true);
@@ -207,7 +207,7 @@ describe("the settings (Q12)", () => {
   });
 });
 
-describe("an install's sample (LEG-14)", () => {
+describe("an install's sample", () => {
   it("fills the settings row a new install was written with, only where it holds nothing", () => {
     const sample = JSON.parse(readFileSync(join(__dirname, "..", "..", "seeds/maker.sample.json"), "utf8")) as { tables: { ref: string; onlyIfEmpty?: boolean; rows: Any[] }[] };
     const settings = sample.tables.find((t) => t.ref === "settings")!;

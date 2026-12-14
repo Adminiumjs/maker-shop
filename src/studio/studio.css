@@ -439,7 +439,7 @@ textarea.st-input { font-size: 13.5px; line-height: 1.5; resize: vertical; }
 .st-settings { display: flex; flex-direction: column; gap: 12px; }
 .st-ship-wait { display: inline-flex; align-items: center; gap: 5px; }
 
-/* ── plan 91: the studio's reviews ── */
+/* ── the studio's reviews ── */
 .rv-screen { display: flex; flex-direction: column; gap: 14px; }
 .rv-settings { display: flex; flex-direction: column; gap: 4px; }
 .rv-settings .lt-eu { padding-inline: 0; padding-block: 10px; border-block-start: 1px solid var(--border); }

@@ -1,5 +1,5 @@
 /**
- * The shop's side of the reviews module (plan 91): its words, a piece's block, the full reviews page (`/reviews`)
+ * The shop's side of the reviews module: its words, a piece's block, the full reviews page (`/reviews`)
  * and the review mail's page (`/review#<token>`).
  *
  * The module is the same in every app (`../reviews-module/`); what is the studio's is here: the words (written out key

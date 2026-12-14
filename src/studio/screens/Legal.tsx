@@ -1,6 +1,6 @@
 /**
- * The studio's side of the shop's legal duties (plan 83, B0, after the Online
- * Shop's OS-L; P5 C, CD23, CD24, D10), on Today, for whoever may write
+ * The studio's side of the shop's legal duties (after the Online
+ * Shop's), on Today, for whoever may write
  * the settings (the warnings) or check a cancellation (the card):
  *
  *   - A warning while a page the shop needs is empty: the legal notice

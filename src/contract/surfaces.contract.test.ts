@@ -1,5 +1,5 @@
 /**
- * SEVERAL CUSTOMER SURFACES, ON A BUILT ADMINIUM (plan 83, F4; Adminium
+ * SEVERAL CUSTOMER SURFACES, ON A BUILT ADMINIUM (Adminium
  * 0.3.83).
  *
  * The app and the Customiser are installed on a BUILT Adminium as an operator

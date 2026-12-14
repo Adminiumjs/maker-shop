@@ -1,5 +1,5 @@
 /**
- * THE LEGAL DUTIES, ON A BUILT ADMINIUM (plan 83, B0; product research, not
+ * THE LEGAL DUTIES, ON A BUILT ADMINIUM (product research, not
  * legal advice).
  *
  * The app and the Customiser are installed on a BUILT Adminium as an operator

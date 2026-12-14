@@ -1,5 +1,5 @@
 /**
- * The paid-label question (plan 79, S39), from the carrier add-on's own bundle.
+ * The paid-label question, from the carrier add-on's own bundle.
  *
  * Adminium refuses to move an order back or cancel it while it holds a live
  * paid label. The add-on holds the dialog and this app's client for the

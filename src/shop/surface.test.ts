@@ -1,5 +1,5 @@
 /**
- * THE CUSTOMER SURFACE, AS THE SHOP READS IT (plan 83, F4).
+ * THE CUSTOMER SURFACE, AS THE SHOP READS IT.
  *
  * - `surface-config.json` names the surface (Adminium 0.3.83): read and
  *   checked into the store, a malformed one dropped; a `503 SURFACE_CLOSED`

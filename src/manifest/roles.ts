@@ -187,13 +187,13 @@ const typed = (ref: string, ...leaveOut: string[]): string[] =>
 export const SHOPPERS_OWN = ["may_email", "link_token", "client_key", "no_review_request"];
 
 /**
- * Plan 91 (MOD-6): what Adminium decides of a review request, never a role: whether the shopper was signed in when
+ * What Adminium decides of a review request, never a role: whether the shopper was signed in when
  * they ordered (empty while no word fills it), and a line's review stamp (set when its review is taken, so a line is
  * reviewed once). Every other new review column is a stamp, a rollup or a formula, which no role types anyway.
  */
 export const REVIEW_DECIDED_ON_ORDERS = ["customer_proved"];
 export const REVIEW_DECIDED_ON_LINES = ["reviewed_at"];
-/** Said by staff when they make an order, and only then: that they told the buyer about the review e-mail (MOD-6). */
+/** Said by staff when they make an order, and only then: that they told the buyer about the review e-mail. */
 export const REVIEW_SAID_AT_SALE = ["told_reviews"];
 
 /** The studio's reviews, kept by Forms & surveys: read and moderated (publish, hide with a reason, reply), its own only. */
@@ -265,12 +265,12 @@ export const ROLES = [
     ],
     limits: {
       // The legal texts an order accepted are the shopper's, at the checkout: no one in the studio writes them.
-      // The review tick is said when the order is made ("Told about the review e-mail"), never changed after (MOD-6).
+      // The review tick is said when the order is made ("Told about the review e-mail"), never changed after.
       orders: {
         writable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS, ...REVIEW_SAID_AT_SALE),
         creatable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS),
       },
-      // A line's review stamp is Adminium's (plan 91).
+      // A line's review stamp is Adminium's.
       order_lines: { writable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES), creatable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES) },
       // What the shopper typed stays as typed: the studio links the order, checks it, and notes.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },

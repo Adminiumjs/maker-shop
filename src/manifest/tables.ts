@@ -63,7 +63,7 @@ export interface Table {
   check?: Record<string, unknown>;
   keep?: { law: "tax" | "health" | "contract" | "safety" };
   occupies?: Record<string, unknown>;
-  /** Plan 91: what a review of a row is about, kept by an add-on (Forms & surveys). */
+  /** What a review of a row is about, kept by an add-on (Forms & surveys). */
   review?: Record<string, unknown>;
   /** Columns the app no longer declares, kept in the table: made optional and turned into links by the update that retires them. */
   retired?: Record<string, unknown>[];
@@ -71,7 +71,7 @@ export interface Table {
 }
 
 /**
- * Whether an order is asked for a review (`orders.review_ask`, plan 91): every condition, nested, since a formula has no
+ * Whether an order is asked for a review (`orders.review_ask`): every condition, nested, since a formula has no
  * "not". Written after the update (`review_ask_from`), a customer's, with a piece to ask about (`line_id`), the box at
  * checkout left unticked, posted, and made through the shop or by staff who told the buyer (`told_reviews`). 1 while
  * posted only, so the review word's `when` reads it alone.
@@ -373,7 +373,7 @@ const STOCK_POSTINGS = [
 
 // ── the tables ──────────────────────────────────────────────────────────────
 
-// ── the legal duties of a shop that sells to consumers (plan 83, B0) ──────
+// ── the legal duties of a shop that sells to consumers ──────
 // Product research, not legal advice (`workplan/83-research/D-outside.md`). The texts are the studio's own: the app
 // writes no legal prose, and an empty text is a placeholder its owner fills (CD4). The Online Shop's OS-L is the
 // pattern; B2 brings the locked terms versions and the editors.
@@ -982,7 +982,7 @@ export const TABLES: Table[] = [
       { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "legal_accepted_at", assumed: "legal_assumed" } } },
       at("legal_accepted_at", "Legal texts accepted at", opt),
       { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts taken for the shopper") },
-      // ── the review request (plan 91) ──
+      // ── the review request ──
       // Where it was made: through the shop's own pages, or by staff (the dashboard). Adminium's, never typed. Empty on
       // an order from before, which is never asked.
       choice("channel", "Made", { online: "Online", desk: "By staff" }, { ...opt, rules: { personal: false, stamp: { set: { byOrigin: { public: "online", staff: "desk" } }, on: onCreate, strict: true } } }),
@@ -990,7 +990,7 @@ export const TABLES: Table[] = [
       at("review_ask_from", "Review request possible from", { ...opt, rules: { personal: false, stamp: { set: "now", on: onCreate, strict: true } } }),
       // An order made by staff is asked only when they told the buyer about the review e-mail (said when it is made).
       bool("told_reviews", "Told about the review e-mail", false),
-      // The checkout's box, "Don't ask me to review this order": the shopper's own, for this order only (Q10).
+      // The checkout's box, "Don't ask me to review this order": the shopper's own, for this order only.
       bool("no_review_request", "No review request", false),
       // Whether the customer proved who they are when the order was made: signed in with their code at the checkout, or
       // named by staff on the dashboard. Yes lets the order's own link take a review; a guest's typed address proves
@@ -1025,7 +1025,7 @@ export const TABLES: Table[] = [
     },
     check: { by: { addOn: CUSTOMISER }, design: "design_id", paid: { table: "order_line_features", via: "line_id", feature: "feature" } },
     postings: [DESIGN_POSTING],
-    // Plan 91: a posted piece may be reviewed once, by its customer, kept by Forms & surveys. Only an order the studio
+    // A posted piece may be reviewed once, by its customer, kept by Forms & surveys. Only an order the studio
     // may ask (`review_ask`, which holds the posting too), so an order from before the update is never reviewed.
     review: {
       by: { addOn: "forms" },
@@ -1033,7 +1033,7 @@ export const TABLES: Table[] = [
       about: { link: "product_id", name: "product_name", detail: "summary" },
       when: { path: ["order_id", "review_ask"], in: [1] },
       person: ["order_id", "customer_id"],
-      // A guest's order typed in somebody's address proves nothing: its own link reviews only a proved order (MOD-7).
+      // A guest's order typed in somebody's address proves nothing: its own link reviews only a proved order.
       proved: ["order_id", "customer_proved"],
       shownName: { full: "name" },
       stamp: "reviewed_at",
@@ -1129,9 +1129,9 @@ export const TABLES: Table[] = [
       at("made_at", "Made", { ...opt, rules: stamp("now", onState("stage", "ready")) }),
       text("made_by", 80, "Made by", { ...opt, rules: stamp("user-name", onState("stage", "ready")) }),
       int("spoiled", "Spoiled and remade", { default: 0, rules: { validation: { min: 0 } } }),
-      // When the line was cancelled: a cancelled piece is never the one a review request asks about (plan 91).
+      // When the line was cancelled: a cancelled piece is never the one a review request asks about.
       at("cancelled_at", "Cancelled", { ...opt, rules: { personal: false, ...stamp("now", onState("stage", "cancelled")) } }),
-      // Stamped by Adminium when its review is taken: a line is reviewed once (plan 91).
+      // Stamped by Adminium when its review is taken: a line is reviewed once.
       at("reviewed_at", "Reviewed", opt),
     ],
   },

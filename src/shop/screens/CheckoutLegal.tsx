@@ -1,6 +1,5 @@
 /**
- * The checkout's legal lines (plan 83, B0, after the Online Shop's OS-L; P4 D
- * and E). Product research, not legal advice
+ * The checkout's legal lines (after the Online Shop's). Product research, not legal advice
  * (`workplan/83-research/D-outside.md`).
  *
  *   - At its start (§ 312j(1) BGB): where the studio delivers and how one can

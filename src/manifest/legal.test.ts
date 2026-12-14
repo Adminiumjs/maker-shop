@@ -1,5 +1,5 @@
 /**
- * THE MANIFEST'S LEGAL DUTIES (plan 83, B0, after the Online Shop's OS-L): the
+ * THE MANIFEST'S LEGAL DUTIES: the
  * `withdrawals` table, the one public write "Cancel a contract" makes and its
  * protections, its receipt e-mail, what the order e-mails carry, the EU switch
  * and its default from the studio's country, and who may do what. Product

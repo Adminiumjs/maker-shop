@@ -130,7 +130,7 @@ describe("the shop's skin contract", () => {
     expect(validateSkin(fernlightHome(read("skins/fernlight/skin.json") as Record<string, unknown>), contract, { files: manifest.addOn.skin.assets }).problems).toEqual([]);
   });
 
-  it("adds the reviews' two rules screens and their route, and changes nothing else (1.4, plan 91): a 1.3 skin fits as it is", () => {
+  it("adds the reviews' two rules screens and their route, and changes nothing else (1.4): a 1.3 skin fits as it is", () => {
     expect(contract.contract).toBe("1.4");
     expect(contract.kit).toBe("1.3");
     const changes = diffContracts(read("skin-contracts/1.3.json") as SkinContract, contract);

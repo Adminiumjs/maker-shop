@@ -45,7 +45,7 @@ export function shopRefs(tables: Readonly<Record<string, string>> = {}): ShopRef
 }
 
 /**
- * The studio's reviews, which Forms & surveys serves on the app's own key (plan 91): its published reviews and their
+ * The studio's reviews, which Forms & surveys serves on the app's own key: its published reviews and their
  * totals, by the add-on's refs (never the app's table names).
  */
 export const REVIEW_REFS = { reviews: "forms_reviews", totals: "forms_review_totals" } as const;

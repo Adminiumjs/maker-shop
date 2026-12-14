@@ -350,7 +350,7 @@ export function catalogueFrom(
       navPages: navPagesOf(rows.navPages),
       // B0: whether the EU parts show (Adminium works it out from the switch and the country).
       euOn: yes(studio["eu_on"]),
-      // Plan 91. A row a release behind has neither switch: no review request is sent, and no review is shown.
+      // A row a release behind has neither switch: no review request is sent, and no review is shown.
       reviewsOn: yes(studio["reviews_on"]),
       reviewsPublic: studio["reviews_public"] === undefined || studio["reviews_public"] === null ? true : yes(studio["reviews_public"]),
       reviewLink: text(studio["review_link"]),

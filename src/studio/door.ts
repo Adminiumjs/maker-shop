@@ -149,7 +149,7 @@ export interface StudioData {
    */
   holidays: Row[] | null;
   /**
-   * Plan 91: the studio's reviews as Forms & surveys keeps them (`reviews`: waiting, published, hidden, newest first),
+   * The studio's reviews as Forms & surveys keeps them (`reviews`: waiting, published, hidden, newest first),
    * and their totals per piece (`review_totals`); absent where Forms is not attached or this person reads neither.
    */
   reviews?: Row[];
@@ -360,7 +360,7 @@ export interface StudioDoor {
    */
   publishLegal?(): Promise<Row>;
   /**
-   * Plan 91: a review moved or answered, as Forms & surveys keeps it: published, hidden with one of its reasons, or a
+   * A review moved or answered, as Forms & surveys keeps it: published, hidden with one of its reasons, or a
    * reply. The owner's grant writes nothing else of it. Absent where nothing keeps reviews (the demo without them).
    */
   saveReview?(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row>;

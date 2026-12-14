@@ -336,7 +336,7 @@ export function ProductScreen() {
           )}
         </div>
       </div>
-      {/* Plan 91: the piece's published reviews (`#reviews`); nothing until it has one. */}
+      {/* The piece's published reviews (`#reviews`); nothing until it has one. */}
       <PieceReviews productId={product.id} />
     </section>
   );

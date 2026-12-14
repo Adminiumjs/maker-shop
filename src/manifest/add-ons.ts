@@ -21,7 +21,7 @@ import { CUSTOMISER } from "./postings.ts";
 
 /** The add-ons' release whose orders take two designs, with the owner's own-rows set-up and shop settings. */
 export const ADD_ONS_RANGE = "^1.0.26";
-/** Plan 91: Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
+/** Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
 export const FORMS_RANGE = "^1.0.34";
 
 export const ADD_ONS = {
@@ -42,7 +42,7 @@ export const ADD_ONS = {
     { id: "stock", label: l("Stock through Inventory"), requires: ["inventory"] },
     { id: "receipts", label: l("Receipts"), requires: ["invoices"] },
     { id: "holiday-closures", label: l("Public holidays as closures"), requires: ["holiday-calendars"] },
-    // Plan 91: reviews of the pieces, kept by Forms & surveys; the review e-mails wait for it.
+    // Reviews of the pieces, kept by Forms & surveys; the review e-mails wait for it.
     { id: "reviews", label: l("Reviews"), requires: ["forms"] },
   ],
 };

@@ -71,7 +71,7 @@ VENDOR="$HOST/src/add-ons/vendor"
 # the add-on that imports it. The target name is the add-on's manifest key and
 # its directory under vendor/.
 # The kit comes before the add-on that imports it. Factory and Support Desk stay on
-# their frozen copy (plan 79, D15) and have no kit.
+# their frozen copy and have no kit.
 TARGETS=(host shipping-kit shipping-dhl)
 
 # The shared contract, and the loader ABI a served bundle reads. `testing/` is not here and must not be.

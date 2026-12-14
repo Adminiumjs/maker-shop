@@ -96,7 +96,7 @@ jobs:
       # The add-ons the contract installs: the Customiser, which the app
       # requires, Invoices & Receipts, which draws an order's receipt,
       # Landing pages, whose live pages the shop shows inside itself, and
-      # Forms & surveys, which keeps the reviews (plan 91).
+      # Forms & surveys, which keeps the reviews.
       - name: Build the Customiser, Invoices, Landing pages and Forms
         run: |
           cd .add-ons

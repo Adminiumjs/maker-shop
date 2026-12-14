@@ -1,6 +1,6 @@
 /**
  * THE LEGAL BAND: the studio's legal pages and "Cancel a contract", on every
- * screen, outside every slot (plan 83, B0; P4 A, CD3).
+ * screen, outside every slot.
  *
  * The legal notice, the terms, privacy, the withdrawal information (EU) and
  * shipping and payment (the postage page), and apart from them the

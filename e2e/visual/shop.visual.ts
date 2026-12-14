@@ -1,7 +1,7 @@
 /**
  * MAKER SHOP'S CUSTOMER SIDE, DRAWN IN A REAL BROWSER: A SCREENSHOT AND AXE PER STATE.
  *
- * Why this exists (plan 83, A0). The jsdom suites (`src/shop/a11y.test.tsx`)
+ * Why this exists. The jsdom suites (`src/shop/a11y.test.tsx`)
  * sweep every screen with axe but must switch `color-contrast` and
  * `target-size` off, because jsdom lays nothing out; and nothing at all
  * compared what the shop LOOKS like. A1 moves the shop's CSS onto the shared
@@ -35,7 +35,7 @@
  *   FULL     the shop (every piece), a piece (the walnut coasters), the
  *            basket (the ply coasters with words on), the checkout (Priya's
  *            details in, postage chosen), the home page with its sections,
- *            every customer review at `/reviews` (plan 91), the studio's
+ *            every customer review at `/reviews`, the studio's
  *            Reviews screen as an install opens it
  *   REDUCED  every other routed view: search (results), a piece with words
  *            typed, the checkout with a price that moved, the confirmation,
@@ -46,7 +46,7 @@
  *            announcement over a piece, the catalogue at `/pieces`, the
  *            catalogue-only home under the announcement, and the owner's page
  *            "Our story" at `/p/our-story`; a piece's reviews (the slate
- *            markers) and the review e-mail's page, a star chosen (plan 91);
+ *            markers) and the review e-mail's page, a star chosen;
  *            the studio's Reviews screen asking, a review's hide reasons
  *            open, its Delete open, and the checkout while the studio asks
  *            for reviews
@@ -280,7 +280,7 @@ const STATES: State[] = [
   { id: "home-catalogue", path: "./", proof: ".sh-intro", looks: REDUCED, home: "catalogue" },
   // The owner's page "Our story", a Landing page drawn inside the shop.
   { id: "page-story", path: "p/our-story", drive: picturesIn, proof: ".kit-page h1", looks: REDUCED },
-  // Plan 91: every customer review, a piece's own (the slate markers: the coasters have none, so their states stay as
+  // Every customer review, a piece's own (the slate markers: the coasters have none, so their states stay as
   // they were), and the review e-mail's page opened on the star tapped in it (the demo's one link, `DEMO_REVIEW_TOKEN`).
   { id: "reviews", path: "reviews", proof: ".rv-page .rv-card", looks: FULL, home: "off" },
   { id: "piece-reviews", path: "piece/mark-slate", drive: reviewsIn, proof: "#reviews .rv-card", looks: REDUCED, home: "off" },

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * PLAN 91 ON THE SHOP: the reviews module's block on a piece's page, every review at `/reviews`, the review mail's
+ * THE REVIEWS ON THE SHOP: the reviews module's block on a piece's page, every review at `/reviews`, the review mail's
  * page at `/review#<token>`, the studio's switch that hides them all, and the checkout's box that says no to the
  * review e-mail. Through the stand-in door, with Forms' published reviews from the demo's reader.
  */
@@ -146,7 +146,7 @@ describe("the reviews' addresses", () => {
 });
 
 describe("a piece's reviews", () => {
-  it("keeps #reviews: its published reviews only, with the line on how they are checked (LEG-8)", async () => {
+  it("keeps #reviews: its published reviews only, with the line on how they are checked", async () => {
     await mount();
     await act(async () => goView("product", "coast-wal"));
     await settle();
@@ -258,7 +258,7 @@ describe("the review mail's page", () => {
   });
 });
 
-describe("the checkout's box (Q10) and notice (LEG-5)", () => {
+describe("the checkout's box and notice", () => {
   it("sends the shopper's no for this order only when ticked", () => {
     const details = { name: "A", email: "a@example.com", line1: "1", line2: "", town: "T", postcode: "P", phone: "", news: false };
     expect(detailValues(details)).not.toHaveProperty("no_review_request");

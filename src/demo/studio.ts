@@ -125,7 +125,7 @@ export class DemoStudio implements StudioDoor {
       files: w.all("version_files").filter((f) => versionIds.has(String(f["version_id"]))),
       holidays: w.addOns.has(HOLIDAY_ADD_ON) ? [...DEMO_HOLIDAYS] : null,
       payments: w.all("payments"),
-      // Plan 91: Forms' reviews, newest first, and their totals, while Forms is on.
+      // Forms' reviews, newest first, and their totals, while Forms is on.
       ...(w.addOns.has("forms") ? { reviews: [...w.all(DEMO_REVIEWS)].sort((a, b) => String(b["submitted_at"]).localeCompare(String(a["submitted_at"]))), reviewTotals: demoTotals(w.all(DEMO_REVIEWS)), reviewHolds: new Map(), reviewsDelete: true } : {}),
     });
   }
@@ -138,7 +138,7 @@ export class DemoStudio implements StudioDoor {
     this.world.changed();
   }
 
-  /** Plan 91: a review published, hidden with a reason, or answered, as Forms would keep it. */
+  /** A review published, hidden with a reason, or answered, as Forms would keep it. */
   async saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
     const saved = this.world.update(DEMO_REVIEWS, review.id, values);
     this.world.changed();

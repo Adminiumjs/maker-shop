@@ -108,7 +108,7 @@ export class DemoWorld {
     demoOwnLook(this);
     this.pagesOn = HOME_ASKED !== "off";
     deriveAll(this.tables);
-    // Plan 91: Forms' reviews of the pieces the sample posted (the demo world's only; the install's sample has none).
+    // Forms' reviews of the pieces the sample posted (the demo world's only; the install's sample has none).
     this.tables[DEMO_REVIEWS] = demoReviews(this.tables);
     // How new reviews go out, as a new install's row is written: published at once, flagged ones held. Asking stays as
     // the sample leaves it (off), so the shop's pages are drawn as they were.

@@ -1,6 +1,5 @@
 /**
- * The shop's legal pages (plan 83, B0, after the Online Shop's OS-L; P4 B and
- * C): the legal notice, the terms of sale, privacy, the withdrawal
+ * The shop's legal pages (after the Online Shop's): the legal notice, the terms of sale, privacy, the withdrawal
  * information with the EU's model withdrawal form after it, and "Cancel a
  * contract" in its two steps and its one done page.
  *

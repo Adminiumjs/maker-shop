@@ -174,7 +174,7 @@ export class DemoShop implements ShopPort {
 
   private reviews$: ShopReviews | null = null;
 
-  /** Plan 91: Forms' published reviews, while Forms is on, and the one review link the demo "sent" (`DEMO_REVIEW_TOKEN`). */
+  /** Forms' published reviews, while Forms is on, and the one review link the demo "sent" (`DEMO_REVIEW_TOKEN`). */
   reviews(): ShopReviews | null {
     if (!this.world.addOns.has("forms")) return null;
     this.reviews$ ??= {

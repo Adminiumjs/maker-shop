@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * THE STUDIO'S LEGAL PARTS ON TODAY (plan 83, B0): the owner's warning for
+ * THE STUDIO'S LEGAL PARTS ON TODAY: the owner's warning for
  * each empty page the shop needs (the legal notice always, the terms and the
  * withdrawal information while the EU parts are on), never a pause; and
  * "Cancellations to check": as typed, oldest first, "Receipt not delivered"

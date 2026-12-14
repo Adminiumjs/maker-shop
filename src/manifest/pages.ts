@@ -152,7 +152,7 @@ const SPECS: PageSpec[] = [
       [title("product_name"), f("order_id", { control: "reference" }), f("qty", { control: "stepper" }), f("stage", { control: "segmented" })],
       [f("lettering"), f("design_code"), f("proof_state", { control: "segmented" }), f("spoiled", { control: "number" })],
       [f("each", { control: "currency" }), f("line_total", { control: "currency" }), f("post_by", { control: "date" }), f("made_at", { control: "datetime" })],
-      // Plan 91: stamped by Adminium, never typed.
+      // Stamped by Adminium, never typed.
       [f("cancelled_at", { control: "datetime" }), f("reviewed_at", { control: "datetime" })],
     ),
   },

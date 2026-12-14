@@ -193,7 +193,7 @@ const announcementOn = () => set(() => useShop.setState((s) => ({ catalogue: s.c
 /** B0: the studio's EU parts on, as Adminium works them out from its country. */
 const euOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, euOn: true } } })));
 
-/** Plan 91: Forms on, with its reviews; and the review mail's link Adminium answers. */
+/** Forms on, with its reviews; and the review mail's link Adminium answers. */
 const reviewsOn = () => void (port.reviewRows = sampleReviews());
 const REVIEW_TOKEN = "r".repeat(48);
 const linkOpen = () => {
@@ -386,7 +386,7 @@ const STATES: Row[] = [
   { view: "withdraw", state: "step 2", path: "/withdraw", go: fillWithdraw, shows: ".lg-facts" },
   { view: "withdraw", state: "too many tries", path: "/withdraw", go: async () => (await fillWithdraw(), port.afterFake.refuseNext({ code: "PUBLIC_LIMIT_REACHED" }), await click(".lg-card .lg-go")), shows: "#wd-err" },
   { view: "withdraw", state: "received", path: "/withdraw", go: async () => (await fillWithdraw(), await click(".lg-card .lg-go")), shows: ".lg-done" },
-  // Plan 91: every review, and the review mail's page
+  // Every review, and the review mail's page
   { view: "reviews", state: "every review", path: "/reviews", before: reviewsOn, shows: ".rv-page .rv-card" },
   { view: "reviews", state: "one piece's", path: "/reviews?about=1", before: reviewsOn, shows: ".rv-page .rv-card" },
   { view: "reviews", state: "none yet", path: "/reviews", before: () => void (port.reviewRows = []), shows: "#sh-reviews-none" },

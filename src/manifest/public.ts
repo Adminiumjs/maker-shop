@@ -213,7 +213,7 @@ function placeOrder(payments: "on" | "off") {
     // `legal_version`: the number of the legal texts the checkout showed, accepted with the order button; Adminium keeps
     // that version and stamps when (`rules.legalVersion`). The checkout sends it only where this install's config says
     // it takes one: one customer build serves every install of the app, an install not yet updated among them.
-    // `no_review_request`: the box "Don't ask me to review this order" (plan 91, Q10), the shopper's own for this order.
+    // `no_review_request`: the box "Don't ask me to review this order", the shopper's own for this order.
     writable: ["name", "email", "phone", "address_line1", "address_line2", "town", "postcode", "note", "language", "service_id", "client_key", "may_email", "legal_version", "no_review_request"],
     requires: ["name", "email", "address_line1", "town", "postcode", "service_id"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],

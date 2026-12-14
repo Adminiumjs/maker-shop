@@ -17,7 +17,7 @@
  *   proof-reminder       the studio's one nudge about a proof still waiting;
  *   order-posted         the parcel went: the service, and the tracking number
  *                        with a "Track it" button when DHL carried it;
- *   review-request       plan 91: at 10 seven days after the parcel was
+ *   review-request       at 10 seven days after the parcel was
  *                        posted (nobody knows when it arrives), "how is
  *                        it?", about the order's dearest piece;
  *   review-reminder      four days after the request, only while that piece
@@ -93,7 +93,7 @@ const UNTIL_PAID = [
   { column: "status", eq: "cancelled", reason: "void" },
 ];
 
-/** The review request's reminder: four days after the request, as Bookings (plan 91). */
+/** The review request's reminder: four days after the request, as Bookings. */
 export const REVIEW_REMINDER_DAYS = 4;
 /** Nobody knows when a parcel arrives: the request goes a week after it was posted. */
 export const REVIEW_AFTER_POSTED_DAYS = 7;
@@ -145,7 +145,7 @@ export const OUTBOX = {
   pages: { manage: "/order", booking: "/" },
   kinds: Object.fromEntries(KINDS.map((kind) => [kind, `maker-${kind}`])),
   classes: Object.fromEntries(KINDS.filter((kind) => !TO_STUDIO.has(kind)).map((kind) => [kind, "service"])),
-  // The review e-mails are the only ones a shopper may refuse (plan 91): Adminium's stop link in each.
+  // The review e-mails are the only ones a shopper may refuse: Adminium's stop link in each.
   purposes: Object.fromEntries(REVIEW_KINDS.map((kind) => [kind, "surveys"])),
   // Each prints `{{reviewLink}}`: a link that reviews its one piece and nothing else, opening the shop's `/review`.
   reviewLinks: { kinds: [...REVIEW_KINDS], link: "line", page: "/review" },
@@ -167,7 +167,7 @@ export const OUTBOX = {
     { kind: "proof-ready", link: "proof_id", onChange: { table: "proofs", columns: ["picture"], changed: true, where: { column: "picture", isNull: false } } },
     { kind: "proof-reminder", link: "proof_id", onChange: { table: "proofs", columns: ["reminded_at"], changed: true } },
     { kind: "order-posted", link: "order_id", onChange: { table: "orders", column: "status", to: "posted" } },
-    // Plan 91: "How is it?", a week after it was posted, and one reminder.
+    // "How is it?", a week after it was posted, and one reminder.
     reviewMail("review-request"),
     reviewMail("review-reminder"),
     // Only when staff press "New number: tell the customer": a number changing by itself mails nobody.

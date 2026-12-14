@@ -33,7 +33,7 @@ export const ELSEWHERE = {
   withdraw: "withdraw",
   // The sign-in link Adminium e-mails: `/c#<code>`.
   link: "c",
-  // Plan 91: every published review (`/reviews?about=<piece>` on one piece), and the review mail's page (`/review#<token>`).
+  // Every published review (`/reviews?about=<piece>` on one piece), and the review mail's page (`/review#<token>`).
   reviews: "reviews",
   review: "review",
 } as const;

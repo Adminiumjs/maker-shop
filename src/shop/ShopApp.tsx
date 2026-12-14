@@ -122,7 +122,7 @@ function Screen({ view, home }: { view: DrawnView; home: boolean }): ReactNode {
       return <WithdrawalInfoScreen />;
     case "withdraw":
       return <WithdrawScreen />;
-    // Plan 91: every published review, and the review mail's page.
+    // Every published review, and the review mail's page.
     case "reviews":
       return <ReviewsScreen />;
     case "review":

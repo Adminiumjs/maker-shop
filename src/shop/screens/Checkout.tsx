@@ -102,7 +102,7 @@ export function CheckoutScreen() {
     );
   };
   const typed = (key: keyof Details) => (e: ChangeEvent<HTMLInputElement>) => setDetails({ [key]: e.target.value });
-  // Plan 91: the review request's box and notice show while the studio asks for reviews.
+  // The review request's box and notice show while the studio asks for reviews.
   const reviewsOn = s.catalogue.studio.reviewsOn === true;
   const reviewEmail = s.catalogue.studio.email ?? s.catalogue.studio.name;
 
@@ -174,8 +174,8 @@ export function CheckoutScreen() {
                     {t("shop.checkout.newsLine")}
                   </span>
                 </div>
-                {/* Plan 91: while the studio asks for reviews, the notice beside the e-mail field (LEG-5) and the
-                    shopper's own "no" for this order (Q10). */}
+                {/* While the studio asks for reviews, the notice beside the e-mail field and the
+                    shopper's own "no" for this order. */}
                 {reviewsOn && (
                   <div className="sh-tick">
                     <label className="sh-tick-label">

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * THE CUSTOMER SURFACE'S GATE, DRAWN (plan 83, F4; P6 C), EACH STATE UNDER AXE.
+ * THE CUSTOMER SURFACE'S GATE, DRAWN, EACH STATE UNDER AXE.
  *
  * The whole shop is mounted on a surface Adminium keeps from the visitor:
  * switched off ("closed", with the legal pages and "Cancel a contract" still

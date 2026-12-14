@@ -1,9 +1,9 @@
 /**
- * Plan 91 in the demo: Birch Row's reviews as Forms & surveys would keep them, from the customers who ordered the
+ * In the demo: Birch Row's reviews as Forms & surveys would keep them, from the customers who ordered the
  * pieces the sample posted (each sent a week after it went), four published and one waiting; the photo block's customer has a link and
  * has not used it. The walnut and ply coasters have none, so the pages the visual run already draws stay as they were; the shop's reads of the published ones (`RvSource`), and the studio's moves.
  *
- * Demo world only: the install's sample data carries no review (LEG-14).
+ * Demo world only: the install's sample data carries no review.
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */

@@ -178,9 +178,9 @@ export interface Studio {
    * live page then shows in both, in the order Adminium lists them).
    */
   navPages?: NavPageRow[];
-  /** Plan 91: whether the studio e-mails a review request after an order (`reviews_on`): the checkout's box shows with it. */
+  /** Whether the studio e-mails a review request after an order (`reviews_on`): the checkout's box shows with it. */
   reviewsOn?: boolean;
-  /** Plan 91: whether the shop shows the studio's reviews (`reviews_public`); off, no block, no reviews page. */
+  /** Whether the shop shows the studio's reviews (`reviews_public`); off, no block, no reviews page. */
   reviewsPublic?: boolean;
   /** The studio's own page on a review site, offered after every review (`review_link`). */
   reviewLink?: string | null;
@@ -429,13 +429,13 @@ export interface ShopPort {
    */
   visits?(): VisitChoiceClient | null;
   /**
-   * Plan 91: the studio's reviews, kept by Forms & surveys: the published ones as the reviews module reads them, and a
+   * The studio's reviews, kept by Forms & surveys: the published ones as the reviews module reads them, and a
    * review mail's link (`/review#<token>`), read and sent. Null or absent (the demo without them): none.
    */
   reviews?(): ShopReviews | null;
 }
 
-/** The studio's reviews, through the shop's own key (plan 91). */
+/** The studio's reviews, through the shop's own key. */
 export interface ShopReviews {
   /** The published reviews and their totals: the product block and the full page. One per door. */
   source(): RvSource;

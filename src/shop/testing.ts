@@ -224,7 +224,7 @@ export interface FakePort extends ShopPort {
   screens: string[];
   /** The pieces whose one row was read (a look at each), by id, in order. */
   looks: string[];
-  /** Plan 91: Forms' reviews as it keeps them (every state); null (no Forms) unless a test sets them. */
+  /** Forms' reviews as it keeps them (every state); null (no Forms) unless a test sets them. */
   reviewRows: Row[] | null;
   /** The review mail's links Adminium answers, by token. */
   reviewLinks: Record<string, RvOpen>;

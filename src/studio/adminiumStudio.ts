@@ -36,7 +36,7 @@ import { createRegistry, type AddOnRegistry } from "../add-ons/host.ts";
 
 const APP_KEY = "maker";
 const CUSTOMISER = "customiser";
-/** Forms & surveys: it keeps the studio's reviews (plan 91). */
+/** Forms & surveys: it keeps the studio's reviews. */
 const FORMS = "forms";
 const PAGE = 200;
 
@@ -397,7 +397,7 @@ export class AdminiumStudio implements StudioDoor {
   }
 
   /**
-   * Plan 91: the studio's reviews and their totals, as Forms & surveys keeps them, for whoever reads them (the owner);
+   * The studio's reviews and their totals, as Forms & surveys keeps them, for whoever reads them (the owner);
    * nothing without Forms attached or the read.
    */
   private async reviews(): Promise<Pick<StudioData, "reviews" | "reviewTotals" | "reviewHolds" | "reviewsDelete">> {

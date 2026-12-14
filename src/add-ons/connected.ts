@@ -281,7 +281,7 @@ interface BundleModule {
 const ENGINE_SHIPPING_PATH = /^\/api\/v1\/apps\/[^/]+\/shipping(?:\/|$)/;
 
 /**
- * THE ONE WAY A CARRIER'S SCREENS REACH ADMINIUM (plan 79, W2). The kit's client
+ * THE ONE WAY A CARRIER'S SCREENS REACH ADMINIUM. The kit's client
  * names no sender, so this file, already the declared one, is its `send`: this
  * origin and this app's shipping routes only, with the session cookie, the
  * install header (`request` carries it) and the CSRF token on a write. A

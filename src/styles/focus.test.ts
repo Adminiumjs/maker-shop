@@ -161,7 +161,7 @@ function contrast(a: Rgba, b: Rgba): number {
  * Walked rather than listed: a stylesheet added tomorrow is swept tomorrow.
  * The vendored Customiser's own sheet (`vendor/customiser/`) is the
  * Customiser's to measure, in its own repo. The reviews module's sheet
- * (`src/reviews-module/`, plan 91) is a byte-for-byte copy of the master, held
+ * (`src/reviews-module/`) is a byte-for-byte copy of the master, held
  * by its hash check: its rings are `var(--accent)`, which is this app's
  * `--focus-ring` (`REVIEWS_MODULE_SHEET` below holds both).
  */

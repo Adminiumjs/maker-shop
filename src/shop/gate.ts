@@ -1,6 +1,6 @@
 /**
  * The customer surface's gate: what the shop does when Adminium keeps it from
- * the visitor (plan 83, F4; the surfaces design §6).
+ * the visitor.
  *
  *   - closed (the owner switched the surface off, or its key was taken back):
  *     "this shop is closed", with the legal band. Nothing to do.

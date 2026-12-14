@@ -80,12 +80,12 @@ export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
   /** The footer of a shopper's e-mail, and of the studio's own. */
   foot: string;
   staffFoot: string;
-  /** The review e-mails (plan 91): under the five stars, the button, the stop link and its note, the fallback line. */
+  /** The review e-mails: under the five stars, the button, the stop link and its note, the fallback line. */
   starsHint: string;
   reviewButton: string;
   reviewStop: string;
   reviewStopNote: string;
-  /** Where no stop link could be made: a way to say no all the same (LEG-4). */
+  /** Where no stop link could be made: a way to say no all the same. */
   reviewNoStop: string;
   whyReview: string;
   /** Said only while the shop shows its reviews (`practice.reviews_public`). */
@@ -271,10 +271,10 @@ const LINES: Block = {
 
 /** A block shown only when the e-mail's variable holds something (`order.mode_hold`: an order made once it is paid). */
 const only = (block: Block, onlyWith: string): Block => ({ ...block, data: { ...block.data, onlyWith } });
-/** A block shown only when the variable is empty: the way to say no where Adminium could make no stop link (LEG-4). */
+/** A block shown only when the variable is empty: the way to say no where Adminium could make no stop link. */
 const unless = (block: Block, onlyWithout: string): Block => ({ ...block, data: { ...block.data, onlyWithout } });
 
-/** The review e-mails (plan 91). */
+/** The review e-mails. */
 const REVIEW_MAILS: ReadonlySet<Kind> = new Set(["review-request", "review-reminder"]);
 /** The pay link, opened by the button: the order's live pay link, left out (with its line) when it cannot be paid online now. */
 const PAY_LINK = "{{pay_url}}";
@@ -434,7 +434,7 @@ function layout(kind: Kind, all: AllWords) {
       blocks.push(text("hint", all.starsHint), button("write", all.reviewButton, "{{reviewLink}}"));
       // What happens to it, only while the shop shows reviews at all.
       blocks.push(only(text("public", all.reviewPublic), "practice.reviews_public"));
-      // The way to say no: Adminium's stop link where it could make one, else the studio's address (LEG-4).
+      // The way to say no: Adminium's stop link where it could make one, else the studio's address.
       blocks.push(only({ block: "email.social", id: "stop", data: { links: [{ label: all.reviewStop, url: "{{stopLink}}" }] } }, "stopLink"));
       blocks.push(only(text("stop-note", all.reviewStopNote), "stopLink"), unless(text("no-stop", all.reviewNoStop), "stopLink"));
       break;
@@ -445,7 +445,7 @@ function layout(kind: Kind, all: AllWords) {
   if (JSON.stringify(blocks).includes("{{order.link_token}}")) blocks.push(text("just-for-you", all.justForYou));
   // B0: below the order and its link, the contract's texts.
   if (CONFIRMS.has(kind)) blocks.push(...legalParts(all));
-  // A review e-mail says why it came; its footer carries the studio's postal address as every shopper's does (LEG-15).
+  // A review e-mail says why it came; its footer carries the studio's postal address as every shopper's does.
   const footer = TO_STUDIO.has(kind) ? all.staffFoot : REVIEW_MAILS.has(kind) ? `${all.whyReview} ${all.foot}` : all.foot;
   return { subject: w.subject, preheader: w.preheader, blocks, footer };
 }
@@ -461,7 +461,7 @@ export function templateOf(kind: Kind, tag: Tag = "en-US") {
   return layout(kind, emailWords()[tag]);
 }
 
-/** The links Adminium makes for a mail as it sends it (plan 91): `{{reviewLink}}` and `{{stopLink}}`. */
+/** The links Adminium makes for a mail as it sends it: `{{reviewLink}}` and `{{stopLink}}`. */
 const ENGINE_LINKS: ReadonlySet<string> = new Set(["reviewLink", "stopLink"]);
 
 /** The variables each template reads, for the template editor's list. */

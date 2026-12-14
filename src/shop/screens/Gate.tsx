@@ -1,5 +1,5 @@
 /**
- * THE CUSTOMER SURFACE'S GATE (plan 83, F4; P6 C), drawn in place of any
+ * THE CUSTOMER SURFACE'S GATE, drawn in place of any
  * screen the visitor may not open:
  *
  *   - closed: "This shop is closed";

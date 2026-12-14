@@ -143,7 +143,7 @@ export const CUSTOMER_ROUTES = {
   confirm: "/checkout",
   customise: "/piece",
   page: "/p",
-  // Plan 91: every published review, and the page a review mail's link opens (`/review#<token>`, the outbox's
+  // Every published review, and the page a review mail's link opens (`/review#<token>`, the outbox's
   // `reviewLinks.page`).
   reviews: "/reviews",
   review: "/review",

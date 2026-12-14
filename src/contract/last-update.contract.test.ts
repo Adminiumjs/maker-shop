@@ -5,7 +5,7 @@
  * installed with the Customiser on a built Adminium, on SQLite, Postgres and MySQL, its sample added; the studio in
  * the EU, its legal texts published in Studio › Legal texts as version 1; a shopper orders under it through this
  * checkout's own shop build. Then this checkout's manifest staged and the app updated in place, with nothing more to
- * allow than 0.2.13 had but what plan 91 adds (the Owner's say on Forms & surveys' reviews, the shop's reading of the
+ * allow than 0.2.13 had but what the review requests add (the Owner's say on Forms & surveys' reviews, the shop's reading of the
  * review settings and the checkout's box; refused without it). The order keeps its legal texts version and the moment it was accepted; the shop still
  * orders under version 1 through the same build.
  *
@@ -176,13 +176,13 @@ describe.skipIf(why !== null)(`a studio on ${FROM} updated to this checkout${why
         expect(String(oldOrder["legal_version"])).toMatch(/^lgv_/);
       }, 300_000);
 
-      it(`updates in place from ${FROM}, asking only what the review requests add (plan 91)`, async () => {
+      it(`updates in place from ${FROM}, asking only what the review requests add`, async () => {
         const app = appBundle({ manifest: MANIFEST_TEXT });
         const staged = await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
         if (![200, 201].includes(staged.status)) throw new Error(`upload: ${JSON.stringify(staged.body).slice(0, 600)}`);
         const plan = ok(await staff.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>(`/api/v1/apps/plan?connectionId=${encodeURIComponent(shopA)}`, { key: app.key, version: app.version, connectionId: shopA })).plan;
         expect([plan.installable, plan.problems]).toEqual([true, []]);
-        // Plan 91 gives the Owner Forms & surveys' reviews to moderate, and the shop three settings to read (asking,
+        // The review requests give the Owner Forms & surveys' reviews to moderate, and the shop three settings to read (asking,
         // showing, the review-elsewhere link) and the checkout's "Don't ask me" box: an update asks both, and refuses
         // without them.
         const unasked = await staff.post(`/api/v1/apps/maker/update?connectionId=${encodeURIComponent(shopA)}`, { planChecksum: plan.checksum });
