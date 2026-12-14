@@ -448,5 +448,10 @@
   "Show reviews on the shop": "اعرض التقييمات في المتجر",
   "Signed in when ordering": "مسجّل الدخول عند الطلب",
   "Take reviews from customers who bought.": "اجمع تقييمات الزبائن الذين اشتروا.",
-  "Told about the review e-mail": "أُبلغ برسالة التقييم"
+  "Told about the review e-mail": "أُبلغ برسالة التقييم",
+  "New reviews": "التقييمات الجديدة",
+  "Check each first": "راجع كل تقييم أولًا",
+  "Publish at once, hold flagged ones": "انشر فورًا، واحتجز ما يُشار إليه",
+  "Publish at once, no filter": "انشر فورًا، بلا مرشّح",
+  "Asked how new reviews go out": "سُئل عن طريقة نشر التقييمات الجديدة"
 }

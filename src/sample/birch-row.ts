@@ -648,7 +648,9 @@ export function sampleBundle(): SampleBundle {
     app: "maker",
     weekAnchor: "thu",
     tables: [
-      { ref: "settings", onlyIfEmpty: true, rows: [SETTINGS] },
+      // The row a new install was written with (asking on, its name empty): the sample fills what it holds nothing in,
+      // never over the owner's own values. A table with no row takes the sample's whole.
+      { ref: "settings", rows: [{ ...SETTINGS, "@onlyIfEmpty": true, "@fillEmpty": true }] },
       { ref: "machines", rows: MACHINES.map((m, i) => ({ "@label": `machine:${m.code}`, ...m, active: true, position: i + 1 })) },
       {
         ref: "materials",

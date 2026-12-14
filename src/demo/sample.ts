@@ -97,7 +97,8 @@ export function sampleTables(): Record<string, Row[]> {
         const id = rows.length + 1;
         const row: Row = { id };
         for (const [key, value] of Object.entries(raw)) {
-          if (key === "@label") continue;
+          // The row's directives say how an install adds it, never a value.
+          if (key === "@label" || key === "@onlyIfEmpty" || key === "@fillEmpty") continue;
           const places = DECIMALS[table.ref]?.[key];
           const resolved = resolveValue(value, labels);
           row[key] = places !== undefined && typeof resolved === "number" ? resolved.toFixed(places) : resolved;

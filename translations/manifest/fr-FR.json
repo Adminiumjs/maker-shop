@@ -448,5 +448,10 @@
   "Show reviews on the shop": "Afficher les avis dans la boutique",
   "Signed in when ordering": "Connecté lors de la commande",
   "Take reviews from customers who bought.": "Recueillir les avis des clients qui ont acheté.",
-  "Told about the review e-mail": "Informé de l'e-mail de demande d'avis"
+  "Told about the review e-mail": "Informé de l'e-mail de demande d'avis",
+  "New reviews": "Nouveaux avis",
+  "Check each first": "Vérifier chacun d’abord",
+  "Publish at once, hold flagged ones": "Publier tout de suite, retenir ceux signalés",
+  "Publish at once, no filter": "Publier tout de suite, sans filtre",
+  "Asked how new reviews go out": "Mode des nouveaux avis demandé"
 }

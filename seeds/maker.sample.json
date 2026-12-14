@@ -5,7 +5,6 @@
   "tables": [
     {
       "ref": "settings",
-      "onlyIfEmpty": true,
       "rows": [
         {
           "@label": "settings",
@@ -29,7 +28,9 @@
           "hero_alt": "A slate house sign from the studio, lettering filled white",
           "story_title": "The studio",
           "story_text": "Birch Row is Ada and Nell. Ada came from a joinery shop and does the cutting and the wood; Nell throws the mugs and runs the kiln. We work from a unit behind the station, Tuesday to Saturday, and everything here is made after you order it.",
-          "story_alt": "A book nook from the studio, standing between linen-bound books"
+          "story_alt": "A book nook from the studio, standing between linen-bound books",
+          "@onlyIfEmpty": true,
+          "@fillEmpty": true
         }
       ]
     },

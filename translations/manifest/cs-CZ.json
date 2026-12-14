@@ -448,5 +448,10 @@
   "Show reviews on the shop": "Zobrazovat recenze v obchodě",
   "Signed in when ordering": "Přihlášen(a) při objednání",
   "Take reviews from customers who bought.": "Sbírat recenze od zákazníků, kteří nakoupili.",
-  "Told about the review e-mail": "Informován o e-mailu s žádostí o recenzi"
+  "Told about the review e-mail": "Informován o e-mailu s žádostí o recenzi",
+  "New reviews": "Nové recenze",
+  "Check each first": "Každou nejdřív zkontrolovat",
+  "Publish at once, hold flagged ones": "Zveřejnit hned, označené zadržet",
+  "Publish at once, no filter": "Zveřejnit hned, bez filtru",
+  "Asked how new reviews go out": "Dotázáno, jak se nové recenze zveřejní"
 }

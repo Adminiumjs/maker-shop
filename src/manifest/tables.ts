@@ -223,7 +223,17 @@ export function starterRow(category: { slug: string; name: string }, index: numb
  * like; "Remove sample data" never takes one). The sample's products are
  * filed under them by their labels.
  */
-export const SEEDS = [{ table: "categories", rows: STARTER_CATEGORIES.map((category, index) => ({ "@label": categoryLabel(category.slug), ...starterRow(category, index) })) }];
+/** How new reviews go out (`settings.reviews_publish`), as Adminium names the three. */
+export const REVIEW_MODES: Record<string, string> = { check: "Check each first", hold: "Publish at once, hold flagged ones", open: "Publish at once, no filter" };
+
+/**
+ * The settings row of a new install, written by Adminium when the app is installed (never on an update, whose row is
+ * the owner's): asking for reviews on, and new reviews published at once with flagged ones held. Every other column
+ * takes its default or stays empty: nothing here names the studio or says where it is.
+ */
+export const SETTINGS_SEED = { reviews_on: true, reviews_publish: "hold", reviews_publish_asked: true };
+
+export const SEEDS = [{ table: "settings", rows: [SETTINGS_SEED] }, { table: "categories", rows: STARTER_CATEGORIES.map((category, index) => ({ "@label": categoryLabel(category.slug), ...starterRow(category, index) })) }];
 
 /**
  * The old closed list on `products.category`, retired: the update makes it
@@ -558,7 +568,9 @@ export const TABLES: Table[] = [
     keyField: "studio_name",
     columns: [
       id,
-      text("studio_name", 80, "Studio name"),
+      // Empty until the studio names itself: a new install's row is written by Adminium with no name (nobody may invent
+      // one), and the sample's row fills only what is empty.
+      text("studio_name", 80, "Studio name", opt),
       // A business's own address, phone and e-mail, shown on its shop: not a person's.
       text("address", 160, "Address", { ...opt, rules: { personal: false } }),
       text("phone", 32, "Phone", { ...opt, rules: { personal: false, validation: { format: "phone" } } }),
@@ -590,12 +602,17 @@ export const TABLES: Table[] = [
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
       choice("font", "Typeface", { manrope: "Manrope (as shipped)", system: "The device's own", serif: "Serif", rounded: "Rounded" }, opt),
-      // ── reviews (plan 91) ──
-      // Off until the owner turns it on, on a new install and an updated one alike: the settings row is the owner's own
-      // (the studio's name, which nobody may invent), so no seed can turn it on for a new install.
+      // ── reviews ──
+      // Off on an updated install until the owner turns it on; a new install's row is written with it on (`SEEDS`).
       bool("reviews_on", "Ask customers for a review", false),
-      // The shop's pages show the studio's published reviews.
+      // The shop's pages show the studio's published reviews. Off, Adminium serves none of them and publishes none.
       bool("reviews_public", "Show reviews on the shop", true),
+      // How a new review goes out: checked first (an updated install, as its customers were told), or published at once
+      // with what the filter flags held for the studio (a new install's, `SEEDS`), or published at once.
+      choice("reviews_publish", "New reviews", REVIEW_MODES, { default: "check" }),
+      // Whether the owner has answered the Reviews screen's one-time note offering "publish at once". Yes on a new
+      // install, which starts there.
+      bool("reviews_publish_asked", "Asked how new reviews go out", false),
       // When the switch was last turned on: a review taken before it was taken while the shop showed none, and is not
       // offered for publishing. Empty: on since the install.
       at("reviews_public_since", "Reviews shown since", { ...opt, rules: { personal: false, ...stamp("now", { column: "reviews_public", values: [true] }) } }),
@@ -975,10 +992,10 @@ export const TABLES: Table[] = [
       bool("told_reviews", "Told about the review e-mail", false),
       // The checkout's box, "Don't ask me to review this order": the shopper's own, for this order only (Q10).
       bool("no_review_request", "No review request", false),
-      // Whether the shopper was signed in when they ordered: what lets the order's own link take a review (MOD-7). No
-      // word of Adminium 0.3.99 fills it outside Offers' price question, so it stays empty: an order's own link never
-      // reviews, and a review comes from the review e-mail's link or the customer's signed-in account only.
-      { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering") },
+      // Whether the customer proved who they are when the order was made: signed in with their code at the checkout, or
+      // named by staff on the dashboard. Yes lets the order's own link take a review; a guest's typed address proves
+      // nothing. Empty on an order from before, which its own link never reviews.
+      { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering"), rules: { personal: false, stamp: { set: { proved: "customer_id" }, on: onCreate, strict: true } } },
       // The line a review request is about: the dearest of the order, a cancelled piece left out.
       { ref: "line_id", type: "int", nullable: true, label: l("Line a review is asked for"), rules: { personal: false, rollup: { from: "order_lines", via: "order_id", latest: { of: "id", by: "line_total" }, unlessSet: "cancelled_at" } } },
       // 1 when the order may be asked for a review: written after the update, a customer's, with a piece, not refused,
@@ -1020,6 +1037,9 @@ export const TABLES: Table[] = [
       proved: ["order_id", "customer_proved"],
       shownName: { full: "name" },
       stamp: "reviewed_at",
+      // How it goes out, as the studio's settings say when it is taken: checked first, published at once with flagged
+      // ones held, or published at once; none while the shop shows no reviews.
+      publish: { mode: { table: "settings", column: "reviews_publish" }, site: { table: "settings", column: "reviews_public" } },
     },
     columns: [
       id,

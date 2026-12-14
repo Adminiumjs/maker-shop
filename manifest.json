@@ -594,7 +594,8 @@
               "ar-EG": "اسم الورشة",
               "zh-CN": "工作室名称",
               "zh-TW": "工作室名稱"
-            }
+            },
+            "nullable": true
           },
           {
             "ref": "address",
@@ -1072,6 +1073,77 @@
               "ar-EG": "اعرض التقييمات في المتجر",
               "zh-CN": "在店铺中展示评价",
               "zh-TW": "在商店中展示評價"
+            }
+          },
+          {
+            "ref": "reviews_publish",
+            "type": "enum",
+            "enum": [
+              "check",
+              "hold",
+              "open"
+            ],
+            "label": {
+              "en-US": "New reviews",
+              "de-DE": "Neue Bewertungen",
+              "fr-FR": "Nouveaux avis",
+              "da-DK": "Nye anmeldelser",
+              "cs-CZ": "Nové recenze",
+              "ar-EG": "التقييمات الجديدة",
+              "zh-CN": "新评价",
+              "zh-TW": "新評價"
+            },
+            "default": "check",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "check": {
+                    "en-US": "Check each first",
+                    "de-DE": "Jede zuerst prüfen",
+                    "fr-FR": "Vérifier chacun d’abord",
+                    "da-DK": "Tjek hver enkelt først",
+                    "cs-CZ": "Každou nejdřív zkontrolovat",
+                    "ar-EG": "راجع كل تقييم أولًا",
+                    "zh-CN": "逐条先审核",
+                    "zh-TW": "逐則先審核"
+                  },
+                  "hold": {
+                    "en-US": "Publish at once, hold flagged ones",
+                    "de-DE": "Sofort veröffentlichen, markierte zurückhalten",
+                    "fr-FR": "Publier tout de suite, retenir ceux signalés",
+                    "da-DK": "Offentliggør med det samme, hold markerede tilbage",
+                    "cs-CZ": "Zveřejnit hned, označené zadržet",
+                    "ar-EG": "انشر فورًا، واحتجز ما يُشار إليه",
+                    "zh-CN": "立即发布，标出的先暂缓",
+                    "zh-TW": "立即發布，標出的先暫緩"
+                  },
+                  "open": {
+                    "en-US": "Publish at once, no filter",
+                    "de-DE": "Sofort veröffentlichen, ohne Filter",
+                    "fr-FR": "Publier tout de suite, sans filtre",
+                    "da-DK": "Offentliggør med det samme, uden filter",
+                    "cs-CZ": "Zveřejnit hned, bez filtru",
+                    "ar-EG": "انشر فورًا، بلا مرشّح",
+                    "zh-CN": "立即发布，不过滤",
+                    "zh-TW": "立即發布，不過濾"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "reviews_publish_asked",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Asked how new reviews go out",
+              "de-DE": "Gefragt, wie neue Bewertungen erscheinen",
+              "fr-FR": "Mode des nouveaux avis demandé",
+              "da-DK": "Spurgt om, hvordan nye anmeldelser kommer op",
+              "cs-CZ": "Dotázáno, jak se nové recenze zveřejní",
+              "ar-EG": "سُئل عن طريقة نشر التقييمات الجديدة",
+              "zh-CN": "已询问新评价的发布方式",
+              "zh-TW": "已詢問新評價的發布方式"
             }
           },
           {
@@ -6658,6 +6730,16 @@
               "ar-EG": "مسجّل الدخول عند الطلب",
               "zh-CN": "下单时已登录",
               "zh-TW": "下單時已登入"
+            },
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": {
+                  "proved": "customer_id"
+                },
+                "on": "create",
+                "strict": true
+              }
             }
           },
           {
@@ -6926,7 +7008,17 @@
           "shownName": {
             "full": "name"
           },
-          "stamp": "reviewed_at"
+          "stamp": "reviewed_at",
+          "publish": {
+            "mode": {
+              "table": "settings",
+              "column": "reviews_publish"
+            },
+            "site": {
+              "table": "settings",
+              "column": "reviews_public"
+            }
+          }
         },
         "columns": [
           {
@@ -12396,6 +12488,16 @@
   },
   "seeds": [
     {
+      "table": "settings",
+      "rows": [
+        {
+          "reviews_on": true,
+          "reviews_publish": "hold",
+          "reviews_publish_asked": true
+        }
+      ]
+    },
+    {
       "table": "categories",
       "rows": [
         {
@@ -12758,7 +12860,23 @@
                 {
                   "column": "told_reviews",
                   "control": "toggle-row",
-                  "help": "Read out: “After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.”"
+                  "help": {
+                    "en-US": "Read out: “After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.”",
+                    "de-DE": "Vorlesen: „Nach Ihrer Bestellung bitten wir per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit ohne Kosten widersprechen: über den Link in der E-Mail oder per Nachricht an uns.“",
+                    "fr-FR": "À lire : « Après votre commande, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, sans frais : avec le lien de cet e-mail ou en nous écrivant. »",
+                    "da-DK": "Læs op: ”Efter din ordre skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, uden omkostninger: brug linket i den e-mail, eller skriv til os.”",
+                    "cs-CZ": "Přečtěte nahlas: „Po objednávce vás e-mailem požádáme o recenzi a jednou to připomeneme. Kdykoli to můžete bez poplatku odmítnout: odkazem v tom e-mailu nebo když nám napíšete.“",
+                    "ar-EG": "اقرأها بصوت عالٍ: «بعد طلبك سنراسلك لنطلب تقييمك، مع تذكير واحد. يمكنك الرفض في أي وقت دون أي تكلفة: عبر الرابط في تلك الرسالة أو بالكتابة إلينا.»",
+                    "zh-CN": "请念出：“下单后我们会发邮件请您评价，并提醒一次。您可随时拒绝，不收取任何费用：使用该邮件中的链接，或写信给我们。”",
+                    "zh-TW": "請唸出：「下單後我們會寄郵件請您評價，並提醒一次。您可隨時拒絕，不收取任何費用：使用該郵件中的連結，或寫信給我們。」"
+                  },
+                  "showWhen": {
+                    "field": "channel",
+                    "in": [
+                      "desk",
+                      false
+                    ]
+                  }
                 },
                 {
                   "column": "no_review_request",
@@ -14540,6 +14658,10 @@
                 {
                   "column": "reviews_public",
                   "control": "toggle-row"
+                },
+                {
+                  "column": "reviews_publish",
+                  "control": "select"
                 },
                 {
                   "column": "reviews_public_since",
@@ -16674,6 +16796,7 @@
         "home_country",
         "reviews_on",
         "reviews_public",
+        "reviews_publish",
         "review_link",
         "look",
         "logo",

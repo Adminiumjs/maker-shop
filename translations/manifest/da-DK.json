@@ -448,5 +448,10 @@
   "Show reviews on the shop": "Vis anmeldelser i butikken",
   "Signed in when ordering": "Logget ind ved bestilling",
   "Take reviews from customers who bought.": "Indsaml anmeldelser fra kunder, der har købt.",
-  "Told about the review e-mail": "Fortalt om anmeldelses-e-mailen"
+  "Told about the review e-mail": "Fortalt om anmeldelses-e-mailen",
+  "New reviews": "Nye anmeldelser",
+  "Check each first": "Tjek hver enkelt først",
+  "Publish at once, hold flagged ones": "Offentliggør med det samme, hold markerede tilbage",
+  "Publish at once, no filter": "Offentliggør med det samme, uden filter",
+  "Asked how new reviews go out": "Spurgt om, hvordan nye anmeldelser kommer op"
 }

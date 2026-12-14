@@ -23,7 +23,7 @@ const column = (t: string, ref: string) => (table(t).columns as Any[]).find((c) 
 const manifest = buildManifest() as Any;
 
 describe("what a review is about", () => {
-  it("is a posted line's piece, kept by Forms, only while the order may be asked, proved by a signed-in order (MOD-7)", () => {
+  it("is a posted line's piece, kept by Forms, only while the order may be asked, proved by a signed-in order", () => {
     expect(table("order_lines").review).toEqual({
       by: { addOn: "forms" },
       needs: "reviews",
@@ -33,10 +33,11 @@ describe("what a review is about", () => {
       proved: ["order_id", "customer_proved"],
       shownName: { full: "name" },
       stamp: "reviewed_at",
+      publish: { mode: { table: "settings", column: "reviews_publish" }, site: { table: "settings", column: "reviews_public" } },
     });
-    // The proof is a bool column no rule and no role fills.
+    // The proof is Adminium's, when the order is made: the customer signed in with their code, or named by staff.
     expect(column("orders", "customer_proved")).toMatchObject({ type: "bool", nullable: true });
-    expect(column("orders", "customer_proved").rules).toBeUndefined();
+    expect(column("orders", "customer_proved").rules.stamp).toEqual({ set: { proved: "customer_id" }, on: "create", strict: true });
   });
 
   it("asks about the dearest piece of the order, a cancelled one left out", () => {
@@ -166,25 +167,57 @@ describe("no role types what Adminium decides (MOD-6)", () => {
 });
 
 describe("the dashboard's order form (LEG-6)", () => {
-  it("has the tick with the sentence to read out under it", () => {
-    const fields = JSON.stringify((pages() as Any[]).filter((p) => JSON.stringify(p).includes('"told_reviews"')));
-    expect(fields).toContain('"column":"told_reviews"');
-    expect(TOLD_REVIEWS_SAY.length).toBeLessThanOrEqual(200);
-    expect(fields).toContain(JSON.stringify(TOLD_REVIEWS_SAY).slice(1, -1));
+  const tick = (): Any => {
+    const fields = (pages() as Any[]).flatMap((p) => (p.config?.form?.sections ?? []).flatMap((s: Any) => s.fields ?? []));
+    return fields.find((f: Any) => f.column === "told_reviews");
+  };
+  it("has the tick with the sentence to read out under it, in each of the eight languages, each a help's 200 at most", () => {
+    expect(Object.keys(tick().help).sort()).toEqual(["ar-EG", "cs-CZ", "da-DK", "de-DE", "en-US", "fr-FR", "zh-CN", "zh-TW"]);
+    expect(tick().help).toEqual(TOLD_REVIEWS_SAY);
+    for (const [tag, words] of Object.entries(TOLD_REVIEWS_SAY)) {
+      expect(words.length, tag).toBeLessThanOrEqual(200);
+      expect(words, tag).not.toMatch(/free|gratis|gratuit|zdarma|免费|免費|مجان/i);
+    }
+  });
+  it("shows the tick on a new order and on one made by staff, never on one made through the shop", () => {
+    expect(tick().showWhen).toEqual({ field: "channel", in: ["desk", false] });
+    // As the dashboard reads it: a yes or no compares the value as a yes or no (empty is no), a choice by its text.
+    const yesNo = (v: unknown) => (v === true || v === 1 || v === "1" || v === "true" ? true : v === false || v === 0 || v === "0" || v === "false" ? false : null);
+    const shown = (value: unknown) => (tick().showWhen.in as unknown[]).some((w) => (typeof w === "boolean" ? yesNo(value ?? false) === w : value !== undefined && value !== null && String(value) === String(w)));
+    expect([undefined, null, "desk", "online"].map(shown)).toEqual([true, true, true, false]);
   });
 });
 
 describe("the settings (Q12)", () => {
-  it("start asking nobody, showing reviews, never shown since", () => {
+  it("start an updated install asking nobody, showing reviews, checking each first, never shown since", () => {
     expect(column("settings", "reviews_on").default).toBe(false);
     expect(column("settings", "reviews_public").default).toBe(true);
+    expect(column("settings", "reviews_publish")).toMatchObject({ type: "enum", enum: ["check", "hold", "open"], default: "check" });
+    expect(column("settings", "reviews_publish_asked").default).toBe(false);
     expect(column("settings", "reviews_public_since").rules.stamp).toEqual({ set: "now", on: { column: "reviews_public", values: [true] } });
-    // No seed: the settings row is the owner's own, its name never invented.
-    expect((manifest.seeds as Any[]).some((s) => s.ref === "settings" || s.table === "settings")).toBe(false);
+  });
+  it("write a new install's row asking, publishing at once and holding flagged ones, naming nobody", () => {
+    const seeds = (manifest.seeds as Any[]).filter((s) => s.table === "settings");
+    expect(seeds).toEqual([{ table: "settings", rows: [{ reviews_on: true, reviews_publish: "hold", reviews_publish_asked: true }] }]);
+    // Every other column of the row is empty or has a default: nothing names the studio or says where it is.
+    const settings = (manifest.requiredSchema.tables as Any[]).find((t) => t.ref === "settings")!;
+    const unfilled = (settings.columns as Any[]).filter((c) => c.role !== "pk" && c.nullable !== true && c.default === undefined && !(c.ref in seeds[0].rows[0]));
+    expect(unfilled.map((c) => c.ref)).toEqual([]);
+    expect(column("settings", "studio_name")).toMatchObject({ nullable: true });
   });
 });
 
 describe("an install's sample (LEG-14)", () => {
+  it("fills the settings row a new install was written with, only where it holds nothing", () => {
+    const sample = JSON.parse(readFileSync(join(__dirname, "..", "..", "seeds/maker.sample.json"), "utf8")) as { tables: { ref: string; onlyIfEmpty?: boolean; rows: Any[] }[] };
+    const settings = sample.tables.find((t) => t.ref === "settings")!;
+    expect(settings.onlyIfEmpty).toBeUndefined();
+    expect(settings.rows).toHaveLength(1);
+    expect(settings.rows[0]).toMatchObject({ "@onlyIfEmpty": true, "@fillEmpty": true, studio_name: "Birch Row" });
+    // The sample says nothing of how reviews go out: the install's own row does.
+    expect(Object.keys(settings.rows[0]).filter((k) => k.startsWith("review"))).toEqual([]);
+  });
+
   it("carries no review, nor any row of Forms'", () => {
     const root = join(__dirname, "..", "..");
     for (const file of ["seeds/maker.sample.json", "seeds/maker.customiser.sample.json"]) {

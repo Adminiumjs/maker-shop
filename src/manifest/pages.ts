@@ -23,12 +23,25 @@ export const NAV_GROUPS = [
 type Field = Record<string, unknown>;
 
 /**
- * What staff read out to the buyer before they tick "Told about the review e-mail" (LEG-6): the shop's notice line.
- * A form's help is one text in Adminium 0.3.99, so it is in English here; Studio's Reviews screen shows it in every
- * language the studio works in.
+ * What staff read out to the buyer before they tick "Told about the review e-mail": the shop's notice line, in each
+ * language the dashboard is read in (a reader's own, else English). Each is a form help, at most 200 characters.
  */
-export const TOLD_REVIEWS_SAY =
-  "Read out: “After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.”";
+export const TOLD_REVIEWS_SAY: Record<string, string> = {
+  "en-US": "Read out: “After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.”",
+  "de-DE": "Vorlesen: „Nach Ihrer Bestellung bitten wir per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit ohne Kosten widersprechen: über den Link in der E-Mail oder per Nachricht an uns.“",
+  "fr-FR": "À lire : « Après votre commande, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, sans frais : avec le lien de cet e-mail ou en nous écrivant. »",
+  "da-DK": "Læs op: ”Efter din ordre skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, uden omkostninger: brug linket i den e-mail, eller skriv til os.”",
+  "cs-CZ": "Přečtěte nahlas: „Po objednávce vás e-mailem požádáme o recenzi a jednou to připomeneme. Kdykoli to můžete bez poplatku odmítnout: odkazem v tom e-mailu nebo když nám napíšete.“",
+  "ar-EG": "اقرأها بصوت عالٍ: «بعد طلبك سنراسلك لنطلب تقييمك، مع تذكير واحد. يمكنك الرفض في أي وقت دون أي تكلفة: عبر الرابط في تلك الرسالة أو بالكتابة إلينا.»",
+  "zh-CN": "请念出：“下单后我们会发邮件请您评价，并提醒一次。您可随时拒绝，不收取任何费用：使用该邮件中的链接，或写信给我们。”",
+  "zh-TW": "請唸出：「下單後我們會寄郵件請您評價，並提醒一次。您可隨時拒絕，不收取任何費用：使用該郵件中的連結，或寫信給我們。」",
+};
+
+/**
+ * When the tick shows: on a new order (its "Made" is empty until Adminium stamps it, which the form reads as a no) and
+ * on one made by staff, never on one made through the shop, whose buyer read the notice at the checkout.
+ */
+export const TOLD_REVIEWS_SHOWN = { field: "channel", in: ["desk", false] };
 const f = (column: string, more: Field = {}): Field => ({ column, ...more });
 const title = (column: string): Field => ({ column, control: "title", span: 2 });
 const wide = (column: string, control = "textarea"): Field => ({ column, control, span: 2 });
@@ -79,11 +92,11 @@ const SPECS: PageSpec[] = [
       [toggle("pay_online"), toggle("waits_pay"), f("paid", { control: "currency" }), f("refunded", { control: "currency" }), f("pay_due", { control: "currency" }), f("paid_at", { control: "datetime" }), f("paid_post_by", { control: "date" })],
       // The legal texts the checkout showed and the shopper accepted, and when.
       [f("legal_version_id", { control: "reference" }), f("terms_accepted_at", { control: "datetime" })],
-      // Plan 91: how it was made, and its review request. An order made here is asked only when staff tell the buyer,
-      // and the sentence to read out sits under the tick (LEG-6). The tick is said when the order is made, never after.
+      // How it was made, and its review request. An order made here is asked only when staff tell the buyer, and the
+      // sentence to read out sits under the tick. The tick is said when the order is made, never after.
       [
         f("channel", { control: "segmented" }),
-        { ...toggle("told_reviews"), help: TOLD_REVIEWS_SAY },
+        { ...toggle("told_reviews"), help: TOLD_REVIEWS_SAY, showWhen: TOLD_REVIEWS_SHOWN },
         toggle("no_review_request"),
         f("review_ask_from", { control: "datetime" }),
         f("line_id"),
@@ -359,8 +372,8 @@ const SPECS: PageSpec[] = [
     config: form(
       [title("studio_name"), f("phone", { control: "phone" }), f("email", { control: "email" }), wide("address", "text"), wide("about")],
       [f("ref_prefix"), f("first_order_number", { control: "number" }), f("proof_reminder_days", { control: "stepper" }), f("packaging_grams", { control: "number" }), toggle("taking_orders"), toggle("pay_first")],
-      // Plan 91: asking for reviews, showing them on the shop, and the studio's page on a review site.
-      [toggle("reviews_on"), toggle("reviews_public"), f("reviews_public_since", { control: "datetime" }), f("review_link")],
+      // Asking for reviews, showing them on the shop, how new ones go out, and the studio's page on a review site.
+      [toggle("reviews_on"), toggle("reviews_public"), f("reviews_publish", { control: "select" }), f("reviews_public_since", { control: "datetime" }), f("review_link")],
       // The shop's look: what the customer pages show in place of the tree, the tagline, walnut and Manrope.
       [f("look", { control: "select" }), f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("font", { control: "select" })],
       // The theme layer, as plain fields: the studio's Look screen edits the same values with its thumbnails,
