@@ -48,7 +48,8 @@
  *            "Our story" at `/p/our-story`; a piece's reviews (the slate
  *            markers) and the review e-mail's page, a star chosen (plan 91);
  *            the studio's Reviews screen asking, a review's hide reasons
- *            open, and the checkout while the studio asks for reviews
+ *            open, its Delete open, and the checkout while the studio asks
+ *            for reviews
  *
  * THE HOME PAGE. The website's demo opens on Birch Row's home page, its
  * sections on and its announcement above the header. Every state that is not
@@ -297,6 +298,19 @@ const STATES: State[] = [
       await p.locator(".rv-screen .rv-card .st-btn:has(.lucide-eye-off)").first().click();
     },
     proof: ".rv-screen .rv-hide",
+    looks: REDUCED,
+    home: "off",
+  },
+  // A review's Delete opened, as the Super Admin and the Admin have it: the fixed reasons and "This can't be undone".
+  {
+    id: "studio-reviews-delete",
+    path: "./",
+    drive: async (p) => {
+      await studioReviews(p);
+      // The card's last move, in every language.
+      await p.locator(".rv-screen .rv-card").first().locator(".rv-moves > button").last().click();
+    },
+    proof: ".rv-screen .rv-delete",
     looks: REDUCED,
     home: "off",
   },

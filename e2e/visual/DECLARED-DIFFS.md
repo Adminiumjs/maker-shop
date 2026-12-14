@@ -163,3 +163,26 @@ Each passes axe with contrast and target size on. Their baselines were made in
 the PC's Playwright image with `--update-snapshots=missing` and nothing else.
 
 **States moved: none.**
+
+## 9. How new reviews go out, why one waits, and Delete (0.2.20)
+
+**States added (5):** `studio-reviews-delete` (5: the studio's Reviews screen, the
+waiting review's Delete opened, as the Super Admin and the Admin have it: the
+five fixed reasons, "This can't be undone", Cancel and "Delete for good"),
+reached from the studio's sidebar and the card's last move. It passes axe with
+contrast and target size on.
+
+**States moved (30), each explained:**
+- `studio-reviews` (8) and `studio-reviews-hide` (5): the settings card gains
+  "New reviews", its three ways and the line saying a change applies to
+  reviews sent after it; every card gains Delete (the demo's person is the
+  Admin).
+- `reviews` (8) and `piece-reviews` (4): the line on how reviews are checked
+  now says truly how they go up, in the studio's way (the demo's: published at
+  once, flagged ones held), after the sentence on who sends them. The Arabic
+  `piece-reviews` state matched its baseline unchanged and was not rewritten.
+- `review-link` (5): the page promises the review goes on the site now, as the
+  name it shows, where it said it would be checked first.
+
+Their baselines were made in the PC's Playwright image with
+`--update-snapshots=changed -g "reviews|review-link"` and nothing else.
