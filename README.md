@@ -20,7 +20,7 @@ the five o'clock cut-off — and the studio works Tuesday to Saturday.
 
 ## What it needs
 
-- Adminium **0.3.99** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.0-rc.8** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a shopper makes a piece
   their own, and the order line names the design they made. Adminium installs it
   with the app.
@@ -149,6 +149,21 @@ Adminium made from the database's name. Its owner sets up its shop on its own
 Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
+
+**Updating to 0.2.20 (from 0.2.19).** Update Adminium to 0.4.0-rc.8 or later
+first, then update Maker Shop in place; every row stays. The update changes no
+review: one waiting still waits, one published stays up. It adds two settings
+and writes no row of its own. **After an update the studio checks each new
+review first**, as before; the Reviews screen shows a one-time note offering to
+publish each at once instead, holding the ones Adminium's filter flags (a phone
+number, a web address, abuse and the like). Whichever is chosen applies to
+reviews sent after it. A new install starts the other way: asking customers on,
+and each review published at once unless the filter flags it. The Reviews
+screen now says why a review waits, and the Super Admin and the Admin can
+delete one for good, with a reason. In the dashboard, allow what the update
+asks: the wider public columns (the settings `reviews_publish`, which the shop
+reads to say how reviews go up). If Forms & surveys was already on this server
+for another app, press Connect on this app's page (Studio › Apps › Maker Shop).
 
 **Updating to 0.2.19 (from 0.2.18).** Update Maker Shop in place on Adminium
 0.3.99 or later; every row stays. The shop can now ask a customer for a review

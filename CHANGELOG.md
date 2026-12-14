@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.2.20 (December 2026)
+
+Needs Adminium **0.4.0-rc.8** or later (it was 0.3.99): update Adminium first.
+The update takes an install on 0.2.19 in place and keeps every row; it changes
+no review, publishing nothing and hiding nothing, and writes no row of its own.
+
+- **How new reviews go out.** A new setting on the Reviews screen: check each
+  first, publish at once and hold the ones Adminium's filter flags, or publish
+  at once with no filter. A change applies to reviews sent after it. **After the
+  update the studio checks each first, as before**, and the Reviews screen
+  offers the change once in a note. A new install starts asking customers and
+  publishes each review at once, holding flagged ones.
+- **Why a review waits.** The Reviews screen says what the filter found (a phone
+  number, a web address, abuse, shouting and the like): as the reason it is
+  held, or as advice while the studio checks each first. A review sent while
+  the shop showed no reviews says so, and is never published.
+- **Delete for good.** The Super Admin and the Admin can delete a review, with
+  a reason from a fixed list; the screen says it can't be undone, and the line
+  it was about never takes another.
+- **What the customer is told.** "How was it?" says whether the review goes up
+  now or is read first, and the thank-you says which happened, as Adminium
+  answered. A piece's reviews say truly how they go up.
+- **Proved orders.** Adminium marks an order proved when the customer signed in
+  with their code, or when the studio made it for a customer it named.
+- **The dashboard's order form** shows the sentence to read out beside "Told
+  about the review e-mail" in the eight languages, and shows the tick only on
+  an order made by staff.
+- **The hosted shop and studio read their Adminium from the page.** Neither
+  build carries a server address or a key of its own any more: each reads them
+  from the config Adminium serves beside it, as every other app does.
+- **Allow the update in the dashboard.** It asks for one thing: the wider
+  public column, the setting `reviews_publish` the shop reads.
+- **Forms & surveys on another app first?** Press Connect on this app's page
+  (Studio › Apps › Maker Shop).
+
 ## 0.2.19 (December 2026)
 
 Needs Adminium **0.3.99** or later, as 0.2.18 did. The update takes an install
