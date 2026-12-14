@@ -221,6 +221,12 @@ export class FakeDoor implements StudioDoor {
     return row;
   }
 
+  /** A review deleted for good, out of the fixture's reviews. */
+  async deleteReview(review: Row, reason: string): Promise<void> {
+    this.record("deleteReview", { id: review.id, reason });
+    this.data.reviews = (this.data.reviews ?? []).filter((r) => String(r.id) !== String(review.id));
+  }
+
   /** Plan 91: a review moved or answered, written into the fixture's reviews as Forms & surveys would store it. */
   async saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
     this.record("saveReview", { id: review.id, values });

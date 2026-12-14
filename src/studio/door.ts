@@ -8,6 +8,7 @@
  * customer's orders and what they were charged in all. The door hands rows
  * back as the API answers them and never adds a figure of its own.
  */
+import type { RvHold, RvReason } from "../reviews-module/types.ts";
 import type { ShippingDoor } from "../add-ons/shipping-door.ts";
 import type { Id, Row } from "./wire.ts";
 import type { AddOnRegistry } from "../add-ons/host.ts";
@@ -153,6 +154,10 @@ export interface StudioData {
    */
   reviews?: Row[];
   reviewTotals?: Row[];
+  /** Why each review waits, by its id, as Adminium's filter found it (codes only); a review it took no note of has none. */
+  reviewHolds?: ReadonlyMap<string, RvHold>;
+  /** Whether this person may delete a review for good (the Super Admin and the Admin). */
+  reviewsDelete?: boolean;
 }
 
 /** The studio's facts that are not rows: its zone, money, working week, clock and add-ons. */
@@ -359,6 +364,8 @@ export interface StudioDoor {
    * reply. The owner's grant writes nothing else of it. Absent where nothing keeps reviews (the demo without them).
    */
   saveReview?(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row>;
+  /** A review deleted for good, with a reason from the fixed list. Absent where nothing keeps reviews. */
+  deleteReview?(review: Row, reason: RvReason): Promise<void>;
   /** B0: a cancellation linked to an order, or checked. What the shopper typed is never written. */
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** Corrects the phone number a carrier is given for an order going abroad. */

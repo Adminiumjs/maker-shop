@@ -1,10 +1,11 @@
 /**
  * @vitest-environment jsdom
  *
- * PLAN 91 IN THE STUDIO: Studio › Reviews, as Forms & surveys keeps them. Waiting, published and hidden; Publish only
- * while the shop shows reviews and only for one sent since they went on; hiding asks a reason (the author's own ask
- * among them); a reply posted, never empty; the two switches; the sentence to read out for an order made on the
- * dashboard. The maker and the packer see none of it, and nobody sees it without Forms.
+ * STUDIO › REVIEWS, as Forms & surveys keeps them. Waiting, published and hidden; Publish only while the shop shows
+ * reviews and only for one not sent while they were hidden; hiding asks a reason (the author's own ask among them); a
+ * reply posted, never empty; the two switches and how new reviews go out, offered once to an updated install; why a
+ * review waits; Delete for good with a reason, for the Super Admin and the Admin; the sentence to read out for an
+ * order made on the dashboard. The maker and the packer see none of it, and nobody sees it without Forms.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -17,6 +18,7 @@ import { StudioApp } from "./StudioApp.tsx";
 import { useStudio } from "./store.ts";
 import { FakeDoor } from "./testing/fakeDoor.ts";
 import type { Row } from "./wire.ts";
+import type { RvHold } from "../reviews-module/index.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -196,5 +198,106 @@ describe("the settings (Q12, LEG-6)", () => {
   it("gives the sentence to read out at the counter, with the studio's address", async () => {
     await mount(doorOf({ reviews_on: true, reviews_public: true, reviews_public_since: null, email: "studio@birchrow.example" }));
     expect(page()).toContain("or write to studio@birchrow.example.");
+  });
+});
+
+describe("how new reviews go out", () => {
+  const settings = (more: Record<string, unknown> = {}) => ({ reviews_on: true, reviews_public: true, reviews_public_since: null, ...more });
+  const saved = (door: FakeDoor) => door.calls.filter((c) => c.method === "saveSettings").map((c) => c.args["values"]);
+
+  it("offers the three ways, the studio's own checked, and keeps the one chosen as answered", async () => {
+    const door = doorOf(settings({ reviews_publish: "hold", reviews_publish_asked: true }));
+    await mount(door);
+    const radios = [...host.querySelectorAll<HTMLInputElement>('#rv-settings input[name="rv-mode"]')];
+    expect(radios.map((r) => [r.value, r.checked])).toEqual([["check", false], ["hold", true], ["open", false]]);
+    expect(page()).toContain("A change applies to reviews sent after it.");
+    await click(radios[2]);
+    expect(saved(door)).toEqual([{ reviews_publish: "open", reviews_publish_asked: true }]);
+  });
+
+  it("offers an updated install the change once: either answer puts the note away", async () => {
+    const door = doorOf(settings({ reviews_publish: "check", reviews_publish_asked: false }));
+    await mount(door);
+    expect(page()).toContain("Reviews can now go up at once");
+    await click(button("Keep checking each first"));
+    expect(saved(door)).toEqual([{ reviews_publish: "check", reviews_publish_asked: true }]);
+    expect(page()).not.toContain("Reviews can now go up at once");
+
+    const other = doorOf(settings({ reviews_publish: "check", reviews_publish_asked: false }));
+    await act(async () => root?.unmount());
+    await mount(other);
+    const note = [...host.querySelectorAll<HTMLElement>('[role="note"]')].find((n) => (n.textContent ?? "").includes("Reviews can now go up at once"))!;
+    await click(button("Publish at once, hold flagged ones", note));
+    expect(saved(other)).toEqual([{ reviews_publish: "hold", reviews_publish_asked: true }]);
+  });
+
+  it("shows no note to a new install, which starts publishing at once", async () => {
+    await mount(doorOf(settings({ reviews_publish: "hold", reviews_publish_asked: true })));
+    expect(page()).not.toContain("Reviews can now go up at once");
+  });
+});
+
+describe("why a review waits (the engine's filter)", () => {
+  const hold = (more: Partial<RvHold>): RvHold => ({ id: "3", reasons: [], private: null, mode: "hold", held: false, ...more });
+
+  it("says the hold itself when the mode held it, and advice otherwise", async () => {
+    const held = doorOf();
+    held.data.reviewHolds = new Map([["3", hold({ reasons: ["phone", "shouting"], held: true })]]);
+    await mount(held);
+    expect(cards()[0]!.textContent).toContain("Held for you: the filter found a phone number and shouting.");
+    expect(button("Publish", cards()[0])).toBeTruthy();
+
+    await act(async () => root?.unmount());
+    const advice = doorOf();
+    advice.data.reviewHolds = new Map([["3", hold({ reasons: ["web-address"], mode: "check" })]]);
+    await mount(advice);
+    expect(cards()[0]!.textContent).toContain("The filter found a web address.");
+    expect(cards()[0]!.textContent).not.toContain("Held for you");
+  });
+
+  it("never offers Publish for a review Adminium took private, and says why", async () => {
+    const door = doorOf();
+    door.data.reviewHolds = new Map([["3", hold({ private: "site-off", mode: "check" })]]);
+    await mount(door);
+    expect(button("Publish", cards()[0])).toBeUndefined();
+    expect(cards()[0]!.textContent).toContain("Sent while the shop showed no reviews");
+    expect(mayPublish({ id: 1, reviews_public: true }, { id: 3, submitted_at: "2026-08-14T10:20:00Z" }, hold({ private: "site-off" }))).toBe(false);
+    // Adminium's note outranks the studio's own stamp: a review it took in public may go up.
+    expect(mayPublish({ id: 1, reviews_public: true, reviews_public_since: "2026-08-20T00:00:00Z" }, { id: 3, submitted_at: "2026-08-14T10:20:00Z" }, hold({}))).toBe(true);
+  });
+});
+
+describe("Delete (the Super Admin and the Admin)", () => {
+  it("is not offered to someone Adminium would refuse", async () => {
+    await mount(doorOf());
+    expect(button("Delete", cards()[0])).toBeUndefined();
+  });
+
+  it("asks a reason from the fixed list, says it can't be undone, and deletes for good", async () => {
+    const door = doorOf();
+    door.data.reviewsDelete = true;
+    await mount(door);
+    await click(button("Delete", cards()[0]));
+    expect(page()).toContain("This can't be undone.");
+    const form = host.querySelector<HTMLElement>(".rv-delete")!;
+    const radios = [...form.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    expect(radios.map((r) => r.value)).toEqual(["abusive", "names-someone", "not-about-us", "looks-fake", "author-asked"]);
+    await click(button("Delete for good", form));
+    expect(form.querySelector('[role="alert"]')?.textContent).toBe("Choose a reason.");
+    expect(door.calls.filter((c) => c.method === "deleteReview")).toEqual([]);
+    await click(radios[3]);
+    await click(button("Delete for good", form));
+    expect(door.calls.filter((c) => c.method === "deleteReview").map((c) => c.args)).toEqual([{ id: 3, reason: "looks-fake" }]);
+    expect(cards()).toHaveLength(0);
+  });
+
+  it("puts the form away on Cancel, deleting nothing", async () => {
+    const door = doorOf();
+    door.data.reviewsDelete = true;
+    await mount(door);
+    await click(button("Delete", cards()[0]));
+    await click(button("Cancel", host.querySelector<HTMLElement>(".rv-delete")!));
+    expect(host.querySelector(".rv-delete")).toBeNull();
+    expect(door.calls.filter((c) => c.method === "deleteReview")).toEqual([]);
   });
 });

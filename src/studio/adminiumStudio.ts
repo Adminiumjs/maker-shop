@@ -19,6 +19,8 @@
  * wall time with no zone, and 0 or 1); every row is read back here as the
  * screens expect it, an ISO instant and a boolean.
  */
+import { deleteReview, readHolds } from "../reviews-module/staff.ts";
+import type { RvHold, RvReason } from "../reviews-module/types.ts";
 import { askPaidLabelFirst, movePaidLabel, paidLabelHeaders } from "../add-ons/paid-label.tsx";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
@@ -59,7 +61,7 @@ export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly strin
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
-  settings: ["taking_orders", "pay_first", "sells_eu", "home_sections", "announcement_shown", "reviews_on", "reviews_public"],
+  settings: ["taking_orders", "pay_first", "sells_eu", "home_sections", "announcement_shown", "reviews_on", "reviews_public", "reviews_publish_asked"],
   look_sections: ["shown"],
   nav_pages: ["in_nav", "in_footer"],
   machines: ["active"],
@@ -398,19 +400,30 @@ export class AdminiumStudio implements StudioDoor {
    * Plan 91: the studio's reviews and their totals, as Forms & surveys keeps them, for whoever reads them (the owner);
    * nothing without Forms attached or the read.
    */
-  private async reviews(): Promise<Pick<StudioData, "reviews" | "reviewTotals">> {
+  private async reviews(): Promise<Pick<StudioData, "reviews" | "reviewTotals" | "reviewHolds" | "reviewsDelete">> {
     if (!this.facts().addOns.includes(FORMS) || !this.readsAddOn("reviews", FORMS)) return {};
     try {
-      const [reviews, reviewTotals] = await Promise.all([
-        this.listReal("reviews", this.realAddOn("reviews", FORMS), { order: "submitted_at.desc" }),
+      const real = this.realAddOn("reviews", FORMS);
+      const [reviews, reviewTotals, held] = await Promise.all([
+        this.listReal("reviews", real, { order: "submitted_at.desc" }),
         this.readsAddOn("review_totals", FORMS) ? this.listReal("review_totals", this.realAddOn("review_totals", FORMS)) : Promise.resolve([] as Row[]),
+        this.t.systemActions(),
       ]);
-      return { reviews, reviewTotals };
+      // Why each waiting review waits: what the filter found, and whether it may ever go up.
+      const waiting = reviews.filter((r) => r["state"] !== "published").map((r) => String(r.id));
+      const reviewHolds = waiting.length === 0 ? new Map<string, RvHold>() : await readHolds((path) => this.t.get(path), await this.conn(), real, waiting);
+      return { reviews, reviewTotals, reviewHolds, reviewsDelete: held.includes("reviews.delete") };
     } catch (error) {
       // Someone Forms' tables are closed to sees no Reviews screen.
       if (error instanceof SessionPortError && (error.status === 403 || error.status === 404)) return {};
       throw error;
     }
+  }
+
+  deleteReview(review: Row, reason: RvReason): Promise<void> {
+    return this.run(async () => {
+      await deleteReview((path, body) => this.t.mutate(path, "POST", body), await this.conn(), this.realAddOn("reviews", FORMS), String(review.id), reason);
+    });
   }
 
   saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {

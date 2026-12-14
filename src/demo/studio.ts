@@ -126,8 +126,16 @@ export class DemoStudio implements StudioDoor {
       holidays: w.addOns.has(HOLIDAY_ADD_ON) ? [...DEMO_HOLIDAYS] : null,
       payments: w.all("payments"),
       // Plan 91: Forms' reviews, newest first, and their totals, while Forms is on.
-      ...(w.addOns.has("forms") ? { reviews: [...w.all(DEMO_REVIEWS)].sort((a, b) => String(b["submitted_at"]).localeCompare(String(a["submitted_at"]))), reviewTotals: demoTotals(w.all(DEMO_REVIEWS)) } : {}),
+      ...(w.addOns.has("forms") ? { reviews: [...w.all(DEMO_REVIEWS)].sort((a, b) => String(b["submitted_at"]).localeCompare(String(a["submitted_at"]))), reviewTotals: demoTotals(w.all(DEMO_REVIEWS)), reviewHolds: new Map(), reviewsDelete: true } : {}),
     });
+  }
+
+  /** A review deleted for good: it leaves the demo's reviews and their totals. Ada runs the install, so she may. */
+  async deleteReview(review: Row): Promise<void> {
+    const rows = this.world.all(DEMO_REVIEWS);
+    const at = rows.findIndex((r) => String(r.id) === String(review.id));
+    if (at >= 0) rows.splice(at, 1);
+    this.world.changed();
   }
 
   /** Plan 91: a review published, hidden with a reason, or answered, as Forms would keep it. */
