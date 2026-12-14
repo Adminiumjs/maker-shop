@@ -174,8 +174,15 @@ export class AdminiumStudio implements StudioDoor {
     for (const column of YES_NO[table as Table] ?? []) if (column in out) out[column] = yesNo(out[column]);
     return out;
   }
+  /** The session's write token is taken as the transport reads its config: a write can be a fresh page's first call. */
+  private configRead: Promise<unknown> | null = null;
   private async run<T>(work: () => Promise<T>): Promise<T> {
     try {
+      this.configRead ??= this.t.port.config().catch((error: unknown) => {
+        this.configRead = null;
+        throw error;
+      });
+      await this.configRead;
       return await work();
     } catch (error) {
       throw asApiError(error);

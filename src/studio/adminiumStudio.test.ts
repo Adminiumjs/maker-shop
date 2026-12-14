@@ -11,7 +11,7 @@ import { AdminiumStudio, MOMENTS, YES_NO } from "./adminiumStudio.ts";
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import type { StaffConfig } from "./transport/staffConnection.ts";
 import type { SessionTransport } from "@adminiumjs/app-kit/staff";
-import { SessionPortError } from "@adminiumjs/app-kit/staff";
+import { createSessionTransport, SessionPortError } from "@adminiumjs/app-kit/staff";
 import { THURSDAY } from "./testing/fixture.ts";
 import { ApiError, type Row } from "./wire.ts";
 
@@ -212,6 +212,21 @@ describe("the studio's writes, as Adminium receives them", () => {
     const error = await new AdminiumStudio(t, config()).moveLine({ id: 111, stage: "make" }, "making").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 409, code: "STATE_MOVE_REFUSED", params: { from: "make", to: "making" } });
+  });
+});
+
+describe("a Delete on a fresh page", () => {
+  // The transport the studio boots with, from the staff configuration; a Delete may be the page's first write.
+  it("sends the review's Delete with the session's token, as the first call the page makes", async () => {
+    const calls: { url: string; headers: Record<string, string> }[] = [];
+    const fetchImpl = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, headers: Object.fromEntries(new Headers(init?.headers).entries()) });
+      return new Response(JSON.stringify({ data: { deleted: true } }), { status: 200, headers: { "content-type": "application/json" } });
+    }) as unknown as typeof fetch;
+    const cfg = config({ addOns: { forms: { version: "1.0.45", settings: {}, tables: {} } } });
+    const t = createSessionTransport({ tableOfRef: cfg.tables, connectionId: cfg.connectionId ?? undefined, installId: cfg.installId, staff: { csrfToken: cfg.csrfToken, timezone: cfg.timezone, currency: cfg.currency }, fetchImpl });
+    await new AdminiumStudio(t, cfg).deleteReview({ id: 7 }, "looks-fake");
+    expect(calls.map((c) => [c.url.replace(/^https?:\/\/[^/]+/, ""), c.headers["x-adminium-csrf"]])).toEqual([["/api/v1/reviews/conn-1/forms_reviews/7/delete", "tok-1"]]);
   });
 });
 
