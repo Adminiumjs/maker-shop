@@ -97,11 +97,19 @@ describe("the review e-mails", () => {
     }
   });
 
+  it("say each star's plural: 1 star, 2 stars", () => {
+    const stars = (templateOf("review-request", "en-US") as Any).blocks.find((b: Any) => b.id === "stars");
+    expect(stars.data.links.map((l: Any) => l.label)).toEqual(["★ 1 star", "★★ 2 stars", "★★★ 3 stars", "★★★★ 4 stars", "★★★★★ 5 stars"]);
+  });
+
   describe.each(LOCALES)("in %s", (tag) => {
     it.each(REVIEW_KINDS)("%s: five stars to tap, the button, the stop link or the address, the studio's address in the footer", (kind) => {
       const mail = templateOf(kind, tag) as Any;
       const stars = mail.blocks.find((b: Any) => b.id === "stars");
       expect(stars.data.links.map((l: Any) => l.url)).toEqual([1, 2, 3, 4, 5].map((n) => `{{reviewLink}}&star=${String(n)}`));
+      // Each star's own words, its figure first: "★★ 2 stars", never "2 star".
+      stars.data.links.forEach((l: Any, i: number) => expect(l.label.startsWith(`${"★".repeat(i + 1)} ${String(i + 1)} `), l.label).toBe(true));
+      expect(new Set(stars.data.links.map((l: Any) => l.label.replace(/^★+ \d /, ""))).size).toBeGreaterThan(tag.startsWith("zh") ? 0 : 1);
       expect(mail.blocks.find((b: Any) => b.id === "write").data.url).toBe("{{reviewLink}}");
       expect(mail.blocks.find((b: Any) => b.id === "stop").data).toMatchObject({ onlyWith: "stopLink", links: [{ url: "{{stopLink}}" }] });
       expect(mail.blocks.find((b: Any) => b.id === "stop-note").data.onlyWith).toBe("stopLink");

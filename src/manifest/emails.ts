@@ -90,8 +90,8 @@ export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
   whyReview: string;
   /** Said only while the shop shows its reviews (`practice.reviews_public`). */
   reviewPublic: string;
-  /** A star link's word: "1 star" … "5 star" beside its figure. */
-  star: string;
+  /** The five star links' words, each with its own plural: "1 star", "2 stars" … "5 stars". */
+  stars: readonly [string, string, string, string, string];
 };
 
 export const EMAIL_EN: EmailWords = {
@@ -132,7 +132,7 @@ export const EMAIL_EN: EmailWords = {
   reviewNoStop: "Don't want these? Write to {{practice.email}} and we won't ask again.",
   whyReview: "You're getting this because you ordered from {{appName}}. We ask once, with one reminder.",
   reviewPublic: "We read every review first, and we show good and bad ones alike.",
-  star: "star",
+  stars: ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"],
   "order-received": {
     name: "Order received",
     subject: "We've got your order {{order.number}}",
@@ -430,7 +430,7 @@ function layout(kind: Kind, all: AllWords) {
     case "review-request":
     case "review-reminder":
       // A star opens the page with it chosen, and saves nothing until the shopper sends it: mail scanners follow links.
-      blocks.push({ block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${String(n)} ${all.star}`, url: `{{reviewLink}}&star=${String(n)}` })) } });
+      blocks.push({ block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${all.stars[n - 1]!}`, url: `{{reviewLink}}&star=${String(n)}` })) } });
       blocks.push(text("hint", all.starsHint), button("write", all.reviewButton, "{{reviewLink}}"));
       // What happens to it, only while the shop shows reviews at all.
       blocks.push(only(text("public", all.reviewPublic), "practice.reviews_public"));
