@@ -43,6 +43,8 @@ const ADD_ONS = ["customiser", "forms"] as const;
 const why = missing() ?? ADD_ONS.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the review mail contract must run here, and cannot: ${why}`);
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5900);
+/** A live studio's public https address (the sample's own domain): the only kind Adminium sends a review mail on. */
+const PUBLIC_ORIGIN = "https://birchrow.example";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 /** 16:40 on Thursday 6 August 2026 in Settle (British Summer Time). */
 const THURSDAY = Date.parse("2026-08-06T15:40:00Z");
@@ -60,6 +62,8 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
       let server: Server;
       let staff: Caller;
       let connectionId = "";
+      // Forms' reviews table by its real name, as a staff page knows it.
+      const REVIEWS = "forms_reviews";
       let tables: Record<string, string> = {};
       let door: AdminiumShop;
       let catalogue: Catalogue;
@@ -260,6 +264,21 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
         expect(await reviewMails(untold)).toEqual([]);
       }, 300_000);
 
+      /**
+       * Adminium sends a review mail only with its stop link, and makes one only on a public https address, as a live
+       * studio's is: the stand's own loopback address would have every review mail written off as not reachable. The
+       * studio is given one while the requests go out, set before the clock moves so none falls due without it, and
+       * the stand's own comes back after.
+       */
+      const whilePublic = async <T,>(run: () => Promise<T>): Promise<T> => {
+        ok(await staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
+        try {
+          return await run();
+        } finally {
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
+        }
+      };
       /** The review link in the request e-mail sent for an order, at its hour. */
       const tokenOf = async (order: Row, email: string): Promise<string> => {
         const subject = subjectOf(MANIFEST_TEXT, "review-request", { "line.product_name": String((await row("order_lines", order["line_id"]))["product_name"]) });
@@ -269,16 +288,24 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
         return token!;
       };
       const reviewOf = async (order: Row): Promise<Row> => until(async () => (await rows("forms_reviews")).find((r) => String(r["subject_key"]) === String(order["line_id"])), "the review in Forms", 30_000);
-      const holdsOf = async (ids: unknown[]) => ok(await staff.get<{ data: { id: string; reasons: string[]; private: string | null; mode: string; held: boolean }[] }>(`/api/v1/reviews/${connectionId}/${encodeURIComponent(tables["forms_reviews"] ?? "forms_reviews")}/holds?ids=${ids.map(String).join(",")}`)).data;
+      const holdsOf = async (ids: unknown[]) => ok(await staff.get<{ data: { id: string; reasons: string[]; private: string | null; mode: string; held: boolean }[] }>(`/api/v1/reviews/${connectionId}/${encodeURIComponent(REVIEWS)}/holds?ids=${ids.map(String).join(",")}`)).data;
 
       it("sends the request at its hour; through the shop's door its link names the piece and takes one review, published", async () => {
-        await server.setClock(tenAfter(String(asked["posted_at"]), 7) + 60_000);
-        // A week on: the staff session has run out, as a person's would; signed in again.
-        await staff.signIn(ADMIN.email, ADMIN.password);
         const subject = subjectOf(MANIFEST_TEXT, "review-request", { "line.product_name": String((await row("order_lines", asked["line_id"]))["product_name"]) });
-        const sent = await until(async () => (await sinkMail(server.sink)).find((m) => m.to.includes(who.email) && subject.test(m.subject)), "the review request in the sink", 180_000);
+        const sent = await whilePublic(async () => {
+          await server.setClock(tenAfter(String(asked["posted_at"]), 7) + 60_000);
+          // A week on: the staff session has run out, as a person's would; signed in again.
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          const bea = await until(async () => (await sinkMail(server.sink)).find((m) => m.to.includes(who.email) && subject.test(m.subject)), "the review request in the sink", 180_000);
+          // Ada's and Di's fall due at the same hour: they go out now too, and are read later.
+          await tokenOf(told, shopper("Ada").email);
+          await tokenOf(quiet, shopper("Di").email);
+          return bea;
+        });
         const dearest = await row("order_lines", asked["line_id"]);
         expect(plain(sent.html)).toContain(String(dearest["product_name"]));
+        // The stop link is Adminium's, and the e-mail carries it.
+        expect(plain(sent.html)).toContain("Stop review requests");
         // The five stars each open the page with theirs chosen; the stop link is the e-mail's own.
         for (const n of [1, 2, 3, 4, 5]) expect(sent.html).toMatch(new RegExp(`/review#[A-Za-z0-9_.-]{20,}(&amp;|&)star=${String(n)}`));
         const token = /\/review#([A-Za-z0-9_.-]{20,})/.exec(sent.html)?.[1];
@@ -323,14 +350,11 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
 
       it("refuses the shop's reviews while it shows none, and keeps one sent then private", async () => {
         const s = await settings();
+        const shown = await door.reviews().source().page({ about: null, stars: null, limit: 10, offset: 0 });
+        expect(shown.list.length, "the review published before").toBeGreaterThan(0);
         await patch("settings", s["id"], { reviews_public: false });
-        let refused: unknown = null;
-        try {
-          await door.reviews().source().page({ about: null, stars: null, limit: 10, offset: 0 });
-        } catch (error) {
-          refused = error;
-        }
-        expect(isShopError(refused), String(refused)).toBe(true);
+        // Adminium refuses the shop's key the reviews while the site shows none; the shop shows an empty list.
+        expect(await door.reviews().source().page({ about: null, stars: null, limit: 10, offset: 0 })).toEqual({ list: [], count: null, next: null });
         const token = await tokenOf(quiet, shopper("Di").email);
         expect(await door.reviews().sendLink(token, { stars: 4, title: "Lovely", body: "Well made." })).toEqual({ state: "waiting" });
         const review = await reviewOf(quiet);
@@ -341,7 +365,7 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
 
       it("lets the Admin delete a review for good with a reason, and the studio's owner not at all", async () => {
         const review = await reviewOf(told);
-        const path = `/api/v1/reviews/${connectionId}/${encodeURIComponent(tables["forms_reviews"] ?? "forms_reviews")}/${encodeURIComponent(String(review["id"]))}/delete`;
+        const path = `/api/v1/reviews/${connectionId}/${encodeURIComponent(REVIEWS)}/${encodeURIComponent(String(review["id"]))}/delete`;
         // The studio's owner, holding the app's owner role and no other.
         const roles = ok(await staff.get<{ roles: { id: string; name: string; slug?: string }[] }>("/api/v1/roles")).roles;
         const role = roles.find((r) => r.slug === "maker-owner") ?? roles.find((r) => r.name.toLowerCase() === "owner")!;
@@ -352,7 +376,8 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
         const owner = new Caller(server.base, { origin: server.base });
         await owner.signIn(email, password);
         expect((await owner.post(path, { reason: "looks-fake" })).status).toBe(403);
-        expect((await staff.post(path, {})).status).toBe(400);
+        // A delete with no reason is refused before anything is read (the engine answers 422 since 0.4.0-rc.6).
+        expect((await staff.post(path, {})).status).toBe(422);
         expect(ok(await staff.post<{ data: { deleted: boolean } }>(path, { reason: "looks-fake" }))).toEqual({ data: { deleted: true } });
         expect((await rows("forms_reviews")).map((r) => String(r["id"]))).not.toContain(String(review["id"]));
         // The line stays reviewed: its link never takes another.
@@ -360,12 +385,15 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
       }, 300_000);
 
       it("never sends the reminder once the line is reviewed", async () => {
-        await server.setClock(tenAfter(String(asked["posted_at"]), 11) + 60_000);
-        await staff.signIn(ADMIN.email, ADMIN.password);
-        const reminder = await until(async () => {
-          const found = (await reviewMails(asked)).find((m) => m["kind"] === "review-reminder");
-          return found !== undefined && found["status"] !== "queued" ? found : undefined;
-        }, "the reminder to leave the queue", 180_000);
+        // On a public address, so the reminder stays unsent because the line is reviewed, not because none could go.
+        const reminder = await whilePublic(async () => {
+          await server.setClock(tenAfter(String(asked["posted_at"]), 11) + 60_000);
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          return until(async () => {
+            const found = (await reviewMails(asked)).find((m) => m["kind"] === "review-reminder");
+            return found !== undefined && found["status"] !== "queued" ? found : undefined;
+          }, "the reminder to leave the queue", 180_000);
+        });
         expect(reminder["status"], JSON.stringify(reminder)).not.toBe("sent");
         const subject = subjectOf(MANIFEST_TEXT, "review-reminder", { "line.product_name": String((await row("order_lines", asked["line_id"]))["product_name"]) });
         expect((await sinkMail(server.sink)).filter((m) => m.to.includes(who.email) && subject.test(m.subject))).toEqual([]);

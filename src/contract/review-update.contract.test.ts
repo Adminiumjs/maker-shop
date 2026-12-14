@@ -36,6 +36,8 @@ if (base !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new
 const why = base ?? earlierMissing("CONTRACT_FROM_0219");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the review update contract must run here, and cannot: ${why}`);
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5960);
+/** A live studio's public https address (the sample's own domain): the only kind Adminium sends a review mail on. */
+const PUBLIC_ORIGIN = "https://birchrow.example";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 const THURSDAY = Date.parse("2026-08-06T15:40:00Z");
 const DAY = 86_400_000;
@@ -59,6 +61,8 @@ describe.skipIf(why !== null)(`0.2.19 updated to how new reviews go out${why ===
       let server: Server;
       let staff: Caller;
       let connectionId = "";
+      // Forms' reviews table by its real name, as a staff page knows it.
+      const REVIEWS = "forms_reviews";
       let from = "";
       const data = (ref: string) => `/api/v1/data/${connectionId}/${encodeURIComponent(ref.startsWith("forms_") ? ref : `maker_${ref}`)}`;
       const rows = async (ref: string): Promise<Row[]> => {
@@ -78,6 +82,20 @@ describe.skipIf(why !== null)(`0.2.19 updated to how new reviews go out${why ===
       const settings = async (): Promise<Row> => (await rows("settings"))[0]!;
       const reviewMails = async (): Promise<Row[]> => (await rows("messages")).filter((m) => String(m["kind"]).startsWith("review-"));
       const reviews = async (): Promise<Row[]> => rows("forms_reviews");
+      /**
+       * Adminium sends a review mail only with its stop link, and makes one only on a public https address, as a live
+       * studio's is: on the stand's own loopback address every review mail is written off as not reachable. The studio
+       * is given one while the requests go out, set before the clock moves, and the stand's own comes back after.
+       */
+      const whilePublic = async <T,>(run: () => Promise<T>): Promise<T> => {
+        ok(await staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
+        try {
+          return await run();
+        } finally {
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
+        }
+      };
       /** The review link in the request e-mail sent for an order, at its hour, as the customer's shop reads it. */
       const reviewThrough = async (order: Row, email: string, review: { stars: number; title: string | null; body: string | null }) => {
         const subject = subjectOf(MANIFEST_TEXT, "review-request", { "line.product_name": String((await row("order_lines", order["line_id"]))["product_name"]) });
@@ -181,10 +199,13 @@ describe.skipIf(why !== null)(`0.2.19 updated to how new reviews go out${why ===
         await toReady(benchBefore);
         benchBefore = await row("orders", benchBefore["id"]);
         // A week on, both customers review through their e-mails' links; the studio publishes Ada's.
-        await server.setClock(tenAfter(String(ada["posted_at"]), 7) + 60_000);
-        await staff.signIn(ADMIN.email, ADMIN.password);
-        const first = await reviewThrough(ada, emailOf("Ada"), { stars: 5, title: "Lovely grain", body: "Came well wrapped." });
-        await reviewThrough(eve, emailOf("Eve"), { stars: 3, title: null, body: "Took a while." });
+        const first = await whilePublic(async () => {
+          await server.setClock(tenAfter(String(ada["posted_at"]), 7) + 60_000);
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          const adas = await reviewThrough(ada, emailOf("Ada"), { stars: 5, title: "Lovely grain", body: "Came well wrapped." });
+          await reviewThrough(eve, emailOf("Eve"), { stars: 3, title: null, body: "Took a while." });
+          return adas;
+        });
         await patch("forms_reviews", first.kept["id"], { state: "published" });
         reviewsBefore = await reviews();
         expect(reviewsBefore.map((r) => r["state"]).sort()).toEqual(["published", "waiting"]);
@@ -246,11 +267,13 @@ describe.skipIf(why !== null)(`0.2.19 updated to how new reviews go out${why ===
         const posted = await post(benchBefore);
         expect([posted["status"], num(posted["review_ask"])]).toEqual(["posted", 1]);
         await until(async () => ((await reviewMails()).filter((m) => String(m["order_id"]) === String(posted["id"])).length === 2 ? true : undefined), "Bo's two review e-mails", 60_000);
-        await server.setClock(tenAfter(String(posted["posted_at"]), 7) + 60_000);
-        await staff.signIn(ADMIN.email, ADMIN.password);
-        const { taken, kept } = await reviewThrough(posted, emailOf("Bo"), { stars: 4, title: null, body: "Call me on 07700 900456 if the next one is late." });
+        const { taken, kept } = await whilePublic(async () => {
+          await server.setClock(tenAfter(String(posted["posted_at"]), 7) + 60_000);
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          return reviewThrough(posted, emailOf("Bo"), { stars: 4, title: null, body: "Call me on 07700 900456 if the next one is late." });
+        });
         expect([taken, kept["state"]]).toEqual([{ state: "waiting" }, "waiting"]);
-        const holds = ok(await staff.get<{ data: unknown[] }>(`/api/v1/reviews/${connectionId}/forms_reviews/holds?ids=${String(kept["id"])}`)).data;
+        const holds = ok(await staff.get<{ data: unknown[] }>(`/api/v1/reviews/${connectionId}/${encodeURIComponent(REVIEWS)}/holds?ids=${String(kept["id"])}`)).data;
         expect(holds).toEqual([{ id: String(kept["id"]), reasons: ["phone"], private: null, mode: "check", held: false }]);
       }, 600_000);
     });
