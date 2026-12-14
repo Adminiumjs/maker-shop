@@ -148,3 +148,18 @@ image with `--update-snapshots -g "(reviews|review-link)--"` and nothing else.
 posted, and none is of the walnut or ply coasters, the pieces the existing
 states draw; the checkout's "Don't ask me to review this order" box shows only
 while the studio asks for reviews, which a new install and the demo do not.
+
+## 8. The review screens a shopper and the owner see once asking is on
+
+**States added (18):** `studio-reviews` (8: the studio's Reviews screen as an
+install opens it, asking off with its setup note, the waiting review with
+Publish, Hide and Reply; both themes, 390 and 1280, en-US and ar-EG),
+`studio-reviews-hide` (5: asking on, the Published tab, a review's "Why hide
+it?" reasons open) and `checkout-reviews` (5: the checkout while the studio
+asks, the notice and "Don't ask me to review this order" under the e-mail
+field). Each is reached the way the owner and the shopper reach it: the
+studio's sidebar, its "Ask customers for a review" switch, then the shop.
+Each passes axe with contrast and target size on. Their baselines were made in
+the PC's Playwright image with `--update-snapshots=missing` and nothing else.
+
+**States moved: none.**

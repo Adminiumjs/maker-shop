@@ -35,7 +35,8 @@
  *   FULL     the shop (every piece), a piece (the walnut coasters), the
  *            basket (the ply coasters with words on), the checkout (Priya's
  *            details in, postage chosen), the home page with its sections,
- *            every customer review at `/reviews` (plan 91)
+ *            every customer review at `/reviews` (plan 91), the studio's
+ *            Reviews screen as an install opens it
  *   REDUCED  every other routed view: search (results), a piece with words
  *            typed, the checkout with a price that moved, the confirmation,
  *            your order (find it; one open with a proof waiting), order
@@ -45,7 +46,9 @@
  *            announcement over a piece, the catalogue at `/pieces`, the
  *            catalogue-only home under the announcement, and the owner's page
  *            "Our story" at `/p/our-story`; a piece's reviews (the slate
- *            markers) and the review e-mail's page, a star chosen (plan 91)
+ *            markers) and the review e-mail's page, a star chosen (plan 91);
+ *            the studio's Reviews screen asking, a review's hide reasons
+ *            open, and the checkout while the studio asks for reviews
  *
  * THE HOME PAGE. The website's demo opens on Birch Row's home page, its
  * sections on and its announcement above the header. Every state that is not
@@ -188,6 +191,23 @@ async function reviewsIn(page: Page): Promise<void> {
   await expect(page.locator("#reviews .rv-card").first()).toBeVisible({ timeout: 15_000 });
 }
 
+/** The studio's Reviews screen, from its sidebar (the menu first on a phone): the waiting review, the switches. */
+async function studioReviews(page: Page): Promise<void> {
+  await go(page, "today");
+  const menu = page.locator(".st-menu-btn");
+  if (await menu.isVisible().catch(() => false)) await menu.click();
+  await page.locator(".st-nav-item:visible:has(.lucide-star)").first().click();
+  await expect(page.locator(".rv-screen")).toBeVisible();
+}
+
+/** The studio asking for reviews: its "Ask customers for a review" switch turned on, the toast gone. */
+async function reviewsAsked(page: Page): Promise<void> {
+  await studioReviews(page);
+  await page.locator('[role="switch"][aria-labelledby="rv-on-h"]').click();
+  await expect(page.locator('[role="switch"][aria-labelledby="rv-on-h"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(".st-toast")).toHaveCount(0, { timeout: 10_000 });
+}
+
 /** Every picture on the page loaded. */
 async function picturesIn(page: Page): Promise<void> {
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0));
@@ -264,6 +284,36 @@ const STATES: State[] = [
   { id: "reviews", path: "reviews", proof: ".rv-page .rv-card", looks: FULL, home: "off" },
   { id: "piece-reviews", path: "piece/mark-slate", drive: reviewsIn, proof: "#reviews .rv-card", looks: REDUCED, home: "off" },
   { id: "review-link", path: `review?home=off#${DEMO_REVIEW_TOKEN}&star=4`, proof: '.rv-form [aria-checked="true"]', looks: REDUCED },
+  // The studio's Reviews screen as an install opens it (asking off, its setup note; the waiting review first), the
+  // same screen asking, a published review's "hide" reasons open, and the checkout while the studio asks: the
+  // shopper's notice and "Don't ask me to review this order" beside the e-mail field.
+  { id: "studio-reviews", path: "./", drive: studioReviews, proof: ".rv-screen .rv-card", looks: FULL, home: "off" },
+  {
+    id: "studio-reviews-hide",
+    path: "./",
+    drive: async (p) => {
+      await reviewsAsked(p);
+      await p.locator(".rv-screen .st-filter").nth(1).click();
+      await p.locator(".rv-screen .rv-card .st-btn:has(.lucide-eye-off)").first().click();
+    },
+    proof: ".rv-screen .rv-hide",
+    looks: REDUCED,
+    home: "off",
+  },
+  {
+    id: "checkout-reviews",
+    path: "./",
+    drive: async (p) => {
+      await reviewsAsked(p);
+      // Back to the shopper's side, where the shortcuts and the basket are.
+      await go(p, "shop");
+      await expect(p.locator(".sh-grid .sh-piece").first()).toBeVisible();
+      await checkoutFilled(p);
+    },
+    proof: "#sh-ck-review-line",
+    looks: REDUCED,
+    home: "off",
+  },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
