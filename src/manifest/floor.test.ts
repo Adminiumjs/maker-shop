@@ -222,6 +222,17 @@ describe(`the manifest at its floor, ${MIN_ADMINIUM}`, () => {
     const counted = (shipped["publicAccess"] as Json[]).filter((e) => e["counted"] !== undefined);
     expect(counted.map((e) => e["table"])).toEqual(["products"]);
     const older = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: "0.3.96" } });
-    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("counted")]);
+    expect((older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).filter((p) => p.includes("counted"))).toEqual([expect.stringContaining("counted")]);
+  });
+
+  it("sends reviews out as the settings say, stamps a proved order, and words the tick in each language from 0.4.0-rc.5, which an rc before it refuses", () => {
+    const at = (floor: string) => {
+      const result = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: floor } });
+      return result.ok ? [] : result.issues.map((i) => i.message.split(" is read by ")[0]);
+    };
+    const rc5 = ['"stamp.proved"', '"table.review.publish"', '"form.helpByLocale"', '"form.showWhen"'];
+    expect(at("0.4.0-rc.4")).toEqual(rc5);
+    expect(at("0.3.99")).toEqual(rc5);
+    expect(at("0.4.0-rc.5")).toEqual([]);
   });
 });

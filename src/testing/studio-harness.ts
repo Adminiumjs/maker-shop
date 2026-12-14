@@ -18,9 +18,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { deflateSync } from "node:zlib";
 
-import { bundle as kitBundle, engineReleasePreload, filesUnder, until } from "@adminiumjs/app-kit/testing";
-
-import { refuseBadPorts } from "./contract-harness.ts";
+import { bundle as kitBundle, engineReleasePreload, fetchablePorts, filesUnder, until } from "@adminiumjs/app-kit/testing";
 
 export { until } from "@adminiumjs/app-kit/testing";
 
@@ -142,7 +140,7 @@ export interface Server {
 export const PORTS_PER_ENGINE = 3;
 
 export async function boot(engine: Engine, port: number, now: number, database: string): Promise<Server> {
-  refuseBadPorts(port);
+  fetchablePorts(port, PORTS_PER_ENGINE, `the ${engine} studio server`);
   const clockFile = join(tmpdir(), `maker-contract-clock-${String(port)}`);
   const env: NodeJS.ProcessEnv = {
     ...process.env,

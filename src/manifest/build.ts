@@ -99,9 +99,19 @@ export const VERSION = "0.2.19";
  * `_words/<part>/<tag>.json`), offers the server's own languages on both sides
  * (the config's `languages`), and the legal kit's words written there in a
  * language the kit does not ship (`_words/legal`, read through the kit's
- * `kitWordsIn`, first in the 0.3.99 kit).
+ * `kitWordsIn`, first in the 0.3.99 kit). 0.4.0-rc.5 sends a review out
+ * as the studio's settings say (`review.publish`: checked first, published
+ * at once with flagged ones held, or published at once), keeps no review
+ * and no total readable while the shop shows none, holds what its filter
+ * finds, deletes a review with a reason, stamps a signed-in shopper's order
+ * as proved (`stamp.set.proved`), and draws a dashboard field's help in the
+ * reader's language, shown on a condition (`help` by locale, `showWhen`).
+ * 0.4.0-rc.7 also asks to allow public access when Connect attaches an add-on
+ * another app had first, which the update needs for the published reviews of
+ * an install that had Forms & surveys before. 0.4.0-rc.8 finds a review's
+ * holds and its Delete by the reviews table's real name, as the studio knows it.
  */
-export const MIN_ADMINIUM = "0.3.99";
+export const MIN_ADMINIUM = "0.4.0-rc.8";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
