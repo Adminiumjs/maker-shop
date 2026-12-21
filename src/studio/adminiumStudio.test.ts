@@ -68,6 +68,8 @@ function transport(rows: Record<string, Row[]> = {}, refuse: Record<string, Sess
     systemActions: async () => [],
     onSessionEnded: () => {},
     csrf: () => "tok-1",
+    upload: async () => ({}) as never,
+    bytes: async () => ({}) as never,
     get: async <T,>(path: string): Promise<T> => {
       reads.push(path);
       const table = /\/api\/v1\/data\/conn-1\/([^?/]+)/.exec(path)?.[1] ?? "";

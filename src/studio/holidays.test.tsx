@@ -186,6 +186,8 @@ describe("the door, on the wire", () => {
       systemActions: async () => [],
       onSessionEnded: () => {},
       csrf: () => "tok-1",
+      upload: async () => ({}) as never,
+      bytes: async () => ({}) as never,
       get: async <T,>(path: string): Promise<T> => {
         reads.push(path);
         if (path.includes("holiday_calendars_holidays")) {
