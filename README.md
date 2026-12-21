@@ -150,6 +150,10 @@ Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
 
+**Updating to 0.2.21 (from 0.2.20).** Adminium 0.4.0-rc.8 or later, as for
+0.2.20. The update changes no table and keeps every row. 0.2.21 is the first
+version licensed under MIT (earlier versions stay AGPL-3.0).
+
 **Updating to 0.2.20 (from 0.2.19).** Update Adminium to 0.4.0-rc.8 or later
 first, then update Maker Shop in place; every row stays. The update changes no
 review: one waiting still waits, one published stays up. It adds two settings

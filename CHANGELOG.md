@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.21 (December 2026)
+
+Needs Adminium **0.4.0-rc.8** or later, as 0.2.20 did. The update takes an
+install on 0.2.20 in place, changes no table and keeps every row.
+
+- Licensed under MIT from this version (earlier versions stay AGPL-3.0); built
+  on Adminium's MIT packages 0.4.4.
+
 ## 0.2.20 (December 2026)
 
 Needs Adminium **0.4.0-rc.8** or later (it was 0.3.99): update Adminium first.
