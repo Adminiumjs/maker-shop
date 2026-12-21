@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Maker Shop — an open-source made-to-order shop and workshop example app for Adminium.",
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "adminium": {
     "packSource": {
       "also": [

@@ -9,7 +9,7 @@
     "name": "Adminium",
     "url": "https://adminium.dev"
   },
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "description": {
     "key": "mft.maker.desc",
     "fallback": "A maker's studio, front and back. Shoppers choose a piece, its material, size and finish, make it their own in the Customiser, and see when it will be posted; the studio proofs every piece with words on it, batches pieces onto the machines and posts them — every price and date decided by your own database."
