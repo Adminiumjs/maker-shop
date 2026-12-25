@@ -66,7 +66,20 @@ describe("who may be asked (review_ask)", () => {
 });
 
 describe("the review e-mails", () => {
-  const producers = (OUTBOX.producers as Any[]).filter((p) => (REVIEW_KINDS as readonly string[]).includes(p.kind));
+  const all = (OUTBOX.producers as Any[]).filter((p) => (REVIEW_KINDS as readonly string[]).includes(p.kind));
+  const producers = all.filter((p) => p.onChange.column === "status");
+  const delivered = all.filter((p) => p.onChange.column !== "status");
+  it("wait for the delivery of an order the studio's own van brings, by the same days", () => {
+    const [request, reminder] = delivered;
+    expect(delivered.map((p) => p.kind)).toEqual(["review-request", "review-reminder"]);
+    for (const p of delivered) expect(p.onChange).toEqual({ table: "orders", column: "delivery_state", to: "delivered", where: { column: "review_ask", eq: 1 } });
+    expect([request.due, reminder.due]).toEqual([
+      { date: "delivered_at", days: REVIEW_AFTER_POSTED_DAYS, at: "10:00" },
+      { date: "delivered_at", days: REVIEW_AFTER_POSTED_DAYS + REVIEW_REMINDER_DAYS, at: "10:00" },
+    ]);
+    for (const p of delivered) expect({ ...p, onChange: null, due: null }).toEqual({ ...producers.find((one) => one.kind === p.kind), onChange: null, due: null });
+  });
+
   it("wait for the posting, a week on at 10:00, and the reminder four days after, only for an order that may be asked", () => {
     expect(producers.map((p) => p.kind)).toEqual(["review-request", "review-reminder"]);
     for (const p of producers) {
@@ -127,10 +140,10 @@ describe("the review e-mails", () => {
 });
 
 describe("Forms & surveys and the floor", () => {
-  it("is suggested and ticked at 1.0.34, with a reviews feature that needs it, on the first floor that sends reviews out", () => {
+  it("is suggested and ticked at 1.0.34, with a reviews feature that needs it, on a floor that sends reviews out", () => {
     expect((ADD_ONS.suggests as Any[]).find((s) => s.key === "forms")).toMatchObject({ range: "^1.0.34", checked: true });
     expect((ADD_ONS.features as Any[]).find((f) => f.id === "reviews")).toMatchObject({ requires: ["forms"] });
-    expect(MIN_ADMINIUM).toBe("0.4.0-rc.8");
+    expect(MIN_ADMINIUM).toBe("0.4.15");
   });
 
   it("lets the owner read and moderate the studio's reviews, and nothing more of them", () => {

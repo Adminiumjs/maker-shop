@@ -33,6 +33,7 @@ import { PAGE_REFS, STUDIO_PAGES } from "./pages.ts";
 import { ROLE_PANELS } from "./panels.ts";
 import { CUSTOMISER } from "./postings.ts";
 import { HOLIDAYS, TABLE_REFS, TABLES } from "./tables.ts";
+import { HEARD } from "./van.ts";
 
 const grant = (table: string, ...actions: string[]) => actions.map((action) => `table:@${table}:${action}`);
 const view = (page: string) => `page:@${page}:view`;
@@ -196,6 +197,9 @@ export const REVIEW_DECIDED_ON_LINES = ["reviewed_at"];
 /** Said by staff when they make an order, and only then: that they told the buyer about the review e-mail. */
 export const REVIEW_SAID_AT_SALE = ["told_reviews"];
 
+/** What Deliveries says of an order's stop, and the receipt it answers by; and when the van set off with it, written by the rule that posts it. */
+export const DELIVERIES_DECIDED = [...HEARD, "van_left_at"];
+
 /** The studio's reviews, kept by Forms & surveys: read and moderated (publish, hide with a reason, reply), its own only. */
 const REVIEWS = [
   { addOn: "forms", table: "reviews", actions: ["read", "update"], limit: { writable: ["state", "hide_reason", "reply"] } },
@@ -267,8 +271,8 @@ export const ROLES = [
       // The legal texts an order accepted are the shopper's, at the checkout: no one in the studio writes them.
       // The review tick is said when the order is made ("Told about the review e-mail"), never changed after.
       orders: {
-        writable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS, ...REVIEW_SAID_AT_SALE),
-        creatable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS),
+        writable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS, ...DELIVERIES_DECIDED, ...REVIEW_SAID_AT_SALE),
+        creatable: typed("orders", ...SHOPPERS_OWN, ...ACCEPTED, ...REVIEW_DECIDED_ON_ORDERS, ...DELIVERIES_DECIDED),
       },
       // A line's review stamp is Adminium's.
       order_lines: { writable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES), creatable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES) },

@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0-rc.8",
+    "minAdminiumVersion": "0.4.15",
     "engines": [
       "sqlite",
       "postgres",
@@ -122,6 +122,19 @@
       "help": {
         "key": "mft.maker.setting.cutoff.help",
         "fallback": "A time on a 24-hour clock. An order placed after it starts on the next studio day."
+      }
+    },
+    {
+      "key": "van_days",
+      "type": "string",
+      "default": "tue,wed,thu,fri,sat",
+      "label": {
+        "key": "mft.maker.setting.vanDays",
+        "fallback": "Our own van's days"
+      },
+      "help": {
+        "key": "mft.maker.setting.vanDays.help",
+        "fallback": "The days your own van drives, as a comma list: tue,fri. The checkout names the next one after an order is ready. Used only by a postage service marked as your own van."
       }
     }
   ],
@@ -242,6 +255,20 @@
           "zh-CN": "一键在法定节假日关闭工作室。",
           "zh-TW": "一鍵在國定假日關閉工作室。"
         }
+      },
+      {
+        "key": "deliveries",
+        "range": "^1.0.58",
+        "reason": {
+          "en-US": "Bring orders to customers yourself: rounds for the studio, a phone for the driver, a page for the customer.",
+          "de-DE": "Bestellungen selbst ausfahren: Touren für die Werkstatt, ein Telefon für den Fahrer, eine Seite für den Kunden.",
+          "fr-FR": "Livrez vous-même vos commandes : des tournées pour l’atelier, un téléphone pour le chauffeur, une page pour le client.",
+          "da-DK": "Kør selv ordrerne ud: ruter til værkstedet, en telefon til chaufføren, en side til kunden.",
+          "cs-CZ": "Rozvážejte objednávky sami: dílna má trasy, řidič telefon a zákazník svou stránku.",
+          "ar-EG": "توصيل الطلبات بسيارتك: جولات للورشة، وهاتف للسائق، وصفحة للعميل.",
+          "zh-CN": "自己送货上门：工作室安排车次，司机用手机，顾客有专属页面。",
+          "zh-TW": "自己送貨到府：工作室安排車次，司機用手機，顧客有專屬頁面。"
+        }
       }
     ],
     "features": [
@@ -355,6 +382,22 @@
         },
         "requires": [
           "forms"
+        ]
+      },
+      {
+        "id": "own-van",
+        "label": {
+          "en-US": "Our own van",
+          "de-DE": "Unser eigener Wagen",
+          "fr-FR": "Notre propre camionnette",
+          "da-DK": "Vores egen varevogn",
+          "cs-CZ": "Naše vlastní dodávka",
+          "ar-EG": "سيارتنا الخاصة",
+          "zh-CN": "本店货车",
+          "zh-TW": "本店貨車"
+        },
+        "requires": [
+          "deliveries"
         ]
       }
     ]
@@ -4608,6 +4651,109 @@
               "ar-EG": "يذهب إلى الخارج",
               "zh-CN": "寄往国外",
               "zh-TW": "寄往國外"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "to": [
+                    true
+                  ],
+                  "while": {
+                    "column": "both_ways",
+                    "in": [
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "ref": "own_van",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Our own van",
+              "de-DE": "Unser eigener Wagen",
+              "fr-FR": "Notre propre camionnette",
+              "da-DK": "Vores egen varevogn",
+              "cs-CZ": "Naše vlastní dodávka",
+              "ar-EG": "سيارتنا الخاصة",
+              "zh-CN": "本店货车",
+              "zh-TW": "本店貨車"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "to": [
+                    true
+                  ],
+                  "while": {
+                    "column": "both_ways",
+                    "in": [
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "ref": "van_area",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "Postcodes the van goes to",
+              "de-DE": "Postleitzahlen, zu denen der Wagen fährt",
+              "fr-FR": "Codes postaux desservis par la camionnette",
+              "da-DK": "Postnumre, varevognen kører til",
+              "cs-CZ": "PSČ, kam dodávka jezdí",
+              "ar-EG": "الرموز البريدية التي تصل إليها السيارة",
+              "zh-CN": "货车送达的邮编",
+              "zh-TW": "貨車送達的郵遞區號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "both_ways",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Abroad and van at once",
+              "de-DE": "Ausland und Wagen zugleich",
+              "fr-FR": "Étranger et camionnette à la fois",
+              "da-DK": "Udland og varevogn på én gang",
+              "cs-CZ": "Zahraničí i dodávka zároveň",
+              "ar-EG": "إلى الخارج وبالسيارة معًا",
+              "zh-CN": "同时为寄往国外和货车配送",
+              "zh-TW": "同時為寄往國外和貨車配送"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "abroad",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "own_van",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
             }
           }
         ]
@@ -5094,7 +5240,18 @@
             ],
             "making": [
               "ready",
-              "cancelled"
+              "cancelled",
+              {
+                "to": "posted",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "in_person",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
             ],
             "ready": [
               "posted",
@@ -5112,10 +5269,115 @@
               "carrier",
               "label_tracking",
               "label_carrier",
-              "number_told_at"
+              "number_told_at",
+              "delivery_state",
+              "delivery_stage",
+              "delivered_at",
+              "delivery_note",
+              "window_from",
+              "window_to",
+              "delivery_day",
+              "again_on",
+              "van_receipt",
+              "name",
+              "address_line1",
+              "address_line2",
+              "postcode",
+              "town",
+              "phone"
             ]
           }
         },
+        "postings": [
+          {
+            "id": "van",
+            "needs": "own-van",
+            "into": {
+              "addOn": "deliveries",
+              "ledger": "stops",
+              "action": "stop"
+            },
+            "only": {
+              "column": "by_van",
+              "eq": true
+            },
+            "post": {
+              "on": {
+                "to": [
+                  "ready"
+                ]
+              }
+            },
+            "reverse": {
+              "on": {
+                "to": [
+                  "making"
+                ],
+                "from": [
+                  "ready"
+                ]
+              }
+            },
+            "map": {
+              "reference": "number",
+              "language": "language"
+            },
+            "receipt": "van_receipt",
+            "hears": {
+              "delivery_state": "state",
+              "delivery_stage": "stage",
+              "delivered_at": "ended_at",
+              "delivery_note": "outcome",
+              "window_from": "window_from",
+              "window_to": "window_to",
+              "delivery_day": "run_day",
+              "again_on": "again_on"
+            }
+          },
+          {
+            "id": "van-address",
+            "needs": "own-van",
+            "into": {
+              "addOn": "deliveries",
+              "ledger": "stops",
+              "action": "address"
+            },
+            "only": {
+              "column": "by_van",
+              "eq": true
+            },
+            "post": {
+              "on": {
+                "to": [
+                  "ready",
+                  "posted"
+                ]
+              }
+            },
+            "reverse": {
+              "on": {
+                "to": [
+                  "making"
+                ],
+                "from": [
+                  "ready"
+                ]
+              }
+            },
+            "onChange": "repost",
+            "map": {
+              "name": "name",
+              "line1": "address_line1",
+              "line2": "address_line2",
+              "postcode": "postcode",
+              "town": "town",
+              "country": "country",
+              "phone": "phone",
+              "email": "email",
+              "wanted_day": "van_day"
+            }
+          }
+        ],
         "columns": [
           {
             "ref": "id",
@@ -5297,7 +5559,19 @@
               "zh-CN": "名称",
               "zh-TW": "名稱"
             },
-            "semantic": "name"
+            "semantic": "name",
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "email",
@@ -5334,6 +5608,18 @@
               "ar-EG": "العنوان",
               "zh-CN": "地址",
               "zh-TW": "地址"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -5350,7 +5636,19 @@
               "zh-CN": "地址第二行",
               "zh-TW": "地址第二行"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "town",
@@ -5365,6 +5663,18 @@
               "ar-EG": "المدينة",
               "zh-CN": "城镇",
               "zh-TW": "城鎮"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -5380,6 +5690,18 @@
               "ar-EG": "الرمز البريدي",
               "zh-CN": "邮编",
               "zh-TW": "郵遞區號"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -5457,7 +5779,17 @@
               },
               "validation": {
                 "format": "phone"
-              }
+              },
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -6837,6 +7169,19 @@
                                             ]
                                           }
                                         ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "isNull": "van_tells"
+                                          },
+                                          {
+                                            "eq": [
+                                              "delivery_stage",
+                                              4
+                                            ]
+                                          }
+                                        ]
                                       }
                                     ]
                                   },
@@ -6852,6 +7197,1036 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "ref": "by_van",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Our own van",
+              "de-DE": "Unser eigener Wagen",
+              "fr-FR": "Notre propre camionnette",
+              "da-DK": "Vores egen varevogn",
+              "cs-CZ": "Naše vlastní dodávka",
+              "ar-EG": "سيارتنا الخاصة",
+              "zh-CN": "本店货车",
+              "zh-TW": "本店貨車"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "service_id",
+                "from": "own_van",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "van_after",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day counted from",
+              "de-DE": "Tag des Wagens gezählt ab",
+              "fr-FR": "Jour de la camionnette compté à partir du",
+              "da-DK": "Varevognens dag tælles fra",
+              "cs-CZ": "Den dodávky se počítá od",
+              "ar-EG": "يُحتسب يوم السيارة من",
+              "zh-CN": "货车配送日起算日期",
+              "zh-TW": "貨車配送日起算日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "post_by",
+                    "days": 1
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "post_by"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "est_van_day",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day, if made in time",
+              "de-DE": "Tag des Wagens, wenn pünktlich fertig",
+              "fr-FR": "Jour de la camionnette, si fabriqué à temps",
+              "da-DK": "Varevognens dag, hvis den er færdig til tiden",
+              "cs-CZ": "Den dodávky, pokud bude hotovo včas",
+              "ar-EG": "يوم السيارة، إذا اكتمل الصنع في موعده",
+              "zh-CN": "货车配送日（若按时完成）",
+              "zh-TW": "貨車配送日（若準時完成）"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addWorkingDays": {
+                    "from": "van_after",
+                    "days": 0,
+                    "weekdays": "van_days",
+                    "closures": {
+                      "table": "closures",
+                      "from": "from_date",
+                      "to": "to_date",
+                      "active": "active"
+                    }
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "van_after"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "paid_van_after",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day counted from, from the payment",
+              "de-DE": "Tag des Wagens gezählt ab, ab der Zahlung",
+              "fr-FR": "Jour de la camionnette compté à partir du, dès le paiement",
+              "da-DK": "Varevognens dag tælles fra, fra betalingen",
+              "cs-CZ": "Den dodávky se počítá od, od platby",
+              "ar-EG": "يُحتسب يوم السيارة من، بدءًا من الدفع",
+              "zh-CN": "货车配送日起算日期（自付款起）",
+              "zh-TW": "貨車配送日起算日期（自付款起）"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "paid_post_by",
+                    "days": 1
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "paid_post_by"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "paid_van_day",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day, from the payment",
+              "de-DE": "Tag des Wagens, ab der Zahlung",
+              "fr-FR": "Jour de la camionnette, dès le paiement",
+              "da-DK": "Varevognens dag, fra betalingen",
+              "cs-CZ": "Den dodávky, od platby",
+              "ar-EG": "يوم السيارة، بدءًا من الدفع",
+              "zh-CN": "货车配送日（自付款起）",
+              "zh-TW": "貨車配送日（自付款起）"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addWorkingDays": {
+                    "from": "paid_van_after",
+                    "days": 0,
+                    "weekdays": "van_days",
+                    "closures": {
+                      "table": "closures",
+                      "from": "from_date",
+                      "to": "to_date",
+                      "active": "active"
+                    }
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "paid_van_after"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "van_day",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day",
+              "de-DE": "Tag des Wagens",
+              "fr-FR": "Jour de la camionnette",
+              "da-DK": "Varevognens dag",
+              "cs-CZ": "Den dodávky",
+              "ar-EG": "يوم السيارة",
+              "zh-CN": "货车配送日",
+              "zh-TW": "貨車配送日"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addWorkingDays": {
+                    "from": "now",
+                    "days": 0,
+                    "weekdays": "van_days",
+                    "cutoff": "00:00",
+                    "closures": {
+                      "table": "closures",
+                      "from": "from_date",
+                      "to": "to_date",
+                      "active": "active"
+                    }
+                  }
+                },
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "ready"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "van_receipt",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Handed to Deliveries",
+              "de-DE": "An Deliveries übergeben",
+              "fr-FR": "Transmise à Deliveries",
+              "da-DK": "Overdraget til Deliveries",
+              "cs-CZ": "Předáno do Deliveries",
+              "ar-EG": "أُحيل إلى Deliveries",
+              "zh-CN": "已转交 Deliveries",
+              "zh-TW": "已轉交 Deliveries"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_state",
+            "type": "enum",
+            "enum": [
+              "waiting",
+              "planned",
+              "on_way",
+              "in_doubt",
+              "delivered",
+              "failed",
+              "withdrawn",
+              "cancelled"
+            ],
+            "label": {
+              "en-US": "Delivery",
+              "de-DE": "Lieferung",
+              "fr-FR": "Livraison",
+              "da-DK": "Levering",
+              "cs-CZ": "Doručení",
+              "ar-EG": "التوصيل",
+              "zh-CN": "配送",
+              "zh-TW": "配送"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "enumLabels": {
+                "labels": {
+                  "waiting": {
+                    "en-US": "Not on a round yet",
+                    "de-DE": "Noch auf keiner Tour",
+                    "fr-FR": "Pas encore en tournée",
+                    "da-DK": "Ikke på en rute endnu",
+                    "cs-CZ": "Zatím na žádné trase",
+                    "ar-EG": "غير مدرج في جولة",
+                    "zh-CN": "尚未排入车次",
+                    "zh-TW": "尚未排入車次"
+                  },
+                  "planned": {
+                    "en-US": "On a round",
+                    "de-DE": "Auf einer Tour",
+                    "fr-FR": "Dans une tournée",
+                    "da-DK": "På en rute",
+                    "cs-CZ": "Na trase",
+                    "ar-EG": "مدرج في جولة",
+                    "zh-CN": "已排入车次",
+                    "zh-TW": "已排入車次"
+                  },
+                  "on_way": {
+                    "en-US": "On its way",
+                    "de-DE": "Unterwegs",
+                    "fr-FR": "En route",
+                    "da-DK": "På vej",
+                    "cs-CZ": "Na cestě",
+                    "ar-EG": "في الطريق",
+                    "zh-CN": "退款中",
+                    "zh-TW": "退款中"
+                  },
+                  "in_doubt": {
+                    "en-US": "Being checked",
+                    "de-DE": "Wird geklärt",
+                    "fr-FR": "En vérification",
+                    "da-DK": "Undersøges",
+                    "cs-CZ": "Ověřuje se",
+                    "ar-EG": "قيد التحقق",
+                    "zh-CN": "核实中",
+                    "zh-TW": "確認中"
+                  },
+                  "delivered": {
+                    "en-US": "Delivered",
+                    "de-DE": "Geliefert",
+                    "fr-FR": "Livré",
+                    "da-DK": "Leveret",
+                    "cs-CZ": "Doručeno",
+                    "ar-EG": "تم التسليم",
+                    "zh-CN": "已送达",
+                    "zh-TW": "已送達"
+                  },
+                  "failed": {
+                    "en-US": "Not delivered",
+                    "de-DE": "Nicht geliefert",
+                    "fr-FR": "Non livré",
+                    "da-DK": "Ikke leveret",
+                    "cs-CZ": "Nedoručeno",
+                    "ar-EG": "لم يتم التسليم",
+                    "zh-CN": "未送达",
+                    "zh-TW": "未送達"
+                  },
+                  "withdrawn": {
+                    "en-US": "Taken back",
+                    "de-DE": "Zurückgeholt",
+                    "fr-FR": "Repris",
+                    "da-DK": "Taget tilbage",
+                    "cs-CZ": "Vzato zpět",
+                    "ar-EG": "مُسترَد",
+                    "zh-CN": "已收回",
+                    "zh-TW": "已收回"
+                  },
+                  "cancelled": {
+                    "en-US": "Cancelled",
+                    "de-DE": "Storniert",
+                    "fr-FR": "Annulée",
+                    "da-DK": "Annulleret",
+                    "cs-CZ": "Zrušeno",
+                    "ar-EG": "ملغى",
+                    "zh-CN": "已取消",
+                    "zh-TW": "已取消"
+                  }
+                },
+                "tones": {
+                  "waiting": "neutral",
+                  "planned": "info",
+                  "on_way": "accent",
+                  "in_doubt": "warn",
+                  "delivered": "pos",
+                  "failed": "danger",
+                  "withdrawn": "neutral",
+                  "cancelled": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "delivery_stage",
+            "type": "int",
+            "label": {
+              "en-US": "How far the delivery is",
+              "de-DE": "Wie weit die Lieferung ist",
+              "fr-FR": "Où en est la livraison",
+              "da-DK": "Hvor langt leveringen er",
+              "cs-CZ": "V jaké fázi je doručení",
+              "ar-EG": "مرحلة التوصيل",
+              "zh-CN": "配送进度",
+              "zh-TW": "配送進度"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivered_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Delivery ended",
+              "de-DE": "Lieferung beendet",
+              "fr-FR": "Livraison terminée",
+              "da-DK": "Levering afsluttet",
+              "cs-CZ": "Doručení ukončeno",
+              "ar-EG": "انتهى التوصيل",
+              "zh-CN": "配送结束",
+              "zh-TW": "配送結束"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_note",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "How the delivery ended",
+              "de-DE": "Wie die Lieferung ausging",
+              "fr-FR": "Issue de la livraison",
+              "da-DK": "Hvordan leveringen endte",
+              "cs-CZ": "Jak doručení dopadlo",
+              "ar-EG": "كيف انتهى التوصيل",
+              "zh-CN": "配送结果",
+              "zh-TW": "配送結果"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "window_from",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Delivery from",
+              "de-DE": "Lieferung ab",
+              "fr-FR": "Livraison à partir de",
+              "da-DK": "Levering fra",
+              "cs-CZ": "Doručení od",
+              "ar-EG": "التوصيل من",
+              "zh-CN": "配送开始时间",
+              "zh-TW": "配送開始時間"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "window_to",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Delivery until",
+              "de-DE": "Lieferung bis",
+              "fr-FR": "Livraison jusqu’à",
+              "da-DK": "Levering til",
+              "cs-CZ": "Doručení do",
+              "ar-EG": "التوصيل حتى",
+              "zh-CN": "配送截止时间",
+              "zh-TW": "配送截止時間"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_day",
+            "type": "date",
+            "label": {
+              "en-US": "Day of the round",
+              "de-DE": "Tag der Tour",
+              "fr-FR": "Jour de la tournée",
+              "da-DK": "Rutens dag",
+              "cs-CZ": "Den trasy",
+              "ar-EG": "يوم الجولة",
+              "zh-CN": "车次日期",
+              "zh-TW": "車次日期"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "again_on",
+            "type": "date",
+            "label": {
+              "en-US": "Comes again on",
+              "de-DE": "Kommt noch einmal am",
+              "fr-FR": "Nouveau passage le",
+              "da-DK": "Kommer igen den",
+              "cs-CZ": "Přijede znovu",
+              "ar-EG": "يُعاد التوصيل في",
+              "zh-CN": "再次配送日期",
+              "zh-TW": "再次配送日期"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_how",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "How the delivery ended (figure)",
+              "de-DE": "Wie die Lieferung ausging (Zahl)",
+              "fr-FR": "Issue de la livraison (chiffre)",
+              "da-DK": "Hvordan leveringen endte (tal)",
+              "cs-CZ": "Jak doručení dopadlo (číslo)",
+              "ar-EG": "كيف انتهى التوصيل (رقم)",
+              "zh-CN": "配送结果（数字）",
+              "zh-TW": "配送結果（數字）"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "delivery_note",
+                      "door"
+                    ]
+                  },
+                  1,
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "delivery_note",
+                          "neighbour"
+                        ]
+                      },
+                      2,
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "delivery_note",
+                              "left"
+                            ]
+                          },
+                          3,
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "delivery_note",
+                                  "counter"
+                                ]
+                              },
+                              4,
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "delivery_note",
+                                      "nobody_there"
+                                    ]
+                                  },
+                                  5,
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "delivery_stage",
+                                          4
+                                        ]
+                                      },
+                                      {
+                                        "if": [
+                                          {
+                                            "isNull": "delivery_note"
+                                          },
+                                          {
+                                            "div": [
+                                              0,
+                                              0
+                                            ]
+                                          },
+                                          6
+                                        ]
+                                      },
+                                      {
+                                        "div": [
+                                          0,
+                                          0
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_order",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Goes with our own van",
+              "de-DE": "Fährt mit unserem eigenen Wagen",
+              "fr-FR": "Part avec notre propre camionnette",
+              "da-DK": "Kører med vores egen varevogn",
+              "cs-CZ": "Jede naší vlastní dodávkou",
+              "ar-EG": "تخرج مع سيارتنا الخاصة",
+              "zh-CN": "由本店货车送出",
+              "zh-TW": "由本店貨車送出"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "by_van",
+                      true
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_free",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Our own van, made at once",
+              "de-DE": "Unser eigener Wagen, sofort gefertigt",
+              "fr-FR": "Notre propre camionnette, fabriqué tout de suite",
+              "da-DK": "Vores egen varevogn, laves med det samme",
+              "cs-CZ": "Naše vlastní dodávka, vyrábí se hned",
+              "ar-EG": "سيارتنا الخاصة، يُصنع فورًا",
+              "zh-CN": "本店货车，立即制作",
+              "zh-TW": "本店貨車，立即製作"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "by_van",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "pay_mode",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_hold",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Our own van, made once paid",
+              "de-DE": "Unser eigener Wagen, nach Zahlung gefertigt",
+              "fr-FR": "Notre propre camionnette, fabriqué après paiement",
+              "da-DK": "Vores egen varevogn, laves efter betaling",
+              "cs-CZ": "Naše vlastní dodávka, vyrábí se po zaplacení",
+              "ar-EG": "سيارتنا الخاصة، يُصنع بعد الدفع",
+              "zh-CN": "本店货车，付款后制作",
+              "zh-TW": "本店貨車，付款後製作"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "by_van",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "pay_mode",
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "post_free",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "By post, made at once",
+              "de-DE": "Per Post, sofort gefertigt",
+              "fr-FR": "Par la poste, fabriqué tout de suite",
+              "da-DK": "Med posten, laves med det samme",
+              "cs-CZ": "Poštou, vyrábí se hned",
+              "ar-EG": "بالبريد، يُصنع فورًا",
+              "zh-CN": "邮寄，立即制作",
+              "zh-TW": "郵寄，立即製作"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "by_van",
+                      true
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "pay_mode",
+                          1
+                        ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "post_hold",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "By post, made once paid",
+              "de-DE": "Per Post, nach Zahlung gefertigt",
+              "fr-FR": "Par la poste, fabriqué après paiement",
+              "da-DK": "Med posten, laves efter betaling",
+              "cs-CZ": "Poštou, vyrábí se po zaplacení",
+              "ar-EG": "بالبريد، يُصنع بعد الدفع",
+              "zh-CN": "邮寄，付款后制作",
+              "zh-TW": "郵寄，付款後製作"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "by_van",
+                      true
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "pay_mode",
+                          2
+                        ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_tells",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Deliveries tells the customer",
+              "de-DE": "Deliveries benachrichtigt den Kunden",
+              "fr-FR": "Deliveries informe le client",
+              "da-DK": "Deliveries giver kunden besked",
+              "cs-CZ": "Zákazníka informuje Deliveries",
+              "ar-EG": "Deliveries يُبلغ العميل",
+              "zh-CN": "由 Deliveries 通知顾客",
+              "zh-TW": "由 Deliveries 通知顧客"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "by_van",
+                      true
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "van_receipt"
+                      },
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "delivery_stage",
+                              0
+                            ]
+                          },
+                          {
+                            "div": [
+                              0,
+                              0
+                            ]
+                          },
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "address_open",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Address may be corrected",
+              "de-DE": "Adresse darf korrigiert werden",
+              "fr-FR": "L’adresse peut être corrigée",
+              "da-DK": "Adressen må rettes",
+              "cs-CZ": "Adresu lze opravit",
+              "ar-EG": "يمكن تصحيح العنوان",
+              "zh-CN": "地址可更正",
+              "zh-TW": "地址可更正"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "status",
+                      "cancelled"
+                    ]
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "status",
+                          "posted"
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "and": [
+                              {
+                                "eq": [
+                                  "by_van",
+                                  true
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "delivery_stage",
+                                      1
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "delivery_stage",
+                                      2
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "delivery_stage",
+                                      5
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "and": [
+                              {
+                                "eq": [
+                                  "status",
+                                  "ready"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "by_van",
+                                  true
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "delivery_stage",
+                                      3
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "delivery_stage",
+                                      4
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          0,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "in_person",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Handed over by the van",
+              "de-DE": "Vom Wagen übergeben",
+              "fr-FR": "Remise par la camionnette",
+              "da-DK": "Afleveret af varevognen",
+              "cs-CZ": "Předáno dodávkou",
+              "ar-EG": "سلّمتها السيارة",
+              "zh-CN": "由货车交付",
+              "zh-TW": "由貨車交付"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "by_van",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "delivery_stage",
+                          4
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_left_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Left with our own van",
+              "de-DE": "Mit unserem eigenen Wagen losgefahren",
+              "fr-FR": "Partie avec notre propre camionnette",
+              "da-DK": "Kørt med vores egen varevogn",
+              "cs-CZ": "Odjela naší vlastní dodávkou",
+              "ar-EG": "خرجت مع سيارتنا الخاصة",
+              "zh-CN": "随本店货车发出",
+              "zh-TW": "隨本店貨車發出"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
             }
           }
         ]
@@ -6942,7 +8317,16 @@
                 ]
               }
             ]
-          }
+          },
+          "timed": [
+            {
+              "from": "ready",
+              "to": "posted",
+              "at": {
+                "column": "van_left_at"
+              }
+            }
+          ]
         },
         "check": {
           "by": {
@@ -6975,6 +8359,39 @@
             "only": {
               "column": "design_id",
               "set": true
+            }
+          },
+          {
+            "id": "van-line",
+            "needs": "own-van",
+            "via": "order_id",
+            "into": {
+              "addOn": "deliveries",
+              "ledger": "stops",
+              "action": "line"
+            },
+            "post": {
+              "on": {
+                "to": [
+                  "ready"
+                ]
+              }
+            },
+            "reverse": {
+              "on": {
+                "to": [
+                  "making"
+                ],
+                "from": [
+                  "ready"
+                ]
+              }
+            },
+            "unlessSet": "cancelled_at",
+            "map": {
+              "name": "product_name",
+              "quantity": "qty",
+              "note": "made_of"
             }
           }
         ],
@@ -8458,6 +9875,58 @@
               "zh-TW": "評價時間"
             },
             "nullable": true
+          },
+          {
+            "ref": "made_of",
+            "type": "text",
+            "maxLength": 250,
+            "label": {
+              "en-US": "Made of",
+              "de-DE": "Gefertigt aus",
+              "fr-FR": "Fabriqué en",
+              "da-DK": "Lavet af",
+              "cs-CZ": "Vyrobeno z",
+              "ar-EG": "مصنوع من",
+              "zh-CN": "用料",
+              "zh-TW": "用料"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "join": [
+                  "material_name",
+                  " · ",
+                  "size_name",
+                  " · ",
+                  "finish_name"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_left_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Left with our own van",
+              "de-DE": "Mit unserem eigenen Wagen losgefahren",
+              "fr-FR": "Partie avec notre propre camionnette",
+              "da-DK": "Kørt med vores egen varevogn",
+              "cs-CZ": "Odjela naší vlastní dodávkou",
+              "ar-EG": "خرجت مع سيارتنا الخاصة",
+              "zh-CN": "随本店货车发出",
+              "zh-TW": "隨本店貨車發出"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "order_id",
+                "from": "van_left_at",
+                "mode": "always",
+                "follow": true
+              }
+            }
           }
         ]
       },
@@ -16496,7 +17965,18 @@
         "paid_at",
         "pay_hold",
         "lead_max",
-        "paid_post_by"
+        "paid_post_by",
+        "by_van",
+        "est_van_day",
+        "paid_van_day",
+        "van_day",
+        "delivery_stage",
+        "delivery_how",
+        "delivered_at",
+        "window_from",
+        "window_to",
+        "delivery_day",
+        "again_on"
       ]
     },
     {
@@ -16706,7 +18186,9 @@
         "detail",
         "tracked",
         "position",
-        "country"
+        "country",
+        "own_van",
+        "van_area"
       ],
       "filters": [
         {
@@ -16931,7 +18413,11 @@
         "paid_at",
         "pay_hold",
         "lead_max",
-        "paid_post_by"
+        "paid_post_by",
+        "by_van",
+        "est_van_day",
+        "paid_van_day",
+        "van_day"
       ],
       "writable": [
         "name",
@@ -17292,7 +18778,18 @@
         "paid_at",
         "pay_hold",
         "lead_max",
-        "paid_post_by"
+        "paid_post_by",
+        "by_van",
+        "est_van_day",
+        "paid_van_day",
+        "van_day",
+        "delivery_stage",
+        "delivery_how",
+        "delivered_at",
+        "window_from",
+        "window_to",
+        "delivery_day",
+        "again_on"
       ],
       "claim": {
         "by": "token",
@@ -17443,7 +18940,11 @@
         "paid_at",
         "pay_hold",
         "lead_max",
-        "paid_post_by"
+        "paid_post_by",
+        "by_van",
+        "est_van_day",
+        "paid_van_day",
+        "van_day"
       ],
       "writable": [
         "name",
@@ -17855,7 +19356,11 @@
         "onChange": {
           "table": "orders",
           "column": "status",
-          "to": "posted"
+          "to": "posted",
+          "where": {
+            "column": "van_tells",
+            "isNull": true
+          }
         }
       },
       {
@@ -17912,6 +19417,72 @@
         },
         "due": {
           "date": "posted_at",
+          "days": 11,
+          "at": "10:00"
+        },
+        "supersede": "review",
+        "dropWhen": [
+          {
+            "column": "review_ask",
+            "eq": 0,
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "review-request",
+        "link": "order_id",
+        "gate": {
+          "feature": "reviews",
+          "setting": {
+            "table": "settings",
+            "column": "reviews_on"
+          }
+        },
+        "onChange": {
+          "table": "orders",
+          "column": "delivery_state",
+          "to": "delivered",
+          "where": {
+            "column": "review_ask",
+            "eq": 1
+          }
+        },
+        "due": {
+          "date": "delivered_at",
+          "days": 7,
+          "at": "10:00"
+        },
+        "supersede": "review",
+        "dropWhen": [
+          {
+            "column": "review_ask",
+            "eq": 0,
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "review-reminder",
+        "link": "order_id",
+        "gate": {
+          "feature": "reviews",
+          "setting": {
+            "table": "settings",
+            "column": "reviews_on"
+          }
+        },
+        "onChange": {
+          "table": "orders",
+          "column": "delivery_state",
+          "to": "delivered",
+          "where": {
+            "column": "review_ask",
+            "eq": 1
+          }
+        },
+        "due": {
+          "date": "delivered_at",
           "days": 11,
           "at": "10:00"
         },
@@ -18019,6 +19590,96 @@
       }
     ]
   },
+  "automations": [
+    {
+      "key": "van-order-posted",
+      "name": {
+        "en-US": "Our own van set off with an order: it is posted",
+        "de-DE": "Unser eigener Wagen ist mit einer Bestellung losgefahren: Sie ist verschickt",
+        "fr-FR": "Notre camionnette est partie avec une commande : elle est expédiée",
+        "da-DK": "Vores egen varevogn er kørt med en ordre: den er sendt",
+        "cs-CZ": "Naše dodávka vyjela s objednávkou: je odeslaná",
+        "ar-EG": "انطلقت سيارتنا بطلب: تم إرساله",
+        "zh-CN": "本店货车已载订单出发：订单已寄出",
+        "zh-TW": "本店貨車已載訂單出發：訂單已寄出"
+      },
+      "description": {
+        "en-US": "Moves an order that is ready to Posted when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: the studio decides.",
+        "de-DE": "Setzt eine fertige Bestellung auf Verschickt, wenn Deliveries meldet, dass der Fahrer zu ihr losgefahren ist, sie übergeben hat oder nicht übergeben konnte. Eine gescheiterte Lieferung ändert sonst nichts: Die Werkstatt entscheidet.",
+        "fr-FR": "Passe une commande prête à Expédiée quand Deliveries indique que le chauffeur est parti la livrer, l’a remise ou n’a pas pu la remettre. Une livraison manquée ne change rien d’autre : l’atelier décide.",
+        "da-DK": "Flytter en færdig ordre til Sendt, når Deliveries melder, at chaufføren er kørt af sted med den, har afleveret den eller ikke kunne. En mislykket levering ændrer intet andet: Værkstedet bestemmer.",
+        "cs-CZ": "Přesune hotovou objednávku na Odesláno, když Deliveries oznámí, že k ní řidič vyjel, předal ji, nebo ji předat nemohl. Neúspěšné doručení nic dalšího nemění: rozhodne dílna.",
+        "ar-EG": "ينقل الطلب الجاهز إلى «أُرسل» عندما يفيد Deliveries بأن السائق انطلق إليه أو سلّمه أو تعذّر عليه تسليمه. لا يغيّر التوصيل المتعذّر شيئًا آخر: القرار للورشة.",
+        "zh-CN": "当 Deliveries 告知司机已出发、已交货或无法交货时，将已完成的订单改为“已寄出”。配送失败不会更改其他内容：由工作室决定。",
+        "zh-TW": "當 Deliveries 告知司機已出發、已交貨或無法交貨時，將已完成的訂單改為「已寄出」。配送失敗不會更改其他內容：由工作室決定。"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "orders",
+        "changedColumn": "delivery_stage",
+        "when": [
+          {
+            "left": {
+              "field": "delivery_stage"
+            },
+            "op": "gt",
+            "right": 2
+          },
+          {
+            "left": {
+              "field": "status"
+            },
+            "op": "is",
+            "right": "ready"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "The van set off with an order",
+              "de-DE": "Der Wagen ist mit einer Bestellung losgefahren",
+              "fr-FR": "La camionnette est partie avec une commande",
+              "da-DK": "Varevognen er kørt med en ordre",
+              "cs-CZ": "Dodávka vyjela s objednávkou",
+              "ar-EG": "انطلقت السيارة بطلب",
+              "zh-CN": "货车已载订单出发",
+              "zh-TW": "貨車已載訂單出發"
+            }
+          },
+          {
+            "id": "posted",
+            "kind": "action",
+            "title": {
+              "en-US": "Mark it posted",
+              "de-DE": "Als verschickt markieren",
+              "fr-FR": "La marquer comme expédiée",
+              "da-DK": "Markér den som sendt",
+              "cs-CZ": "Označit jako odeslanou",
+              "ar-EG": "تحديده كمُرسل",
+              "zh-CN": "标记为已寄出",
+              "zh-TW": "標示為已寄出"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "status": "posted",
+                "van_left_at": {
+                  "now": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
   "people": [
     {
       "table": "customers",
@@ -18210,6 +19871,7 @@
         "legal.business.email",
         "legal.business.name",
         "manage_url",
+        "order.est_van_day",
         "order.legal.terms",
         "order.legal.withdrawal_info",
         "order.legal_version.terms",
@@ -18299,12 +19961,34 @@
                   {
                     "label": "Total",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "Post by",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "We'll bring it around",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -18491,12 +20175,34 @@
                   {
                     "label": "Gesamt",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "Versand bis",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Wir bringen sie voraussichtlich am",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -18683,12 +20389,34 @@
                   {
                     "label": "Total",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "Expédié d’ici le",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Nous l’apportons vers le",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -18875,12 +20603,34 @@
                   {
                     "label": "I alt",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "Sendes senest",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Vi kommer med den omkring",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -19067,12 +20817,34 @@
                   {
                     "label": "Celkem",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "Odesíláme do",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Přivezeme ji přibližně",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -19259,12 +21031,34 @@
                   {
                     "label": "الإجمالي",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "يُرسل بحلول",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "نوصله إليك في حدود",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -19451,12 +21245,34 @@
                   {
                     "label": "合计",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "寄出日期",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "预计送货日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -19643,12 +21459,34 @@
                   {
                     "label": "合計",
                     "amount": "{{order.total}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "post-by",
+              "data": {
+                "lines": [
                   {
                     "label": "寄出日期",
                     "amount": "{{order.post_by}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "預計送貨日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -19785,6 +21623,7 @@
         "legal.business.email",
         "legal.business.name",
         "manage_url",
+        "order.est_van_day",
         "order.legal.terms",
         "order.legal.withdrawal_info",
         "order.legal_version.terms",
@@ -19899,7 +21738,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -19912,7 +21751,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "We'll bring it around",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "We'll bring it around, if it's paid today",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -20151,7 +22016,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -20164,7 +22029,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Wir bringen sie voraussichtlich am",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Wir bringen sie voraussichtlich am, bei Zahlung heute",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -20403,7 +22294,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -20416,7 +22307,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Nous l’apportons vers le",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Nous l’apportons vers le, si payé aujourd’hui",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -20655,7 +22572,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -20668,7 +22585,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Vi kommer med den omkring",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Vi kommer med den omkring, hvis den betales i dag",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -20907,7 +22850,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -20920,7 +22863,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Přivezeme ji přibližně",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Přivezeme ji přibližně, pokud zaplatíte dnes",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -21159,7 +23128,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -21172,7 +23141,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "نوصله إليك في حدود",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "نوصله إليك في حدود، إن دُفع اليوم",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -21411,7 +23406,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -21424,7 +23419,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "预计送货日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "今天付款的预计送货日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -21663,7 +23684,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -21676,7 +23697,33 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "預計送貨日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-today",
+              "data": {
+                "lines": [
+                  {
+                    "label": "今天付款的預計送貨日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -21842,6 +23889,7 @@
         "legal.business.email",
         "legal.business.name",
         "manage_url",
+        "order.est_van_day",
         "order.legal.terms",
         "order.legal.withdrawal_info",
         "order.legal_version.terms",
@@ -21850,6 +23898,7 @@
         "order.number",
         "order.paid",
         "order.paid_post_by",
+        "order.paid_van_day",
         "order.post_by",
         "order.postage",
         "order.service.name",
@@ -21946,7 +23995,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -21959,7 +24008,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "We'll bring it around",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "We'll bring it around",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -22160,7 +24235,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -22173,7 +24248,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Wir bringen sie voraussichtlich am",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Wir bringen sie voraussichtlich am",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -22374,7 +24475,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -22387,7 +24488,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Nous l’apportons vers le",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Nous l’apportons vers le",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -22588,7 +24715,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -22601,7 +24728,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Vi kommer med den omkring",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Vi kommer med den omkring",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -22802,7 +24955,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -22815,7 +24968,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Přivezeme ji přibližně",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Přivezeme ji přibližně",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -23016,7 +25195,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -23029,7 +25208,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "نوصله إليك في حدود",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "نوصله إليك في حدود",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -23230,7 +25435,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -23243,7 +25448,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "预计送货日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "预计送货日期",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -23444,7 +25675,7 @@
                     "amount": "{{order.post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_free"
+                "onlyWith": "order.post_free"
               }
             },
             {
@@ -23457,7 +25688,33 @@
                     "amount": "{{order.paid_post_by}}"
                   }
                 ],
-                "onlyWith": "order.mode_hold"
+                "onlyWith": "order.post_hold"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "預計送貨日期",
+                    "amount": "{{order.est_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_free"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "預計送貨日期",
+                    "amount": "{{order.paid_van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_hold"
               }
             },
             {
@@ -26623,7 +28880,18 @@
               "data": {
                 "paras": [
                   "We made it for your order {{order.number}} and posted it a week ago. Tell other shoppers what you think: it takes a minute."
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "We made it for your order {{order.number}} and brought it a week ago. Tell other shoppers what you think: it takes a minute."
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -26734,7 +29002,18 @@
               "data": {
                 "paras": [
                   "Wir haben es für Ihre Bestellung {{order.number}} gefertigt und vor einer Woche verschickt. Erzählen Sie anderen, was Sie davon halten: Es dauert nur eine Minute."
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "Wir haben es für Ihre Bestellung {{order.number}} gefertigt und vor einer Woche gebracht. Erzählen Sie anderen, was Sie davon halten: Es dauert nur eine Minute."
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -26845,7 +29124,18 @@
               "data": {
                 "paras": [
                   "Nous l’avons fabriqué pour votre commande {{order.number}} et expédié il y a une semaine. Dites aux autres clients ce que vous en pensez : cela prend une minute."
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "Nous l’avons fabriqué pour votre commande {{order.number}} et apporté il y a une semaine. Dites aux autres clients ce que vous en pensez : cela prend une minute."
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -26956,7 +29246,18 @@
               "data": {
                 "paras": [
                   "Vi lavede den til din ordre {{order.number}} og sendte den for en uge siden. Fortæl andre kunder, hvad du synes: Det tager et minut."
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "Vi lavede den til din ordre {{order.number}} og kom med den for en uge siden. Fortæl andre kunder, hvad du synes: Det tager et minut."
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -27067,7 +29368,18 @@
               "data": {
                 "paras": [
                   "Vyrobili jsme to k vaší objednávce {{order.number}} a před týdnem odeslali. Napište ostatním zákazníkům, co si o tom myslíte: zabere to minutu."
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "Vyrobili jsme to k vaší objednávce {{order.number}} a před týdnem přivezli. Napište ostatním zákazníkům, co si o tom myslíte: zabere to minutu."
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -27178,7 +29490,18 @@
               "data": {
                 "paras": [
                   "صنعناه لطلبك {{order.number}} وأرسلناه قبل أسبوع. أخبر المتسوقين الآخرين برأيك: لن يستغرق ذلك سوى دقيقة."
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "صنعناه لطلبك {{order.number}} وأوصلناه إليك قبل أسبوع. أخبر المتسوقين الآخرين برأيك: لن يستغرق ذلك سوى دقيقة."
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -27289,7 +29612,18 @@
               "data": {
                 "paras": [
                   "这是我们为您的订单 {{order.number}} 制作的，一周前已寄出。告诉其他顾客您的看法：只需一分钟。"
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "这是我们为您的订单 {{order.number}} 制作的，一周前已送到您手中。告诉其他顾客您的看法：只需一分钟。"
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -27400,7 +29734,18 @@
               "data": {
                 "paras": [
                   "這是我們為您的訂單 {{order.number}} 製作的，一週前已寄出。告訴其他顧客您的看法：只需一分鐘。"
-                ]
+                ],
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body-van",
+              "data": {
+                "paras": [
+                  "這是我們為您的訂單 {{order.number}} 製作的，一週前已送到您手中。告訴其他顧客您的看法：只需一分鐘。"
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {

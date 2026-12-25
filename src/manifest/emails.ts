@@ -72,6 +72,9 @@ export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
   /** Paying online: the row of what was paid, the post-by of an order made once paid, the pay button and its line. */
   paidRow: string;
   postByToday: string;
+  /** The day the studio brings it with its own van, in place of the post-by; and the same for an order not paid yet. */
+  vanDay: string;
+  vanDayToday: string;
   payOnline: string;
   payNote: string;
   startOnce: string;
@@ -88,6 +91,8 @@ export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
   /** Where no stop link could be made: a way to say no all the same. */
   reviewNoStop: string;
   whyReview: string;
+  /** What a review e-mail says of an order the studio's own van brought: it was never posted. */
+  reviewByVan: string;
   /** Said only while the shop shows its reviews (`practice.reviews_public`). */
   reviewPublic: string;
   /** The five star links' words, each with its own plural: "1 star", "2 stars" … "5 stars". */
@@ -118,6 +123,8 @@ export const EMAIL_EN: EmailWords = {
   piece: "Piece",
   paidRow: "Paid",
   postByToday: "Post by, if it's paid today",
+  vanDay: "We'll bring it around",
+  vanDayToday: "We'll bring it around, if it's paid today",
   payOnline: "Pay {{order.pay_due}} online",
   payNote: "The button opens a pay link. You'll pay on the Stripe or PayPal page.",
   startOnce: "We'll start making once it's paid.",
@@ -131,6 +138,7 @@ export const EMAIL_EN: EmailWords = {
   reviewStopNote: "One click. You don't need to sign in.",
   reviewNoStop: "Don't want these? Write to {{practice.email}} and we won't ask again.",
   whyReview: "You're getting this because you ordered from {{appName}}. We ask once, with one reminder.",
+  reviewByVan: "We made it for your order {{order.number}} and brought it a week ago. Tell other shoppers what you think: it takes a minute.",
   reviewPublic: "We read every review first, and we show good and bad ones alike.",
   stars: ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"],
   "order-received": {
@@ -278,10 +286,15 @@ const unless = (block: Block, onlyWithout: string): Block => ({ ...block, data: 
 const REVIEW_MAILS: ReadonlySet<Kind> = new Set(["review-request", "review-reminder"]);
 /** The pay link, opened by the button: the order's live pay link, left out (with its line) when it cannot be paid online now. */
 const PAY_LINK = "{{pay_url}}";
-/** The post-by of an order paid online: counted from placing, or, for one made once it is paid, from the payment. */
-const postByRows = (all: EmailWords, held: string): Block[] => [
-  facts("post-by", [{ label: all.postBy, amount: "{{order.post_by}}" }], "order.mode_free"),
-  facts("post-by-paid", [{ label: all.postBy, amount: held }], "order.mode_hold"),
+/**
+ * The post-by of an order paid online: counted from placing, or, for one made once it is paid, from the payment. One
+ * the studio brings itself says the van's day instead.
+ */
+const postByRows = (all: EmailWords): Block[] => [
+  facts("post-by", [{ label: all.postBy, amount: "{{order.post_by}}" }], "order.post_free"),
+  facts("post-by-paid", [{ label: all.postBy, amount: "{{order.paid_post_by}}" }], "order.post_hold"),
+  facts("van-day", [{ label: all.vanDay, amount: "{{order.est_van_day}}" }], "order.van_free"),
+  facts("van-day-paid", [{ label: all.vanDay, amount: "{{order.paid_van_day}}" }], "order.van_hold"),
 ];
 /** The pay button, its line, and for an order made once it is paid, that it waits. */
 const payBlocks = (all: EmailWords): Block[] => [
@@ -344,7 +357,9 @@ type AllWords = EmailWords & LegalEmailWords;
 
 function layout(kind: Kind, all: AllWords) {
   const w = all[kind];
-  const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }, text("body", ...w.paras)];
+  // A review of what the studio's own van brought says so: the sentence about the post is for the others.
+  const body = kind === "review-request" ? [unless(text("body", ...w.paras), "order.van_order"), only(text("body-van", all.reviewByVan), "order.van_order")] : [text("body", ...w.paras)];
+  const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }, ...body];
   if (CONFIRMS.has(kind)) blocks.push(only(text("keep-it", all.keepIt), "practice.eu_on"));
   switch (kind) {
     case "order-received":
@@ -352,8 +367,10 @@ function layout(kind: Kind, all: AllWords) {
       blocks.push(facts("totals", [
         { label: all.postage, amount: "{{order.postage}}" },
         { label: all.total, amount: "{{order.total}}" },
-        { label: all.postBy, amount: "{{order.post_by}}" },
       ]));
+      // One the studio brings with its own van says the van's day, any other the day it is posted.
+      blocks.push(unless(facts("post-by", [{ label: all.postBy, amount: "{{order.post_by}}" }]), "order.van_order"));
+      blocks.push(facts("van-day", [{ label: all.vanDay, amount: "{{order.est_van_day}}" }], "order.van_order"));
       blocks.push(button("follow", all.follow));
       break;
     case "order-unpaid":
@@ -364,8 +381,10 @@ function layout(kind: Kind, all: AllWords) {
         { label: all.total, amount: "{{order.total}}" },
       ]));
       // Nothing is made before it is paid: the date is the one it would be posted by if it were paid now.
-      blocks.push(facts("post-by", [{ label: all.postBy, amount: "{{order.post_by}}" }], "order.mode_free"));
-      blocks.push(facts("post-by-today", [{ label: all.postByToday, amount: "{{order.post_by}}" }], "order.mode_hold"));
+      blocks.push(facts("post-by", [{ label: all.postBy, amount: "{{order.post_by}}" }], "order.post_free"));
+      blocks.push(facts("post-by-today", [{ label: all.postByToday, amount: "{{order.post_by}}" }], "order.post_hold"));
+      blocks.push(facts("van-day", [{ label: all.vanDay, amount: "{{order.est_van_day}}" }], "order.van_free"));
+      blocks.push(facts("van-day-today", [{ label: all.vanDayToday, amount: "{{order.est_van_day}}" }], "order.van_hold"));
       blocks.push(...payBlocks(all));
       blocks.push(button("follow", all.follow));
       break;
@@ -375,7 +394,7 @@ function layout(kind: Kind, all: AllWords) {
         { label: all.postage, amount: "{{order.postage}}" },
         { label: all.paidRow, amount: "{{order.paid}}" },
       ]));
-      blocks.push(...postByRows(all, "{{order.paid_post_by}}"));
+      blocks.push(...postByRows(all));
       blocks.push(button("follow", all.follow));
       break;
     case "pay-reminder":

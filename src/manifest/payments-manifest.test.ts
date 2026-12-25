@@ -177,8 +177,8 @@ describe("the e-mails of an order paid online", () => {
     // The paid e-mail carries no pay link; it says what was paid, and its post-by follows how the order is made.
     const paid = template("order-paid").locales["en-US"]!.blocks;
     expect(JSON.stringify(paid)).not.toContain("pay_url");
-    expect(paid.find((b) => b.id === "post-by")!.data["onlyWith"]).toBe("order.mode_free");
-    expect(paid.find((b) => b.id === "post-by-paid")!.data).toMatchObject({ onlyWith: "order.mode_hold", lines: [{ label: "Post by", amount: "{{order.paid_post_by}}" }] });
+    expect(paid.find((b) => b.id === "post-by")!.data["onlyWith"]).toBe("order.post_free");
+    expect(paid.find((b) => b.id === "post-by-paid")!.data).toMatchObject({ onlyWith: "order.post_hold", lines: [{ label: "Post by", amount: "{{order.paid_post_by}}" }] });
   });
 
   it("leaves the order-received e-mail's words as they were", () => {

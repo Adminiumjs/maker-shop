@@ -18,6 +18,7 @@
  */
 import { l } from "./labels.ts";
 import { CUSTOMISER } from "./postings.ts";
+import { VAN_FEATURE_ENTRY, VAN_SUGGESTION } from "./van.ts";
 
 /** The add-ons' release whose orders take two designs, with the owner's own-rows set-up and shop settings. */
 export const ADD_ONS_RANGE = "^1.0.26";
@@ -34,6 +35,7 @@ export const ADD_ONS = {
     { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Send a receipt with each order, and print one from the dashboard.") },
     { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Take reviews from customers who bought.") },
     { key: "holiday-calendars", range: ADD_ONS_RANGE, reason: l("Close the studio for public holidays in a tap.") },
+    VAN_SUGGESTION,
   ],
   features: [
     { id: "tracking", label: l("Tracking numbers"), requires: ["shipping-shippo"] },
@@ -44,5 +46,7 @@ export const ADD_ONS = {
     { id: "holiday-closures", label: l("Public holidays as closures"), requires: ["holiday-calendars"] },
     // Reviews of the pieces, kept by Forms & surveys; the review e-mails wait for it.
     { id: "reviews", label: l("Reviews"), requires: ["forms"] },
+    // Orders the studio brings itself: rounds, the driver's phone and the customer's page are Deliveries'.
+    VAN_FEATURE_ENTRY,
   ],
 };

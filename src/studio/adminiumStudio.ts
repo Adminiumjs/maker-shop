@@ -44,8 +44,8 @@ const PAGE = 200;
 export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly string[]>>> = {
   settings: ["reviews_public_since"],
   customers: ["forgotten_at", "created_at"],
-  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at", "terms_accepted_at", "legal_accepted_at", "review_ask_from"],
-  order_lines: ["placed_at", "started_at", "finishing_at", "made_at", "cancelled_at", "reviewed_at"],
+  orders: ["placed_at", "posted_at", "number_told_at", "cancelled_at", "link_expires", "paid_at", "terms_accepted_at", "legal_accepted_at", "review_ask_from", "delivered_at", "window_from", "window_to", "van_left_at"],
+  order_lines: ["placed_at", "started_at", "finishing_at", "made_at", "cancelled_at", "reviewed_at", "van_left_at"],
   proofs: ["sent_at", "answered_at", "reminded_at"],
   batches: ["started_at", "done_at"],
   machine_bookings: ["starts_at", "ends_at"],
@@ -68,10 +68,10 @@ export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
   materials: ["active"],
   products: ["takes_lettering", "published", "featured"],
   options: ["active"],
-  postage_services: ["tracked", "active", "abroad"],
+  postage_services: ["tracked", "active", "abroad", "own_van"],
   closures: ["active"],
   customers: ["may_email"],
-  orders: ["link_stopped", "may_email", "pay_online", "waits_pay", "abroad", "legal_assumed", "told_reviews", "no_review_request", "customer_proved"],
+  orders: ["link_stopped", "may_email", "pay_online", "waits_pay", "abroad", "legal_assumed", "told_reviews", "no_review_request", "customer_proved", "by_van"],
   withdrawals: ["checked"],
 };
 

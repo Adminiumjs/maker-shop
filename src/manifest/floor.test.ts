@@ -228,8 +228,10 @@ describe(`the manifest at its floor, ${MIN_ADMINIUM}`, () => {
   it("sends reviews out as the settings say, stamps a proved order, and words the tick in each language from 0.4.0-rc.5, which an rc before it refuses", () => {
     const at = (floor: string) => {
       const result = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: floor } });
-      return result.ok ? [] : result.issues.map((i) => i.message.split(" is read by ")[0]);
+      return result.ok ? [] : result.issues.map((i) => i.message.split(" is read by ")[0]).filter((word) => !van.includes(word!));
     };
+    // The studio's own van waits for a later Adminium still (`posting.hears`).
+    const van = ['"posting.hears"', '"posting.onChange"'];
     const rc5 = ['"stamp.proved"', '"table.review.publish"', '"form.helpByLocale"', '"form.showWhen"'];
     expect(at("0.4.0-rc.4")).toEqual(rc5);
     expect(at("0.3.99")).toEqual(rc5);

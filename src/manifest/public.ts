@@ -29,6 +29,9 @@ import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
 import { NEWS_TICK } from "./people.ts";
 
+/** Where the studio's own van is with an order, as its shopper sees it. How it ended is told as a figure: a reason the studio wrote for itself stays with the studio. */
+export const DELIVERY_SELECT = ["delivery_stage", "delivery_how", "delivered_at", "window_from", "window_to", "delivery_day", "again_on"];
+
 /** What a shopper sees of an order: its progress, their details, what it cost. */
 export const ORDER_SELECT = [
   "id",
@@ -67,10 +70,16 @@ export const ORDER_SELECT = [
   "pay_hold",
   "lead_max",
   "paid_post_by",
+  // Our own van: its day, and how far the delivery is.
+  "by_van",
+  "est_van_day",
+  "paid_van_day",
+  "van_day",
+  ...DELIVERY_SELECT,
 ];
 
 /** What placing an order answers: its figures, never the shopper's own details back. */
-export const PLACED_SELECT = ORDER_SELECT.filter((column) => !["name", "email", "address_line1", "address_line2", "town", "postcode", "note"].includes(column));
+export const PLACED_SELECT = ORDER_SELECT.filter((column) => !["name", "email", "address_line1", "address_line2", "town", "postcode", "note", ...DELIVERY_SELECT].includes(column));
 
 export const LINE_SELECT = [
   "id",
@@ -286,7 +295,7 @@ export const PUBLIC_ACCESS = [
   { table: "options", methods: ["GET"], select: OPTION_SELECT, filters: [{ column: "active", op: "eq", value: true }] },
   // "Shipping and payment" is information a shop owes everyone, so what it draws stays open on every customer surface,
   // a closed one too (Adminium 0.3.83): the post's services, their rates, and the days the studio is closed.
-  { table: "postage_services", methods: ["GET"], select: ["id", "code", "name", "detail", "tracked", "position", "country"], filters: [{ column: "active", op: "eq", value: true }], everySurface: true },
+  { table: "postage_services", methods: ["GET"], select: ["id", "code", "name", "detail", "tracked", "position", "country", "own_van", "van_area"], filters: [{ column: "active", op: "eq", value: true }], everySurface: true },
   { table: "postage_rates", methods: ["GET"], select: ["id", "service_id", "min_grams", "max_grams", "price"], everySurface: true },
   {
     table: "closures",

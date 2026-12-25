@@ -18,6 +18,7 @@ import { buildManifest, CUSTOMER_ROUTES, manifestText } from "./build.ts";
 import { untranslated } from "./labels.ts";
 import { DESIGN_POSTING } from "./postings.ts";
 import { PUBLIC_REFS } from "./public.ts";
+import { VAN_ON_LINES } from "./van.ts";
 import UNTRANSLATED from "./untranslated-labels.json" with { type: "json" };
 
 const FILE = join(__dirname, "..", "..", "manifest.json");
@@ -45,7 +46,7 @@ describe("manifest.json is what src/manifest/ writes", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("maker");
     expect(manifest["version"]).toBe("0.2.21");
-    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.0-rc.8");
+    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.15");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);
   });
@@ -121,7 +122,7 @@ describe("every price, weight and date is Adminium's", () => {
     });
     expect(rules("orders", "post_by")["rollup"]).toEqual({ from: "order_lines", via: "order_id", latest: { of: "post_by", by: "post_by" } });
     const settings = manifest["settings"] as Json[];
-    expect(settings.map((s) => [s["key"], s["default"]])).toEqual([["studio_days", "tue,wed,thu,fri,sat"], ["cutoff", "17:00"]]);
+    expect(settings.map((s) => [s["key"], s["default"]])).toEqual([["studio_days", "tue,wed,thu,fri,sat"], ["cutoff", "17:00"], ["van_days", "tue,wed,thu,fri,sat"]]);
   });
 
   it("numbers orders without gaps, from the settings' first number and prefix", () => {
@@ -134,7 +135,7 @@ describe("the Customiser is bound as its README asks", () => {
   it("requires it at the release that carries it, and names the page its saved-design mail opens", () => {
     expect(manifest.addOns.requires).toEqual([expect.objectContaining({ key: "customiser", range: "^1.0.26" })]);
     expect(CUSTOMER_ROUTES.customiserDesign).toBe("/design");
-    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "barcode-labels", "inventory", "invoices", "forms", "holiday-calendars"]);
+    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "barcode-labels", "inventory", "invoices", "forms", "holiday-calendars", "deliveries"]);
   });
 
   it("links a product to its base, and a line to its design by the design's code only", () => {
@@ -151,7 +152,7 @@ describe("the Customiser is bound as its README asks", () => {
 
   it("checks the design a line names against the features it pays for, and posts it when the line is made", () => {
     expect(table("order_lines")["check"]).toEqual({ by: { addOn: "customiser" }, design: "design_id", paid: { table: "order_line_features", via: "line_id", feature: "feature" } });
-    expect(table("order_lines")["postings"]).toEqual([DESIGN_POSTING]);
+    expect(table("order_lines")["postings"]).toEqual([DESIGN_POSTING, ...VAN_ON_LINES]);
     expect(rules("options", "feature_id")["addOnLink"]).toEqual({ addOn: "customiser", table: "features" });
   });
 

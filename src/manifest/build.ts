@@ -10,6 +10,7 @@
  * (`npm run manifest` writes it again).
  */
 import { ADD_ONS } from "./add-ons.ts";
+import { AUTOMATIONS } from "./automations.ts";
 import { DOCUMENTS } from "./documents.ts";
 import { emailTemplates } from "./emails.ts";
 import { KINDS, OUTBOX } from "./outbox.ts";
@@ -110,8 +111,10 @@ export const VERSION = "0.2.21";
  * another app had first, which the update needs for the published reviews of
  * an install that had Forms & surveys before. 0.4.0-rc.8 finds a review's
  * holds and its Delete by the reviews table's real name, as the studio knows it.
+ * 0.4.15 lets an add-on answer the row that asked it (`hears` on a posting):
+ * how an order learns from Deliveries that the studio's own van brought it.
  */
-export const MIN_ADMINIUM = "0.4.0-rc.8";
+export const MIN_ADMINIUM = "0.4.15";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -194,6 +197,7 @@ export function buildManifest(): Record<string, unknown> {
     publicKeys: PUBLIC_KEYS,
     publicAccess: PUBLIC_ACCESS,
     outbox: OUTBOX,
+    automations: AUTOMATIONS,
     people: PEOPLE,
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,

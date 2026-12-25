@@ -10,6 +10,8 @@
  */
 export const STUDIO_DAYS = "studio_days";
 export const CUTOFF = "cutoff";
+/** The days the studio's own van drives, the same list: what an order's van day is worked out from. */
+export const VAN_DAYS = "van_days";
 
 export const SETTINGS = [
   {
@@ -25,5 +27,12 @@ export const SETTINGS = [
     default: "17:00",
     label: { key: "mft.maker.setting.cutoff", fallback: "Orders start the same day before" },
     help: { key: "mft.maker.setting.cutoff.help", fallback: "A time on a 24-hour clock. An order placed after it starts on the next studio day." },
+  },
+  {
+    key: VAN_DAYS,
+    type: "string",
+    default: "tue,wed,thu,fri,sat",
+    label: { key: "mft.maker.setting.vanDays", fallback: "Our own van's days" },
+    help: { key: "mft.maker.setting.vanDays.help", fallback: "The days your own van drives, as a comma list: tue,fri. The checkout names the next one after an order is ready. Used only by a postage service marked as your own van." },
   },
 ];

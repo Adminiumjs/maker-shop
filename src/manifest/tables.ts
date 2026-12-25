@@ -31,7 +31,9 @@ import { categoryLabel, STARTER_CATEGORIES } from "./categories.ts";
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { DESIGN_POSTING, CUSTOMISER } from "./postings.ts";
-import { CUTOFF, STUDIO_DAYS } from "./settings.ts";
+import { HOW, STAGES as VAN } from "../van.ts";
+import { CUTOFF, STUDIO_DAYS, VAN_DAYS } from "./settings.ts";
+import { DELIVERY_STATES, HEARD, VAN_ADDRESS, VAN_ON_LINES, VAN_ON_ORDERS, VAN_RECEIPT } from "./van.ts";
 
 type Tone = "pos" | "warn" | "danger" | "info" | "neutral" | "accent";
 
@@ -93,7 +95,8 @@ const REVIEW_ASK = {
                 { eq: ["no_review_request", true] },
                 0,
                 // Posted: what the review e-mails hear, and what the review word's `when` reads (one path, so it is here).
-                { if: [{ and: [{ eq: ["status", "posted"] }, { or: [{ eq: ["channel", "online"] }, { eq: ["told_reviews", true] }] }] }, 1, 0] },
+                // One the studio's own van brings, once it was delivered.
+                { if: [{ and: [{ eq: ["status", "posted"] }, { or: [{ eq: ["channel", "online"] }, { eq: ["told_reviews", true] }] }, { or: [{ isNull: "van_tells" }, { eq: ["delivery_stage", VAN.delivered] }] }] }, 1, 0] },
               ],
             },
           ],
@@ -102,6 +105,35 @@ const REVIEW_ASK = {
     },
   ],
 };
+
+/** Nothing, in a formula: a division by zero is empty. */
+const NOTHING = { div: [0, 0] };
+const ONE_IF = (when: unknown) => ({ if: [when, 1, NOTHING] });
+const BY_VAN = { eq: ["by_van", true] };
+const stageIs = (...stages: number[]) => (stages.length === 1 ? { eq: ["delivery_stage", stages[0]!] } : { or: stages.map((stage) => ({ eq: ["delivery_stage", stage] })) });
+
+/** The ends a shopper's page tells apart: 1 for the first. One that was delivered in any other word came in part ("3/6"). */
+export const DELIVERY_HOWS = ["door", "neighbour", "left", "counter", "nobody_there"] as const;
+const IN_PART = { if: [stageIs(VAN.delivered), { if: [{ isNull: "delivery_note" }, NOTHING, HOW.part] }, NOTHING] };
+const DELIVERY_HOW = DELIVERY_HOWS.reduceRight<unknown>((rest, how, i) => ({ if: [{ eq: ["delivery_note", how] }, i + 1, rest] }), IN_PART);
+/** Its stop was made and stands (one that was taken out says 0): Deliveries writes to the customer. */
+const VAN_TELLS = { if: [BY_VAN, { if: [{ isNull: VAN_RECEIPT }, NOTHING, { if: [stageIs(VAN.stopped), NOTHING, 1] }] }, NOTHING] };
+/** Until it has left; and one with the van, while the driver is not at its door: before, and after a failed try. */
+const ADDRESS_OPEN = {
+  if: [
+    { eq: ["status", "cancelled"] },
+    0,
+    {
+      if: [
+        { eq: ["status", "posted"] },
+        { if: [{ and: [BY_VAN, stageIs(VAN.waiting, VAN.onVan, VAN.failed)] }, 1, 0] },
+        { if: [{ and: [{ eq: ["status", "ready"] }, BY_VAN, stageIs(VAN.onWay, VAN.delivered)] }, 0, 1] },
+      ],
+    },
+  ],
+};
+/** A part of an order's address: changed only while `address_open` says so, by any writer. */
+const whileOpen = { changes: [{ while: { column: "address_open", in: [1] } }] };
 
 /** The record of a sale and its money, kept for the tax years whoever asks to be forgotten. */
 const KEPT_FOR_TAX = { law: "tax" } as const;
@@ -185,6 +217,10 @@ const stamp = (set: unknown, on: unknown) => ({ stamp: { set, on } });
 const onCreate = "create";
 const onState = (column: string, ...values: string[]) => ({ column, values });
 const setting = (column: string) => ({ table: "settings", column });
+/** The day after a date: an order's van drives after the day it is ready, never on it. */
+const dayAfter = (from: string) => ({ addDays: { date: from, days: 1 } });
+/** The van's first day from a date on: one of its own days, the studio's closures left out. */
+const vanDays = (from: string, cutoff?: string) => ({ addWorkingDays: { from, days: 0, weekdays: VAN_DAYS, ...(cutoff === undefined ? {} : { cutoff }), closures: { table: "closures", from: "from_date", to: "to_date", active: "active" } } });
 
 // ── the words the tables share ──────────────────────────────────────────────
 
@@ -790,7 +826,13 @@ export const TABLES: Table[] = [
       // A delivery abroad: the one country it goes to, as a two-letter code. "Countries we deliver to" makes it with its
       // one price, and an order that names it is going there. Empty, and not abroad, for the studio's own post.
       text("country", 2, "Delivers to", { ...opt, rules: { personal: false } }),
-      bool("abroad", "Goes abroad", false),
+      { ...bool("abroad", "Goes abroad", false), rules: { changes: [{ to: [true], while: { column: "both_ways", in: [0] } }] } },
+      // Brought by the studio itself: offered while Deliveries is there, and an order that names it is a stop there once
+      // it is ready. Never abroad too: `both_ways` is worked out before either is judged.
+      { ...bool("own_van", "Our own van", false), rules: { changes: [{ to: [true], while: { column: "both_ways", in: [0] } }] } },
+      // Where it goes: beginnings of postcodes, "37, BS3". Empty, it goes everywhere at home.
+      text("van_area", 400, "Postcodes the van goes to", { ...opt, rules: { personal: false } }),
+      figure("both_ways", "int", "Abroad and van at once", { formula: { if: [{ and: [{ eq: ["abroad", true] }, { eq: ["own_van", true] }] }, 1, 0] } }),
     ],
   },
   {
@@ -855,11 +897,14 @@ export const TABLES: Table[] = [
       initial: "placed",
       moves: {
         placed: ["making", "cancelled"],
-        making: ["ready", "cancelled"],
+        // On to posted from the bench only where the van had handed it over all the same: it was taken back too late.
+        making: ["ready", "cancelled", { to: "posted", requires: { where: [{ column: "in_person", eq: 1 }] } }],
         ready: ["posted", "making"],
       },
-      lock: { when: ["posted", "cancelled"], except: ["link_stopped", "tracking", "carrier", "label_tracking", "label_carrier", "number_told_at"] },
+      // The address is held by a guard of its own (`address_open`): one that left with the studio's van may still be put right.
+      lock: { when: ["posted", "cancelled"], except: ["link_stopped", "tracking", "carrier", "label_tracking", "label_carrier", "number_told_at", ...HEARD, ...VAN_ADDRESS] },
     },
+    postings: VAN_ON_ORDERS,
     columns: [
       id,
       int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, startSetting: setting("first_order_number") } } }),
@@ -872,19 +917,20 @@ export const TABLES: Table[] = [
       }),
       // Who it goes to: the shopper's own details, kept with the order. The address is kept trimmed and in lower
       // case, as the customer's is, so a problem typed in another case still finds the order.
-      text("name", 80, "Name", { semantic: "name" }),
+      text("name", 80, "Name", { semantic: "name", rules: whileOpen }),
       text("email", 254, "E-mail", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
-      text("address_line1", 120, "Address"),
-      text("address_line2", 120, "Address, second line", opt),
-      text("town", 80, "Town"),
-      text("postcode", 16, "Postcode"),
+      text("address_line1", 120, "Address", { rules: whileOpen }),
+      text("address_line2", 120, "Address, second line", { ...opt, rules: whileOpen }),
+      text("town", 80, "Town", { rules: whileOpen }),
+      text("postcode", 16, "Postcode", { rules: whileOpen }),
       // Where the parcel goes, as a two-letter code: where its delivery goes, or else the studio's own country. A
       // shopper never types it, so a parcel cannot be priced for one country and sent to another.
       text("country", 2, "Country", { ...opt, rules: { copy: { via: "service_id", from: "country", mode: "default" }, default: { from: setting("home_country") } } }),
       // Whether the order's delivery leaves the country: a carrier needs a phone number for those.
       { ref: "abroad", type: "bool", nullable: true, label: l("Going abroad"), rules: { copy: { via: "service_id", from: "abroad", mode: "always" } } },
-      // Given at checkout for a parcel abroad, for the carrier and nothing else. No public read shows it.
-      text("phone", 32, "Phone", { ...opt, rules: { requiredWhen: { column: "abroad", in: [true] }, validation: { format: "phone" } } }),
+      // Given at checkout for a parcel abroad, for the carrier; or, if they like, for the driver of the studio's own
+      // van. Nothing else is done with it, and no public read shows it.
+      text("phone", 32, "Phone", { ...opt, rules: { requiredWhen: { column: "abroad", in: [true] }, validation: { format: "phone" }, ...whileOpen } }),
       text("note", 200, "Note for the studio", opt),
       language("language"),
       fk("customer_id", "customers", "Customer", opt),
@@ -1001,6 +1047,45 @@ export const TABLES: Table[] = [
       // 1 when the order may be asked for a review: written after the update, a customer's, with a piece, not refused,
       // and made online or by staff who told the buyer. What both review e-mails wait on.
       { ref: "review_ask", type: "int", nullable: true, label: l("Asked for a review"), rules: { personal: false, formula: REVIEW_ASK } },
+      // ── our own van ──
+      // Brought by the studio itself, as the postage service said when the order was placed.
+      { ref: "by_van", type: "bool", nullable: true, label: l("Our own van"), rules: { personal: false, copy: { via: "service_id", from: "own_van", mode: "always" } } },
+      // The van's day, the studio's closures left out: its first after the day the order is to be ready (from placing,
+      // or from the payment of an order made once it is paid), and, once it is ready, its first after that.
+      date("van_after", "Van's day counted from", { ...opt, rules: stamp(dayAfter("post_by"), { columns: ["post_by"] }) }),
+      date("est_van_day", "Van's day, if made in time", { ...opt, rules: stamp(vanDays("van_after"), { columns: ["van_after"] }) }),
+      date("paid_van_after", "Van's day counted from, from the payment", { ...opt, rules: stamp(dayAfter("paid_post_by"), { columns: ["paid_post_by"] }) }),
+      date("paid_van_day", "Van's day, from the payment", { ...opt, rules: stamp(vanDays("paid_van_after"), { columns: ["paid_van_after"] }) }),
+      // (Nothing is before midnight, so "before 00:00" is never today: the van's next day after this one.)
+      date("van_day", "Van's day", { ...opt, rules: stamp(vanDays("now", "00:00"), onState("status", "ready")) }),
+      // What Deliveries says of its stop, and the receipt of the posting that made it: Adminium's to write.
+      { ref: VAN_RECEIPT, type: "int", nullable: true, label: l("Handed to Deliveries"), rules: { personal: false } },
+      choice("delivery_state", "Delivery", DELIVERY_STATES, { ...opt, rules: { personal: false }, tones: { waiting: "neutral", planned: "info", on_way: "accent", in_doubt: "warn", delivered: "pos", failed: "danger", withdrawn: "neutral", cancelled: "neutral" } }),
+      int("delivery_stage", "How far the delivery is", { ...opt, rules: { personal: false } }),
+      at("delivered_at", "Delivery ended", { ...opt, rules: { personal: false } }),
+      // `door`, `neighbour`, `left`, `counter`, how much of it ("3/6"), a reason's code, or the studio's own words for a reason of its own.
+      text("delivery_note", 120, "How the delivery ended", { ...opt, rules: { personal: false } }),
+      at("window_from", "Delivery from", { ...opt, rules: { personal: false } }),
+      at("window_to", "Delivery until", { ...opt, rules: { personal: false } }),
+      date("delivery_day", "Day of the round", { ...opt, rules: { personal: false } }),
+      date("again_on", "Comes again on", { ...opt, rules: { personal: false } }),
+      // The same end as a figure, for the shopper's page: a reason the studio wrote for itself stays with the studio.
+      figure("delivery_how", "int", "How the delivery ended (figure)", { personal: false, formula: DELIVERY_HOW }),
+      // For its e-mails, which name the van's day of an order the studio brings itself and the day any other is posted.
+      // (Several figures, for a block of an e-mail asks one thing: there, or not there.)
+      figure("van_order", "int", "Goes with our own van", { personal: false, formula: ONE_IF(BY_VAN) }),
+      figure("van_free", "int", "Our own van, made at once", { personal: false, formula: ONE_IF({ and: [BY_VAN, { eq: ["pay_mode", 1] }] }) }),
+      figure("van_hold", "int", "Our own van, made once paid", { personal: false, formula: ONE_IF({ and: [BY_VAN, { eq: ["pay_mode", 2] }] }) }),
+      figure("post_free", "int", "By post, made at once", { personal: false, formula: { if: [BY_VAN, NOTHING, ONLY_MODE(1)] } }),
+      figure("post_hold", "int", "By post, made once paid", { personal: false, formula: { if: [BY_VAN, NOTHING, ONLY_MODE(2)] } }),
+      // 1 while Deliveries has the order and tells the customer: the studio's own "posted" e-mail then stays unsent.
+      figure("van_tells", "int", "Deliveries tells the customer", { personal: false, formula: VAN_TELLS }),
+      // 1 while the address may be corrected, and once the van has handed the order over: what the guard on the address
+      // and the move above read.
+      figure("address_open", "int", "Address may be corrected", { personal: false, formula: ADDRESS_OPEN }),
+      figure("in_person", "int", "Handed over by the van", { personal: false, formula: { if: [{ and: [BY_VAN, stageIs(VAN.delivered)] }, 1, 0] } }),
+      // When the van set off with it: its pieces are posted from then on (`order_lines.states.timed`).
+      at("van_left_at", "Left with our own van", { ...opt, rules: { personal: false } }),
     ],
   },
   {
@@ -1022,9 +1107,11 @@ export const TABLES: Table[] = [
         finishing: ["ready", { to: "make", roles: ["owner", "maker"] }],
         ready: ["posted", { to: "make", roles: ["owner", "maker"] }],
       },
+      // An order the studio's own van set off with is posted by Adminium, and its pieces after it.
+      timed: [{ from: "ready", to: "posted", at: { column: "van_left_at" } }],
     },
     check: { by: { addOn: CUSTOMISER }, design: "design_id", paid: { table: "order_line_features", via: "line_id", feature: "feature" } },
-    postings: [DESIGN_POSTING],
+    postings: [DESIGN_POSTING, ...VAN_ON_LINES],
     // A posted piece may be reviewed once, by its customer, kept by Forms & surveys. Only an order the studio
     // may ask (`review_ask`, which holds the posting too), so an order from before the update is never reviewed.
     review: {
@@ -1133,6 +1220,10 @@ export const TABLES: Table[] = [
       at("cancelled_at", "Cancelled", { ...opt, rules: { personal: false, ...stamp("now", onState("stage", "cancelled")) } }),
       // Stamped by Adminium when its review is taken: a line is reviewed once.
       at("reviewed_at", "Reviewed", opt),
+      // What the driver of the studio's own van reads of a piece: what it is made of, never the words on it.
+      text("made_of", 250, "Made of", { ...opt, rules: { personal: false, formula: { join: ["material_name", " · ", "size_name", " · ", "finish_name"] } } }),
+      // When its order left with the van: the piece is posted then.
+      at("van_left_at", "Left with our own van", { ...opt, rules: { personal: false, copy: { via: "order_id", from: "van_left_at", mode: "always", follow: true } } }),
     ],
   },
   {

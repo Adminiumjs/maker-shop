@@ -16,7 +16,8 @@
  *                        a change;
  *   proof-reminder       the studio's one nudge about a proof still waiting;
  *   order-posted         the parcel went: the service, and the tracking number
- *                        with a "Track it" button when DHL carried it;
+ *                        with a "Track it" button when DHL carried it. Not
+ *                        one the studio's own van has: Deliveries writes then;
  *   review-request       at 10 seven days after the parcel was
  *                        posted (nobody knows when it arrives), "how is
  *                        it?", about the order's dearest piece;
@@ -101,14 +102,15 @@ export const REVIEW_AFTER_POSTED_DAYS = 7;
 /**
  * Both review e-mails hear the order's move to posted, only for an order the studio may ask (`review_ask`), and only
  * while the switch is on and Forms keeps reviews. The reminder overtakes a request still waiting; one due after the
- * piece was reviewed is skipped as reviewed. An order is never posted back, so nothing undoes the move.
+ * piece was reviewed is skipped as reviewed. An order is never posted back, so nothing undoes the move. One the
+ * studio's own van brings is heard again when it is delivered, and asked about only from then on.
  */
-const reviewMail = (kind: "review-request" | "review-reminder") => ({
+const reviewMail = (kind: "review-request" | "review-reminder", from: "posted" | "delivered" = "posted") => ({
   kind,
   link: "order_id",
   gate: { feature: "reviews", setting: { table: "settings", column: "reviews_on" } },
-  onChange: { table: "orders", column: "status", to: "posted", where: { column: "review_ask", eq: 1 } },
-  due: { date: "posted_at", days: kind === "review-request" ? REVIEW_AFTER_POSTED_DAYS : REVIEW_AFTER_POSTED_DAYS + REVIEW_REMINDER_DAYS, at: "10:00" },
+  onChange: { table: "orders", column: from === "posted" ? "status" : "delivery_state", to: from, where: { column: "review_ask", eq: 1 } },
+  due: { date: `${from}_at`, days: kind === "review-request" ? REVIEW_AFTER_POSTED_DAYS : REVIEW_AFTER_POSTED_DAYS + REVIEW_REMINDER_DAYS, at: "10:00" },
   supersede: "review",
   dropWhen: [{ column: "review_ask", eq: 0, reason: "no-longer-needed" }],
 });
@@ -166,10 +168,15 @@ export const OUTBOX = {
     { kind: "proof-ready", link: "proof_id", onCreate: { table: "proofs", where: { column: "picture", isNull: false } } },
     { kind: "proof-ready", link: "proof_id", onChange: { table: "proofs", columns: ["picture"], changed: true, where: { column: "picture", isNull: false } } },
     { kind: "proof-reminder", link: "proof_id", onChange: { table: "proofs", columns: ["reminded_at"], changed: true } },
-    { kind: "order-posted", link: "order_id", onChange: { table: "orders", column: "status", to: "posted" } },
+    // Not one the studio's own van has: Deliveries tells its customer (`orders.van_tells`), so nobody is told twice.
+    { kind: "order-posted", link: "order_id", onChange: { table: "orders", column: "status", to: "posted", where: { column: "van_tells", isNull: true } } },
     // "How is it?", a week after it was posted, and one reminder.
     reviewMail("review-request"),
     reviewMail("review-reminder"),
+    // One the studio's own van brought, a week after it was delivered. (Delivered before the order was posted, the move
+    // to posted sends them, as above: `review_ask` is 1 for one of the two.)
+    reviewMail("review-request", "delivered"),
+    reviewMail("review-reminder", "delivered"),
     // Only when staff press "New number: tell the customer": a number changing by itself mails nobody.
     { kind: "order-new-number", link: "order_id", onChange: { table: "orders", columns: ["number_told_at"], changed: true, where: { column: "number_told_at", isNull: false } } },
     { kind: "request-received", link: "request_id", onCreate: { table: "commission_requests" }, recipient: { column: "email", name: "name", language: "language" } },
