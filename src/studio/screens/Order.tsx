@@ -192,7 +192,7 @@ export function OrderScreen() {
             {t(isVan(order) && text(order["van_left_at"]) !== null ? "studio.van.left" : "studio.order.posted", { day: fmt.moment(order["posted_at"]), service: text(service?.["name"]) ?? "" })}
             {text(order["tracking"]) !== null && ` ${t("studio.order.tracking", { number: text(order["tracking"]) ?? "" })}`}
           </div>
-        ) : (
+        ) : isVan(order) ? null : (
           <div className="st-small">{t("studio.order.service", { customer: customer.split(" ")[0] ?? customer })}</div>
         )}
       </div>

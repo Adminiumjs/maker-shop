@@ -508,7 +508,7 @@
   "van.brings": "Vi kommer selv med det. Du får en mail, så snart dagen ligger fast.",
   "van.brings.likely": "Vi kommer selv med det, sandsynligvis {day}. Du får en mail, så snart dagen ligger fast.",
   "van.stage": "Leveret",
-  "van.stage.likely": "sandsynligvis {day}",
+  "van.stage.likely": "ca. {day}",
   "van.dayLabel": "Sandsynligvis hos dig",
   "van.dayLine": "Sandsynligvis hos dig {day}",
   "van.dayIfPaid": "Sandsynligvis hos dig {day}, hvis den betales i dag",

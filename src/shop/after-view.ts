@@ -125,8 +125,8 @@ export function orderView(read: OrderRead, catalogue: Catalogue, today: string |
         day: (today === null ? null : roundDay(order, today)) ?? vanDay(order),
         came: heard === STAGES.delivered ? text(order["delivered_at"]) : posted && (heard === null || heard === STAGES.stopped) ? text(order["posted_at"]) : null,
       };
-  // A likely day that went by without it says nothing any more.
-  if (van !== null && today !== null && van.day !== null && van.day < today) van.day = null;
+  // A likely day that went by without it says nothing any more, nor does the day of a round that could not hand it over.
+  if (van !== null && van.day !== null && (heard === STAGES.failed || (today !== null && van.day < today))) van.day = null;
   const stages: Stage[] = [
     first,
     { key: "proof", done: posted || proofed, at: asked.length === 0 ? text(order["placed_at"]) : proofed ? approvedAt : null, due: false },

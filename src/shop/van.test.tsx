@@ -212,6 +212,7 @@ describe("the van on the customer's own order page", () => {
     expect(read({ status: "making", est_van_day: "2026-08-20" } as never).post).toBe("late");
     expect(last({ status: "ready", est_van_day: "2026-08-18" } as never)).toMatchObject({ done: false, at: null });
     expect(last({ status: "posted", delivery_stage: 3, delivery_day: "2026-08-19" } as never)).toMatchObject({ done: false, at: "2026-08-19" });
+    expect(last({ status: "posted", delivery_stage: 5, delivery_day: "2026-08-19" } as never)).toMatchObject({ done: false, at: null });
     expect(last({ status: "posted", delivery_stage: 4, delivered_at: "2026-08-19T10:00:00Z" } as never)).toMatchObject({ done: true, at: "2026-08-19T10:00:00Z", likely: false });
     expect(last({ status: "posted", by_van: false, posted_at: "2026-08-19T10:00:00Z" } as never)).toMatchObject({ key: "posted", done: true });
   });

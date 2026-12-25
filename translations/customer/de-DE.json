@@ -508,7 +508,7 @@
   "van.brings": "Wir bringen es selbst. Sie bekommen eine E-Mail, sobald der Tag feststeht.",
   "van.brings.likely": "Wir bringen es selbst, voraussichtlich {day}. Sie bekommen eine E-Mail, sobald der Tag feststeht.",
   "van.stage": "Geliefert",
-  "van.stage.likely": "voraussichtlich {day}",
+  "van.stage.likely": "wohl {day}",
   "van.dayLabel": "Voraussichtlich bei Ihnen",
   "van.dayLine": "Voraussichtlich bei Ihnen: {day}",
   "van.dayIfPaid": "Voraussichtlich bei Ihnen: {day}, wenn heute bezahlt wird",

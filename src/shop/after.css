@@ -816,6 +816,11 @@
   .sa-stage-label {
     font-size: var(--text-2xs);
   }
+  .sa-stage-label,
+  .sa-stage-date {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
   .sa-digit {
     inline-size: 42px;
     block-size: 50px;

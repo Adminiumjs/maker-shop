@@ -94,6 +94,7 @@ describe("the card on an order with the studio's own van", () => {
     await mount(door({ ...HEARD, delivery_state: "waiting", delivery_stage: 1 }));
     expect(chip()).toBe("Needs a day");
     expect(card()).toContain("Ready. It is waiting in Deliveries for its round.");
+    expect(document.body.textContent).not.toContain("Postage is done at the counter");
     expect(document.body.textContent).not.toContain("Post by Mon, Aug 10");
   });
 
