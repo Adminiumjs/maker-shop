@@ -493,5 +493,6 @@
   "Our own van set off with an order: it is posted": "Notre camionnette est partie avec une commande : elle est expédiée",
   "Moves an order that is ready to Posted when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: the studio decides.": "Passe une commande prête à Expédiée quand Deliveries indique que le chauffeur est parti la livrer, l’a remise ou n’a pas pu la remettre. Une livraison manquée ne change rien d’autre : l’atelier décide.",
   "The van set off with an order": "La camionnette est partie avec une commande",
-  "Mark it posted": "La marquer comme expédiée"
+  "Mark it posted": "La marquer comme expédiée",
+  "Last piece made": "Dernière pièce terminée"
 }

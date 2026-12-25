@@ -32,9 +32,10 @@ export interface Stand {
   server: Server;
   admin: Caller;
   connectionId: string;
-  started: number;
   /** The server's clock now. */
   now(): number;
+  /** An hour later on it: the shop takes ten orders an hour from one address. */
+  nextHour(): Promise<void>;
   data(ref: string): string;
   rows(ref: string): Promise<Row[]>;
   row(ref: string, id: unknown): Promise<Row>;
@@ -54,6 +55,16 @@ const tableName = (ref: string) => (/^(deliveries|forms)_/.test(ref) ? ref : `ma
 
 export async function standUp(engine: Engine, port: number, name: string, app: Bundle & { key: string; version: string }, addOnKeys: readonly string[]): Promise<Stand> {
   const server = await boot(engine, port, THURSDAY - 60_000, { database: `maker_${name}_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}` });
+  try {
+    return await studioOn(server, engine, port, name, app, addOnKeys);
+  } catch (error) {
+    // Nobody holds it yet: a server left running would answer the next run on its port.
+    await server.stop();
+    throw error;
+  }
+}
+
+async function studioOn(server: Server, engine: Engine, port: number, name: string, app: Bundle & { key: string; version: string }, addOnKeys: readonly string[]): Promise<Stand> {
   const admin = new Caller(server.base, { origin: server.base });
   await admin.signIn(ADMIN.email, ADMIN.password);
   let connectionId: string;
@@ -81,12 +92,18 @@ export async function standUp(engine: Engine, port: number, name: string, app: B
   ok(await admin.put("/api/v1/public-api", { enabled: true }));
   ok(await admin.put("/api/v1/settings/email", { publicOrigin: server.base }));
 
+  let moment = THURSDAY;
+  let started = Date.now();
   const stand: Stand = {
     server,
     admin,
     connectionId,
-    started: Date.now(),
-    now: () => THURSDAY + (Date.now() - stand.started),
+    now: () => moment + (Date.now() - started),
+    async nextHour() {
+      moment = stand.now() + 61 * 60_000;
+      started = Date.now();
+      await server.setClock(moment);
+    },
     data: (ref) => `/api/v1/data/${connectionId}/${encodeURIComponent(tableName(ref))}`,
     async rows(ref) {
       const out: Row[] = [];

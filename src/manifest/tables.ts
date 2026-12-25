@@ -217,8 +217,11 @@ const stamp = (set: unknown, on: unknown) => ({ stamp: { set, on } });
 const onCreate = "create";
 const onState = (column: string, ...values: string[]) => ({ column, values });
 const setting = (column: string) => ({ table: "settings", column });
-/** The day after a date: an order's van drives after the day it is ready, never on it. */
-const dayAfter = (from: string) => ({ addDays: { date: from, days: 1 } });
+/**
+ * The day after a date: the van drives after the day a piece is ready, never on it. Counted as a working day of a week
+ * of seven: working-day stamps are worked out in turn, each from the one before it, and after every other stamp.
+ */
+const dayAfter = (from: string) => ({ addWorkingDays: { from, days: 1, weekdays: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] } });
 /** The van's first day from a date on: one of its own days, the studio's closures left out. */
 const vanDays = (from: string, cutoff?: string) => ({ addWorkingDays: { from, days: 0, weekdays: VAN_DAYS, ...(cutoff === undefined ? {} : { cutoff }), closures: { table: "closures", from: "from_date", to: "to_date", active: "active" } } });
 
@@ -1050,14 +1053,17 @@ export const TABLES: Table[] = [
       // ── our own van ──
       // Brought by the studio itself, as the postage service said when the order was placed.
       { ref: "by_van", type: "bool", nullable: true, label: l("Our own van"), rules: { personal: false, copy: { via: "service_id", from: "own_van", mode: "always" } } },
-      // The van's day, the studio's closures left out: its first after the day the order is to be ready (from placing,
-      // or from the payment of an order made once it is paid), and, once it is ready, its first after that.
-      date("van_after", "Van's day counted from", { ...opt, rules: stamp(dayAfter("post_by"), { columns: ["post_by"] }) }),
-      date("est_van_day", "Van's day, if made in time", { ...opt, rules: stamp(vanDays("van_after"), { columns: ["van_after"] }) }),
-      date("paid_van_after", "Van's day counted from, from the payment", { ...opt, rules: stamp(dayAfter("paid_post_by"), { columns: ["paid_post_by"] }) }),
-      date("paid_van_day", "Van's day, from the payment", { ...opt, rules: stamp(vanDays("paid_van_after"), { columns: ["paid_van_after"] }) }),
-      // (Nothing is before midnight, so "before 00:00" is never today: the van's next day after this one.)
-      date("van_day", "Van's day", { ...opt, rules: stamp(vanDays("now", "00:00"), onState("status", "ready")) }),
+      // The van's day, the studio's closures left out: its first after the day the last piece is to be ready (each piece
+      // works out its own when it is ordered) or, of an order made once it is paid, after that day; and, once the order
+      // is ready, its first after that.
+      date("est_van_day", "Van's day, if made in time", { ...opt, rules: { rollup: { from: "order_lines", via: "order_id", latest: { of: "est_van_day", by: "est_van_day" } } } }),
+      date("paid_van_after", "Van's day counted from, from the payment", { ...opt, rules: stamp(dayAfter("paid_post_by"), { columns: ["paid_at", "lead_max"] }) }),
+      date("paid_van_day", "Van's day, from the payment", { ...opt, rules: stamp(vanDays("paid_van_after"), { columns: ["paid_at", "lead_max"] }) }),
+      // Counted from its last piece and not written with the order's own move: Deliveries is told this day, and a save that
+      // changes what it is told is refused while Deliveries is switched off, when an order must still be made ready.
+      // (Nothing is before midnight, so "before 00:00" is never today: the van's next day after that one.)
+      at("last_made_at", "Last piece made", { ...opt, rules: { rollup: { from: "order_lines", via: "order_id", latest: { of: "made_at", by: "made_at" } } } }),
+      date("van_day", "Van's day", { ...opt, rules: stamp(vanDays("last_made_at", "00:00"), { columns: ["last_made_at"] }) }),
       // What Deliveries says of its stop, and the receipt of the posting that made it: Adminium's to write.
       { ref: VAN_RECEIPT, type: "int", nullable: true, label: l("Handed to Deliveries"), rules: { personal: false } },
       choice("delivery_state", "Delivery", DELIVERY_STATES, { ...opt, rules: { personal: false }, tones: { waiting: "neutral", planned: "info", on_way: "accent", in_doubt: "warn", delivered: "pos", failed: "danger", withdrawn: "neutral", cancelled: "neutral" } }),
@@ -1196,6 +1202,9 @@ export const TABLES: Table[] = [
           { columns: ["placed_at", "lead_days"] },
         ),
       }),
+      // The first day of the studio's own van after that; the order takes its last piece's (`orders.est_van_day`).
+      date("van_after", "Van's day counted from", { ...opt, rules: stamp(dayAfter("post_by"), { columns: ["placed_at", "lead_days"] }) }),
+      date("est_van_day", "Van's day, if made in time", { ...opt, rules: stamp(vanDays("van_after"), { columns: ["placed_at", "lead_days"] }) }),
       choice("stage", "Stage", LINE_STAGE_LABELS, {
         default: "make",
         tones: { make: "info", making: "warn", finishing: "accent", ready: "pos", posted: "neutral", cancelled: "danger" },

@@ -7223,36 +7223,6 @@
             }
           },
           {
-            "ref": "van_after",
-            "type": "date",
-            "label": {
-              "en-US": "Van's day counted from",
-              "de-DE": "Tag des Wagens gezählt ab",
-              "fr-FR": "Jour de la camionnette compté à partir du",
-              "da-DK": "Varevognens dag tælles fra",
-              "cs-CZ": "Den dodávky se počítá od",
-              "ar-EG": "يُحتسب يوم السيارة من",
-              "zh-CN": "货车配送日起算日期",
-              "zh-TW": "貨車配送日起算日期"
-            },
-            "nullable": true,
-            "rules": {
-              "stamp": {
-                "set": {
-                  "addDays": {
-                    "date": "post_by",
-                    "days": 1
-                  }
-                },
-                "on": {
-                  "columns": [
-                    "post_by"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "ref": "est_van_day",
             "type": "date",
             "label": {
@@ -7267,24 +7237,12 @@
             },
             "nullable": true,
             "rules": {
-              "stamp": {
-                "set": {
-                  "addWorkingDays": {
-                    "from": "van_after",
-                    "days": 0,
-                    "weekdays": "van_days",
-                    "closures": {
-                      "table": "closures",
-                      "from": "from_date",
-                      "to": "to_date",
-                      "active": "active"
-                    }
-                  }
-                },
-                "on": {
-                  "columns": [
-                    "van_after"
-                  ]
+              "rollup": {
+                "from": "order_lines",
+                "via": "order_id",
+                "latest": {
+                  "of": "est_van_day",
+                  "by": "est_van_day"
                 }
               }
             }
@@ -7306,14 +7264,24 @@
             "rules": {
               "stamp": {
                 "set": {
-                  "addDays": {
-                    "date": "paid_post_by",
-                    "days": 1
+                  "addWorkingDays": {
+                    "from": "paid_post_by",
+                    "days": 1,
+                    "weekdays": [
+                      "mon",
+                      "tue",
+                      "wed",
+                      "thu",
+                      "fri",
+                      "sat",
+                      "sun"
+                    ]
                   }
                 },
                 "on": {
                   "columns": [
-                    "paid_post_by"
+                    "paid_at",
+                    "lead_max"
                   ]
                 }
               }
@@ -7350,8 +7318,34 @@
                 },
                 "on": {
                   "columns": [
-                    "paid_van_after"
+                    "paid_at",
+                    "lead_max"
                   ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "last_made_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Last piece made",
+              "de-DE": "Letztes Stück gefertigt",
+              "fr-FR": "Dernière pièce terminée",
+              "da-DK": "Sidste stykke lavet",
+              "cs-CZ": "Poslední kus hotový",
+              "ar-EG": "وقت الانتهاء من آخر قطعة",
+              "zh-CN": "最后一件完成",
+              "zh-TW": "最後一件完成"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "order_lines",
+                "via": "order_id",
+                "latest": {
+                  "of": "made_at",
+                  "by": "made_at"
                 }
               }
             }
@@ -7374,7 +7368,7 @@
               "stamp": {
                 "set": {
                   "addWorkingDays": {
-                    "from": "now",
+                    "from": "last_made_at",
                     "days": 0,
                     "weekdays": "van_days",
                     "cutoff": "00:00",
@@ -7387,9 +7381,8 @@
                   }
                 },
                 "on": {
-                  "column": "status",
-                  "values": [
-                    "ready"
+                  "columns": [
+                    "last_made_at"
                   ]
                 }
               }
@@ -9412,6 +9405,84 @@
                     "days": "lead_days",
                     "weekdays": "studio_days",
                     "cutoff": "cutoff",
+                    "closures": {
+                      "table": "closures",
+                      "from": "from_date",
+                      "to": "to_date",
+                      "active": "active"
+                    }
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "placed_at",
+                    "lead_days"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "van_after",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day counted from",
+              "de-DE": "Tag des Wagens gezählt ab",
+              "fr-FR": "Jour de la camionnette compté à partir du",
+              "da-DK": "Varevognens dag tælles fra",
+              "cs-CZ": "Den dodávky se počítá od",
+              "ar-EG": "يُحتسب يوم السيارة من",
+              "zh-CN": "货车配送日起算日期",
+              "zh-TW": "貨車配送日起算日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addWorkingDays": {
+                    "from": "post_by",
+                    "days": 1,
+                    "weekdays": [
+                      "mon",
+                      "tue",
+                      "wed",
+                      "thu",
+                      "fri",
+                      "sat",
+                      "sun"
+                    ]
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "placed_at",
+                    "lead_days"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "est_van_day",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day, if made in time",
+              "de-DE": "Tag des Wagens, wenn pünktlich fertig",
+              "fr-FR": "Jour de la camionnette, si fabriqué à temps",
+              "da-DK": "Varevognens dag, hvis den er færdig til tiden",
+              "cs-CZ": "Den dodávky, pokud bude hotovo včas",
+              "ar-EG": "يوم السيارة، إذا اكتمل الصنع في موعده",
+              "zh-CN": "货车配送日（若按时完成）",
+              "zh-TW": "貨車配送日（若準時完成）"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addWorkingDays": {
+                    "from": "van_after",
+                    "days": 0,
+                    "weekdays": "van_days",
                     "closures": {
                       "table": "closures",
                       "from": "from_date",

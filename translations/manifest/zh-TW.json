@@ -493,5 +493,6 @@
   "Our own van set off with an order: it is posted": "本店貨車已載訂單出發：訂單已寄出",
   "Moves an order that is ready to Posted when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: the studio decides.": "當 Deliveries 告知司機已出發、已交貨或無法交貨時，將已完成的訂單改為「已寄出」。配送失敗不會更改其他內容：由工作室決定。",
   "The van set off with an order": "貨車已載訂單出發",
-  "Mark it posted": "標示為已寄出"
+  "Mark it posted": "標示為已寄出",
+  "Last piece made": "最後一件完成"
 }

@@ -127,7 +127,7 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
         await stand.set(maker, "orders", order["id"], { status: "making" });
         const lines = await linesOf(stand, order);
         expect(lines).toHaveLength(3);
-        await stand.set(maker, "order_lines", lines[0]!["id"], { stage: "cancelled" });
+        await stand.set(stand.admin, "order_lines", lines[0]!["id"], { stage: "cancelled" });
         await stand.set(maker, "order_lines", lines[1]!["id"], { stage: "making" });
         await stand.set(maker, "order_lines", lines[1]!["id"], { stage: "ready" });
         // One piece on the shelf is no delivery yet.
@@ -141,7 +141,7 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
         expect(made[0]).toMatchObject({ reference: order["number"], state: "waiting", name: "Ada Shah", line1: "12 Mill Lane", postcode: order["postcode"], town: order["town"], email: order["email"] });
         expect(day(made[0]!["wanted_day"])).toBe(day(row["van_day"]));
         const items = (await stand.rows("deliveries_stop_items")).filter((i) => String(i["stop_id"]) === String(made[0]!["id"]));
-        expect(items.map((i) => [i["name"], num(i["quantity"]), i["note"] ?? null])).toEqual([lines[1]!, lines[2]!].map((l) => [l["product_name"], num(l["qty"]), l["made_of"] ?? null]));
+        expect(items.map((i) => [i["name"], num(i["quantity"]), i["item_note"] ?? null])).toEqual([lines[1]!, lines[2]!].map((l) => [l["product_name"], num(l["qty"]), l["made_of"] ?? null]));
         expect(JSON.stringify([made, items])).not.toContain("Mia");
         const told = await hears(order, "that it waits for a round", staged(1));
         expect([told["delivery_state"], told["status"], num(told["van_tells"])]).toEqual(["waiting", "ready", 1]);
@@ -217,6 +217,7 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
       }, 300_000);
 
       it("learns it was not delivered, and decides nothing: the money and the order stay the studio's", async () => {
+        await stand.nextHour();
         const order = await ready("Gus");
         const [stop] = await stops(order);
         const run = await van.letOut([stop!]);
@@ -284,6 +285,7 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
       }, 300_000);
 
       it("asks for a review a week after it was delivered, never after it only left", async () => {
+        await stand.nextHour();
         const order = await ready("Kay");
         const [stop] = await stops(order);
         const run = await van.letOut([stop!]);

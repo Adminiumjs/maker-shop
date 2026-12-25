@@ -493,5 +493,6 @@
   "Our own van set off with an order: it is posted": "Our own van set off with an order: it is posted",
   "Moves an order that is ready to Posted when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: the studio decides.": "Moves an order that is ready to Posted when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: the studio decides.",
   "The van set off with an order": "The van set off with an order",
-  "Mark it posted": "Mark it posted"
+  "Mark it posted": "Mark it posted",
+  "Last piece made": "Last piece made"
 }

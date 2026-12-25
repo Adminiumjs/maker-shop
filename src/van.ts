@@ -50,10 +50,11 @@ export function vanState(order: VanRow, today: string): VanState | null {
   }
 }
 
-/** The van's likely day of an order: the one worked out as it was made ready, else from the day it is to be ready. Null while it waits for its payment. */
+/** The van's likely day of an order: counted from its last piece once it is ready, else from the day it is to be ready. Null while it waits for its payment. */
 export function vanDay(order: VanRow): string | null {
   if (!isVan(order)) return null;
-  if (has(order["van_day"])) return day(order["van_day"]);
+  // While it is made, that column says the day of the pieces made so far.
+  if (has(order["van_day"]) && ["ready", "posted"].includes(String(order["status"] ?? ""))) return day(order["van_day"]);
   if (Number(order["pay_mode"] ?? 0) !== 2) return day(order["est_van_day"]);
   return Number(order["pay_hold"] ?? 0) === 1 ? null : (day(order["paid_van_day"]) ?? day(order["est_van_day"]));
 }

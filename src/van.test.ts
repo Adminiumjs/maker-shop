@@ -52,7 +52,8 @@ describe("where an order is", () => {
 describe("the van's day of an order", () => {
   it("is the likely one, then the one worked out as it was ready, and none while it waits for its payment", () => {
     expect(vanDay(van({ est_van_day: "2026-08-12" }))).toBe("2026-08-12");
-    expect(vanDay(van({ est_van_day: "2026-08-12", van_day: "2026-08-08" }))).toBe("2026-08-08");
+    expect(vanDay(van({ status: "ready", est_van_day: "2026-08-12", van_day: "2026-08-08" }))).toBe("2026-08-08");
+    expect(vanDay(van({ status: "making", est_van_day: "2026-08-12", van_day: "2026-08-08" }))).toBe("2026-08-12");
     expect(vanDay(van({ pay_mode: 2, pay_hold: 1, est_van_day: "2026-08-12" }))).toBeNull();
     expect(vanDay(van({ pay_mode: 2, pay_hold: 0, est_van_day: "2026-08-12", paid_van_day: "2026-08-14" }))).toBe("2026-08-14");
     expect(vanDay({ est_van_day: "2026-08-12" })).toBeNull();

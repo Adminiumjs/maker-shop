@@ -493,5 +493,6 @@
   "Our own van set off with an order: it is posted": "Vores egen varevogn er kørt med en ordre: den er sendt",
   "Moves an order that is ready to Posted when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: the studio decides.": "Flytter en færdig ordre til Sendt, når Deliveries melder, at chaufføren er kørt af sted med den, har afleveret den eller ikke kunne. En mislykket levering ændrer intet andet: Værkstedet bestemmer.",
   "The van set off with an order": "Varevognen er kørt med en ordre",
-  "Mark it posted": "Markér den som sendt"
+  "Mark it posted": "Markér den som sendt",
+  "Last piece made": "Sidste stykke lavet"
 }

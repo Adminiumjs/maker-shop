@@ -249,6 +249,8 @@ describe.skipIf(why !== null)(`paying online on a built Adminium${why === null ?
             // Counted from the payment: never before the post-by counted from placing (paid the same Thursday afternoon).
             expect(paid["paid_post_by"]).not.toBeNull();
             expect(String(paid["paid_post_by"]).slice(0, 10) >= String(paid["post_by"]).slice(0, 10)).toBe(true);
+            // And the day the studio's own van would bring it, counted from there.
+            expect(String(paid["paid_van_day"]).slice(0, 10) > String(paid["paid_post_by"]).slice(0, 10)).toBe(true);
             ok(await staff.patch(`/api/v1/data/${connectionId}/${encodeURIComponent(real("order_lines"))}/${String(line["id"])}`, { values: { stage: "making" }, from: "make" }));
           } finally {
             ok(await staff.patch(`/api/v1/data/${connectionId}/${encodeURIComponent(real("settings"))}/${String(settings["id"])}`, { values: { pay_first: false } }));
