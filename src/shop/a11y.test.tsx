@@ -29,7 +29,7 @@ import { SHOP_NAV } from "./nav.ts";
 import { ELSEWHERE } from "./route.ts";
 import ShopApp from "./ShopApp.tsx";
 import { goView, resetShop, useShop, type ShopView } from "./store.ts";
-import { fakePort, sampleHome, samplePage, sampleReviews, type FakePort } from "./testing.ts";
+import { fakePort, sampleHome, samplePage, sampleReviews, VAN_SERVICE, type FakePort } from "./testing.ts";
 
 vi.mock("../../vendor/customiser/index.js", () => ({
   CustomiserEditor: (props: CustomiserEditorProps) => (
@@ -193,6 +193,16 @@ const announcementOn = () => set(() => useShop.setState((s) => ({ catalogue: s.c
 /** B0: the studio's EU parts on, as Adminium works them out from its country. */
 const euOn = () => set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, studio: { ...s.catalogue.studio, euOn: true } } })));
 
+/** The studio's own van beside the post, for a postcode it goes to. */
+const vanAt = async (postcode: string, chosen = true) => {
+  await set(() => useShop.setState((s) => ({ catalogue: s.catalogue === null ? null : { ...s.catalogue, services: [...s.catalogue.services, VAN_SERVICE] } })));
+  await toCheckout();
+  await type("#sh-ck-postcode", postcode);
+  if (chosen) await click(".sh-service", 2);
+};
+/** The order its link opens goes with the van, and this is what is known of it. */
+const vanOrder = (more: Record<string, unknown>) => void Object.assign(port.afterFake.rows.orders[0]!, { by_van: true, status: "ready", est_van_day: "2026-08-20" }, more);
+
 /** Forms on, with its reviews; and the review mail's link Adminium answers. */
 const reviewsOn = () => void (port.reviewRows = sampleReviews());
 const REVIEW_TOKEN = "r".repeat(48);
@@ -349,6 +359,9 @@ const STATES: Row[] = [
   // Postage and the calendar
   { view: "postage", state: "reading", path: "/postage", go: () => set(() => useAfter.setState({ extras: { state: "loading", rows: null, today: null, examples: null } })), shows: ".sh-loading[aria-busy='true']" },
   { view: "postage", state: "failed to read", path: "/postage", go: () => set(() => useAfter.setState({ extras: { state: "failed", rows: null, today: null, examples: null } })), shows: ".sh-note--bad" },
+  { view: "order", state: "with the van, being made", path: "/order#LINKCODE0000000A", before: () => vanOrder({ status: "making" }), shows: ".sa-van" },
+  { view: "order", state: "with the van, on its way", path: "/order#LINKCODE0000000A", before: () => vanOrder({ status: "posted", delivery_stage: 3, delivery_day: "2099-08-20", window_from: "2099-08-20T13:00:00Z", window_to: "2099-08-20T15:00:00Z" }), shows: ".sa-van .sa-faint" },
+  { view: "order", state: "with the van, not delivered", path: "/order#LINKCODE0000000A", before: () => vanOrder({ delivery_stage: 5, delivery_how: 5, delivered_at: "2026-08-20T13:20:00Z" }), shows: ".sa-van" },
   { view: "postage", state: "the calendar", path: "/postage", go: () => settle(6), shows: ".sa-day--closed" },
   // Looking after it
   { view: "care", state: "nothing written yet", path: "/care", shows: "h1" },
@@ -394,6 +407,7 @@ const STATES: Row[] = [
   { view: "review", state: "a star chosen in the e-mail", path: `/review#${REVIEW_TOKEN}&star=4`, before: linkOpen, shows: '.rv-form [aria-checked="true"]' },
   { view: "review", state: "sent", path: `/review#${REVIEW_TOKEN}&star=5`, before: linkOpen, go: () => click(".rv-form button[type='submit']"), shows: ".rv-status" },
   { view: "review", state: "a link that no longer works", path: `/review#${"x".repeat(48)}`, before: reviewsOn, shows: ".rv-status" },
+  { view: "checkout", state: "with the studio's own van", go: () => vanAt("BD24 9AA"), shows: "#sh-ck-phone" },
   { view: "checkout", state: "the EU parts", go: async () => (await euOn(), await toCheckout()), shows: "[data-legal='guarantee']" },
   // Search
   { view: "search", state: "hits", go: () => set(() => searchFor("coasters")), shows: ".sh-piece" },

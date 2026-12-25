@@ -92,14 +92,14 @@ describe("the card on an order with the studio's own van", () => {
 
   it("ready: it waits in Deliveries, with the day the van goes in place of the day it is posted", async () => {
     await mount(door({ ...HEARD, delivery_state: "waiting", delivery_stage: 1 }));
-    expect(chip()).toBe("To plan");
+    expect(chip()).toBe("Needs a day");
     expect(card()).toContain("Ready. It is waiting in Deliveries for its round.");
     expect(document.body.textContent).not.toContain("Post by Mon, Aug 10");
   });
 
   it("planned: its day and window; and a round that is over without it waits for a new day", async () => {
     await mount(door({ ...HEARD, ...WINDOW, delivery_state: "planned", delivery_stage: 1 }));
-    expect(chip()).toBe("Planned");
+    expect(chip()).toBe("Day set");
     expect(card()).toContain("Fri, Aug 7, 14:00–16:00");
     await act(async () => root?.unmount());
     await mount(door({ ...HEARD, ...WINDOW, delivery_day: "2026-08-05", delivery_state: "planned", delivery_stage: 1 }));

@@ -188,7 +188,10 @@ export function sampleCatalogue(): Catalogue {
   };
 }
 
-const POSTAGE: Record<string, number> = { "1": 3.95, "2": 7.5, "9": 18.5 };
+/** The studio's own van, going to two postcodes: a third way beside the post. */
+export const VAN_SERVICE = { id: 5, code: "van", name: "Our own van", detail: null, tracked: false, ownVan: true, area: "BD24, LA2" } as const;
+
+const POSTAGE: Record<string, number> = { "1": 3.95, "2": 7.5, "5": 5, "9": 18.5 };
 const cents = (n: number) => Math.round(n * 100);
 const fixed = (c: number) => (c / 100).toFixed(2);
 
@@ -279,7 +282,7 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
     const pieces = lines.reduce((sum, l) => sum + cents(Number(l.line_total)), 0);
     const postage = cents(POSTAGE[String(body.values["service_id"] ?? "1")] ?? 3.95);
     const postBy = lines.map((l) => l.post_by).sort().pop() ?? null;
-    return { order: { service_id: body.values["service_id"] ?? 1, pieces_total: fixed(pieces), postage: fixed(postage), total: fixed(pieces + postage), post_by: postBy }, lines };
+    return { order: { service_id: body.values["service_id"] ?? 1, pieces_total: fixed(pieces), postage: fixed(postage), total: fixed(pieces + postage), post_by: postBy, ...(catalogue.services.some((one) => one.ownVan === true && String(one.id) === String(body.values["service_id"])) ? { by_van: true, est_van_day: "2026-08-14" } : {}) }, lines };
   };
 
   const answer = async <T>(run: () => T): Promise<T> => {

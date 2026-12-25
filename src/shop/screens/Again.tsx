@@ -8,6 +8,7 @@ import { useEffect } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { againLines, loadAgain, putBack, useAfter } from "../after.ts";
+import { isVan } from "../../van.ts";
 import { money } from "../format.ts";
 import { Mono, PieceIcon, Tile } from "../parts.tsx";
 import { productById, useShop } from "../store.ts";
@@ -65,7 +66,9 @@ function Orders() {
         const status = String(order["status"] ?? "");
         const state =
           status === "posted"
-            ? rich(t, "after.again.posted", { date: <Mono>{day(String(order["posted_at"] ?? ""))}</Mono> })
+            ? isVan(order)
+              ? rich(t, "van.sent", { day: <Mono>{day(String(order["posted_at"] ?? ""))}</Mono> })
+              : rich(t, "after.again.posted", { date: <Mono>{day(String(order["posted_at"] ?? ""))}</Mono> })
             : status === "cancelled"
               ? t("after.again.cancelled")
               : t("after.again.bench");

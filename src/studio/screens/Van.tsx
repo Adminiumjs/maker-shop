@@ -17,7 +17,7 @@ import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 import { markHandedOver } from "../actions.ts";
 import type { Person, StudioData, VanDoor, VanService } from "../door.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
-import { goesWithVan, handedAnyway, handedInPart, isLive, linesOf, serviceOf, vanRun, vanRuns, vanToDecide } from "../facts.ts";
+import { goesWithVan, handedAnyway, handedInPart, isLive, lately, linesOf, serviceOf, vanRun, vanRuns, vanToDecide } from "../facts.ts";
 import { useFmt, weekdayName, type Fmt } from "../format.ts";
 import { mayKeepVan } from "../roles.ts";
 import { go, useStudio } from "../store.ts";
@@ -25,12 +25,12 @@ import { Typed } from "../ui.tsx";
 import { num, same, text, type Row } from "../wire.ts";
 import { close, Modal } from "./Modal.tsx";
 
-type VanChip = "toPlan" | "newDay" | "planned" | "onVan" | "onWay" | "checking" | "delivered" | "part" | "failed" | "takenBack";
+type VanChip = "needsDay" | "newDay" | "set" | "onVan" | "onWay" | "checking" | "delivered" | "part" | "failed" | "takenBack";
 type Tone = "plain" | "accent" | "warn" | "pos" | "danger";
 const CHIP: Record<VanChip, { word: MessageKey; tone: Tone; icon: ReactNode }> = {
-  toPlan: { word: "studio.van.chip.toPlan", tone: "plain", icon: <Inbox size={13} /> },
+  needsDay: { word: "studio.van.chip.needsDay", tone: "plain", icon: <Inbox size={13} /> },
   newDay: { word: "studio.van.chip.newDay", tone: "warn", icon: <CalendarDays size={13} /> },
-  planned: { word: "studio.van.chip.planned", tone: "plain", icon: <CalendarDays size={13} /> },
+  set: { word: "studio.van.chip.set", tone: "plain", icon: <CalendarDays size={13} /> },
   onVan: { word: "studio.van.chip.onVan", tone: "accent", icon: <Truck size={13} className="st-van-flip" /> },
   onWay: { word: "studio.van.chip.onWay", tone: "accent", icon: <Navigation size={13} /> },
   checking: { word: "studio.van.chip.checking", tone: "warn", icon: <CircleHelp size={13} /> },
@@ -47,7 +47,7 @@ export function vanChip(order: Row, today: string): VanChip | null {
       return "takenBack";
     case STAGES.waiting:
       // A day that went by without it is no plan any more.
-      return text(order["delivery_day"]) === null ? "toPlan" : roundDay(order, today) === null ? "newDay" : "planned";
+      return text(order["delivery_day"]) === null ? "needsDay" : roundDay(order, today) === null ? "newDay" : "set";
     case STAGES.onVan:
       return "onVan";
     case STAGES.onWay:
@@ -141,7 +141,7 @@ export function removedLately(data: StudioData, now: number): Row[] {
   return data.orders.filter((o) => {
     if (!removedStillInVan(data, o)) return false;
     const at = Date.parse(String(customerOf(data, o)?.["forgotten_at"]));
-    return !Number.isNaN(at) && now - at <= 30 * 86_400_000;
+    return !Number.isNaN(at) && lately(at, now);
   });
 }
 
@@ -205,11 +205,11 @@ export function VanCard({ order }: { order: Row }) {
     );
   } else {
     switch (chip) {
-      case "toPlan":
+      case "needsDay":
         body = (
           <>
             {forDay}
-            {say("studio.van.toPlan")}
+            {say("studio.van.inDeliveries")}
             {say("studio.van.backNote")}
           </>
         );
@@ -222,7 +222,7 @@ export function VanCard({ order }: { order: Row }) {
           </>
         );
         break;
-      case "planned":
+      case "set":
         body = (
           <>
             {big(when)}
@@ -261,7 +261,7 @@ export function VanCard({ order }: { order: Row }) {
         body = (
           <>
             <Ended order={order} />
-            {when !== "" && say("studio.van.plannedFor", { when })}
+            {when !== "" && say("studio.van.setFor", { when })}
             {howOf(order) === HOW.neighbour && say("studio.van.whichNeighbour")}
             {howOf(order) === HOW.left && say("studio.van.photo")}
             {chip === "part" && say("studio.van.partNote")}
@@ -381,7 +381,7 @@ export function VanRun() {
           {(all ? rows : rows.slice(0, ROWS)).map((order) => {
             const chip = vanChip(order, today);
             const likely = vanDay(order);
-            const when = chip === "planned" ? whenOf(fmt, order, locale) : likely === null ? "" : t("studio.van.for", { day: fmt.day(likely) });
+            const when = chip === "set" ? whenOf(fmt, order, locale) : likely === null ? "" : t("studio.van.for", { day: fmt.day(likely) });
             const pieces = linesOf(data, order).filter(isLive);
             return (
               <li key={String(order.id)}>

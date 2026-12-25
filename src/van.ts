@@ -11,13 +11,13 @@ export const REMOVAL_REACHES_DELIVERIES: boolean = false;
 /** How far a stop is, as Deliveries counts it. */
 export const STAGES = { stopped: 0, waiting: 1, onVan: 2, onWay: 3, delivered: 4, failed: 5 } as const;
 
-const set = (value: unknown): boolean => value !== null && value !== undefined && value !== "";
+const has = (value: unknown): boolean => value !== null && value !== undefined && value !== "";
 const yes = (value: unknown): boolean => value === true || value === 1 || value === "1";
-const day = (value: unknown): string | null => (set(value) ? String(value).slice(0, 10) : null);
+const day = (value: unknown): string | null => (has(value) ? String(value).slice(0, 10) : null);
 
 export const isVan = (order: VanRow): boolean => yes(order["by_van"]);
 /** How far its stop is, or null while nothing was heard. */
-export const stageOf = (order: VanRow): number | null => (set(order["delivery_stage"]) ? Number(order["delivery_stage"]) : null);
+export const stageOf = (order: VanRow): number | null => (has(order["delivery_stage"]) ? Number(order["delivery_stage"]) : null);
 
 /** The day its round drives, while that day is still to come. One that went by without the order says nothing any more: it waits for a new day. */
 export function roundDay(order: VanRow, today: string): string | null {
@@ -25,7 +25,7 @@ export function roundDay(order: VanRow, today: string): string | null {
   return planned === null || planned < today ? null : planned;
 }
 
-export type VanState = "waits" | "planned" | "van" | "way" | "delivered" | "failed" | "stopped";
+export type VanState = "waits" | "set" | "van" | "way" | "delivered" | "failed" | "stopped";
 
 /**
  * Where the van is with an order that is made, as its customer reads it; null for one that needs no line (another
@@ -46,21 +46,21 @@ export function vanState(order: VanRow, today: string): VanState | null {
     case STAGES.failed:
       return "failed";
     default:
-      return roundDay(order, today) === null ? "waits" : "planned";
+      return roundDay(order, today) === null ? "waits" : "set";
   }
 }
 
 /** The van's likely day of an order: the one worked out as it was made ready, else from the day it is to be ready. Null while it waits for its payment. */
 export function vanDay(order: VanRow): string | null {
   if (!isVan(order)) return null;
-  if (set(order["van_day"])) return day(order["van_day"]);
+  if (has(order["van_day"])) return day(order["van_day"]);
   if (Number(order["pay_mode"] ?? 0) !== 2) return day(order["est_van_day"]);
   return Number(order["pay_hold"] ?? 0) === 1 ? null : (day(order["paid_van_day"]) ?? day(order["est_van_day"]));
 }
 
 /** How a delivery ended, by the figure the order keeps of it (`delivery_how`); null for a reason only the studio knows. */
 export const HOW = { door: 1, neighbour: 2, left: 3, counter: 4, nobody: 5, part: 6 } as const;
-export const howOf = (order: VanRow): number | null => (set(order["delivery_how"]) ? Number(order["delivery_how"]) : null);
+export const howOf = (order: VanRow): number | null => (has(order["delivery_how"]) ? Number(order["delivery_how"]) : null);
 
 /** "3/6" as Deliveries writes that only some of it was handed over; null for anything else. */
 export function partOf(note: unknown): { some: string; all: string } | null {
@@ -80,6 +80,14 @@ export const areasOf = (area: unknown): string[] =>
     .split(/[,;\n]/)
     .map(plain)
     .filter(Boolean);
+
+/** The same postcodes as a reader sees them listed: "37, BS3". */
+export const areasSaid = (area: unknown): string =>
+  String(area ?? "")
+    .split(/[,;\n]/)
+    .map((one) => one.trim())
+    .filter(Boolean)
+    .join(", ");
 
 /**
  * Whether the van goes to a postcode: it begins with one of the area's, and an area with none goes everywhere at home.

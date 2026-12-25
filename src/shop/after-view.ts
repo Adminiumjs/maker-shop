@@ -7,8 +7,9 @@
 import type { OrderRead } from "./after-port.ts";
 import type { Catalogue, Id, Row } from "./port.ts";
 import { asksOnline, isPaid, madeOncePaid, postByOf } from "./pay.ts";
+import { isVan, roundDay, STAGES, stageOf, vanDay } from "../van.ts";
 
-export type StageKey = "accepted" | "paid" | "unpaid" | "proof" | "making" | "finishing" | "posted";
+export type StageKey = "accepted" | "paid" | "unpaid" | "proof" | "making" | "finishing" | "posted" | "brought";
 
 export interface Stage {
   key: StageKey;
@@ -17,6 +18,8 @@ export interface Stage {
   at: string | null;
   /** True when `at` is the day it is due by, not the day it happened. */
   due: boolean;
+  /** True when `at` is the van's day, planned or likely: not a day it is due by. */
+  likely?: boolean;
 }
 
 export interface WaitingProof {
@@ -70,6 +73,8 @@ export interface OrderView {
   tracking: string | null;
   carrier: string | null;
   dispatch: "posted" | "packed" | "later";
+  /** It goes with the studio's own van, and is never posted: the day it comes (planned, else likely) and the day it came, each null while unknown. */
+  van: { day: string | null; came: string | null } | null;
 }
 
 const BENCH = ["making", "finishing", "ready", "posted"];
@@ -112,12 +117,24 @@ export function orderView(read: OrderRead, catalogue: Catalogue, today: string |
   const first: Stage = !online ? { key: "accepted", done: true, at: text(order["placed_at"]), due: false } : paidOnline ? { key: "paid", done: true, at: text(order["paid_at"]), due: false } : { key: "unpaid", done: false, at: null, due: false };
   // The post-by is counted from placing — or, for an order made once it is paid, from the payment: none till then.
   const postBy = postByOf(order);
+  // With the studio's own van it is brought, not posted: done once it was handed over, or was marked so by hand.
+  const heard = stageOf(order);
+  const van = !isVan(order)
+    ? null
+    : {
+        day: (today === null ? null : roundDay(order, today)) ?? vanDay(order),
+        came: heard === STAGES.delivered ? text(order["delivered_at"]) : posted && (heard === null || heard === STAGES.stopped) ? text(order["posted_at"]) : null,
+      };
+  // A likely day that went by without it says nothing any more.
+  if (van !== null && today !== null && van.day !== null && van.day < today) van.day = null;
   const stages: Stage[] = [
     first,
     { key: "proof", done: posted || proofed, at: asked.length === 0 ? text(order["placed_at"]) : proofed ? approvedAt : null, due: false },
     { key: "making", done: posted || onBench.length > 0, at: earliest(onBench.map((l) => l["started_at"])), due: false },
     { key: "finishing", done: posted || finishing.length > 0, at: earliest(finishing.map((l) => l["finishing_at"] ?? l["made_at"])), due: false },
-    { key: "posted", done: posted, at: posted ? text(order["posted_at"]) : postBy, due: !posted },
+    van !== null
+      ? { key: "brought", done: van.came !== null, at: van.came ?? van.day, due: false, likely: van.came === null }
+      : { key: "posted", done: posted, at: posted ? text(order["posted_at"]) : postBy, due: !posted },
   ];
 
   const waitsForPay = madeOncePaid(order) && !paidOnline;
@@ -127,7 +144,7 @@ export function orderView(read: OrderRead, catalogue: Catalogue, today: string |
       ? "cancelled"
       : waitsForPay
         ? "paying"
-        : today !== null && postBy !== null && postBy.slice(0, 10) < today
+        : !(van !== null && status === "ready") && today !== null && postBy !== null && postBy.slice(0, 10) < today
           ? "late"
           : "due";
 
@@ -198,6 +215,7 @@ export function orderView(read: OrderRead, catalogue: Catalogue, today: string |
     tracking: text(order["tracking"]),
     carrier: text(order["carrier"]),
     dispatch: posted ? "posted" : status === "ready" ? "packed" : "later",
+    van,
   };
 }
 

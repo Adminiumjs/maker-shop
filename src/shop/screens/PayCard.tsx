@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/index.tsx";
 import { dayShort, money } from "../format.ts";
 import { madeOncePaid, payNow, usePay } from "../pay.ts";
+import { isVan } from "../../van.ts";
 import type { Confirmed } from "../store.ts";
 import { useShop } from "../store.ts";
 import type { Id, Row } from "../port.ts";
@@ -109,8 +110,9 @@ export function BankConfirming() {
 /**
  * The day an order made once it is paid would be posted by if it were paid
  * now: a dry run of its slowest piece, placed now, as Adminium dates it (its
- * studio days, the cut-off, the closures). Null until Adminium answers, and
- * for any other order.
+ * studio days, the cut-off, the closures); for one the studio's own van
+ * brings, the van's likely day then. Null until Adminium answers, and for any
+ * other order.
  */
 export function usePostByToday(order: Row | null, lines: readonly Row[]): string | null {
   const port = useShop((s) => s.port);
@@ -126,7 +128,7 @@ export function usePostByToday(order: Row | null, lines: readonly Row[]): string
     port
       .quote({ values: { ...(order!["service_id"] == null ? {} : { service_id: order!["service_id"] }) }, children: { order_lines: [{ values: values as never }] } })
       .then((quoted) => {
-        const at = quoted.lines[0]?.["post_by"];
+        const at = isVan(order!) ? quoted.order["est_van_day"] : quoted.lines[0]?.["post_by"];
         if (live) setDay(typeof at === "string" ? at.slice(0, 10) : null);
       })
       .catch(() => {
@@ -141,8 +143,8 @@ export function usePostByToday(order: Row | null, lines: readonly Row[]): string
 }
 
 /** "Post by Wed 12 Aug if it's paid today", for an order made once it is paid; null when it has no such day. */
-export function PostByToday({ day }: { day: string | null }) {
+export function PostByToday({ day, van = false }: { day: string | null; van?: boolean }) {
   const { t, locale } = useI18n();
   if (day === null) return null;
-  return <span className="sh-post-by sh-mono">{t("pay.postByToday", { day: dayShort(day, locale) })}</span>;
+  return <span className="sh-post-by sh-mono">{t(van ? "van.dayIfPaid" : "pay.postByToday", { day: dayShort(day, locale) })}</span>;
 }

@@ -16,8 +16,10 @@ import { NEWS_TICK } from "../../manifest/people.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { count, countryName, dayShort, listOf, money } from "../format.ts";
 import { Mono } from "../parts.tsx";
-import { chooseCountry, chooseService, chosenAbroad, firstBadField, formErrors, placeOrder, setDetails, useShop, type Details, type Field } from "../store.ts";
+import { chooseCountry, chooseService, chosenAbroad, chosenVan, firstBadField, formErrors, placeOrder, servicesFor, setDetails, useShop, type Details, type Field } from "../store.ts";
 import { paysOnline, usePay } from "../pay.ts";
+import { rich } from "../words.tsx";
+import { areasSaid } from "../../van.ts";
 import { EmptyBasket } from "./Basket.tsx";
 import { BeforeOrder, CheckoutStartLines } from "./CheckoutLegal.tsx";
 
@@ -55,7 +57,8 @@ export function CheckoutScreen() {
   const m = (value: unknown) => money(value, s.config.currency, locale);
   const figures = s.basketQuote?.figures ?? null;
   const abroad = chosenAbroad(s);
-  const errors = { ...(s.tried ? formErrors(s.details, abroad !== null) : {}), ...s.refusedFields };
+  const van = chosenVan(s);
+  const errors = { ...(s.tried ? formErrors(s.details, abroad !== null, van) : {}), ...s.refusedFields };
   const service = s.catalogue.services.find((one) => String(one.id) === String(s.serviceId)) ?? null;
   // Until the owner lists a country there is no choice to make, and the page is the one it always was.
   const home = s.catalogue.studio.homeCountry ?? null;
@@ -242,15 +245,18 @@ export function CheckoutScreen() {
               {t("shop.checkout.how")}
             </h2>
             <div role="radiogroup" aria-labelledby="sh-ck-post" className="sh-services">
-              {s.catalogue.services.map((one) => {
+              {servicesFor(s.catalogue, s.details.postcode).map((one) => {
                 const chosen = String(one.id) === String(s.serviceId);
                 const price = s.servicePostage[String(one.id)];
+                const vanDay = s.serviceVanDay[String(one.id)];
                 return (
                   <button key={String(one.id)} type="button" role="radio" aria-checked={chosen} className="sh-service" onClick={() => chooseService(one.id)}>
                     <span className="sh-radio" aria-hidden="true" />
                     <span className="sh-service-text">
                       <span className="sh-service-name">{one.name}</span>
                       {one.detail !== null && <span className="sh-hint">{one.detail}</span>}
+                      {one.ownVan === true && one.area != null && one.area !== "" && <span className="sh-hint">{t("van.areas", { areas: areasSaid(one.area) })}</span>}
+                      {one.ownVan === true && vanDay !== undefined && <span className="sh-hint">{rich(t, "van.waits.likely", { day: <Mono>{dayShort(vanDay, locale)}</Mono> })}</span>}
                     </span>
                     <Mono className="sh-service-price">{price === undefined ? "…" : m(price)}</Mono>
                   </button>
@@ -258,6 +264,15 @@ export function CheckoutScreen() {
               })}
             </div>
             <div className="sh-hint">{t("shop.checkout.onePostage")}</div>
+            {van !== null &&
+              field("phone", t("shop.checkout.phone"), {
+                value: s.details.phone,
+                onChange: typed("phone"),
+                type: "tel",
+                inputMode: "tel",
+                autoComplete: "tel",
+                line: t("van.phoneWhy"),
+              })}
           </div>
           )}
 
@@ -307,7 +322,9 @@ export function CheckoutScreen() {
               <span>{t("shop.sum.total")}</span>
               <Mono>{figures === null ? "…" : m(figures.order["total"])}</Mono>
             </div>
-            {figures !== null && <Mono className="sh-post-by">{t("shop.checkout.postBy", { day: dayShort(figures.order["post_by"], locale) })}</Mono>}
+            {figures !== null && (van === null || figures.order["est_van_day"] != null) && (
+              <Mono className="sh-post-by">{van === null ? t("shop.checkout.postBy", { day: dayShort(figures.order["post_by"], locale) }) : t("van.dayLine", { day: dayShort(figures.order["est_van_day"], locale) })}</Mono>
+            )}
             {s.failure !== null && (
               <div className="sh-note sh-note--bad" role="alert">
                 <TriangleAlert size={16} aria-hidden="true" />

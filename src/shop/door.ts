@@ -21,6 +21,7 @@ import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { isAdminiumVersion, publishedRows, servedLegalOf, type ServedLegal } from "../legal/engine.ts";
 import { lastChanged, versionsOf, type LegalText } from "../legal/versions.ts";
 import type { LookId } from "../theme/looks.ts";
+import { DELIVERIES } from "../manifest/van-key.ts";
 
 export interface ShopServed {
   baseUrl: string;
@@ -51,6 +52,8 @@ export interface ShopServed {
    * checked against the shop's own looks. Absent: the studio's choice.
    */
   look?: LookId;
+  /** The add-ons the app names, as the config says each is there or not. */
+  addOns?: Record<string, { present?: boolean }>;
 }
 
 export interface ShopDoorOptions {
@@ -218,7 +221,7 @@ function option(row: Row): Option {
 
 const category = (row: Row, picture: string | null): Category => ({ id: row["id"] as Id, name: String(row["name"] ?? ""), slug: String(row["slug"] ?? ""), picture });
 const material = (row: Row): Material => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), family: String(row["family"] ?? row["name"] ?? ""), tint: text(row["tint"]), care: text(row["care"]) });
-const service = (row: Row): Service => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), detail: text(row["detail"]), tracked: yes(row["tracked"]) });
+const service = (row: Row): Service => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), detail: text(row["detail"]), tracked: yes(row["tracked"]), ...(yes(row["own_van"]) ? { ownVan: true, area: text(row["van_area"]) } : {}) });
 
 /** The rows the catalogue is read from, each table's in its own order. */
 export interface CatalogueRows {
@@ -237,6 +240,8 @@ export interface CatalogueRows {
   lookSections?: Row[] | null;
   footerLinks?: Row[] | null;
   navPages?: Row[] | null;
+  /** Whether the studio's own van can take an order now (Deliveries is there); its services are not offered otherwise. */
+  van?: boolean;
 }
 
 /** The home page's settings, as the shop reads them: each word trimmed, an empty one null. */
@@ -324,11 +329,11 @@ export function catalogueFrom(
   const studio = rows.settings[0] ?? {};
   const sorted = (list: Row[]) => [...list].sort(byPosition);
   const homeCountry = text(studio["home_country"])?.toUpperCase() ?? null;
-  const posts = sorted(rows.services);
+  const posts = sorted(rows.services).filter((row) => rows.van === true || !yes(row["own_van"]));
   // A country abroad is offered beside the studio's own, so one with no own country to leave from offers none.
   const abroad = homeCountry === null ? [] : posts.flatMap((row) => {
     const country = text(row["country"])?.toUpperCase() ?? null;
-    return country === null || country === homeCountry ? [] : [{ ...service(row), country }];
+    return country === null || yes(row["own_van"]) || country === homeCountry ? [] : [{ ...service(row), country }];
   });
   return {
     products: sorted(rows.products).map((row) => product(row, photo(row))),
@@ -552,6 +557,11 @@ export class AdminiumShop implements ShopPort {
     return this.reviews$;
   }
 
+  /** Whether Deliveries is there to plan the studio's own van. */
+  private van(): boolean {
+    return this.served.addOns?.[DELIVERIES]?.present === true;
+  }
+
   config(): Promise<ShopConfig> {
     return answer(async () => {
       const config = await this.clientConfig();
@@ -571,7 +581,7 @@ export class AdminiumShop implements ShopPort {
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.products, String(row["id"]), "photo", row["photo"]);
       const picture = (row: Row, column: string) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]);
       const categoryPicture = (row: Row) => pictureUrl(this.served.baseUrl, config, this.refs.categories, String(row["id"]), "picture", row["picture"]);
-      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions, legalColumn, lookSections: lookSections ?? null, footerLinks: footerLinks ?? null, navPages: navPages ?? null }, photo, picture, categoryPicture);
+      return catalogueFrom({ products: products!, categories: categories!, options: options!, materials: materials!, services: services!, settings: settings!, legalVersions, legalColumn, lookSections: lookSections ?? null, footerLinks: footerLinks ?? null, navPages: navPages ?? null, van: this.van() }, photo, picture, categoryPicture);
     });
   }
 
@@ -749,7 +759,7 @@ export class AdminiumShop implements ShopPort {
       const [settings, { legalVersions, legalColumn }, services] = await Promise.all([this.list(this.refs.settings), this.legalRows(), this.list(this.refs.postageServices).catch(() => [])]);
       const config = await this.clientConfig().catch(() => null);
       const picture = (row: Row, column: string) => (config === null ? null : pictureUrl(this.served.baseUrl, config, this.refs.settings, String(row["id"]), column, row[column]));
-      return catalogueFrom({ products: [], options: [], materials: [], services, settings, legalVersions, legalColumn }, () => null, picture);
+      return catalogueFrom({ products: [], options: [], materials: [], services, settings, legalVersions, legalColumn, van: this.van() }, () => null, picture);
     });
   }
 

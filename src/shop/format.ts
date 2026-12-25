@@ -91,6 +91,17 @@ export function cutoffTime(cutoff: unknown, locale: string): string {
   return new Intl.DateTimeFormat(locale === "en-US" ? "en-GB" : locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 1, Number(match[1]), Number(match[2]))));
 }
 
+/** A stored moment's time of day in the studio's own zone, as the reader's clock writes it; "" for none. */
+export function timeIn(value: unknown, zone: string, locale: string): string {
+  const moment = value === null || value === undefined || value === "" ? null : new Date(String(value));
+  if (moment === null || Number.isNaN(moment.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone: zone }).format(moment);
+  } catch {
+    return "";
+  }
+}
+
 /** Days of the week by name, in the reader's language, as a list ("Tuesday to Saturday" is the studio's to say; this lists them). */
 export function dayNames(days: readonly string[], locale: string): string {
   const tag = locale === "en-US" ? "en-GB" : locale;

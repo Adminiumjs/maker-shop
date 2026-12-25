@@ -16,6 +16,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { dayShort, money } from "../format.ts";
 import { Mono } from "../parts.tsx";
 import { isPaid, madeOncePaid, owes, paysOnline, postByOf, usePay } from "../pay.ts";
+import { isVan, vanDay } from "../../van.ts";
 import { goView, useShop, waitsForProof } from "../store.ts";
 import { BankConfirming, PayCard, PostByToday, usePostByToday } from "./PayCard.tsx";
 
@@ -39,13 +40,15 @@ export function ConfirmScreen() {
   const checking = back === "checking";
   const paid = isPaid(order);
   const failedPay = back === "unfinished" || back === "expired";
-  const postBy = postByOf(order);
+  // The studio's own van brings it on a day of its own; anything else is posted by one.
+  const van = isVan(order);
+  const postBy = postByOf(order) === null ? null : van ? vanDay(order) : postByOf(order);
   const rows: [string, string, boolean][] = [
     [t("shop.sum.pieces"), m(order["pieces_total"]), false],
     [confirmed.serviceName === "" ? t("shop.sum.postage") : confirmed.serviceName, m(order["postage"]), false],
     // Paid online, the total is what was paid.
     paid ? [t("pay.paid"), m(order["paid"]), true] : [t("shop.sum.total"), m(order["total"]), true],
-    ...(postBy === null ? [] : [[t("shop.confirm.postBy"), dayShort(postBy, locale), false] as [string, string, boolean]]),
+    ...(postBy === null ? [] : [[t(van ? "van.dayLabel" : "shop.confirm.postBy"), dayShort(postBy, locale), false] as [string, string, boolean]]),
   ];
   const offer = !checking && back !== "bank" && owes(order) && paysOnline(pay);
   const reread = async () => {
@@ -102,7 +105,7 @@ export function ConfirmScreen() {
             ))}
           </dl>
         )}
-        {!checking && madeOncePaid(order) && !paid && <PostByToday day={today} />}
+        {!checking && madeOncePaid(order) && !paid && <PostByToday day={today} van={van} />}
         {!checking && <p className="sh-small">{waitsForProof(confirmed.lines) ? t("shop.confirm.proof") : t("shop.confirm.noProof")}</p>}
         <div className="sh-confirm-actions">
           <button type="button" className="sh-button sh-button--accent" onClick={() => lookAtOrder(confirmed.token)}>

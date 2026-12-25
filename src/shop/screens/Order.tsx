@@ -19,6 +19,7 @@ import { goView, useShop } from "../store.ts";
 import { owes, paysOnline, usePay } from "../pay.ts";
 import { rich } from "../words.tsx";
 import { LookupForm } from "./Lookup.tsx";
+import { VanLine } from "./VanLine.tsx";
 import { BankConfirming, PayCard, PostByToday, usePaymentState, usePostByToday } from "./PayCard.tsx";
 
 const STAGE_KEYS: Record<StageKey, MessageKey> = {
@@ -29,6 +30,7 @@ const STAGE_KEYS: Record<StageKey, MessageKey> = {
   making: "after.stage.making",
   finishing: "after.stage.finishing",
   posted: "after.stage.posted",
+  brought: "van.stage",
 };
 
 /** A stored day, or a stored moment read on the studio's own calendar, as "Thu 6 Aug". */
@@ -152,9 +154,13 @@ function OrderCard({ view, order, lines, via }: { view: OrderView; order: Row; l
     else await openMine(order, true);
   };
 
+  // Brought by the studio's own van: its day, once there is one, and never "posted" or "post by".
+  const vanLabel = view.van === null ? null : view.van.came !== null ? rich(t, "van.handed", { day: day(view.van.came) }) : view.van.day === null || view.post === "posted" ? "" : rich(t, "van.dayLine", { day: day(view.van.day) });
   const postLabel =
-    view.post === "posted"
-      ? rich(t, "after.post.posted", { date: day(view.postedAt) })
+    vanLabel !== null && (view.post === "posted" || view.post === "due")
+      ? vanLabel
+      : view.post === "posted"
+        ? rich(t, "after.post.posted", { date: day(view.postedAt) })
       : view.post === "cancelled"
         ? t("after.post.cancelled")
         : view.post === "late"
@@ -170,7 +176,7 @@ function OrderCard({ view, order, lines, via }: { view: OrderView; order: Row; l
             <Mono className="sa-number">{view.number}</Mono>
             <span className="sa-subtle">{rich(t, "after.order.ordered", { date: <Mono>{day(view.placedAt)}</Mono>, name: view.name })}</span>
           </div>
-          {postLabel !== null ? <span className={view.post === "late" || view.post === "cancelled" ? "sa-post sa-post--late sh-mono" : "sa-post sh-mono"}>{postLabel}</span> : <PostByToday day={ifPaidToday} />}
+          {postLabel === "" ? null : postLabel !== null ? <span className={view.post === "late" || view.post === "cancelled" ? "sa-post sa-post--late sh-mono" : "sa-post sh-mono"}>{postLabel}</span> : <PostByToday day={ifPaidToday} van={view.van !== null} />}
         </div>
         <ol className="sa-stages">
           {view.stages.map((stage) => (
@@ -180,7 +186,7 @@ function OrderCard({ view, order, lines, via }: { view: OrderView; order: Row; l
                 {t(STAGE_KEYS[stage.key])}
                 <span className="sh-sr">{stage.done ? ` · ${t("after.stage.done")}` : ""}</span>
               </span>
-              <Mono className="sa-stage-date">{stage.key === "unpaid" ? "—" : stage.at === null ? "" : stage.due ? t("after.stage.by", { date: day(stage.at) }) : day(stage.at)}</Mono>
+              <Mono className="sa-stage-date">{stage.key === "unpaid" ? "—" : stage.at === null ? "" : stage.likely === true ? t("van.stage.likely", { day: day(stage.at) }) : stage.due ? t("after.stage.by", { date: day(stage.at) }) : day(stage.at)}</Mono>
             </li>
           ))}
         </ol>
@@ -247,6 +253,9 @@ function OrderCard({ view, order, lines, via }: { view: OrderView; order: Row; l
         </div>
       </div>
 
+      {view.van !== null ? (
+        <VanLine order={order} service={view.serviceName} />
+      ) : (
       <div className="sa-ship">
         <Truck size={18} aria-hidden="true" />
         <div className="sa-col">
@@ -255,6 +264,7 @@ function OrderCard({ view, order, lines, via }: { view: OrderView; order: Row; l
           {view.tracking !== null && <span className="sa-subtle">{view.carrier !== null && `${view.carrier} · `}{rich(t, "after.dispatch.tracking", { number: <Mono>{view.tracking}</Mono> })}</span>}
         </div>
       </div>
+      )}
 
       <div className="sa-row">
         {codes.length > 0 && (

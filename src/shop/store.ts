@@ -21,9 +21,10 @@ import { heldDesign, type DesignForBasket, type HeldDesign, type SavedDesign } f
 import { freshClientKey } from "./door.ts";
 import { withPreview } from "./previewed.ts";
 import type { Elsewhere } from "./route.ts";
-import { isShopError, type ShopSurface, type SurfaceGate, type AbroadService, type Catalogue, type Figures, type Id, type LineValues, type Option, type OrderBody, type PageEntry, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type Studio } from "./port.ts";
+import { isShopError, type ShopSurface, type SurfaceGate, type AbroadService, type Catalogue, type Figures, type Id, type LineValues, type Option, type OrderBody, type PageEntry, type Placed, type Product, type Refused, type Row, type Service, type ShopConfig, type ShopPort, type Studio } from "./port.ts";
 import { checkBack, goPay, keptConfirmation, loadOffer } from "./pay.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
+import { vanGoesTo } from "../van.ts";
 
 export type ShopView = "shop" | "product" | "customise" | "basket" | "checkout" | "confirm" | "missing" | "page" | Elsewhere;
 
@@ -71,7 +72,7 @@ export interface Details {
   line2: string;
   town: string;
   postcode: string;
-  /** Asked only for a parcel abroad, for the carrier. */
+  /** Asked for a parcel abroad, for the carrier; the studio's own van may be given one. */
   phone: string;
   news: boolean;
   /** "Don't ask me to review this order", the shopper's own, shown while the studio asks for reviews. */
@@ -91,6 +92,7 @@ export type ShopMessage =
   | "shop.checkout.err.town"
   | "shop.checkout.err.postcode"
   | "shop.checkout.err.phone"
+  | "shop.checkout.err.outside"
   | "shop.checkout.err.phoneShape"
   | "shop.checkout.err.refused";
 
@@ -164,6 +166,8 @@ export interface ShopState {
   basketQuote: Quoted | null;
   /** Each postage service's charge for this basket's parcel, by service: a dry run of the order with it. */
   servicePostage: Record<string, string>;
+  /** The likely day of each of the studio's own vans for this basket, by service, from the same dry run. */
+  serviceVanDay: Record<string, string>;
   serviceKey: string | null;
   serviceId: Id | null;
   details: Details;
@@ -238,6 +242,7 @@ function initial(): Omit<ShopState, "port"> {
     opened: null,
     basketQuote: null,
     servicePostage: {},
+    serviceVanDay: {},
     serviceKey: null,
     serviceId: kept.serviceId ?? null,
     details: NO_DETAILS,
@@ -357,7 +362,8 @@ export async function loadShop(): Promise<void> {
     const catalogue = preview === null ? read : withPreview(read, preview.studio);
     const serviceId = get().serviceId;
     const known = serviceId !== null && [...catalogue.services, ...catalogue.abroad].some((s) => String(s.id) === String(serviceId));
-    set({ config, catalogue, loading: "ok", serviceId: known ? serviceId : (catalogue.services[0]?.id ?? null) });
+    set({ config, catalogue, loading: "ok", serviceId: known ? serviceId : (servicesFor(catalogue, get().details.postcode)[0]?.id ?? null) });
+    settleService();
     const view = get().view;
     if (view === "product" || view === "customise") openProduct(get().productCode, view, get().editing);
     requoteBasket();
@@ -483,7 +489,7 @@ function language(): string {
 }
 
 /** The shopper's own values, only those typed, trimmed. */
-export function detailValues(details: Details, abroad = false): Row {
+export function detailValues(details: Details, abroad = false, van = false): Row {
   const out: Row = {};
   const put = (column: string, value: string) => {
     if (value.trim() !== "") out[column] = value.trim();
@@ -494,8 +500,8 @@ export function detailValues(details: Details, abroad = false): Row {
   put("address_line2", details.line2);
   put("town", details.town);
   put("postcode", details.postcode);
-  // Only a parcel leaving the country needs one, so a number typed before coming home is not kept.
-  if (abroad) put("phone", details.phone);
+  // Only a parcel leaving the country needs one, and the van's driver may use one: a number typed before choosing another way is not kept.
+  if (abroad || van) put("phone", details.phone);
   out["may_email"] = details.news;
   // Sent only when ticked, so an order is as it was for everyone else.
   if (details.noReview === true) out["no_review_request"] = true;
@@ -609,13 +615,15 @@ export function requoteServices(): void {
   const lines = orderBody({}, s.basket).children;
   const key = JSON.stringify(lines);
   if (s.serviceKey === key) return;
-  set({ serviceKey: key, servicePostage: {} });
+  set({ serviceKey: key, servicePostage: {}, serviceVanDay: {} });
   for (const service of [...s.catalogue.services, ...s.catalogue.abroad]) {
     const body: OrderBody = { values: pricedValues(service.id), children: lines };
     void s.port
       .quote(body)
       .then((figures) => {
-        if (get().serviceKey === key) set({ servicePostage: { ...get().servicePostage, [String(service.id)]: String(figures.order["postage"] ?? "") } });
+        if (get().serviceKey !== key) return;
+        set({ servicePostage: { ...get().servicePostage, [String(service.id)]: String(figures.order["postage"] ?? "") } });
+        if (service.ownVan === true && figures.order["est_van_day"] != null) set({ serviceVanDay: { ...get().serviceVanDay, [String(service.id)]: String(figures.order["est_van_day"]) } });
       })
       .catch(() => {
         // The checkout shows "…" for a service it could not price; the save still prices the one chosen.
@@ -735,11 +743,30 @@ export function chosenAbroad(s: Pick<ShopState, "catalogue" | "serviceId"> = get
   return s.catalogue?.abroad.find((one) => String(one.id) === String(s.serviceId)) ?? null;
 }
 
+/** The ways to a postcode: the studio's own van only where it goes. A studio with nothing but its van shows it all the same, to say where it goes. */
+export function servicesFor(catalogue: Catalogue, postcode: string): Service[] {
+  const goes = catalogue.services.filter((one) => one.ownVan !== true || vanGoesTo(one.area, postcode));
+  return goes.length === 0 ? catalogue.services : goes;
+}
+
+/** The studio's own van, where the shopper has chosen it. */
+export function chosenVan(s: Pick<ShopState, "catalogue" | "serviceId"> = get()): Service | null {
+  return s.catalogue?.services.find((one) => one.ownVan === true && String(one.id) === String(s.serviceId)) ?? null;
+}
+
+/** A van chosen for one postcode and not going to the one typed now gives way to the first that does. */
+function settleService(): void {
+  const s = get();
+  if (s.catalogue === null || chosenVan(s) === null) return;
+  const offered = servicesFor(s.catalogue, s.details.postcode);
+  if (offered[0] !== undefined && !offered.some((one) => String(one.id) === String(s.serviceId))) chooseService(offered[0].id);
+}
+
 /** The country is its delivery: choosing one chooses how the parcel goes and what that costs. */
 export function chooseCountry(country: string): void {
   const catalogue = get().catalogue;
   if (catalogue === null) return;
-  const next = catalogue.abroad.find((one) => one.country === country) ?? catalogue.services[0];
+  const next = catalogue.abroad.find((one) => one.country === country) ?? servicesFor(catalogue, get().details.postcode)[0];
   if (next === undefined) return;
   const { phone: _phone, ...refused } = get().refusedFields;
   set({ refusedFields: refused, failure: null });
@@ -753,7 +780,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?\(?[0-9][0-9\s().-]{4,}$/;
 
 /** What the page itself can say of the form before anything is sent. */
-export function formErrors(details: Details, abroad = false): FieldErrors {
+export function formErrors(details: Details, abroad = false, van: Service | null = null): FieldErrors {
   const e: FieldErrors = {};
   if (details.name.trim() === "") e.name = "shop.checkout.err.name";
   if (details.email.trim() === "") e.email = "shop.checkout.err.email";
@@ -761,8 +788,9 @@ export function formErrors(details: Details, abroad = false): FieldErrors {
   if (details.line1.trim() === "") e.line1 = "shop.checkout.err.line1";
   if (details.town.trim() === "") e.town = "shop.checkout.err.town";
   if (details.postcode.trim() === "") e.postcode = "shop.checkout.err.postcode";
+  else if (van !== null && !vanGoesTo(van.area, details.postcode)) e.postcode = "shop.checkout.err.outside";
   if (abroad && details.phone.trim() === "") e.phone = "shop.checkout.err.phone";
-  else if (abroad && !PHONE.test(details.phone.trim())) e.phone = "shop.checkout.err.phoneShape";
+  else if ((abroad || van !== null) && details.phone.trim() !== "" && !PHONE.test(details.phone.trim())) e.phone = "shop.checkout.err.phoneShape";
   return e;
 }
 
@@ -770,6 +798,7 @@ export function setDetails(patch: Partial<Details>): void {
   const refused = { ...get().refusedFields };
   for (const key of Object.keys(patch)) delete refused[key as Field];
   set({ details: { ...get().details, ...patch }, refusedFields: refused, failure: null });
+  if (patch.postcode !== undefined) settleService();
 }
 
 /** The column Adminium names, as the field it is typed into. */
@@ -801,7 +830,7 @@ function movesBetween(before: Figures | null, after: Figures): PriceMove[] {
 /** The first field with something to fix, for the page to move focus to. */
 export function firstBadField(): Field | null {
   const s = get();
-  const errors = { ...(s.tried ? formErrors(s.details, chosenAbroad(s) !== null) : {}), ...s.refusedFields };
+  const errors = { ...(s.tried ? formErrors(s.details, chosenAbroad(s) !== null, chosenVan(s)) : {}), ...s.refusedFields };
   return (["name", "email", "line1", "town", "postcode", "phone"] as const).find((f) => errors[f] !== undefined) ?? null;
 }
 
@@ -816,10 +845,11 @@ export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "failed
   if (s.checking || s.port === null || s.basket.length === 0 || s.catalogue === null || s.shownTotal === null) return "failed";
   set({ tried: true, refusedLine: null, failure: null });
   const abroad = chosenAbroad(s) !== null;
-  if (Object.keys(formErrors(s.details, abroad)).length > 0 || Object.keys(s.refusedFields).length > 0) return "fix";
+  const van = chosenVan(s);
+  if (Object.keys(formErrors(s.details, abroad, van)).length > 0 || Object.keys(s.refusedFields).length > 0) return "fix";
   set({ checking: true });
   // While the studio takes payments online, Adminium places the order asking to be paid online: its pay link comes back with it.
-  const body = orderBody({ ...detailValues(s.details, abroad), ...(s.serviceId === null ? {} : { service_id: s.serviceId }), language: language() }, s.basket);
+  const body = orderBody({ ...detailValues(s.details, abroad, van !== null), ...(s.serviceId === null ? {} : { service_id: s.serviceId }), language: language() }, s.basket);
   try {
     const quoted = await s.port.quote(body);
     const total = String(quoted.order["total"] ?? "");

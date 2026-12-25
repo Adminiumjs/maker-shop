@@ -89,6 +89,9 @@ export interface Service {
   name: string;
   detail: string | null;
   tracked: boolean;
+  /** The studio brings it itself, and the postcodes it goes to as the studio wrote them (none: everywhere at home). */
+  ownVan?: boolean;
+  area?: string | null;
 }
 
 /** A delivery to one country abroad: a service of its own, with its one price. */

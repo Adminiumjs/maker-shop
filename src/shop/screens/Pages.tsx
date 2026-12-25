@@ -21,6 +21,7 @@ import { count, cutoffTime, dayLong, dayNames, dayShort, money, plusDays, studio
 import { Mono, PieceIcon, Tile } from "../parts.tsx";
 import { goView, openDesign, openProduct, useShop } from "../store.ts";
 import { categoryOf } from "../categories.ts";
+import { areasSaid } from "../../van.ts";
 import { rich } from "../words.tsx";
 
 function Loading() {
@@ -151,6 +152,7 @@ export function PostageScreen() {
               <span className="sh-service-text">
                 <span className="sh-service-name">{service.name}</span>
                 {service.detail !== null && <span className="sa-faint">{service.detail}</span>}
+                {service.ownVan === true && <span className="sa-faint">{service.area == null || service.area === "" ? t("van.home") : t("van.areas", { areas: areasSaid(service.area) })}</span>}
               </span>
               <Mono className="sh-service-price">{first === undefined ? "" : rates.length > 1 ? t("after.postage.from", { price: money(first["price"], currency, locale) }) : money(first["price"], currency, locale)}</Mono>
             </li>

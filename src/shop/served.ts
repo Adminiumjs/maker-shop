@@ -140,6 +140,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     // Adminium 0.3.86: this install's legal texts are kept by Adminium, and what an order sends of them.
     const legal = servedLegalOf(doc["legal"]);
     const look = servedLookOf(doc["look"]);
+    const addOns = doc["addOns"];
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
       publishableKey: key,
@@ -152,6 +153,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       ...(surface === null ? {} : { surface }),
       ...(legal === null ? {} : { legal }),
       ...(look === null ? {} : { look }),
+      ...(addOns !== null && typeof addOns === "object" && !Array.isArray(addOns) ? { addOns: addOns as Record<string, { present?: boolean }> } : {}),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

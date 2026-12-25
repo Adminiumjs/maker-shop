@@ -435,6 +435,11 @@
 .sa-ship .sa-strong {
   color: var(--fg);
 }
+/* Our own van: its icon beside its lines. */
+.sa-van-icon {
+  flex: none;
+  color: var(--accent);
+}
 .sa-pick {
   inline-size: 100%;
   display: flex;

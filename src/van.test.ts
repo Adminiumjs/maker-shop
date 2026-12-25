@@ -36,7 +36,7 @@ describe("where an order is", () => {
   });
   it("waits until a round has it, and again once that round's day went by without it", () => {
     expect(vanState(van({}), TODAY)).toBe("waits");
-    expect(vanState(van({ delivery_stage: 1, delivery_day: TODAY }), TODAY)).toBe("planned");
+    expect(vanState(van({ delivery_stage: 1, delivery_day: TODAY }), TODAY)).toBe("set");
     expect(vanState(van({ delivery_stage: 1, delivery_day: "2026-08-05" }), TODAY)).toBe("waits");
     expect(roundDay({ delivery_day: "2026-08-05" }, TODAY)).toBeNull();
   });
