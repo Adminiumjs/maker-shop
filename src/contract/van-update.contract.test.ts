@@ -19,7 +19,7 @@ import { DELIVERIES } from "../manifest/van.ts";
 import type { Row } from "../shop/port.ts";
 import { addOnBundle, appBundle, earlierBundle, earlierMissing, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "../testing/contract-harness.ts";
 import { MANIFEST_TEXT } from "../testing/contract-release.ts";
-import { linesOf, mailsOf, makeReady, num, placeOrder, standUp, stopsOf, yes, type Stand } from "./van-stand.ts";
+import { linesOf, mailsOf, makeReady, num, placeOrder, standUp, stopsOf, yes, type Stand } from "../testing/van-stand.ts";
 
 const base = missing() ?? ["customiser", "forms"].map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (base !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the van's update contract must run here, and cannot: ${base}`);
@@ -80,7 +80,7 @@ describe.skipIf(why !== null)(`0.2.21 updated to the studio's own van${why === n
           const now = await get(was);
           expect(Object.fromEntries(Object.keys(was).map((key) => [key, now[key]])), name).toEqual(was);
           expect([yes(now["by_van"]), now["van_receipt"] ?? null, now["delivery_stage"] ?? null, now["van_tells"] ?? null, now["van_order"] ?? null], name).toEqual([false, null, null, null, null]);
-          expect([num(now["address_open"]), num(now["in_person"]), num(now["post_free"]) + num(now["post_hold"])], name).toEqual([name === "posted" ? 0 : 1, 0, 1]);
+          expect([num(now["address_open"]), num(now["in_person"]), num(now["post_free"]) + num(now["post_hold"])], name).toEqual([name === "posted" ? 0 : 1, 0, [1, 2].includes(num(was["pay_mode"])) ? 1 : 0]);
           const lines = await linesOf(stand, was);
           linesBefore.get(name)!.forEach((line, i) => expect(Object.fromEntries(Object.keys(line).map((key) => [key, lines[i]![key]])), `${name}, piece ${String(i)}`).toEqual(line));
         }

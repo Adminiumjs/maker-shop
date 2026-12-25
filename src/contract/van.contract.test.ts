@@ -31,7 +31,7 @@ import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Calle
 import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 import { markHandedOver } from "../studio/actions.ts";
 import { REMOVAL_REACHES_DELIVERIES } from "../van.ts";
-import { day, heard, iso, linesOf, mailsOf, makeReady, num, office, placeOrder, plainPieces, staged, standUp, stopsOf, thisApp, THURSDAY, yes, type Stand } from "./van-stand.ts";
+import { day, heard, iso, linesOf, mailsOf, makeReady, num, office, placeOrder, plainPieces, staged, standUp, stopsOf, thisApp, THURSDAY, yes, type Stand } from "../testing/van-stand.ts";
 
 const ADD_ONS = ["customiser", "forms", DELIVERIES] as const;
 const base = missing() ?? ["customiser", "forms"].map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;

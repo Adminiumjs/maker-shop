@@ -18,7 +18,7 @@ import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { HEARD } from "../manifest/van.ts";
 import { AdminiumStudio } from "../studio/adminiumStudio.ts";
 import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ok, type Bundle, type Engine, type Server } from "../testing/contract-harness.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ok, type Bundle, type Engine, type Server } from "./contract-harness.ts";
 
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 /** 16:40 on Thursday 6 August 2026 in Settle (British Summer Time). */

@@ -396,7 +396,7 @@ const STATES: Row[] = [
   { view: "reviews", state: "a reply being written", door: () => reviewsDoor(), go: () => click(".rv-moves button", 2), shows: ".rv-card textarea", says: "Your reply" },
   { view: "reviews", state: "a packer at the reviews: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
   // The studio's own van, with Deliveries here.
-  { view: "order", state: "with the van, planned", door: () => vanDoor({ delivery_state: "planned", delivery_stage: 1, delivery_day: "2026-08-07" }), more: { orderId: 14 }, shows: "[data-van=planned]", says: "It goes with the van" },
+  { view: "order", state: "with the van, its day set", door: () => vanDoor({ delivery_state: "planned", delivery_stage: 1, delivery_day: "2026-08-07" }), more: { orderId: 14 }, shows: "[data-van=set]", says: "It goes with the van" },
   { view: "order", state: "with the van, refused at the door", door: () => vanDoor({ status: "posted", delivery_state: "failed", delivery_stage: 5, delivery_note: "refused" }), more: { orderId: 14 }, shows: "[data-van=failed]", says: "You decide" },
   { view: "order", state: "with the van, its address being corrected", door: () => vanDoor({ delivery_state: "waiting", delivery_stage: 1 }), more: { orderId: 14, overlay: { kind: "address", orderId: 14 } }, shows: "[role=dialog]", says: "The driver sees the new address" },
   { view: "post", state: "an order ready for the van", door: () => vanDoor({ delivery_state: "waiting", delivery_stage: 1 }), shows: ".st-van-row", says: "Goes with the van" },
