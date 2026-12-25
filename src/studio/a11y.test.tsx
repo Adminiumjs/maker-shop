@@ -243,6 +243,14 @@ const paying = () => {
   return door;
 };
 
+/** BR-2271 as one the studio's own van takes, with Deliveries here. */
+function vanDoor(heard: Record<string, unknown>): FakeDoor {
+  const d = new FakeDoor({ facts: { addOns: ["customiser", "deliveries"] } });
+  Object.assign(d.data.orders.find((o) => o.id === 14)!, { by_van: true, van_day: "2026-08-07", van_receipt: 7, address_open: 1, address_line1: "3 Mill Lane", postcode: "LA9 4PU", ...heard });
+  d.vanDoor = { rows: async () => [{ id: 1, name: "Our own van", area: "LA, BD", price: "4.50", byWeight: false, offered: true }], save: async () => {} };
+  return d;
+}
+
 const STATES: Row[] = [
   // The shell
   { view: "today", state: "reading", go: () => set({ data: null }), shows: "[aria-busy='true']", noHeading: "a skeleton for a moment, its busy status says it is reading" },
@@ -387,6 +395,13 @@ const STATES: Row[] = [
   { view: "reviews", state: "a review being hidden", door: () => reviewsDoor(), go: () => click(".rv-moves button", 1), shows: ".rv-hide input[type='radio']", says: "The author asked" },
   { view: "reviews", state: "a reply being written", door: () => reviewsDoor(), go: () => click(".rv-moves button", 2), shows: ".rv-card textarea", says: "Your reply" },
   { view: "reviews", state: "a packer at the reviews: an address the studio has no screen for", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
+  // The studio's own van, with Deliveries here.
+  { view: "order", state: "with the van, planned", door: () => vanDoor({ delivery_state: "planned", delivery_stage: 1, delivery_day: "2026-08-07" }), more: { orderId: 14 }, shows: "[data-van=planned]", says: "It goes with the van" },
+  { view: "order", state: "with the van, refused at the door", door: () => vanDoor({ status: "posted", delivery_state: "failed", delivery_stage: 5, delivery_note: "refused" }), more: { orderId: 14 }, shows: "[data-van=failed]", says: "You decide" },
+  { view: "order", state: "with the van, its address being corrected", door: () => vanDoor({ delivery_state: "waiting", delivery_stage: 1 }), more: { orderId: 14, overlay: { kind: "address", orderId: 14 } }, shows: "[role=dialog]", says: "The driver sees the new address" },
+  { view: "post", state: "an order ready for the van", door: () => vanDoor({ delivery_state: "waiting", delivery_stage: 1 }), shows: ".st-van-row", says: "Goes with the van" },
+  { view: "today", state: "a delivery nobody decided about", door: () => vanDoor({ status: "posted", delivery_state: "failed", delivery_stage: 5, delivery_note: "refused" }), shows: "[data-van-note=decide]", says: "you decide" },
+  { view: "settings", state: "the van's deliveries", door: () => vanDoor({}), shows: ".st-van-service", says: "Postcodes the van goes to" },
   // The 404
   { view: "notfound", state: "an address with no screen", shows: "h1", says: "Nothing on this bench" },
   { view: "notfound", state: "a packer at an address with no screen", door: () => new FakeDoor({ roles: ["packer"] }), shows: "h1", says: "Back to Orders" },
@@ -416,7 +431,7 @@ const VIEWS = {
 } as const satisfies Record<View, true>;
 
 /** Every overlay a screen opens. */
-const OVERLAYS = { proof: true, spoil: true, batch: true, panel: true, refund: true, cancel: true } as const satisfies Record<NonNullable<Overlay>["kind"], true>;
+const OVERLAYS = { proof: true, spoil: true, batch: true, panel: true, refund: true, cancel: true, address: true } as const satisfies Record<NonNullable<Overlay>["kind"], true>;
 
 const LOCALES = [
   ["en-US", "ltr"],

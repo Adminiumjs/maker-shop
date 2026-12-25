@@ -13,6 +13,7 @@ import { paymentsOn } from "./Payments.tsx";
 import { Lock } from "lucide-react";
 import { useFmt } from "../format.ts";
 import { go, toast, useStudio, type OrderFilter } from "../store.ts";
+import { VanDayChip, VanRun, waitsForVan } from "./Van.tsx";
 import { studioDaysBetween } from "../time.ts";
 import { LineTile, ProofImage, ShipChip, Typed } from "../ui.tsx";
 import { num, text, type Row } from "../wire.ts";
@@ -61,9 +62,9 @@ export function OrdersScreen() {
       // An order made once it is paid has no post-by while it waits for the payment: never late, listed last.
       const postBy = orderPostBy(order);
       const posted = order["status"] === "posted";
-      return { order, lines, postBy, posted, waiting: live.some((l) => l["proof_state"] === "sent"), ready: order["status"] === "ready" };
+      return { order, lines, postBy, posted, waiting: live.some((l) => l["proof_state"] === "sent"), ready: order["status"] === "ready", van: waitsForVan(order, facts.addOns) };
     })
-    .filter((r) => filter === "all" || (filter === "proof" && r.waiting) || (filter === "late" && !r.posted && r.postBy !== null && r.postBy < today) || (filter === "today" && !r.posted && r.postBy === today) || (filter === "ready" && r.ready))
+    .filter((r) => filter === "all" || (filter === "proof" && r.waiting) || (filter === "late" && !r.posted && !r.van && r.postBy !== null && r.postBy < today) || (filter === "today" && !r.posted && !r.van && r.postBy === today) || (filter === "ready" && r.ready))
     .sort((a, b) => Number(a.posted) - Number(b.posted) || String(a.postBy ?? "9").localeCompare(String(b.postBy ?? "9")) || Number(a.order.id) - Number(b.order.id));
 
   return (
@@ -89,7 +90,7 @@ export function OrdersScreen() {
           <span className="st-th st-end st-wide">{t(paying ? "studio.pay.total" : "studio.orders.charged")}</span>
           <span className="st-th st-end">{t("bench.orders.col.ship")}</span>
         </div>
-        {rows.map(({ order, lines, postBy, posted, waiting }) => (
+        {rows.map(({ order, lines, postBy, posted, waiting, van }) => (
           <div key={String(order.id)}>
             <button type="button" className="st-table-row" onClick={() => go("order", { orderId: order.id })}>
               <span className="st-mono st-cell-strong">{text(order["number"])}</span>
@@ -113,6 +114,8 @@ export function OrdersScreen() {
                     <Lock size={11} aria-hidden="true" />
                     {t("studio.pay.lineWaiting")}
                   </span>
+                ) : van ? (
+                  <VanDayChip order={order} />
                 ) : (
                   <ShipChip postBy={postBy} today={today} studioDays={facts.studioDays} closures={closures} posted={posted} />
                 )}
@@ -280,7 +283,7 @@ export function PostScreen() {
   const { busy, run } = useRun();
   const [packed, setPacked] = useState<Set<string>>(new Set());
   const [tracking, setTracking] = useState<Record<string, string>>({});
-  const orders = postRun(data);
+  const orders = postRun(data, door.facts().addOns);
   const carrierOn = useCarrierAttached();
   const { ship, access } = useShipping();
   // A real carrier's number comes from its label. Typing one stays only where no real key is in use.
@@ -405,6 +408,7 @@ export function PostScreen() {
           )}
         </div>
       )}
+      <VanRun />
     </section>
   );
 }

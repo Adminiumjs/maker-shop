@@ -23,6 +23,7 @@ import { num, text, type Row } from "../wire.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 import { wordsOfDesign } from "../designs.ts";
 import { BatchStrip } from "./Batches.tsx";
+import { VanDayChip, VanNotes, waitsForVan } from "./Van.tsx";
 import { CancellationsCard, LegalWarnings } from "./Legal.tsx";
 
 const COLUMN_LABEL: Record<BenchStage, MessageKey> = {
@@ -41,7 +42,7 @@ export function TodayScreen() {
   const today = fmt.today(door.now());
   const closures = closuresOf(data);
   const open = isStudioDay(today, facts.studioDays, closures);
-  const counts = kpis(data, today, facts.zone);
+  const counts = kpis(data, today, facts.zone, facts.addOns);
   const columns = bench(data);
   const mayMove = door.who().can("order_lines", "update");
 
@@ -82,6 +83,8 @@ export function TodayScreen() {
 
       {/* B0: "Cancel a contract" as typed, to link to an order and check (the owner's). */}
       <CancellationsCard />
+
+      <VanNotes />
 
       <BatchStrip />
 
@@ -145,6 +148,7 @@ function Column({ stage, lines, today, studioDays, closures, mayMove }: { stage:
 function Card({ line, today, studioDays, closures, mayMove }: { line: Row; today: string; studioDays: string[]; closures: { from: string; to: string }[]; mayMove: boolean }) {
   const t = useT();
   const data = useData();
+  const { door } = useEnv();
   const { run } = useRun();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -184,6 +188,8 @@ function Card({ line, today, studioDays, closures, mayMove }: { line: Row; today
         </div>
         {lock === "pay" ? (
           <span className="st-chip st-tone-soon">{t("studio.pay.lineWaiting")}</span>
+        ) : order !== undefined && waitsForVan(order, door.facts().addOns) ? (
+          <VanDayChip order={order} />
         ) : (
           <ShipChip postBy={linePostBy(data, line)} today={today} studioDays={studioDays} closures={closures} />
         )}

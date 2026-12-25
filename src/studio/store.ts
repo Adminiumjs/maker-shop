@@ -20,6 +20,8 @@ export type Overlay =
   /** Giving back money a shopper paid online, and cancelling an order nobody paid. */
   | { kind: "refund"; orderId: Id; paymentId: Id }
   | { kind: "cancel"; orderId: Id }
+  /** Where an order with the studio's own van goes, put right. */
+  | { kind: "address"; orderId: Id }
   | null;
 
 export type OrderFilter = "all" | "proof" | "late" | "today" | "ready";

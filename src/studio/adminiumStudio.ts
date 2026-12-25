@@ -26,7 +26,7 @@ import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import { momentOf } from "./time.ts";
 import { publishedRows, servedLegalOf } from "../legal/engine.ts";
-import type { AbroadDoor, Action, AddOnTable, LookList, PanelDoor, PanelList, PanelOpen, PanelUploaded, Person, OrderRefund, ProofPicture, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts, Table } from "./door.ts";
+import type { AbroadDoor, VanDoor, Action, AddOnTable, LookList, PanelDoor, PanelList, PanelOpen, PanelUploaded, Person, OrderRefund, ProofPicture, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts, Table } from "./door.ts";
 import { HOLIDAY_ADD_ON, holidayClosure, holidayPlace, inPlace } from "./holidays.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
 import { createShippingDoor, loadConnectedAddOns, loadPanelModule, type ConnectedProblem } from "../add-ons/connected.ts";
@@ -317,11 +317,15 @@ export class AdminiumStudio implements StudioDoor {
   }
 
   facts(): StudioFacts {
-    const days = this.cfg.settings["studio_days"];
+    const daysOf = (setting: string) => {
+      const days = this.cfg.settings[setting];
+      return (typeof days === "string" && days.trim() !== "" ? days : "tue,wed,thu,fri,sat").split(",").map((d) => d.trim().toLowerCase().slice(0, 3));
+    };
     return {
       zone: this.cfg.timezone ?? this.cfg.serverTimezone ?? "UTC",
       currency: this.cfg.currency ?? "GBP",
-      studioDays: (typeof days === "string" && days.trim() !== "" ? days : "tue,wed,thu,fri,sat").split(",").map((d) => d.trim().toLowerCase().slice(0, 3)),
+      studioDays: daysOf("studio_days"),
+      vanDays: daysOf("van_days"),
       addOns: Object.keys(this.cfg.addOns),
       addOnSettings: Object.fromEntries(Object.entries(this.cfg.addOns).map(([key, addOn]) => [key, { ...addOn.settings }])),
       connectionId: this.cfg.connectionId,
@@ -743,6 +747,51 @@ export class AdminiumStudio implements StudioDoor {
 
   savePhone(order: Row, phone: string): Promise<Row> {
     return this.run(() => this.change("orders", order.id, { phone }));
+  }
+
+  saveAddress(order: Row, values: Record<string, string | null>): Promise<Row> {
+    return this.run(() => this.change("orders", order.id, values));
+  }
+
+  /** The van's own deliveries: each a postage service marked as the van's, and one rate for any weight. */
+  van(): VanDoor {
+    const read = async () => {
+      const [services, rates] = await Promise.all([this.list("postage_services", "position.asc,id.asc"), this.list("postage_rates")]);
+      return { services, rates };
+    };
+    const ratesOf = (rates: readonly Row[], id: Id) => rates.filter((rate) => String(rate["service_id"]) === String(id));
+    return {
+      rows: () =>
+        this.run(async () => {
+          const { services, rates } = await read();
+          return services
+            .filter((row) => row["own_van"] === true)
+            .map((row) => {
+              const own = ratesOf(rates, row.id);
+              const price = own[0]?.["price"];
+              return { id: row.id, name: String(row["name"] ?? ""), area: String(row["van_area"] ?? ""), price: price === null || price === undefined ? null : String(price), byWeight: own.length > 1, offered: row["active"] === true };
+            });
+        }),
+      save: (service) =>
+        this.run(async () => {
+          const { services, rates } = await read();
+          const values = { name: service.name, van_area: service.area.trim() === "" ? null : service.area.trim() };
+          let id = service.id;
+          if (id === null) {
+            const codes = new Set(services.map((row) => String(row["code"])));
+            let code = "own-van";
+            for (let n = 2; codes.has(code); n += 1) code = `own-van-${String(n)}`;
+            const position = Math.max(0, ...services.map((row) => Number(row["position"] ?? 0))) + 1;
+            // Not offered until it has its price.
+            id = (await this.create("postage_services", { ...values, code, own_van: true, tracked: false, active: false, position })).id;
+          } else await this.change("postage_services", id, values);
+          const own = ratesOf(rates, id);
+          if (service.price !== null && own.length === 0) await this.create("postage_rates", { service_id: id, min_grams: 0, price: service.price });
+          else if (service.price !== null && own.length === 1 && String(own[0]!["price"]) !== service.price) await this.change("postage_rates", own[0]!.id, { price: service.price });
+          const held = services.find((row) => String(row.id) === String(id));
+          if ((held?.["active"] === true) !== service.offered) await this.change("postage_services", id, { active: service.offered });
+        }),
+    };
   }
 
   /** The deliveries abroad: for each country, one postage service and one rate for any weight. */

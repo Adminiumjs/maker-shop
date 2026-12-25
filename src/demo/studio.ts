@@ -65,6 +65,17 @@ export class DemoStudio implements StudioDoor {
     return null;
   }
 
+  /** The demo has no Deliveries, so nothing goes with a van. */
+  van(): null {
+    return null;
+  }
+
+  async saveAddress(order: Row, values: Record<string, string | null>): Promise<Row> {
+    this.world.update("orders", order.id, values);
+    this.world.changed();
+    return copy(this.world.get("orders", order.id)!);
+  }
+
   async savePhone(order: Row, phone: string): Promise<Row> {
     this.world.update("orders", order.id, { phone });
     this.world.changed();
@@ -84,7 +95,7 @@ export class DemoStudio implements StudioDoor {
   }
 
   facts(): StudioFacts {
-    return { zone: this.world.zone, currency: this.world.currency, studioDays: [...STUDIO_DAYS], addOns: [...this.world.addOns], addOnSettings: this.world.addOns.has("shipping-dhl") ? { "shipping-dhl": { demo_transport: true } } : {}, connectionId: null };
+    return { zone: this.world.zone, currency: this.world.currency, studioDays: [...STUDIO_DAYS], vanDays: [...STUDIO_DAYS], addOns: [...this.world.addOns], addOnSettings: this.world.addOns.has("shipping-dhl") ? { "shipping-dhl": { demo_transport: true } } : {}, connectionId: null };
   }
 
   now(): number {

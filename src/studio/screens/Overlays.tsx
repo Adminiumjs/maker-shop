@@ -30,6 +30,7 @@ import { PanelSheet } from "../panels/PanelSheet.tsx";
 import { mayOpenPanel } from "../roles.ts";
 import { close, Modal } from "./Modal.tsx";
 import { CancelSheet, RefundSheet } from "./Payments.tsx";
+import { AddressDialog } from "./Van.tsx";
 
 export function Overlays() {
   const overlay = useStudio((s) => s.overlay);
@@ -39,6 +40,7 @@ export function Overlays() {
   if (overlay.kind === "panel") return <PanelSheet panel={overlay.panel} linked={overlay.linked} title={overlay.title} />;
   if (overlay.kind === "refund") return <RefundSheet orderId={overlay.orderId} paymentId={overlay.paymentId} />;
   if (overlay.kind === "cancel") return <CancelSheet orderId={overlay.orderId} />;
+  if (overlay.kind === "address") return <AddressDialog orderId={overlay.orderId} />;
   return <SpoilDialog lineId={overlay.lineId} />;
 }
 

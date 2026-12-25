@@ -1,0 +1,30 @@
+/* The studio's own van: its card on an order, its part of the post run, its set-up. */
+.st-van { display: flex; flex-direction: column; gap: 10px; margin-block-end: 14px; }
+.st-van > *, .st-van p { margin: 0; }
+.st-van-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.st-van-head .st-panel-title { margin: 0; }
+.st-van-big { font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.st-van-say { font-size: 13px; line-height: 1.5; color: var(--fg-muted); margin: 0; }
+.st-van-next { font-size: 13.5px; font-weight: 700; }
+.st-van-chip { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; font-size: 12px; font-weight: 700; line-height: 1.2; border-radius: 6px; padding: 4px 8px; color: var(--fg-muted); background: var(--surface-3); white-space: nowrap; }
+.st-van-chip > span { display: inline-flex; }
+.st-van-chip[data-tone="accent"] { color: var(--accent); background: var(--accent-soft); }
+.st-van-chip[data-tone="warn"] { color: var(--warn); background: var(--warn-soft); }
+.st-van-chip[data-tone="pos"] { color: var(--pos); background: var(--pos-soft); }
+.st-van-chip[data-tone="danger"] { color: var(--danger); background: var(--danger-soft); }
+[dir="rtl"] .st-van-flip { transform: scaleX(-1); }
+.st-van-mark { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--border-strong); border-radius: 11px; background: var(--surface-2); padding: 11px 13px; font-size: 13px; line-height: 1.5; }
+.st-van-mark > span { flex: 0 0 auto; margin-block-start: 2px; color: var(--warn); }
+.st-van-link { align-self: flex-start; min-block-size: 36px; }
+.st-van-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.st-van-rows > li + li { border-block-start: 1px solid var(--border); }
+.st-van-row { inline-size: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; background: none; border: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.st-van-row:hover .st-mono { color: var(--accent); }
+.st-van-row-words { display: flex; flex-direction: column; gap: 2px; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.st-van-ref { margin-inline-end: 8px; }
+.st-van-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.st-van-service { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+@media (max-width: 599px) {
+  .st-van-fields { grid-template-columns: 1fr; }
+  .st-van-row { flex-wrap: wrap; }
+}

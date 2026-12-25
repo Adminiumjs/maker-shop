@@ -25,6 +25,7 @@ import { MachinesScreen, MaterialsScreen, StockCountScreen } from "./screens/Mak
 import { BatchPageScreen, CutListScreen } from "./screens/Batches.tsx";
 import { SettingsScreen, settingsShown } from "./screens/Payments.tsx";
 import { ShipmentsScreen, shipFromShown } from "./screens/Shipment.tsx";
+import { vanSetUpShown } from "./screens/Van.tsx";
 import { LegalTextsScreen, legalTextsShown } from "./screens/LegalTexts.tsx";
 import { ReviewsScreen, reviewsShown } from "./screens/Reviews.tsx";
 import { LookScreen, lookShown } from "./screens/Look.tsx";
@@ -277,7 +278,7 @@ function SettingsDoor({ reach }: { reach: string[] }) {
   const data = useData();
   const { door } = useEnv();
   const attached = useCarrierAttached();
-  return settingsShown(door, data.settings) || shipFromShown(door, attached) ? <SettingsScreen /> : <NotFoundScreen home={homeOf(reach)} />;
+  return settingsShown(door, data.settings) || shipFromShown(door, attached) || vanSetUpShown(door, data.services) ? <SettingsScreen /> : <NotFoundScreen home={homeOf(reach)} />;
 }
 
 /** The legal pages' texts, for whoever may write the settings; for anyone else, an address the studio has no screen for. */
@@ -342,7 +343,7 @@ function Nav({ view, reach }: { view: View; reach: string[] }) {
         </button>
       )}
       {/* Last, for the studio's admin: payments once they are on, and Ship from once a carrier is attached. */}
-      {(settingsShown(door, data.settings) || shipFromShown(door, attached)) && (
+      {(settingsShown(door, data.settings) || shipFromShown(door, attached) || vanSetUpShown(door, data.services)) && (
         <button type="button" className="st-nav-item" aria-current={lit === "settings" ? "page" : undefined} onClick={() => go("settings")}>
           <Settings size={17} aria-hidden="true" />
           {t("studio.nav.settings")}

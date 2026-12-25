@@ -12,6 +12,7 @@
  * "making" when one of its lines does.
  */
 import type { ProofPicture, StudioData, StudioDoor } from "./door.ts";
+import { isVan } from "../van.ts";
 import { dueForProof, isLive, lineMaterial, linesOf, lockOf, orderOf, pathOf, payHeld, versionOf, fileIdOf, ORDER_MOVES } from "./facts.ts";
 import { ApiError, num, same, type Row } from "./wire.ts";
 
@@ -184,6 +185,16 @@ export async function cancelOrder(door: StudioDoor, data: StudioData, order: Row
   const cleared = await door.clearPaidLabel?.(order, "cancelled");
   for (const line of linesOf(data, order).filter(isLive)) await stepLine(door, line, "cancelled");
   if (cleared?.moved !== true) await door.moveOrder(order, "cancelled", {}, cleared?.keep);
+}
+
+/**
+ * An order taken back to the bench that the van handed over all the same: its customer has it, so its pieces go the
+ * rest of the way and it is posted (Adminium allows that move only for one that was delivered). It is no second stop.
+ */
+export async function markHandedOver(door: StudioDoor, data: StudioData, order: Row): Promise<void> {
+  if (!isVan(order)) return;
+  for (const line of linesOf(data, order).filter(isLive)) await stepLine(door, line, "posted", order);
+  await door.moveOrder(order, "posted");
 }
 
 /**

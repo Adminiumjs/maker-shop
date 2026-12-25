@@ -14,7 +14,7 @@ import { ArrowLeft, Check, FileCog, Image as ImageIcon, Lock, PackageCheck, Send
 
 import { moveOrderLines } from "../actions.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
-import { benchLockOf, closuresOf, isLive, lineCode, lineMaterial, linesOf, lockOf, optionOf, orderPostBy, payHeld, paymentOf, productOf, proofsOf, serviceOf, takesProof } from "../facts.ts";
+import { benchLockOf, closuresOf, goesWithVan, isLive, lineCode, lineMaterial, linesOf, lockOf, optionOf, orderPostBy, payHeld, paymentOf, productOf, proofsOf, serviceOf, takesProof } from "../facts.ts";
 import { PayActions, PayChips, PaymentCard, paymentsOn } from "./Payments.tsx";
 import { useFmt } from "../format.ts";
 import { go, toast, useStudio } from "../store.ts";
@@ -25,6 +25,8 @@ import { useT, type MessageKey } from "../../i18n/index.tsx";
 import { wordsOfDesign } from "../designs.ts";
 import { mayMake, mayOpenPanel } from "../roles.ts";
 import { OrderPhone, ShipmentCard } from "./Shipment.tsx";
+import { VanCard, VanDayChip, waitsForVan } from "./Van.tsx";
+import { isVan } from "../../van.ts";
 
 const STAGE_LABEL: Record<string, MessageKey> = {
   make: "bench.col.to-make",
@@ -69,6 +71,8 @@ export function OrderScreen() {
   const customer = text(order["name"]) ?? "";
   const service = serviceOf(data, order);
   const posted = order["status"] === "posted";
+  // With the studio's own van: no label and no post run, and once it is ready it goes on the van's day.
+  const byVan = goesWithVan(order, facts.addOns);
   const maker = mayMake(who);
   const canProof = who.can("proofs", "create") && lines.some((l) => isLive(l) && takesProof(l) && lockOf(l) !== null);
 
@@ -105,8 +109,13 @@ export function OrderScreen() {
           </span>
           {paying && <PayChips order={order} />}
         </div>
-        {!posted && postBy !== null && (
-          <span className={`st-chip st-order-chip st-tone-${tone}`}>{tone === "late" ? t("bench.order.overdue", { day: fmt.day(postBy) }) : t("bench.order.postBy", { day: fmt.day(postBy) })}</span>
+        {waitsForVan(order, facts.addOns) ? (
+          <VanDayChip order={order} />
+        ) : (
+          !posted &&
+          postBy !== null && (
+            <span className={`st-chip st-order-chip st-tone-${tone}`}>{tone === "late" ? t("bench.order.overdue", { day: fmt.day(postBy) }) : t(byVan ? "studio.van.readyBy" : "bench.order.postBy", { day: fmt.day(postBy) })}</span>
+          )
         )}
         {!posted && held && (
           <span className="st-chip st-order-chip st-tone-soon st-ship-wait">
@@ -161,7 +170,8 @@ export function OrderScreen() {
         <Shelf lines={lines} />
       </div>
 
-      <ShipmentCard order={order} />
+      <VanCard order={order} />
+      {!byVan && <ShipmentCard order={order} />}
 
       <div className="st-panel st-panel--pad">
         <div className="st-postage-head">
@@ -179,7 +189,7 @@ export function OrderScreen() {
         {order["abroad"] === true && <OrderPhone order={order} />}
         {posted ? (
           <div className="st-small">
-            {t("studio.order.posted", { day: fmt.moment(order["posted_at"]), service: text(service?.["name"]) ?? "" })}
+            {t(isVan(order) && text(order["van_left_at"]) !== null ? "studio.van.left" : "studio.order.posted", { day: fmt.moment(order["posted_at"]), service: text(service?.["name"]) ?? "" })}
             {text(order["tracking"]) !== null && ` ${t("studio.order.tracking", { number: text(order["tracking"]) ?? "" })}`}
           </div>
         ) : (

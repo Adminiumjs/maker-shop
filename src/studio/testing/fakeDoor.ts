@@ -7,7 +7,7 @@
  * Tests only; nothing that ships imports it.
  */
 import type { ShippingDoor } from "../../add-ons/shipping-door.ts";
-import type { LookList, OrderRefund, PanelDoor, Person, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts } from "../door.ts";
+import type { LookList, OrderRefund, PanelDoor, Person, SendProof, StaffKit, StaffPayments, StudioData, StudioDoor, StudioFacts, VanDoor } from "../door.ts";
 import { ApiError, same, type Id, type Row } from "../wire.ts";
 import { holidayClosure } from "../holidays.ts";
 import { FACTS, fixture, person, THURSDAY } from "./fixture.ts";
@@ -207,6 +207,17 @@ export class FakeDoor implements StudioDoor {
   }
   abroad(): null {
     return null;
+  }
+
+  /** The van's deliveries a test hands in; none by default, as in the demo. */
+  vanDoor: VanDoor | null = null;
+  van(): VanDoor | null {
+    return this.vanDoor;
+  }
+
+  async saveAddress(order: Row, values: Record<string, string | null>): Promise<Row> {
+    this.record("saveAddress", { id: order.id, values });
+    return this.update(this.data.orders, order.id, values);
   }
 
   async savePhone(order: Row, phone: string): Promise<Row> {

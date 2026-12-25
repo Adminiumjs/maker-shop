@@ -11,8 +11,9 @@
  * changes and hears nothing. Their names sort in the order they are to run: the stop, its address, its pieces.
  */
 import { l } from "./labels.ts";
+import { DELIVERIES } from "./van-key.ts";
 
-export const DELIVERIES = "deliveries";
+export { DELIVERIES };
 /** The first release an order hears back from. */
 export const DELIVERIES_RANGE = "^1.0.58";
 export const VAN_FEATURE = "own-van";

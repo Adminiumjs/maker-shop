@@ -15,6 +15,7 @@
  * takes the same two steps itself.
  */
 import { AbroadPanels, ShipFromPanel } from "./Shipment.tsx";
+import { VanPanel } from "./Van.tsx";
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Clock, Globe, Link2, Lock, Undo2, Wallet, X, XCircle } from "lucide-react";
 
@@ -509,6 +510,7 @@ export function SettingsScreen() {
       )}
       <ShipFromPanel onSaved={() => setRound((n) => n + 1)} />
       <AbroadPanels key={round} />
+      <VanPanel />
     </section>
   );
 }

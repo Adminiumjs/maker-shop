@@ -13,7 +13,7 @@ import type { Row } from "../wire.ts";
 /** 16:40 on Thursday 6 August 2026 in Settle (British Summer Time). */
 export const THURSDAY = Date.parse("2026-08-06T15:40:00Z");
 
-export const FACTS: StudioFacts = { zone: "Europe/London", currency: "GBP", studioDays: ["tue", "wed", "thu", "fri", "sat"], addOns: ["customiser"], addOnSettings: {}, connectionId: "conn-1" };
+export const FACTS: StudioFacts = { zone: "Europe/London", currency: "GBP", studioDays: ["tue", "wed", "thu", "fri", "sat"], vanDays: ["tue", "wed", "thu", "fri", "sat"], addOns: ["customiser"], addOnSettings: {}, connectionId: "conn-1" };
 
 const r = (row: Record<string, unknown> & { id: number }): Row => row;
 

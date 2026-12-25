@@ -7,6 +7,8 @@
  */
 import type { StudioData } from "./door.ts";
 import { dayOf, num, same, text, type Id, type Row } from "./wire.ts";
+import { DELIVERIES } from "../manifest/van-key.ts";
+import { isVan, partOf, stageOf, STAGES } from "../van.ts";
 import { addDays, dayStartIn, studioDaysBetween, type Closure, type Day } from "./time.ts";
 
 /** The bench's four columns, in order. */
@@ -219,9 +221,11 @@ export function postTone(postBy: Day | null, today: Day, studioDays: readonly st
 /** A board's lines by column: every live line in a bench stage. */
 export function bench(data: StudioData): Record<BenchStage, Row[]> {
   const out: Record<BenchStage, Row[]> = { make: [], making: [], finishing: [], ready: [] };
+  const left = new Set(data.orders.filter((o) => isVan(o) && o["status"] === "posted").map((o) => String(o.id)));
   for (const line of data.lines) {
     const stage = line["stage"] as BenchStage;
-    if (stage in out) out[stage].push(line);
+    // One that left with the van: its pieces are posted by Adminium within minutes.
+    if (stage in out && !left.has(String(line["order_id"]))) out[stage].push(line);
   }
   // Soonest post-by first; a piece whose order waits for its payment has none yet, and goes last.
   for (const stage of BENCH) out[stage].sort((a, b) => String(linePostBy(data, a) ?? "9").localeCompare(String(linePostBy(data, b) ?? "9")) || Number(a.id) - Number(b.id));
@@ -231,14 +235,16 @@ export function bench(data: StudioData): Record<BenchStage, Row[]> {
 /**
  * Today's four counts: pieces due, orders waiting on a customer, pieces late, machine time booked (minutes).
  * A piece is late while it is not posted by its post-by, made and waiting by the door too, as its card says. The
+ * One that is ready for the studio's own van was made in time: it goes on the van's day. The
  * machine time is what of each run falls in today, in the studio's zone: a firing that runs on past midnight counts
  * on both days.
  */
-export function kpis(data: StudioData, today: Day, zone: string): { due: number; waiting: number; late: number; bookedMinutes: number } {
+export function kpis(data: StudioData, today: Day, zone: string, addOns: readonly string[] = []): { due: number; waiting: number; late: number; bookedMinutes: number } {
   let due = 0;
   let late = 0;
+  const vans = new Set(data.orders.filter((o) => (o["status"] === "ready" || o["status"] === "posted") && goesWithVan(o, addOns)).map((o) => String(o.id)));
   for (const line of data.lines) {
-    if (!isLive(line)) continue;
+    if (!isLive(line) || vans.has(String(line["order_id"]))) continue;
     // An order made once it is paid is counted from its payment, and never late while it waits for it.
     const postBy = linePostBy(data, line);
     if (postBy === null) continue;
@@ -286,10 +292,47 @@ export function proofQueue(data: StudioData): { waiting: ProofItem[]; unsent: Pr
 /** The lines of an order a proof can go for now: words or a design, not yet approved. */
 export const dueForProof = (data: StudioData, order: Row): Row[] => linesOf(data, order).filter((l) => isLive(l) && takesProof(l) && num(l["proof_ok"]) !== 1);
 
-/** Today's post: every order whose live lines are all ready, oldest post-by first. */
-export function postRun(data: StudioData): Row[] {
+/** Deliveries is attached and switched on: only then does anything go with the van. */
+export const vanRuns = (addOns: readonly string[]): boolean => addOns.includes(DELIVERIES);
+/** An order the studio's own van takes. Without Deliveries, or once it was taken off its round there, it goes the way every other does. */
+export const goesWithVan = (order: Row, addOns: readonly string[]): boolean => isVan(order) && vanRuns(addOns) && stageOf(order) !== STAGES.stopped;
+
+/** Taken back to the bench, but the van had handed it over already: its customer has it. */
+export const handedAnyway = (order: Row): boolean => isVan(order) && order["status"] === "making" && stageOf(order) === STAGES.delivered;
+
+/** Ready for the van and not on it yet, the van's next day first, and how many are on it already. */
+export function vanRun(data: StudioData, addOns: readonly string[]): { rows: Row[]; onBoard: number } {
+  const all = data.orders.filter((o) => o["status"] === "ready" && goesWithVan(o, addOns));
+  const dayFor = (o: Row) => String(text(o["delivery_day"]) ?? text(o["van_day"]) ?? "9");
+  const rows = all.filter((o) => (stageOf(o) ?? STAGES.waiting) <= STAGES.waiting).sort((a, b) => dayFor(a).localeCompare(dayFor(b)) || Number(a.id) - Number(b.id));
+  return { rows, onBoard: all.length - rows.length };
+}
+
+/** How long a delivery that did not work out is named on Today. */
+const DECIDE_DAYS = 30;
+/**
+ * What the van leaves to the studio: a delivery that failed with no new day set, until its money is given back or a
+ * month went by, and an order handed over after it was taken back.
+ */
+export function vanToDecide(data: StudioData, now: number): Row[] {
+  return data.orders.filter((o) => {
+    if (handedAnyway(o)) return true;
+    if (!isVan(o) || !["ready", "posted"].includes(String(o["status"])) || stageOf(o) !== STAGES.failed || text(o["again_on"]) !== null) return false;
+    const [paid, refunded] = [num(o["paid"]) ?? 0, num(o["refunded"]) ?? 0];
+    if (paid > 0 && refunded >= paid) return false;
+    const ended = Date.parse(text(o["delivered_at"]) ?? "");
+    return Number.isNaN(ended) || now - ended <= DECIDE_DAYS * 86_400_000;
+  });
+}
+
+/** How much of an order the van handed over, when it was not all of it: "3/6" is three of six. */
+export const handedInPart = (order: Row): { some: string; all: string } | null => (stageOf(order) === STAGES.delivered ? partOf(order["delivery_note"]) : null);
+
+/** Today's post: every order whose live lines are all ready, oldest post-by first; not what the van takes (`vanRun`). */
+export function postRun(data: StudioData, addOns: readonly string[] = []): Row[] {
   return data.orders
     .filter((o) => {
+      if (goesWithVan(o, addOns)) return false;
       if (o["status"] !== "ready") return false;
       const live = linesOf(data, o).filter(isLive);
       return live.length > 0 && live.every((l) => l["stage"] === "ready");

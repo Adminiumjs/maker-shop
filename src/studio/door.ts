@@ -101,6 +101,26 @@ export interface AbroadDoor {
   offer(countries: readonly string[]): Promise<void>;
 }
 
+/** One of the studio's own van's deliveries, as Settings keeps it. */
+export interface VanService {
+  id: Id | null;
+  name: string;
+  /** Where it goes: beginnings of postcodes, "37, BS3". Empty, everywhere at home. */
+  area: string;
+  /** An exact decimal, as stored; null while it has none. */
+  price: string | null;
+  /** Its price goes by weight, kept on the dashboard's Postage rates: Settings leaves it alone. */
+  byWeight: boolean;
+  offered: boolean;
+}
+
+/** The studio's own van's deliveries, for someone who keeps the postage. */
+export interface VanDoor {
+  rows(): Promise<VanService[]>;
+  /** Writes one, or adds it when it has no id. It is offered only once it has its price. */
+  save(service: VanService): Promise<void>;
+}
+
 /** Everything the studio's screens read, at one moment. */
 export interface StudioData {
   settings: Row | null;
@@ -169,6 +189,8 @@ export interface StudioFacts {
   studioDays: string[];
   /** The add-ons attached and switched on, by key. */
   addOns: string[];
+  /** The days the studio's own van drives, as `studioDays`. */
+  vanDays: string[];
   /** Each attached add-on's settings that Adminium hands a browser (never a secret), by key. */
   addOnSettings: Record<string, Record<string, unknown>>;
   /** The connection the app's tables are in: a record page's address names it. */
@@ -257,6 +279,8 @@ export interface StudioDoor {
   shipping(): ShippingDoor | null;
   /** The deliveries abroad; null where no Adminium keeps them (the demo). */
   abroad(): AbroadDoor | null;
+  /** The van's own deliveries; null where no Adminium keeps them (the demo). */
+  van(): VanDoor | null;
   /** The server's clock, as epoch ms. */
   now(): number;
   /** Ends the person's session; absent where there is none to end (the demo). */
@@ -370,6 +394,8 @@ export interface StudioDoor {
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** Corrects the phone number a carrier is given for an order going abroad. */
   savePhone(order: Row, phone: string): Promise<Row>;
+  /** Puts right where an order with the studio's own van goes. Adminium holds it once the driver has set off for the door. */
+  saveAddress(order: Row, values: Record<string, string | null>): Promise<Row>;
   /**
    * The refunds of an order's online payments, as Adminium keeps them, by the
    * payment's reference: when, how much, and (for someone who may see payments
