@@ -233,7 +233,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     // An add-on packed from a checkout has no catalogue to vouch for its bytes:
     // a developer's server runs it by name (the Landing pages add-on serves the shop's pages only once vouched for).
     // Ignored in production.
-    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,invoices,pages,forms",
+    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,invoices,pages,forms,deliveries",
     // Adminium reads that list only with NODE_ENV test or development, and refuses to boot with it otherwise.
     NODE_ENV: "test",
     E2E_ENGINE: engine,
@@ -350,6 +350,12 @@ export class Caller {
   async signIn(email: string, password: string): Promise<void> {
     ok(await this.post("/api/v1/auth/login", { email, password }));
     this.csrf = ok(await this.get<{ data: { csrfToken: string } }>("/api/v1/bootstrap")).data.csrfToken;
+  }
+
+  /** Sign in as someone whose role opens the app's own screens: the write token comes with the screens' own config. */
+  async signInToScreens(email: string, password: string, app = "maker"): Promise<void> {
+    ok(await this.post("/api/v1/auth/login", { email, password }));
+    this.csrf = ok(await this.get<{ csrfToken: string }>(`/apps/${app}/staff/surface-config.json`)).csrfToken;
   }
 
   /** The session this caller holds, for a screen that speaks to the same server through its own transport. */
