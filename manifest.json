@@ -14260,6 +14260,94 @@
               "id": "s6",
               "fields": [
                 {
+                  "column": "by_van",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "van_day",
+                  "control": "date",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                },
+                {
+                  "column": "delivery_state",
+                  "control": "segmented",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                },
+                {
+                  "column": "delivery_day",
+                  "control": "date",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                },
+                {
+                  "column": "window_from",
+                  "control": "datetime",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                },
+                {
+                  "column": "window_to",
+                  "control": "datetime",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                },
+                {
+                  "column": "delivered_at",
+                  "control": "datetime",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                },
+                {
+                  "column": "delivery_note",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                },
+                {
+                  "column": "again_on",
+                  "control": "date",
+                  "showWhen": {
+                    "field": "by_van",
+                    "in": [
+                      true
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s7",
+              "fields": [
+                {
                   "column": "customer_id",
                   "control": "reference"
                 },
@@ -14274,7 +14362,7 @@
               ]
             },
             {
-              "id": "s7",
+              "id": "s8",
               "fields": [
                 {
                   "column": "pay_online",
@@ -14307,7 +14395,7 @@
               ]
             },
             {
-              "id": "s8",
+              "id": "s9",
               "fields": [
                 {
                   "column": "legal_version_id",
@@ -14320,7 +14408,7 @@
               ]
             },
             {
-              "id": "s9",
+              "id": "s10",
               "fields": [
                 {
                   "column": "channel",
@@ -15307,6 +15395,21 @@
                   "column": "detail",
                   "control": "text",
                   "span": 2
+                },
+                {
+                  "column": "own_van",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "van_area",
+                  "control": "text",
+                  "span": 2,
+                  "showWhen": {
+                    "field": "own_van",
+                    "in": [
+                      true
+                    ]
+                  }
                 },
                 {
                   "column": "tracked",

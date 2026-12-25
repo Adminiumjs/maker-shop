@@ -87,6 +87,11 @@ const SPECS: PageSpec[] = [
       ],
       [f("service_id", { control: "reference" }), f("weight_g", { control: "number" }), f("postage", { control: "currency" }), f("pieces_total", { control: "currency" }), f("total", { control: "currency" })],
       [f("posted_at", { control: "datetime" }), f("posted_by"), f("tracking"), f("cancelled_at", { control: "datetime" }), wide("cancel_reason", "text")],
+      // The studio's own van, and what Deliveries last said of it: shown for an order that goes with it.
+      [
+        toggle("by_van"),
+        ...[f("van_day", { control: "date" }), f("delivery_state", { control: "segmented" }), f("delivery_day", { control: "date" }), f("window_from", { control: "datetime" }), f("window_to", { control: "datetime" }), f("delivered_at", { control: "datetime" }), f("delivery_note"), f("again_on", { control: "date" })].map((field) => ({ ...field, showWhen: { field: "by_van", in: [true] } })),
+      ],
       [f("customer_id", { control: "reference" }), f("link_expires", { control: "datetime" }), toggle("link_stopped")],
       // Paying online: asked at checkout, what was paid and given back, what is left.
       [toggle("pay_online"), toggle("waits_pay"), f("paid", { control: "currency" }), f("refunded", { control: "currency" }), f("pay_due", { control: "currency" }), f("paid_at", { control: "datetime" }), f("paid_post_by", { control: "date" })],
@@ -243,7 +248,7 @@ const SPECS: PageSpec[] = [
     icon: "mail",
     order: 4,
     table: "postage_services",
-    config: form([title("name"), f("code"), wide("detail", "text"), toggle("tracked"), f("dhl_product"), toggle("active"), f("position", { control: "stepper" })]),
+    config: form([title("name"), f("code"), wide("detail", "text"), toggle("own_van"), { ...wide("van_area", "text"), showWhen: { field: "own_van", in: [true] } }, toggle("tracked"), f("dhl_product"), toggle("active"), f("position", { control: "stepper" })]),
   },
   {
     ref: "maker-postage-rates",

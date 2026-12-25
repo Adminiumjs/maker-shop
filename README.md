@@ -20,11 +20,11 @@ the five o'clock cut-off — and the studio works Tuesday to Saturday.
 
 ## What it needs
 
-- Adminium **0.4.0-rc.8** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a shopper makes a piece
   their own, and the order line names the design they made. Adminium installs it
   with the app.
-- Nothing else. Five add-ons are offered at install, and the app is whole without
+- Nothing else. Eight add-ons are offered at install, and the app is whole without
   any of them:
   - **DHL shipping** — book a collection for a parcel from the post office run,
     with the service the shopper chose already picked, print its label, and send
@@ -37,6 +37,9 @@ the five o'clock cut-off — and the studio works Tuesday to Saturday.
   - **Invoices & Receipts** — a receipt for an order, e-mailed and printed.
   - **Holiday calendars** — the coming public holidays on the studio's Machines
     screen, each added as a closure in a tap.
+  - **Deliveries** — the studio's own van: rounds for whoever plans them, a phone
+    for the driver, a page for the customer (see "The studio's own van" below).
+    Without it, everything goes by post or courier.
 
 ## What it does
 
@@ -150,6 +153,13 @@ Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
 
+**Updating to the next version (from 0.2.21).** Update Adminium to 0.4.15 or
+later first, then Maker Shop in place; every row stays, and orders on the bench,
+ready or in the post go on as they were. The update asks you to allow what the
+shop's public page newly shows: whether an order goes with the studio's own van,
+its day, and how far it is. Allow it, or keep 0.2.21. Deliveries is suggested,
+never needed.
+
 **Updating to 0.2.21 (from 0.2.20).** Adminium 0.4.0-rc.8 or later, as for
 0.2.20. The update changes no table and keeps every row. 0.2.21 is the first
 version licensed under MIT (earlier versions stay AGPL-3.0).
@@ -191,6 +201,37 @@ app on new tables:
    `maker_…`, so the old `products`, `orders`, `customers` and the rest stay
    exactly as they are, row for row, and nothing is carried over from them.
    Drop them yourself once you no longer need them.
+
+## The studio's own van
+
+With **Deliveries** installed and connected, the owner sets the van up in the
+studio's Settings: its name, its price, and the postcodes it goes to (`BS1, BS3`,
+or `37`; none is everywhere at home). It is then one of the postage services at
+the checkout for a shopper whose postcode is one of them, with the day it is
+likely to come. The days it drives are the app's setting "Our own van's days".
+
+- **An order goes to Deliveries when its last piece is ready**, with its address
+  and what to hand over. Pieces ready earlier wait for the rest. The words on a
+  piece and the shopper's note are left out: they may be a child's name.
+- **Moved back to the bench, or cancelled, it is taken back.** Until the driver
+  has heard of it, it may still be handed over; the studio says so, and shows it
+  if it happened.
+- **A corrected address reaches the driver**, by the owner, until the driver has
+  set off for the door; and again after a failed try.
+- **The order turns to Posted by itself** when the driver sets off for the door,
+  or when it was handed over or could not be; its pieces follow within minutes.
+  The studio's own "on its way" e-mail stays unsent for these orders, because
+  Deliveries writes to the customer.
+- **A delivery that failed decides nothing.** Today and the order say what
+  happened and whether the van comes again; the studio sends it again or gives
+  the money back.
+- **Deliveries switched off or removed**, the van is not offered, and an order
+  under way is posted from the post run like any other.
+- **Someone who has their details removed in the studio** is still named in
+  Deliveries for now: the order and Today say so, and the owner removes them
+  there too ("Remove this person's details" on the stop).
+
+A studio without Deliveries sees none of this.
 
 ## This app's words
 

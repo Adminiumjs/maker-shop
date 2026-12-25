@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+Needs Adminium **0.4.15** or later (0.2.21 needed 0.4.0-rc.8): update Adminium
+first. The update takes an install on 0.2.21 in place and keeps every row. It
+asks you to allow what the shop's public page newly shows: whether an order goes
+with the studio's own van, its day, and how far it is.
+
+- **The studio's own van**, with the add-on Deliveries. A postage service marked
+  "Our own van", with the postcodes it goes to and its price, is offered at the
+  checkout to a shopper who lives there, with the day it is likely to come. An
+  order goes to Deliveries when its last piece is ready, comes back when it is
+  moved back to the bench or cancelled, and follows a corrected address. The
+  studio reads on the order, in the post run and on Today how far it is, and
+  the customer on the order's own page: the day and the time, on its way, at the
+  door, with a neighbour, or not delivered. An order the van takes is posted by
+  itself, and only one "on its way" e-mail is sent.
+- **The van is set up in the studio's Settings**: its name, its price, its
+  postcodes. The days it drives are the app's setting "Our own van's days".
+- **The address of a van order can be corrected** by the owner until the driver
+  has set off for it.
+- A studio without Deliveries works as before.
+
 ## 0.2.21 (December 2026)
 
 Needs Adminium **0.4.0-rc.8** or later, as 0.2.20 did. The update takes an
