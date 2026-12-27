@@ -5,7 +5,8 @@
 Needs Adminium **0.4.17** or later (0.2.21 needed 0.4.0-rc.8): update Adminium
 first. The update takes an install on 0.2.21 in place and keeps every row. It
 asks you to allow what the shop's public page newly shows: whether an order goes
-with the studio's own van, its day, and how far it is.
+with the studio's own van, its day, and how far it is. Leave the tick for the
+shop's public access on, too: without it the checkout waits for your yes.
 
 - **The studio's own van**, with the add-on Deliveries (1.0.59 or later),
   offered at install and not ticked. A postage service marked "Our own van",
