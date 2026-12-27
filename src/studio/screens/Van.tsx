@@ -15,9 +15,9 @@ import "./van.css";
 import { HOW, howOf, isVan, roundDay, stageOf, STAGES, vanDay, vanGoesTo } from "../../van.ts";
 import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 import { markHandedOver } from "../actions.ts";
-import type { Person, VanDoor, VanService } from "../door.ts";
+import type { Person, StudioData, VanDoor, VanService } from "../door.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
-import { goesWithVan, handedAnyway, handedInPart, isLive, linesOf, serviceOf, vanRun, vanRuns, vanToDecide } from "../facts.ts";
+import { goesWithVan, handedAnyway, handedInPart, isLive, linesOf, serviceOf, stopNamesNobody, vanRun, vanRuns, vanToDecide } from "../facts.ts";
 import { useFmt, weekdayName, type Fmt } from "../format.ts";
 import { mayKeepVan } from "../roles.ts";
 import { go, useStudio } from "../store.ts";
@@ -132,10 +132,10 @@ function Ended({ order }: { order: Row }) {
 /**
  * Whether this person may put a van order's address right now: the owner, while the driver is not at the door. While
  * Deliveries is switched off, only an order it has said nothing of: a stop would keep the old address, and Adminium
- * refuses the change.
+ * refuses the change. Not on a stop that names nobody any more: the correction would name them again.
  */
-export const mayCorrectAddress = (order: Row, who: Person, addOns: readonly string[]): boolean =>
-  isVan(order) && (vanRuns(addOns) || stageOf(order) === null) && mayKeepVan(who) && num(order["address_open"]) === 1 && ["placed", "making", "ready", "posted"].includes(String(order["status"])) && text(order["address_line1"]) !== null;
+export const mayCorrectAddress = (data: StudioData, order: Row, who: Person, addOns: readonly string[]): boolean =>
+  isVan(order) && !stopNamesNobody(data, order) && (vanRuns(addOns) || stageOf(order) === null) && mayKeepVan(who) && num(order["address_open"]) === 1 && ["placed", "making", "ready", "posted"].includes(String(order["status"])) && text(order["address_line1"]) !== null;
 
 /** The card on an order that goes with the studio's own van. */
 export function VanCard({ order }: { order: Row }) {
@@ -310,6 +310,8 @@ export function VanCard({ order }: { order: Row }) {
       }
     }
   }
+  // Its stop names nobody any more: the driver has to be told the door.
+  const nameless = on && [STAGES.waiting, STAGES.onVan, STAGES.onWay].some((stage) => stage === stageOf(order)) && stopNamesNobody(data, order);
   const outside = on && ["placed", "making", "ready"].includes(s) && text(order["postcode"]) !== null && !vanGoesTo(serviceOf(data, order)?.["van_area"], order["postcode"]);
   // Given at checkout, if they liked, for the driver alone.
   const phone = ["placed", "making", "ready", "posted"].includes(s) ? text(order["phone"]) : null;
@@ -327,9 +329,10 @@ export function VanCard({ order }: { order: Row }) {
           {t("studio.ship.field.phone")}: <span className="st-mono" dir="ltr">{phone}</span>
         </p>
       )}
+      {nameless && say("studio.van.nameless")}
       {outside && mark(<TriangleAlert size={16} />, "studio.van.outside", "studio.van.outsideNote")}
       {on && owner && chip === "onWay" && mark(<Lock size={16} />, "studio.van.locked", "studio.van.lockedNote")}
-      {mayCorrectAddress(order, who, addOns) && (
+      {mayCorrectAddress(data, order, who, addOns) && (
         <button type="button" className="st-linkbtn st-van-link" onClick={() => useStudio.setState({ overlay: { kind: "address", orderId: order.id } })}>
           <MapPin size={14} aria-hidden="true" />
           {t("studio.van.address")}

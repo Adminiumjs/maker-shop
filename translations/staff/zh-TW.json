@@ -705,6 +705,7 @@
   "studio.van.off": "此處未啟用「配送」，沒有貨車會送。請像其他訂單一樣寄出。",
   "studio.van.gone": "無法連線至「配送」。",
   "studio.van.goneNote": "這是最後收到的消息。「配送」恢復後可以更正地址。",
+  "studio.van.nameless": "此人已刪除資料，「配送」中的站點不再顯示任何人。姓名和地址在這裡的訂單上：請告訴司機。",
   "studio.van.address": "更正地址",
   "studio.van.tile": "自有貨車，由您決定：",
   "studio.van.left": "已於 {day} 隨貨車出發。",

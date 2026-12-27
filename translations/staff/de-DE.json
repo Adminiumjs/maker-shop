@@ -705,6 +705,7 @@
   "studio.van.off": "Lieferungen ist hier nicht eingeschaltet, also nimmt kein Wagen sie mit. Verschicken Sie sie wie jede andere Bestellung.",
   "studio.van.gone": "Lieferungen ist nicht erreichbar.",
   "studio.van.goneNote": "Das ist der letzte Stand. Die Adresse lässt sich ändern, wenn Lieferungen wieder da ist.",
+  "studio.van.nameless": "Diese Person hat ihre Angaben entfernen lassen, der Stopp in Lieferungen nennt darum niemanden mehr. Name und Adresse stehen hier an der Bestellung: Bitte dem Fahrer sagen.",
   "studio.van.address": "Adresse berichtigen",
   "studio.van.tile": "Eigener Wagen, Sie entscheiden:",
   "studio.van.left": "Am {day} mit dem Wagen losgefahren.",

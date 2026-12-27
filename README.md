@@ -235,7 +235,8 @@ likely to come. The days it drives are the app's setting "Our own van's days".
 - **Someone whose details are removed** (Adminium's Privacy page) is removed from
   Deliveries too, while it is switched off as well: their name and address, who
   took the parcel, and the photos. That it was delivered stays. A stop still to
-  be driven stays on its round without a name or an address.
+  be driven stays on its round without a name or an address. The owner
+  reads so on the order, where the address still is, and tells the driver.
 
 A studio without Deliveries sees none of this.
 

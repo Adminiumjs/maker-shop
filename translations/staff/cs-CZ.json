@@ -705,6 +705,7 @@
   "studio.van.off": "Rozvoz tu není zapnutý, takže ji dodávka nevezme. Pošlete ji jako každou jinou objednávku.",
   "studio.van.gone": "Rozvoz není dostupný.",
   "studio.van.goneNote": "To je poslední zpráva. Adresu půjde opravit, až bude Rozvoz zpět.",
+  "studio.van.nameless": "Tato osoba si nechala odstranit údaje, zastávka v Rozvozu už proto nikoho neuvádí. Jméno a adresa jsou zde u objednávky: řekněte je řidiči.",
   "studio.van.address": "Opravit adresu",
   "studio.van.tile": "Vlastní dodávka, rozhodnutí je na vás:",
   "studio.van.left": "Vyjela s dodávkou {day}.",

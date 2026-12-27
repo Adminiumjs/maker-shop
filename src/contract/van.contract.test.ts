@@ -32,6 +32,7 @@ import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 import { markHandedOver } from "../studio/actions.ts";
 import { sinkMail } from "./mail.ts";
 import { day, heard, iso, linesOf, mailsOf, makeReady, num, office, placeOrder, plainPieces, staged, standUp, stopsOf, thisApp, THURSDAY, yes, type Stand } from "../testing/van-stand.ts";
+import { stopNamesNobody } from "../studio/facts.ts";
 
 const ADD_ONS = ["customiser", "forms", DELIVERIES] as const;
 const base = missing() ?? ["customiser", "forms"].map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
@@ -337,6 +338,8 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
           // That it was handed over stays, and the studio keeps the order the law asks it to keep.
           expect((await stops(order)).map((s) => s["state"]), way).toEqual(["delivered"]);
           expect((await get(order))["address_line1"], way).toBe(street);
+          // The order's card knows it: its stop names nobody, and the address is not offered to be corrected onto it.
+          expect(stopNamesNobody({ customers: await stand.rows("customers") } as never, (await get(order)) as never), way).toBe(true);
         }
       }, 600_000);
 

@@ -705,6 +705,7 @@
   "studio.van.off": "Deliveries is not switched on here, so no van takes it. Post it like any other order.",
   "studio.van.gone": "Deliveries cannot be reached.",
   "studio.van.goneNote": "This is the last we heard. The address can be corrected when Deliveries is back.",
+  "studio.van.nameless": "This person had their details removed, so the stop in Deliveries names nobody any more. The name and address are here, on the order: tell the driver.",
   "studio.van.address": "Correct the address",
   "studio.van.tile": "Own van, you decide:",
   "studio.van.left": "Set off with the van on {day}.",

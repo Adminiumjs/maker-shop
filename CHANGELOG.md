@@ -24,9 +24,10 @@ shop's public access on, too: without it the checkout waits for your yes.
   has set off for it.
 - **Removing a customer reaches Deliveries too** (Adminium's Privacy page): the
   name, the address, who took the parcel and the photos go, while Deliveries is
-  switched off as well. That it was delivered stays. A storefront of your own
-  that lets a customer delete their details does the same, and then also empties
-  the picture of their proof and what they wrote on it.
+  switched off as well. That it was delivered stays. The owner reads on an order
+  still to be driven that its stop names nobody any more. A storefront of your
+  own that lets a customer delete their details does the same, and then also
+  empties the picture of their proof and what they wrote on it.
 - **Deliveries switched off**: orders are made, posted and paid as ever, and the
   studio says which part waits for an add-on that is off.
 - A studio without Deliveries works as before.

@@ -329,6 +329,18 @@ export function vanToDecide(data: StudioData, now: number): Row[] {
   });
 }
 
+/**
+ * Whether an order's stop names nobody any more: its customer had their details removed after the last piece was made, so
+ * Deliveries emptied the stop, while the order keeps the address the law asks for. Made ready after that, its stop
+ * has the order's address. Known to whoever reads the customers (the owner).
+ */
+export function stopNamesNobody(data: StudioData, order: Row): boolean {
+  if (num(order["van_receipt"]) === null) return false;
+  const removed = Date.parse(text(data.customers.find((c) => same(c.id, order["customer_id"]))?.["forgotten_at"]) ?? "");
+  const made = Date.parse(text(order["last_made_at"]) ?? "");
+  return !Number.isNaN(removed) && !(made > removed);
+}
+
 /** How much of an order the van handed over, when it was not all of it: "3/6" is three of six. */
 export const handedInPart = (order: Row): { some: string; all: string } | null => (stageOf(order) === STAGES.delivered ? partOf(order["delivery_note"]) : null);
 
