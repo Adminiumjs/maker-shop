@@ -8,7 +8,7 @@
  * may be behind, so "not heard yet" is never written as "not delivered".
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { CalendarDays, Check, CircleHelp, CloudOff, Inbox, Lock, MapPin, Navigation, PackageCheck, Plus, TriangleAlert, Truck, Undo2, X } from "lucide-react";
+import { CalendarDays, Check, CircleHelp, CloudOff, Inbox, Lock, MapPin, Navigation, PackageCheck, Plus, TriangleAlert, Truck, Undo2, UserX, X } from "lucide-react";
 
 import "./van.css";
 
@@ -17,7 +17,7 @@ import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 import { markHandedOver } from "../actions.ts";
 import type { Person, StudioData, VanDoor, VanService } from "../door.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
-import { goesWithVan, handedAnyway, handedInPart, isLive, linesOf, serviceOf, stopNamesNobody, vanRun, vanRuns, vanToDecide } from "../facts.ts";
+import { goesWithVan, handedAnyway, handedInPart, isLive, linesOf, serviceOf, removedLately, removedStillInVan, stopNamesNobody, vanRun, vanRuns, vanToDecide } from "../facts.ts";
 import { useFmt, weekdayName, type Fmt } from "../format.ts";
 import { mayKeepVan } from "../roles.ts";
 import { go, useStudio } from "../store.ts";
@@ -330,6 +330,7 @@ export function VanCard({ order }: { order: Row }) {
         </p>
       )}
       {nameless && say("studio.van.nameless")}
+      {on && removedStillInVan(data, order) && say("studio.van.removed")}
       {outside && mark(<TriangleAlert size={16} />, "studio.van.outside", "studio.van.outsideNote")}
       {on && owner && chip === "onWay" && mark(<Lock size={16} />, "studio.van.locked", "studio.van.lockedNote")}
       {mayCorrectAddress(data, order, who, addOns) && (
@@ -404,12 +405,13 @@ export function VanRun() {
 
 // ── today ───────────────────────────────────────────────────────────────────
 
-/** On Today: the deliveries that did not work out, or only in part, and wait for a word. */
+/** On Today: the deliveries that did not work out, or only in part, and wait for a word; and a removed person's stop still named. */
 export function VanNotes() {
   const t = useT();
   const data = useData();
   const { door } = useEnv();
   const waiting = vanToDecide(data, door.now());
+  const removed = vanRuns(door.facts().addOns) ? removedLately(data, door.now()) : [];
   const links = (orders: Row[]) =>
     orders.map((order) => (
       <button key={String(order.id)} type="button" className="lg-st-go st-van-ref" onClick={() => go("order", { orderId: order.id })}>
@@ -423,6 +425,14 @@ export function VanNotes() {
           <Truck size={16} aria-hidden="true" className="st-van-flip" />
           <span>
             {t("studio.van.tile")} {links(waiting)}
+          </span>
+        </div>
+      )}
+      {removed.length > 0 && (
+        <div className="lg-st-warn" role="note" data-van-note="removed">
+          <UserX size={16} aria-hidden="true" />
+          <span>
+            {t("studio.van.removed")} {links(removed)}
           </span>
         </div>
       )}

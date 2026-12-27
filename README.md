@@ -154,12 +154,13 @@ Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
 
-**Updating to 0.2.22 (from 0.2.21).** Update Adminium to 0.4.17 or
-later first, then Maker Shop in place; every row stays, and orders on the bench,
-ready or in the post go on as they were. The update asks you to allow what the
-shop's public page newly shows: whether an order goes with the studio's own van,
-its day, and how far it is. Allow it, or keep 0.2.21. Deliveries (1.0.59
-or later) is suggested, never needed.
+**Updating to 0.2.22 (from 0.2.21).** Update Adminium to 0.4.17 or later first,
+then Maker Shop in place; every row stays, and orders on the bench, ready or in
+the post go on as they were. The update asks you to allow what the shop's public
+page newly shows: whether an order goes with the studio's own van, its day, and
+how far it is. It also says that visitors could "delete more of what is kept
+about them", which is the removal below. Allow it, or keep 0.2.21. Deliveries
+(1.0.59 or later) is suggested, never needed.
 
 **Updating to 0.2.21 (from 0.2.20).** Adminium 0.4.0-rc.8 or later, as for
 0.2.20. The update changes no table and keeps every row. 0.2.21 is the first
@@ -232,11 +233,14 @@ likely to come. The days it drives are the app's setting "Our own van's days".
   back.
 - **Handed over only in part**, the order says how much ("3 of 6"), and Today
   names it until money went back or a month has passed.
-- **Someone whose details are removed** (Adminium's Privacy page) is removed from
-  Deliveries too, while it is switched off as well: their name and address, who
-  took the parcel, and the photos. That it was delivered stays. A stop still to
-  be driven stays on its round without a name or an address. The owner
-  reads so on the order, where the address still is, and tells the driver.
+- **Someone whose details are removed** (Adminium's Privacy page) is removed
+  from Deliveries too, while it is switched off as well: their name and address,
+  who took the parcel, and the photos. That it was delivered stays. A stop still
+  to be driven stays on its round without a name or an address. The owner reads
+  so on the order, where the address still is, and tells the driver. An order
+  that is ready only after the removal is a new stop with the order's address:
+  once the van is done with it, the owner is reminded, on the order and on
+  Today, to remove it there.
 
 A studio without Deliveries sees none of this.
 

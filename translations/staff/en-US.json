@@ -706,6 +706,7 @@
   "studio.van.gone": "Deliveries cannot be reached.",
   "studio.van.goneNote": "This is the last we heard. The address can be corrected when Deliveries is back.",
   "studio.van.nameless": "This person had their details removed, so the stop in Deliveries names nobody any more. The name and address are here, on the order: tell the driver.",
+  "studio.van.removed": "This person had their details removed here. Deliveries still has the name and address: please use “Remove this person’s details” on the stop there.",
   "studio.van.address": "Correct the address",
   "studio.van.tile": "Own van, you decide:",
   "studio.van.left": "Set off with the van on {day}.",

@@ -706,6 +706,7 @@
   "studio.van.gone": "无法连接“配送”。",
   "studio.van.goneNote": "这是最后收到的消息。“配送”恢复后可以更正地址。",
   "studio.van.nameless": "此人已删除资料，“配送”中的站点不再显示任何人。姓名和地址在这里的订单上：请告诉司机。",
+  "studio.van.removed": "此人已在这里删除资料。“配送”中仍有姓名和地址：请在那里的站点使用“删除此人的资料”。",
   "studio.van.address": "更正地址",
   "studio.van.tile": "自有货车，由你们决定：",
   "studio.van.left": "已于 {day} 随货车出发。",

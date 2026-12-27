@@ -5,8 +5,10 @@
 Needs Adminium **0.4.17** or later (0.2.21 needed 0.4.0-rc.8): update Adminium
 first. The update takes an install on 0.2.21 in place and keeps every row. It
 asks you to allow what the shop's public page newly shows: whether an order goes
-with the studio's own van, its day, and how far it is. Leave the tick for the
-shop's public access on, too: without it the checkout waits for your yes.
+with the studio's own van, its day, and how far it is. It also says that
+visitors could "delete more of what is kept about them": that is the removal
+below. Leave the tick for the shop's public access on, too: without it the
+checkout waits for your yes.
 
 - **The studio's own van**, with the add-on Deliveries (1.0.59 or later),
   offered at install and not ticked. A postage service marked "Our own van",
@@ -25,9 +27,11 @@ shop's public access on, too: without it the checkout waits for your yes.
 - **Removing a customer reaches Deliveries too** (Adminium's Privacy page): the
   name, the address, who took the parcel and the photos go, while Deliveries is
   switched off as well. That it was delivered stays. The owner reads on an order
-  still to be driven that its stop names nobody any more. A storefront of your
-  own that lets a customer delete their details does the same, and then also
-  empties the picture of their proof and what they wrote on it.
+  still to be driven that its stop names nobody any more, and is reminded to
+  remove the details in Deliveries by hand where an order was ready only after
+  the removal. A storefront of your own that lets a customer delete their
+  details does the same, and then also empties the picture of their proof and
+  what they wrote on it.
 - **Deliveries switched off**: orders are made, posted and paid as ever, and the
   studio says which part waits for an add-on that is off.
 - A studio without Deliveries works as before.

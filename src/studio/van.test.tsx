@@ -141,6 +141,15 @@ describe("the card on an order with the studio's own van", () => {
     await mount(removed("2026-08-04T08:00:00.000Z"));
     expect(card()).not.toContain("names nobody");
     expect(button("Correct the address")).toBeDefined();
+    expect(card()).not.toContain("Remove this person’s details");
+    await act(async () => root?.unmount());
+    // …and once the van is done with it, the owner is asked to remove it there, on the order and on Today.
+    const ended = { status: "posted", delivery_state: "delivered", delivery_stage: 4, delivery_how: 1, delivery_note: "door", delivered_at: "2026-08-05T14:20:00.000Z" };
+    await mount(removed("2026-08-04T08:00:00.000Z", ended));
+    expect(card()).toContain("please use “Remove this person’s details” on the stop there");
+    await act(async () => root?.unmount());
+    await mount(removed("2026-08-04T08:00:00.000Z", ended), "today");
+    expect($("[data-van-note=removed]")?.textContent).toContain("BR-2271");
   });
 
   it("being checked is neither delivered nor not delivered", async () => {
