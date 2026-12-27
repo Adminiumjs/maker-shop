@@ -369,6 +369,8 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
         await stand.nextHour();
         const { order: late } = await placeOrder(stand, "Tove", vanId, 1, { address_line1: "31 Birch Way" });
         await erase(owner, late["email"]);
+        // MySQL keeps whole seconds.
+        await new Promise((resolve) => setTimeout(resolve, 2_100));
         await makeReady(stand, maker, late);
         await hears(late, "its stop", staged(1));
         const [named] = await stops(late);
