@@ -26,7 +26,7 @@ import { SEEDS, TABLES } from "./tables.ts";
 /** The skin contract the customer side speaks (`public/skin-contract.json`). */
 export const SKIN_CONTRACT = "1.4";
 
-export const VERSION = "0.2.21";
+export const VERSION = "0.2.22";
 
 /**
  * The Adminium release that first reads everything below: quantity breaks
@@ -113,8 +113,11 @@ export const VERSION = "0.2.21";
  * holds and its Delete by the reviews table's real name, as the studio knows it.
  * 0.4.15 lets an add-on answer the row that asked it (`hears` on a posting):
  * how an order learns from Deliveries that the studio's own van brought it.
+ * 0.4.17 removes a customer from the rows an add-on made of their orders
+ * (`people[].copies` naming a posting), and saves an order's correction while
+ * an add-on is switched off, wherever that add-on has nothing of it.
  */
-export const MIN_ADMINIUM = "0.4.15";
+export const MIN_ADMINIUM = "0.4.17";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

@@ -55,6 +55,24 @@ export async function reload(door: StudioDoor): Promise<void> {
   }
 }
 
+/** An add-on the owner switched off, or one that cannot answer: what still goes, and what waits for it. Null for any other refusal. */
+export function addOnWords(t: ReturnType<typeof useT>, error: unknown): string | null {
+  if (!isApiError(error)) return null;
+  const name = error.params["name"];
+  switch (error.params["reason"]) {
+    case "add-on-off":
+      return t("studio.addOn.off");
+    case "add-on-keeps":
+      return t("studio.addOn.keeps");
+    case "add-on-holds":
+      return typeof name === "string" ? t("studio.addOn.holds", { name }) : t("studio.addOn.away");
+    case "add-on-unavailable":
+      return t("studio.addOn.away");
+    default:
+      return null;
+  }
+}
+
 /**
  * A write as a screen runs it: `busy` while it is on, the rows read again
  * after, a refusal said in a toast. The work returns the toast to say when it
@@ -81,6 +99,7 @@ export function useRun(): { busy: boolean; run: (work: (door: StudioDoor, data: 
         else if (isApiError(error) && error.code === "STATE_MOVE_REFUSED" && error.params["from"] === "make" && error.params["to"] === "making" && error.params["named"] === undefined) toast(t("studio.lock.unsent"), "warn");
         // The row moved on since the screen read it.
         else if (isApiError(error) && (error.code === "ROW_CHANGED" || error.code === "WRITE_CONFLICT" || (error.code === "STATE_MOVE_REFUSED" && error.params["named"] !== undefined))) toast(t("studio.moved"), "warn");
+        else if (addOnWords(t, error) !== null) toast(addOnWords(t, error)!, "warn");
         else if (isApiError(error) && error.status === 403) toast(t("studio.notAllowed"), "danger");
         else toast(t("studio.refused", { why: error instanceof Error ? error.message : String(error) }), "danger");
         return false;

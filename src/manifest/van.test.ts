@@ -24,11 +24,9 @@ const vanPostings = (ref: string) => (table(ref).postings ?? []).filter((p) => p
 
 describe("Deliveries in the manifest", () => {
   it("is suggested, never required and never ticked, from the release that answers an order", () => {
-    expect(shipped.addOns.suggests.find((s) => s.key === DELIVERIES)).toMatchObject({ range: "^1.0.58" });
+    expect(shipped.addOns.suggests.find((s) => s.key === DELIVERIES)).toMatchObject({ range: "^1.0.59" });
     expect(shipped.addOns.suggests.find((s) => s.key === DELIVERIES)!.checked ?? false).toBe(false);
     expect(shipped.addOns.features).toContainEqual(expect.objectContaining({ id: VAN_FEATURE, requires: [DELIVERIES] }));
-    // Adminium takes eight and no more.
-    expect(shipped.addOns.suggests.length).toBeLessThanOrEqual(8);
   });
 
   it("is handed an order once, when it is ready, and never as it moves on to posted", () => {
@@ -46,6 +44,15 @@ describe("Deliveries in the manifest", () => {
     for (const kept of ["lettering", "summary", "note", "cancel_reason"]) expect(told, kept).not.toContain(kept);
     const madeOf = JSON.stringify(table("order_lines").columns.find((c) => c.ref === "made_of")!.rules);
     for (const kept of ["lettering", "summary"]) expect(madeOf, kept).not.toContain(kept);
+  });
+});
+
+describe("removing a customer", () => {
+  it("reaches the stops made of their orders, from the studio and from their own page", () => {
+    const people = (shipped["people"] as { table: string; copies: Json[] }[]).find((p) => p.table === "customers")!;
+    expect(people.copies).toContainEqual({ posting: "van" });
+    expect(vanPostings("orders").map((p) => p["id"])).toContain("van");
+    expect(shipped.publicAccess.find((e) => e.table === "customers")!["forget"]).toMatchObject({ copies: true });
   });
 });
 

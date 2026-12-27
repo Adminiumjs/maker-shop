@@ -17,10 +17,17 @@
  * it. An order and its lines are the studio's record of a sale, which the law
  * keeps, so an erasure finds and exports the words on a line and leaves them
  * there; a proof is not that record, so its words and its picture go.
+ *
+ * An order the studio's own van takes hands their name and address to
+ * Deliveries: the posting is named among the copies, and Deliveries says which
+ * of its columns are theirs (the stop, who took it, the photos). An order the
+ * law keeps is reached all the same, and so is a studio where Deliveries is
+ * switched off.
  */
 import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 
 import { CUSTOMISER } from "./postings.ts";
+import { VAN_POSTING } from "./van-key.ts";
 
 /** The sentence shown beside the tick at checkout, and its version. */
 export const NEWS_TICK = {
@@ -94,6 +101,8 @@ export const PEOPLE = [
       { addOn: CUSTOMISER, table: "designs", column: "email", holds: "email", via: "order_lines.design_id" },
       { addOn: CUSTOMISER, table: "designs", column: "values", holds: "details", via: "order_lines.design_id" },
       ...VERSION_COPIES,
+      // The stop made of an order of theirs, and what was written at the door.
+      { posting: VAN_POSTING },
     ],
   },
 ];

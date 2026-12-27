@@ -230,8 +230,8 @@ describe(`the manifest at its floor, ${MIN_ADMINIUM}`, () => {
       const result = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: floor } });
       return result.ok ? [] : [...new Set(result.issues.map((i) => i.message.split(" is read by ")[0]).filter((word) => !van.includes(word!)))].sort();
     };
-    // The studio's own van waits for a later Adminium still (`posting.hears`).
-    const van = ['"posting.hears"', '"posting.onChange"'];
+    // The studio's own van waits for a later Adminium still (`posting.hears`), and a customer's removal there for the next (`people.copies.posting`).
+    const van = ['"posting.hears"', '"posting.onChange"', '"people.copies.posting"'];
     const rc5 = ['"stamp.proved"', '"table.review.publish"', '"form.helpByLocale"', '"form.showWhen"'].sort();
     expect(at("0.4.0-rc.4")).toEqual(rc5);
     expect(at("0.3.99")).toEqual(rc5);

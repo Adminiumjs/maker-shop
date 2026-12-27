@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "maker",
   "name": "Maker Shop",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.15",
+    "minAdminiumVersion": "0.4.17",
     "engines": [
       "sqlite",
       "postgres",
@@ -258,7 +258,7 @@
       },
       {
         "key": "deliveries",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "reason": {
           "en-US": "Bring orders to customers yourself: rounds for the studio, a phone for the driver, a page for the customer.",
           "de-DE": "Bestellungen selbst ausfahren: Touren für die Werkstatt, ein Telefon für den Fahrer, eine Seite für den Kunden.",
@@ -18093,7 +18093,8 @@
           "may_email"
         ],
         "stamp": "forgotten_at",
-        "links": true
+        "links": true,
+        "copies": true
       }
     },
     {
@@ -20022,6 +20023,9 @@
             "version_id",
             "design_id"
           ]
+        },
+        {
+          "posting": "van"
         }
       ]
     }

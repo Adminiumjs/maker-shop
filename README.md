@@ -20,7 +20,7 @@ the five o'clock cut-off — and the studio works Tuesday to Saturday.
 
 ## What it needs
 
-- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.17** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a shopper makes a piece
   their own, and the order line names the design they made. Adminium installs it
   with the app.
@@ -37,8 +37,9 @@ the five o'clock cut-off — and the studio works Tuesday to Saturday.
   - **Invoices & Receipts** — a receipt for an order, e-mailed and printed.
   - **Holiday calendars** — the coming public holidays on the studio's Machines
     screen, each added as a closure in a tap.
-  - **Deliveries** — the studio's own van: rounds for whoever plans them, a phone
-    for the driver, a page for the customer (see "The studio's own van" below).
+  - **Deliveries** (1.0.59 or later) — the studio's own van: rounds for whoever
+    plans them, a phone for the driver, a page for the customer (see "The
+    studio's own van" below).
     Without it, everything goes by post or courier.
 
 ## What it does
@@ -153,12 +154,12 @@ Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
 
-**Updating to the next version (from 0.2.21).** Update Adminium to 0.4.15 or
+**Updating to 0.2.22 (from 0.2.21).** Update Adminium to 0.4.17 or
 later first, then Maker Shop in place; every row stays, and orders on the bench,
 ready or in the post go on as they were. The update asks you to allow what the
 shop's public page newly shows: whether an order goes with the studio's own van,
-its day, and how far it is. Allow it, or keep 0.2.21. Deliveries is suggested,
-never needed.
+its day, and how far it is. Allow it, or keep 0.2.21. Deliveries (1.0.59
+or later) is suggested, never needed.
 
 **Updating to 0.2.21 (from 0.2.20).** Adminium 0.4.0-rc.8 or later, as for
 0.2.20. The update changes no table and keeps every row. 0.2.21 is the first
@@ -226,10 +227,15 @@ likely to come. The days it drives are the app's setting "Our own van's days".
   happened and whether the van comes again; the studio sends it again or gives
   the money back.
 - **Deliveries switched off or removed**, the van is not offered, and an order
-  under way is posted from the post run like any other.
-- **Someone who has their details removed in the studio** is still named in
-  Deliveries for now: the order and Today say so, and the owner removes them
-  there too ("Remove this person's details" on the stop).
+  under way is posted from the post run like any other. Its address can still be
+  corrected as long as Deliveries has no stop of it; otherwise once Deliveries is
+  back.
+- **Handed over only in part**, the order says how much ("3 of 6"), and Today
+  names it until money went back or a month has passed.
+- **Someone whose details are removed** (Adminium's Privacy page) is removed from
+  Deliveries too, while it is switched off as well: their name and address, who
+  took the parcel, and the photos. That it was delivered stays. A stop still to
+  be driven stays on its round without a name or an address.
 
 A studio without Deliveries sees none of this.
 

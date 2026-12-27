@@ -11,11 +11,11 @@
  * changes and hears nothing. Their names sort in the order they are to run: the stop, its address, its pieces.
  */
 import { l } from "./labels.ts";
-import { DELIVERIES } from "./van-key.ts";
+import { DELIVERIES, VAN_POSTING } from "./van-key.ts";
 
 export { DELIVERIES };
-/** The first release an order hears back from. */
-export const DELIVERIES_RANGE = "^1.0.58";
+/** The first release that says which of its rows hold a customer, so removing one reaches their stops (`people.ts`). */
+export const DELIVERIES_RANGE = "^1.0.59";
 export const VAN_FEATURE = "own-van";
 
 export const VAN_SUGGESTION = { key: DELIVERIES, range: DELIVERIES_RANGE, reason: l("Bring orders to customers yourself: rounds for the studio, a phone for the driver, a page for the customer.") };
@@ -62,7 +62,7 @@ const vanOnly = { only: { column: "by_van", eq: true } };
 
 /** What an order posts. */
 export const VAN_ON_ORDERS = [
-  { id: "van", needs: VAN_FEATURE, into: into("stop"), ...vanOnly, ...whenReady, map: { reference: "number", language: "language" }, receipt: VAN_RECEIPT, hears: HEARS },
+  { id: VAN_POSTING, needs: VAN_FEATURE, into: into("stop"), ...vanOnly, ...whenReady, map: { reference: "number", language: "language" }, receipt: VAN_RECEIPT, hears: HEARS },
   {
     id: "van-address",
     needs: VAN_FEATURE,

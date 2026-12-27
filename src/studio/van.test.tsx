@@ -10,12 +10,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
 import type { VanService } from "./door.ts";
-import { StudioProvider } from "./env.tsx";
+import { addOnWords, StudioProvider } from "./env.tsx";
 import { kpis, postRun, vanRun, vanToDecide } from "./facts.ts";
 import { StudioApp } from "./StudioApp.tsx";
 import { useStudio, type StudioState, type View } from "./store.ts";
 import { FakeDoor } from "./testing/fakeDoor.ts";
 import { THURSDAY } from "./testing/fixture.ts";
+import { ApiError } from "./wire.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const INITIAL = useStudio.getState();
@@ -215,15 +216,6 @@ describe("the card on an order with the studio's own van", () => {
     expect(card()).toContain("This postcode is not one the van goes to.");
   });
 
-  it("someone who had their details removed: the owner is told that Deliveries still has them, on the order and on Today", async () => {
-    const d = door({ ...HEARD, status: "posted", delivery_state: "delivered", delivery_stage: 4, delivery_note: "door", delivery_how: 1 });
-    d.data.customers.find((c) => c.id === 2)!["forgotten_at"] = "2026-08-05T10:00:00.000Z";
-    await mount(d);
-    expect(card()).toContain("Deliveries still has the name and address");
-    await act(async () => root?.unmount());
-    await mount(d, "today");
-    expect($("[data-van-note=removed]")?.textContent).toContain("BR-2271");
-  });
 });
 
 describe("the lists", () => {
@@ -258,6 +250,12 @@ describe("the lists", () => {
     expect(ids({ paid: "41.95", refunded: "20.00" })).toEqual([14]);
     expect(ids({ paid: "41.95", refunded: "41.95" })).toEqual([]);
     expect(ids({ delivered_at: "2026-07-01T14:20:00.000Z" })).toEqual([]);
+    // Handed over only in part: until some money went back, or a month passed.
+    const part = { delivery_state: "delivered", delivery_stage: 4, delivery_note: "2/3", delivery_how: 6 };
+    expect(ids(part)).toEqual([14]);
+    expect(ids({ ...part, paid: "41.95", refunded: "9.00" })).toEqual([]);
+    expect(ids({ ...part, delivered_at: "2026-07-01T14:20:00.000Z" })).toEqual([]);
+    expect(ids({ ...part, delivery_note: "door", delivery_how: 1 })).toEqual([]);
   });
 
   it("an order that is ready for the van is not late the day after its post-by", () => {
@@ -272,11 +270,28 @@ describe("the lists", () => {
 
 describe("without Deliveries", () => {
   it("an order the van was to take is posted like any other, and its card says so", async () => {
-    const d = door({ address_open: 1 }, { addOns: ["customiser"] });
+    const d = door({ address_open: 1, address_line1: "3 Mill Lane" }, { addOns: ["customiser"] });
     expect(postRun(d.data, d.facts().addOns).map((o) => o.id)).toEqual([14]);
     await mount(d);
     expect(card()).toContain("no van takes it. Post it like any other order.");
+    // Deliveries has no stop of it, so its address can still be put right.
+    expect(button("Correct the address")).toBeDefined();
+  });
+
+  it("an order Deliveries has a stop of keeps its address until Deliveries is back", async () => {
+    await mount(door({ ...HEARD, delivery_stage: 1 }, { addOns: ["customiser"] }));
+    expect(card()).toContain("The address can be corrected when Deliveries is back.");
     expect(button("Correct the address")).toBeUndefined();
+  });
+
+  it("a refusal for an add-on that is switched off, or away, says which part waits", () => {
+    const t = ((key: string, vars?: Record<string, string>) => [key, vars?.["name"]].filter(Boolean).join(" ")) as never;
+    const said = (params: Record<string, unknown>) => addOnWords(t, new ApiError(409, "REFUSED", "", params));
+    expect(said({ reason: "add-on-off" })).toBe("studio.addOn.off");
+    expect(said({ reason: "add-on-keeps" })).toBe("studio.addOn.keeps");
+    expect(said({ reason: "add-on-holds", name: "Deliveries" })).toBe("studio.addOn.holds Deliveries");
+    expect(said({ reason: "add-on-unavailable" })).toBe("studio.addOn.away");
+    expect(said({ reason: "limit" })).toBeNull();
   });
 
   it("no screen says a word of a van", async () => {

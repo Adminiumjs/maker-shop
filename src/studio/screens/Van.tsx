@@ -12,12 +12,12 @@ import { CalendarDays, Check, CircleHelp, CloudOff, Inbox, Lock, MapPin, Navigat
 
 import "./van.css";
 
-import { HOW, howOf, isVan, REMOVAL_REACHES_DELIVERIES, roundDay, stageOf, STAGES, vanDay, vanGoesTo } from "../../van.ts";
+import { HOW, howOf, isVan, roundDay, stageOf, STAGES, vanDay, vanGoesTo } from "../../van.ts";
 import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 import { markHandedOver } from "../actions.ts";
-import type { Person, StudioData, VanDoor, VanService } from "../door.ts";
+import type { Person, VanDoor, VanService } from "../door.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
-import { goesWithVan, handedAnyway, handedInPart, isLive, lately, linesOf, serviceOf, vanRun, vanRuns, vanToDecide } from "../facts.ts";
+import { goesWithVan, handedAnyway, handedInPart, isLive, linesOf, serviceOf, vanRun, vanRuns, vanToDecide } from "../facts.ts";
 import { useFmt, weekdayName, type Fmt } from "../format.ts";
 import { mayKeepVan } from "../roles.ts";
 import { go, useStudio } from "../store.ts";
@@ -129,25 +129,13 @@ function Ended({ order }: { order: Row }) {
   );
 }
 
-const customerOf = (data: StudioData, order: Row): Row | undefined => data.customers.find((c) => same(c.id, order["customer_id"]));
-
-/** Someone who had their details removed in the studio, whose stop still names them: Deliveries is told by hand until it hears of it itself. */
-export function removedStillInVan(data: StudioData, order: Row): boolean {
-  return !REMOVAL_REACHES_DELIVERIES && num(order["van_receipt"]) !== null && text(customerOf(data, order)?.["forgotten_at"]) !== null;
-}
-
-/** The orders of people who had their details removed in the last 30 days: what Today reminds the owner of. */
-export function removedLately(data: StudioData, now: number): Row[] {
-  return data.orders.filter((o) => {
-    if (!removedStillInVan(data, o)) return false;
-    const at = Date.parse(String(customerOf(data, o)?.["forgotten_at"]));
-    return !Number.isNaN(at) && lately(at, now);
-  });
-}
-
-/** Whether this person may put a van order's address right now: the owner, while the driver is not at the door. */
+/**
+ * Whether this person may put a van order's address right now: the owner, while the driver is not at the door. While
+ * Deliveries is switched off, only an order it has said nothing of: a stop would keep the old address, and Adminium
+ * refuses the change.
+ */
 export const mayCorrectAddress = (order: Row, who: Person, addOns: readonly string[]): boolean =>
-  isVan(order) && vanRuns(addOns) && mayKeepVan(who) && num(order["address_open"]) === 1 && ["placed", "making", "ready", "posted"].includes(String(order["status"])) && text(order["address_line1"]) !== null;
+  isVan(order) && (vanRuns(addOns) || stageOf(order) === null) && mayKeepVan(who) && num(order["address_open"]) === 1 && ["placed", "making", "ready", "posted"].includes(String(order["status"])) && text(order["address_line1"]) !== null;
 
 /** The card on an order that goes with the studio's own van. */
 export function VanCard({ order }: { order: Row }) {
@@ -347,7 +335,6 @@ export function VanCard({ order }: { order: Row }) {
           {t("studio.van.address")}
         </button>
       )}
-      {owner && removedStillInVan(data, order) && <p className="st-van-say">{t("studio.van.removed")}</p>}
     </section>
   );
 }
@@ -414,13 +401,12 @@ export function VanRun() {
 
 // ── today ───────────────────────────────────────────────────────────────────
 
-/** On Today: the deliveries that did not work out and wait for a word, and (the owner's) people whose details Deliveries still has. */
+/** On Today: the deliveries that did not work out, or only in part, and wait for a word. */
 export function VanNotes() {
   const t = useT();
   const data = useData();
   const { door } = useEnv();
   const waiting = vanToDecide(data, door.now());
-  const removed = mayKeepVan(door.who()) ? removedLately(data, door.now()) : [];
   const links = (orders: Row[]) =>
     orders.map((order) => (
       <button key={String(order.id)} type="button" className="lg-st-go st-van-ref" onClick={() => go("order", { orderId: order.id })}>
@@ -434,14 +420,6 @@ export function VanNotes() {
           <Truck size={16} aria-hidden="true" className="st-van-flip" />
           <span>
             {t("studio.van.tile")} {links(waiting)}
-          </span>
-        </div>
-      )}
-      {removed.length > 0 && (
-        <div className="lg-st-warn" role="note" data-van-note="removed">
-          <TriangleAlert size={16} aria-hidden="true" />
-          <span>
-            {t("studio.van.removed")} {links(removed)}
           </span>
         </div>
       )}

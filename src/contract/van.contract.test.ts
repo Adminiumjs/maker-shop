@@ -15,7 +15,7 @@
  *     neighbour took it; that only some of it was handed over; that nobody was there, and nothing else of it moves;
  *   - what its customer reads, and what is kept from them; when they are asked for a review;
  *   - a round that is over leaves its open stop waiting for a new day;
- *   - whether removing somebody in the studio reaches their stop is what `REMOVAL_REACHES_DELIVERIES` says;
+ *   - REMOVING a customer, by themselves or by the studio, empties their stops too, while Deliveries is off as well;
  *   - Deliveries SWITCHED OFF: every order is made ready as before, and the van's is caught up with later.
  *
  * It runs with `CONTRACT=1` where a built Adminium and the add-ons, Deliveries among them, are, and says why it skipped
@@ -30,7 +30,7 @@ import type { AdminiumStudio } from "../studio/adminiumStudio.ts";
 import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Caller, type Engine } from "../testing/contract-harness.ts";
 import { MANIFEST_TEXT } from "../testing/contract-release.ts";
 import { markHandedOver } from "../studio/actions.ts";
-import { REMOVAL_REACHES_DELIVERIES } from "../van.ts";
+import { sinkMail } from "./mail.ts";
 import { day, heard, iso, linesOf, mailsOf, makeReady, num, office, placeOrder, plainPieces, staged, standUp, stopsOf, thisApp, THURSDAY, yes, type Stand } from "../testing/van-stand.ts";
 
 const ADD_ONS = ["customiser", "forms", DELIVERIES] as const;
@@ -301,19 +301,52 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
         await van.home(run);
       }, 300_000);
 
-      it("removes a person in Deliveries too, or says that it does not (`REMOVAL_REACHES_DELIVERIES`)", async () => {
-        const order = await ready("Lea");
-        await hears(order, "the stop", staged(1));
-        ok(await stand.admin.post("/api/v1/privacy/erase", { address: order["email"], confirm: order["email"] }));
-        await new Promise((done) => setTimeout(done, 10_000));
-        const [stop] = await stops(order);
-        expect((stop?.["name"] ?? null) === null).toBe(REMOVAL_REACHES_DELIVERIES);
-      }, 300_000);
+      it("removes a customer from Deliveries too: by themselves, by staff, and while it is switched off", async () => {
+        const toggle = async (enabled: boolean) => void ok(await stand.admin.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "maker" }));
+        const TABLES = ["deliveries_stops", "deliveries_stop_items", "deliveries_handovers", "deliveries_tries"];
+        /** Every word Deliveries still has of somebody, over the tables a stop writes to. */
+        const kept = async (words: string[]): Promise<string[]> => {
+          const all = JSON.stringify(await Promise.all(TABLES.map((table) => stand.rows(table))));
+          return words.filter((word) => all.includes(word));
+        };
+        for (const [way, who, street] of [["self", "Lea", "11 Birch Way"], ["staff", "Mara", "12 Birch Way"], ["off", "Nils", "13 Birch Way"]] as const) {
+          await stand.nextHour();
+          const { order, door } = await placeOrder(stand, who, vanId, 1, { address_line1: street });
+          await makeReady(stand, maker, order);
+          const words = [String(order["name"]), String(order["email"]), street];
+          await hears(order, "its stop", staged(1));
+          const [stop] = await stops(order);
+          const run = await van.letOut([stop!]);
+          await van.handOver(stop!, { kind: "door", to_name: String(order["name"]) });
+          await hears(order, "delivered", staged(4));
+          await van.home(run);
+          expect(await kept(words), way).toEqual(words);
+          if (way === "off") await toggle(false);
+          try {
+            if (way === "self") {
+              const email = String(order["email"]);
+              await door.after().requestCode(email, "en-US");
+              const code = await until(async () => (await sinkMail(stand.server.sink)).filter((m) => m.to.includes(email)).map((m) => /\b(\d{6})\b/.exec(m.text)?.[1]).filter((found) => found !== undefined).at(-1), "the code to sign in with", 60_000);
+              expect(await door.after().verifyCode(email, code)).toEqual({ ok: true });
+              await door.client.forgetMe();
+            } else ok(await stand.admin.post("/api/v1/privacy/erase", { address: order["email"], confirm: order["email"] }));
+          } finally {
+            if (way === "off") await toggle(true);
+          }
+          await until(async () => ((await kept(words)).length === 0 ? true : undefined), `${way}: nothing of them left in Deliveries`, 30_000);
+          // That it was handed over stays, and the studio keeps the order the law asks it to keep.
+          expect((await stops(order)).map((s) => s["state"]), way).toEqual(["delivered"]);
+          expect((await get(order))["address_line1"], way).toBe(street);
+        }
+      }, 600_000);
 
       it("makes every order ready while Deliveries is switched off, and catches up when it is back", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.admin.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "maker" }));
         const offered = async () => (await stand.shop()).catalogue.services.some((s) => s.ownVan === true);
+        await stand.nextHour();
         const [mine, post] = [(await placeOrder(stand, "Moe", vanId)).order, (await placeOrder(stand, "Nan", postId)).order];
+        const stands = await ready("Ola");
+        await hears(stands, "its stop", staged(1));
         expect(await offered()).toBe(true);
         await toggle(false);
         try {
@@ -322,12 +355,17 @@ describe.skipIf(why !== null)(`Birch Row's own van${why === null ? "" : ` — sk
           expect(await stops(mine)).toEqual([]);
           expect((await get(mine))["delivery_stage"] ?? null).toBeNull();
           expect(await offered()).toBe(false);
+          // An address is put right where Deliveries has nothing of the order; a stop would leave the driver at the old door.
+          await studio.saveAddress((await get(mine)) as never, { address_line1: "9 Elm St" });
+          const held = await stand.change(owner, "orders", stands["id"], { address_line1: "9 Elm St" });
+          expect([held.status, held.body]).toMatchObject([409, { error: { details: { reason: "add-on-holds", name: "Deliveries" } } }]);
+          expect((await get(stands))["address_line1"]).toBe("12 Mill Lane");
         } finally {
           await toggle(true);
         }
         ok(await stand.admin.post(`/api/v1/ledgers/${DELIVERIES}/stops/catch-up`, { connectionId: stand.connectionId }));
         await hears(mine, "the stop that was missed", staged(1));
-        expect((await stops(mine)).map((s) => s["line1"])).toEqual(["12 Mill Lane"]);
+        expect((await stops(mine)).map((s) => s["line1"])).toEqual(["9 Elm St"]);
         expect(await stops(post)).toEqual([]);
       }, 300_000);
     });
