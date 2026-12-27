@@ -188,7 +188,8 @@ describe.skipIf(why !== null)(`a studio on ${FROM} updated to this checkout${why
         const unasked = await staff.post(`/api/v1/apps/maker/update?connectionId=${encodeURIComponent(shopA)}`, { planChecksum: plan.checksum });
         expect(unasked.status, JSON.stringify(unasked.body).slice(0, 1500)).not.toBe(200);
         expect(JSON.stringify(unasked.body)).toMatch(/forms's \\"reviews\\"|reviews_on/);
-        const reply = await staff.post<{ from: string; to: string }>(`/api/v1/apps/maker/update?connectionId=${encodeURIComponent(shopA)}`, { planChecksum: plan.checksum, roleTables: true, publicWider: true });
+        // As the update window sends it: the shop's own access ticked, or the checkout's changed entry waits for a yes.
+        const reply = await staff.post<{ from: string; to: string }>(`/api/v1/apps/maker/update?connectionId=${encodeURIComponent(shopA)}`, { planChecksum: plan.checksum, publicAccess: true, roleTables: true, publicWider: true });
         expect(reply.status, JSON.stringify(reply.body).slice(0, 1500)).toBe(200);
         expect([reply.body.from, reply.body.to]).toEqual([FROM, app.version]);
       }, 300_000);
