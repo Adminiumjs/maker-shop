@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 0.2.23 (January 2027)
 
 Needs Adminium **0.4.34** or later (0.2.22 needed 0.4.17): update Adminium
 first. The update takes an install on 0.2.22 in place and keeps every row. It

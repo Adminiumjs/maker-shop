@@ -154,7 +154,7 @@ Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
 
-**Updating to the next version (from 0.2.22).** Update Adminium to 0.4.34 or
+**Updating to 0.2.23 (from 0.2.22).** Update Adminium to 0.4.34 or
 later first. The update keeps every row and asks you to allow what the shop's
 public page newly reads (the VAT rate, and an order's VAT and currency): leave
 the tick on, or the checkout waits for your yes. Then:
