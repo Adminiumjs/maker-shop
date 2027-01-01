@@ -222,7 +222,7 @@ describe.skipIf(why !== null)(`a shopper buys on a built Adminium${why === null 
         expect(words).toMatch(/Post by \S.*11/);
       }, 120_000);
 
-      it.skipIf(!INVOICES)(`draws BR-1001's receipt: the line at its price with its features, the pieces, no tax, and the total${INVOICES ? "" : " — skipped: no built invoices add-on beside this checkout"}`, async () => {
+      it.skipIf(!INVOICES)(`draws BR-1001's receipt: the line at its price with its features, the pieces, the postage, no tax, and the total${INVOICES ? "" : " — skipped: no built invoices add-on beside this checkout"}`, async () => {
         const render = await staff.post<{ printUrl: string }>("/api/v1/apps/maker/documents/render", { kind: "receipt", ref: "orders", pk: { id: placed.order["id"] }, locale: "en-US" });
         expect([200, 201], JSON.stringify(render.body).slice(0, 800)).toContain(render.status);
         const printed = ok(await staff.get<unknown>(render.body.printUrl.replace(server.base, "")));
@@ -230,9 +230,9 @@ describe.skipIf(why !== null)(`a shopper buys on a built Adminium${why === null 
         expect(words).toContain("Engraved walnut coasters");
         expect(words).toMatch(/Subtotal\s*£34\.00/);
         expect(words).toMatch(/Total\s*£37\.95/);
-        // The postage is not tax: the studio's prices include any, and the receipt says none.
-        expect(words).not.toMatch(/\bTax\b/);
-        expect(words).not.toContain("£3.95");
+        // The postage stands on its own row; with no rate in the settings the receipt names no tax.
+        expect(words).toContain("£3.95");
+        expect(words).not.toMatch(/\b(Tax|VAT)\b/);
       }, 120_000);
 
       it("answers a retry with the order already made", async () => {

@@ -93,7 +93,7 @@ describe("the points to check", () => {
     // The orders and payments kept for the tax office keep the name and the address.
     const copies = (manifest.people[0]!.copies as { table?: string; column?: string; evenIfKept?: boolean }[]).filter((c) => c.table === "orders");
     for (const kept of ["name", "address_line1", "town"]) expect(copies.find((c) => c.column === kept)?.evenIfKept, kept).toBeUndefined();
-    expect(point("privacy-text").choice["en-US"]).toContain("with the name and address");
+    expect(point("privacy-text").choice["en-US"]).toContain("with the name, the address and the words on a piece");
     // No e-mail of its own on a cancelled order, money paid back or a late parcel.
     expect(manifest.emailTemplates.filter((t) => /cancel|refund|late|delay/.test(t.key)).map((t) => t.key)).toEqual([]);
   });

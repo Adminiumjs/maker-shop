@@ -1102,14 +1102,14 @@
         "zh-TW": "只有您知道自己使用哪些主機、郵件、支付和快遞服務，它們位於何處，以及您還收集哪些資料。"
       },
       "choice": {
-        "en-US": "The shop brings no finished text. Name each service, what it gets and how long you keep things. When you remove somebody's details under Privacy in Adminium, orders and payments stay for the tax office, with the name and address: say that too.",
-        "de-DE": "Der Shop bringt keinen fertigen Text mit. Nennen Sie jeden Dienst, was er bekommt und wie lange Sie etwas aufheben. Entfernen Sie in Adminium unter Datenschutz jemandes Angaben, bleiben Bestellungen und Zahlungen für das Finanzamt mit Namen und Adresse stehen: Auch das gehört hinein.",
-        "fr-FR": "La boutique ne fournit pas de texte tout fait. Nommez chaque service, ce qu’il reçoit et vos durées de conservation. Quand vous retirez les données d’une personne sous Confidentialité dans Adminium, commandes et paiements restent pour l’administration fiscale, avec le nom et l’adresse : dites-le aussi.",
-        "da-DK": "Butikken har ingen færdig tekst med. Nævn hver tjeneste, hvad den får, og hvor længe du gemmer ting. Når du fjerner nogens oplysninger under Privatliv i Adminium, bliver ordrer og betalinger til skattevæsenet, med navn og adresse: Skriv også det.",
-        "cs-CZ": "Obchod nepřináší hotový text. Uveďte každou službu, co dostává a jak dlouho věci uchováváte. Když v Adminiu v části Soukromí odstraníte něčí údaje, objednávky a platby zůstanou pro finanční úřad i se jménem a adresou: napište i to.",
-        "ar-EG": "لا يأتي المتجر بنص جاهز. اذكر كل خدمة وما تتلقاه ومدة الاحتفاظ. وعندما تزيل بيانات شخص من صفحة الخصوصية في Adminium، تبقى الطلبات والدفعات لمصلحة الضرائب مع الاسم والعنوان: اذكر ذلك أيضًا.",
-        "zh-CN": "商店不提供现成文本。请写明每项服务、它获得哪些信息以及保存多久。当您在 Adminium 的隐私页面删除某人的信息时，订单和付款会为税务机关保留，包括姓名和地址：这一点也请写明。",
-        "zh-TW": "商店不提供現成文字。請寫明每項服務、它獲得哪些資料以及保存多久。當您在 Adminium 的隱私頁面刪除某人的資料時，訂單和付款會為稅務機關保留，包括姓名和地址：這一點也請寫明。"
+        "en-US": "The shop brings no finished text. Name each service, what it gets and how long you keep things. When you remove somebody's details under Privacy in Adminium, orders and payments stay for the tax office, with the name, the address and the words on a piece: say that too.",
+        "de-DE": "Der Shop bringt keinen fertigen Text mit. Nennen Sie jeden Dienst, was er bekommt und wie lange Sie etwas aufheben. Entfernen Sie in Adminium unter Datenschutz jemandes Angaben, bleiben Bestellungen und Zahlungen für das Finanzamt mit Namen, Adresse und den Worten auf einem Stück stehen: Auch das gehört hinein.",
+        "fr-FR": "La boutique ne fournit pas de texte tout fait. Nommez chaque service, ce qu’il reçoit et vos durées de conservation. Quand vous retirez les données d’une personne sous Confidentialité dans Adminium, commandes et paiements restent pour l’administration fiscale, avec le nom, l’adresse et les mots d’une pièce : dites-le aussi.",
+        "da-DK": "Butikken har ingen færdig tekst med. Nævn hver tjeneste, hvad den får, og hvor længe du gemmer ting. Når du fjerner nogens oplysninger under Privatliv i Adminium, bliver ordrer og betalinger til skattevæsenet, med navn, adresse og ordene på en ting: Skriv også det.",
+        "cs-CZ": "Obchod nepřináší hotový text. Uveďte každou službu, co dostává a jak dlouho věci uchováváte. Když v Adminiu v části Soukromí odstraníte něčí údaje, objednávky a platby zůstanou pro finanční úřad i se jménem, adresou a textem na kousku: napište i to.",
+        "ar-EG": "لا يأتي المتجر بنص جاهز. اذكر كل خدمة وما تتلقاه ومدة الاحتفاظ. وعندما تزيل بيانات شخص من صفحة الخصوصية في Adminium، تبقى الطلبات والدفعات لمصلحة الضرائب مع الاسم والعنوان والكلمات على القطعة: اذكر ذلك أيضًا.",
+        "zh-CN": "商店不提供现成文本。请写明每项服务、它获得哪些信息以及保存多久。当您在 Adminium 的隐私页面删除某人的信息时，订单和付款会为税务机关保留，包括姓名、地址和作品上的文字：这一点也请写明。",
+        "zh-TW": "商店不提供現成文字。請寫明每項服務、它獲得哪些資料以及保存多久。當您在 Adminium 的隱私頁面刪除某人的資料時，訂單和付款會為稅務機關保留，包括姓名、地址和作品上的文字：這一點也請寫明。"
       }
     },
     {

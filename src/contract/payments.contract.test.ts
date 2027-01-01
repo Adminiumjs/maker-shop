@@ -221,6 +221,15 @@ describe.skipIf(why !== null)(`paying online on a built Adminium${why === null ?
             return num(held["pay_due"]) === 0 ? held : undefined;
           }, "the order paid", 60_000);
           expect(num(paid["paid"])).toBe(num(paid["total"]));
+          // While it is only asked for, it is in whatever the pay page will ask; once paid, in what was paid, and it stays there.
+          expect([order["currency"] ?? "", paid["currency"]]).toEqual(["", "GBP"]);
+          ok(await staff.patch(`/api/v1/connections/${connectionId}`, { currency: "EUR" }));
+          try {
+            expect((await row("orders", order["id"]))["currency"]).toBe("GBP");
+            expect((await rows("order_lines")).filter((l) => String(l["order_id"]) === String(order["id"])).map((l) => l["currency"])).toEqual(["GBP"]);
+          } finally {
+            ok(await staff.patch(`/api/v1/connections/${connectionId}`, { currency: "GBP" }));
+          }
           const payments = (await rows("payments")).filter((p) => String(p["order_id"]) === String(order["id"]));
           expect(payments).toHaveLength(1);
           // The service as Adminium names it ("Demo" for its pretend one, in test mode), and the payment's reference, once.

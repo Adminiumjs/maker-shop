@@ -377,6 +377,14 @@ describe.skipIf(why !== null)(`after the order, on a built Adminium${why === nul
         const erased = (await rows("proofs")).filter((p) => ids.has(String(p["order_id"])));
         expect(erased.map((p) => p["change_note"] ?? null)).toEqual(erased.map(() => null));
         expect(erased.map((p) => p["picture"] ?? null)).toEqual(erased.map(() => null));
+        // What they wrote about a problem goes with their name and address; the report stays, emptied.
+        const mine = (await rows("problem_reports")).filter((r) => String(r["order_id"]) === String(placed.find((o) => o["number"] === "BR-1001")!["id"]));
+        expect(mine.length).toBeGreaterThan(0);
+        expect(JSON.stringify(mine)).not.toMatch(/One coaster came cracked|Priya|birch-row-shoppers/);
+        // And so for somebody who only asked for something: no order, no account.
+        expect(JSON.stringify(await rows("commission_requests"))).toContain("A sign for the allotment gate");
+        ok(await staff.post("/api/v1/privacy/erase", { address: ASKER, confirm: ASKER }));
+        expect(JSON.stringify(await rows("commission_requests"))).not.toMatch(/A sign for the allotment gate|Bex Thorne/);
       }, 120_000);
     });
   });

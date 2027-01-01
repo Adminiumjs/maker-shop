@@ -10,7 +10,7 @@
 #                  e-mail sent to the SMTP sink, the review e-mails with
 #                  Forms & surveys, the rework installed into a database
 #                  still holding the old example's tables, and the last
-#                  releases (0.2.19 and 0.2.21, their packages) updated in
+#                  releases (0.2.19, 0.2.21 and 0.2.22, their packages) updated in
 #                  place to this build. It skips
 #                  without the checkouts; here `ADMINIUM_REQUIRE_CONTRACT=1`
 #                  makes a skip a failure, so it cannot go quietly green.
@@ -106,11 +106,11 @@ jobs:
             npm run build -w "packages/$key"
           done
 
-      # Two earlier releases, as an operator has them installed: the update contracts install these bytes, checked
+      # Three earlier releases, as an operator has them installed: the update contracts install these bytes, checked
       # against RELEASES.json, and update them in place to this build.
       - name: The earlier releases' packages
         run: |
-          for version in 0.2.19 0.2.21; do
+          for version in 0.2.19 0.2.21 0.2.22; do
             curl -fsSL "https://downloads.adminium.dev/apps/maker/maker-$version.tgz" -o "$RUNNER_TEMP/maker-$version.tgz"
           done
 
@@ -137,6 +137,7 @@ jobs:
           ADMINIUM_REQUIRE_CONTRACT: "1"
           CONTRACT_FROM_0219: ${{ runner.temp }}/maker-0.2.19.tgz
           CONTRACT_FROM_0221: ${{ runner.temp }}/maker-0.2.21.tgz
+          CONTRACT_FROM_0222: ${{ runner.temp }}/maker-0.2.22.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.
