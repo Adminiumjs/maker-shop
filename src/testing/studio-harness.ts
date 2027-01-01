@@ -110,7 +110,7 @@ export function addOnBundle(key: string): Bundle {
 /** This app's package: its manifest (or the text given: the same app written for another floor), its sample files, and a placeholder page for each side. */
 export function appBundle(options: { manifest?: string } = {}): Bundle {
   const text = options.manifest ?? read(join(REPO, "manifest.json"));
-  const manifest = JSON.parse(text) as { key: string; version: string; sampleData?: { file: string; addOns?: Record<string, { file: string }> } };
+  const manifest = JSON.parse(text) as { key: string; version: string; points?: unknown; sampleData?: { file: string; addOns?: Record<string, { file: string }> } };
   const files: Record<string, Buffer> = {
     "package.json": Buffer.from(JSON.stringify({ name: `@adminiumjs/app-${manifest.key}`, version: manifest.version })),
     "manifest.json": Buffer.from(text),
@@ -122,6 +122,8 @@ export function appBundle(options: { manifest?: string } = {}): Bundle {
     // …and the files its rows name (`seeds/showcase/`: photos, models, cut files), packed as the release packs all of `seeds/`.
     filesUnder(join(REPO, "seeds"), "seeds/", files);
   }
+  // …and the words, which a release packs too: Adminium refuses points to check that name words it can't find.
+  if (manifest.points !== undefined) filesUnder(join(REPO, "translations"), "translations/", files);
   return bundle(files, manifest.key, manifest.version);
 }
 
