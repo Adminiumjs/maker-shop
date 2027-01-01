@@ -98,7 +98,7 @@ describe.skipIf(why !== null)(`0.2.22 updated to the VAT rate and an order's own
         const words = await mailOf(sold);
         expect(words).toMatch(new RegExp(`Including VAT £${num(sold["tax"]).toFixed(2).replace(".", "\\.")}`));
         // In the EU, with the notice's link; it has no words of the buyer's, so nothing of "no right of withdrawal".
-        expect(words).toContain("Your legal guarantee rights");
+        expect(words).toContain("The EU's notice on the legal guarantee: https://europa.eu/youreurope/");
         expect(words).not.toContain("Made to your design");
       }, 180_000);
 
