@@ -116,8 +116,11 @@ export const VERSION = "0.2.22";
  * 0.4.17 removes a customer from the rows an add-on made of their orders
  * (`people[].copies` naming a posting), and saves an order's correction while
  * an add-on is switched off, wherever that add-on has nothing of it.
+ * 0.4.34 lists the app's points to check in Studio (`points`), draws a
+ * receipt's delivery and its tax rate, and ships the EU's own notice on the
+ * legal guarantee with its legal kit.
  */
-export const MIN_ADMINIUM = "0.4.17";
+export const MIN_ADMINIUM = "0.4.34";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

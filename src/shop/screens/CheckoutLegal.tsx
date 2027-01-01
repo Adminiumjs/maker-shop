@@ -8,7 +8,8 @@
  *   - Directly above the order button (§ 312j(2)): the order's main points
  *     (each piece and how many, the post, the total), the legal-guarantee box
  *     while the EU parts are on (labelled as a translation where the language
- *     is not an official EU one), and the links to the terms, privacy and
+ *     is not an official EU one) with the EU's own notice in it, what a piece
+ *     made with the buyer's words means for cancelling it, and the links to the terms, privacy and
  *     withdrawal pages. No acceptance tick: the button is the acceptance (CD2).
  *   - The button's own words (§ 312j(3)): "zahlungspflichtig bestellen",
  *     "Order and pay" (`legal.orderButton`), whatever the way to pay.
@@ -25,6 +26,8 @@ import { hrefOf } from "../route.ts";
 import { countryName, count, listOf, money } from "../format.ts";
 import { Mono } from "../parts.tsx";
 import { useShop, type ShopView } from "../store.ts";
+import { GuaranteeNotice } from "../GuaranteeNotice.tsx";
+import { VatInTotal } from "../Vat.tsx";
 import { ContractStepsFold } from "./ContractSteps.tsx";
 import { rich } from "../words.tsx";
 
@@ -69,6 +72,8 @@ export function GuaranteeBox() {
         {g.paras.map((p, i) => (
           <p key={i}>{p}</p>
         ))}
+        {/* The EU's own notice, which the words above don't replace. */}
+        <GuaranteeNotice picture />
       </div>
     </div>
   );
@@ -92,6 +97,9 @@ export function BeforeOrder() {
   const figures = useShop((s) => s.basketQuote?.figures ?? null);
   const m = (value: unknown) => money(value, currency, locale);
   const lines = figures?.lines ?? [];
+  // The basket's lines, in the same order: which of them carry the buyer's own words or design.
+  const basket = useShop((s) => s.basket);
+  const ownWords = (i: number) => basket[i] !== undefined && ((basket[i]!.lettering ?? "") !== "" || basket[i]!.design !== null);
   return (
     <div className="lg-before" data-legal="before-order">
       <ContractStepsFold />
@@ -100,7 +108,10 @@ export function BeforeOrder() {
         <ul>
           {lines.map((line, i) => (
             <li key={i}>
-              <span>{rich(t, "legal.co.line", { name: String(line["product_name"] ?? ""), qty: <Mono>{count(Number(line["qty"] ?? 0), locale)}</Mono> })}</span>
+              <span>{rich(t, "legal.co.line", { name: String(line["product_name"] ?? ""), qty: <Mono>{count(Number(line["qty"] ?? 0), locale)}</Mono> })}
+                {/* A main point of a piece made with them, and of that piece only. */}
+                {euOn && ownWords(i) && <span className="lg-points-note" data-legal="made-to-design">{t("legal.madeToDesign")}</span>}
+              </span>
               <Mono>{m(line["line_total"])}</Mono>
             </li>
           ))}
@@ -117,6 +128,7 @@ export function BeforeOrder() {
             </li>
           )}
         </ul>
+        <VatInTotal order={figures?.order ?? null} currency={currency} />
       </section>
       {euOn && <GuaranteeBox />}
       <p className="lg-accept">

@@ -105,7 +105,7 @@ export function OrdersScreen() {
                 <span className={`st-stage-line${waiting ? " st-stage-line--warn" : ""}`}>{waiting ? t("bench.order.waitingPicture") : [...new Set(lines.map((l) => t(STAGE_WORD[String(l["stage"])] ?? "bench.col.to-make")))].join(" · ").toLocaleLowerCase()}</span>
               </span>
               <span className="st-cell-stack st-end st-wide">
-                <span className="st-mono st-cell-strong">{fmt.money(order["total"])}</span>
+                <span className="st-mono st-cell-strong">{fmt.money(order["total"], order)}</span>
                 {paying && <OrderPayChip order={order} />}
               </span>
               <span className="st-end">
@@ -364,7 +364,7 @@ export function PostScreen() {
                   <span className="st-parcel-side">
                     <span className="st-mono st-small">{t("bench.post.weight", { weight: fmt.kg(order["weight_g"]) })}</span>
                     <span className="st-badge">{text(serviceOf(data, order)?.["name"])}</span>
-                    <span className="st-mono st-cell-strong">{fmt.money(order["postage"])}</span>
+                    <span className="st-mono st-cell-strong">{fmt.money(order["postage"], order)}</span>
                   </span>
                 </div>
                 <div className="st-pieces">

@@ -50,6 +50,10 @@ export const ORDER_SELECT = [
   "postage",
   "pieces_total",
   "total",
+  // The VAT in the total and its rate, and what its amounts are in once that is settled.
+  "vat_rate",
+  "tax",
+  "currency",
   "placed_at",
   "post_by",
   "posted_at",
@@ -186,7 +190,7 @@ export const LOOK_SECTION_SELECT = ["id", "section", "shown", "position"];
 export const FOOTER_LINK_SELECT = ["id", "label", "url", "position"];
 export const NAV_PAGE_SELECT = ["id", "page", "in_nav", "in_footer", "position"];
 
-export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "home_country", "reviews_on", "reviews_public", "reviews_publish", "review_link", "look", "logo", "tagline", "accent", "accent_dark", "font", ...HOME_SELECT, ...THEME_SELECT, ...LEGAL_SELECT];
+export const SETTINGS_SELECT = ["id", "studio_name", "address", "phone", "email", "about", "about_page", "materials_note", "ref_prefix", "taking_orders", "vat_rate", "home_country", "reviews_on", "reviews_public", "reviews_publish", "review_link", "look", "logo", "tagline", "accent", "accent_dark", "font", ...HOME_SELECT, ...THEME_SELECT, ...LEGAL_SELECT];
 
 /** The legal texts' published versions, as the shop reads them: never who published one. */
 export const LEGAL_VERSION_SELECT = ["id", "version", "legal_notice", "terms", "privacy", "withdrawal_info", "published_at"];

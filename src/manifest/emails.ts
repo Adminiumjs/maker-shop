@@ -95,6 +95,8 @@ export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
   reviewByVan: string;
   /** Said only while the shop shows its reviews (`practice.reviews_public`). */
   reviewPublic: string;
+  /** Under the totals, where the order has a VAT rate. */
+  vatRow: string;
   /** The five star links' words, each with its own plural: "1 star", "2 stars" … "5 stars". */
   stars: readonly [string, string, string, string, string];
 };
@@ -139,7 +141,8 @@ export const EMAIL_EN: EmailWords = {
   reviewNoStop: "Don't want these? Write to {{practice.email}} and we won't ask again.",
   whyReview: "You're getting this because you ordered from {{appName}}. We ask once, with one reminder.",
   reviewByVan: "We made it for your order {{order.number}} and brought it a week ago. Tell other shoppers what you think: it takes a minute.",
-  reviewPublic: "We read every review first, and we show good and bad ones alike.",
+  reviewPublic: "We show good and bad reviews alike.",
+  vatRow: "Including VAT",
   stars: ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"],
   "order-received": {
     name: "Order received",
@@ -253,7 +256,7 @@ export const EMAIL_EN: EmailWords = {
   },
 };
 
-type Block = { block: string; id: string; data: Record<string, unknown> };
+type Block = { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string } };
 const text = (id: string, ...paras: string[]): Block => ({ block: "email.text", id, data: { paras } });
 /** Facts as label and value rows; `onlyWith` leaves the block out when its value is empty. */
 const facts = (id: string, lines: { label: string; amount: string }[], onlyWith?: string): Block => ({
@@ -317,14 +320,15 @@ const KEPT = "order.legal_version";
 /**
  * What an order e-mail carries below the order: the legal texts the order was placed under, never the studio's
  * current drafts nor a version published since. Its terms (left out while that version has none), and while its EU
- * parts are on (`practice.eu_on`) the made-to-design line, its withdrawal information and the EU's model withdrawal
+ * parts are on (`practice.eu_on`) the made-to-design line (for an order with such a piece), its withdrawal information and the EU's model withdrawal
  * form. Only one of the two versions is ever filled, so each text reads both: the one the order names prints, the
  * other prints nothing. (A block takes one condition, so an empty withdrawal text prints no placeholder line: Adminium
  * tells the owner in Studio while a needed text is empty.) The words are legal-kit's. Product research, not legal
  * advice.
  */
 const legalParts = (all: AllWords): Block[] => [
-  only(text("made-to-design", all.madeToDesign), "practice.eu_on"),
+  // Only an order with a piece made with the buyer's words or design, and it says which pieces it is about.
+  { ...only(text("made-to-design", all.madeToDesign, all.othersKeepIt), "practice.eu_on"), showWhen: { var: "order.with_own_words" } },
   only({ block: "email.heading", id: "terms-title", data: { text: all.termsTitle, level: 2 } }, `${PLACED}.terms`),
   only(text("terms", `{{${PLACED}.terms}}`), `${PLACED}.terms`),
   only({ block: "email.heading", id: "terms-title-kept", data: { text: all.termsTitle, level: 2 } }, `${KEPT}.terms`),
@@ -333,10 +337,12 @@ const legalParts = (all: AllWords): Block[] => [
   only(text("withdraw", `{{${PLACED}.withdrawal_info|}}{{${KEPT}.withdrawal_info|}}`), "practice.eu_on"),
   only({ block: "email.heading", id: "form-title", data: { text: all.form.title, level: 2 } }, "practice.eu_on"),
   only(text("form", all.form.intro, all.form.to, ...all.form.lines, all.form.note), "practice.eu_on"),
+  // The Commission's guidelines want the EU's notice on the legal guarantee named in the confirmation too, by its link.
+  only(text("guarantee-notice", all.guaranteeNotice), "practice.eu_on"),
 ];
 
 /** The blocks every copy of an order's confirmation carries, whoever edited it (`mustCarry`, Adminium 0.3.86). */
-export const MUST_CARRY = ["terms", "withdraw", "form"] as const;
+export const MUST_CARRY = ["terms", "withdraw", "form", "guarantee-notice"] as const;
 /** B0: the receipt "Cancel a contract" sends: what was sent, as it was typed, and when it was received. */
 const receiptFacts = (all: AllWords): Block[] => [
   facts("declared", [
@@ -368,6 +374,7 @@ function layout(kind: Kind, all: AllWords) {
         { label: all.postage, amount: "{{order.postage}}" },
         { label: all.total, amount: "{{order.total}}" },
       ]));
+      blocks.push(facts("vat", [{ label: all.vatRow, amount: "{{order.tax}}" }], "order.vat_rate"));
       // One the studio brings with its own van says the van's day, any other the day it is posted.
       blocks.push(unless(facts("post-by", [{ label: all.postBy, amount: "{{order.post_by}}" }]), "order.van_order"));
       blocks.push(facts("van-day", [{ label: all.vanDay, amount: "{{order.est_van_day}}" }], "order.van_order"));
@@ -380,6 +387,7 @@ function layout(kind: Kind, all: AllWords) {
         { label: all.postage, amount: "{{order.postage}}" },
         { label: all.total, amount: "{{order.total}}" },
       ]));
+      blocks.push(facts("vat", [{ label: all.vatRow, amount: "{{order.tax}}" }], "order.vat_rate"));
       // Nothing is made before it is paid: the date is the one it would be posted by if it were paid now.
       blocks.push(facts("post-by", [{ label: all.postBy, amount: "{{order.post_by}}" }], "order.post_free"));
       blocks.push(facts("post-by-today", [{ label: all.postByToday, amount: "{{order.post_by}}" }], "order.post_hold"));
@@ -394,6 +402,7 @@ function layout(kind: Kind, all: AllWords) {
         { label: all.postage, amount: "{{order.postage}}" },
         { label: all.paidRow, amount: "{{order.paid}}" },
       ]));
+      blocks.push(facts("vat", [{ label: all.vatRow, amount: "{{order.tax}}" }], "order.vat_rate"));
       blocks.push(...postByRows(all));
       blocks.push(button("follow", all.follow));
       break;

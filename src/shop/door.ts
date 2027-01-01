@@ -92,6 +92,8 @@ function keepSession(purpose: string, session: HeldSession | null): void {
 const text = (value: unknown): string | null => (value === null || value === undefined || value === "" ? null : String(value));
 const num = (value: unknown): number | null => (value === null || value === undefined || value === "" || Number.isNaN(Number(value)) ? null : Number(value));
 /** A yes/no as every engine answers it (SQLite and MySQL may say 0 and 1). */
+/** A rate above nothing, as a number. */
+const rateOf = (value: unknown): number | null => (Number(value ?? 0) > 0 ? Number(value) : null);
 const yes = (value: unknown): boolean => value === true || value === 1 || value === "1" || value === "true";
 const id = (value: unknown): Id | null => (value === null || value === undefined || value === "" ? null : (value as Id));
 const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
@@ -353,6 +355,7 @@ export function catalogueFrom(
       theme: themeOf(studio),
       footer: footerOf(studio, rows.footerLinks),
       navPages: navPagesOf(rows.navPages),
+      vatRate: rateOf(studio["vat_rate"]),
       // B0: whether the EU parts show (Adminium works it out from the switch and the country).
       euOn: yes(studio["eu_on"]),
       // A row a release behind has neither switch: no review request is sent, and no review is shown.

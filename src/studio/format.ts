@@ -11,8 +11,11 @@ import { dayIn } from "./time.ts";
 import { num } from "./wire.ts";
 
 export interface Fmt {
-  /** A stored amount in the studio's money; a dash when it is empty. */
-  money(value: unknown): string;
+  /**
+   * A stored amount in the studio's money; a dash when it is empty. `of`: the order or the payment it belongs to, whose
+   * own currency it then reads in, also after the studio has changed its currency.
+   */
+  money(value: unknown, of?: { readonly [column: string]: unknown }): string;
   /** A stored date (`YYYY-MM-DD`): "Thu 6 Aug". */
   day(day: string | null): string;
   /** A stored date in full: "Thursday 6 August". */
@@ -52,9 +55,10 @@ export function useFmt(): Fmt {
     const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
     const hourOf = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
     return {
-      money: (value) => {
+      money: (value, of) => {
         const n = num(value);
-        return n === null ? "—" : money(n, currency);
+        const own = of?.["currency"];
+        return n === null ? "—" : money(n, typeof own === "string" && own !== "" ? own : currency);
       },
       day: (day) => (day === null ? "—" : short.format(noon(day))),
       dayLong: (day) => (day === null ? "—" : long.format(noon(day))),

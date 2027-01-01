@@ -16,6 +16,7 @@ import { madeOncePaid, payNow, usePay } from "../pay.ts";
 import { isVan } from "../../van.ts";
 import type { Confirmed } from "../store.ts";
 import { useShop } from "../store.ts";
+import { currencyOf } from "../Vat.tsx";
 import type { Id, Row } from "../port.ts";
 
 export interface PayCardProps {
@@ -34,7 +35,7 @@ export interface PayCardProps {
 
 export function PayCard({ order, via, confirmed, reread, later = false, bare = false }: PayCardProps) {
   const { t, locale } = useI18n();
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(order, useShop((s) => s.config.currency));
   const port = useShop((s) => s.port);
   const going = usePay((s) => s.going);
   const failed = usePay((s) => s.failed);

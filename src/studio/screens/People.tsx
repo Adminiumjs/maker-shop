@@ -125,7 +125,7 @@ function Person({ person }: { person: Row }) {
               <span className={`st-past-state${live ? " st-past-state--live" : ""}`}>{live ? t("bench.customers.live") : t("bench.customers.posted", { day: fmt.moment(order["posted_at"]) })}</span>
               <span className="st-past-charged">
                 {t("studio.customers.chargedOne")}
-                <span className="st-mono st-cell-strong">{fmt.money(order["total"])}</span>
+                <span className="st-mono st-cell-strong">{fmt.money(order["total"], order)}</span>
               </span>
             </div>
             {linesOf(data, order).map((line) => (

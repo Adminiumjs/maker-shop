@@ -52,7 +52,8 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "Sie möchten diese E-Mails nicht? Schreiben Sie an {{practice.email}}, dann fragen wir nicht mehr.",
     whyReview: "Sie erhalten diese E-Mail, weil Sie bei {{appName}} bestellt haben. Wir fragen einmal und erinnern einmal.",
     reviewByVan: "Wir haben es für Ihre Bestellung {{order.number}} gefertigt und vor einer Woche gebracht. Erzählen Sie anderen, was Sie davon halten: Es dauert nur eine Minute.",
-    reviewPublic: "Wir lesen jede Bewertung zuerst und zeigen gute wie schlechte gleichermaßen.",
+    reviewPublic: "Gute wie schlechte Bewertungen zeigen wir gleichermaßen.",
+    vatRow: "Darin enthaltene MwSt.",
     stars: ["1 Stern", "2 Sterne", "3 Sterne", "4 Sterne", "5 Sterne"],
     "order-received": {
       name: "Bestellung eingegangen",
@@ -206,7 +207,8 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "Vous n’en voulez pas ? Écrivez à {{practice.email}} et nous ne vous demanderons plus rien.",
     whyReview: "Vous recevez cet e-mail car vous avez commandé chez {{appName}}. Nous demandons une fois, avec un seul rappel.",
     reviewByVan: "Nous l’avons fabriqué pour votre commande {{order.number}} et apporté il y a une semaine. Dites aux autres clients ce que vous en pensez : cela prend une minute.",
-    reviewPublic: "Nous lisons chaque avis d’abord, et nous montrons les bons comme les mauvais.",
+    reviewPublic: "Nous montrons les bons avis comme les mauvais.",
+    vatRow: "Dont TVA",
     stars: ["1 étoile", "2 étoiles", "3 étoiles", "4 étoiles", "5 étoiles"],
     "order-received": {
       name: "Commande reçue",
@@ -360,7 +362,8 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "Vil du ikke have dem? Skriv til {{practice.email}}, så spørger vi ikke igen.",
     whyReview: "Du får denne e-mail, fordi du har bestilt hos {{appName}}. Vi spørger én gang og minder dig om det én gang.",
     reviewByVan: "Vi lavede den til din ordre {{order.number}} og kom med den for en uge siden. Fortæl andre kunder, hvad du synes: Det tager et minut.",
-    reviewPublic: "Vi læser hver anmeldelse først, og vi viser både gode og dårlige.",
+    reviewPublic: "Vi viser både gode og dårlige anmeldelser.",
+    vatRow: "Heraf moms",
     stars: ["1 stjerne", "2 stjerner", "3 stjerner", "4 stjerner", "5 stjerner"],
     "order-received": {
       name: "Bestilling modtaget",
@@ -514,7 +517,8 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "Nechcete je dostávat? Napište na {{practice.email}} a už se ptát nebudeme.",
     whyReview: "Tento e-mail dostáváte, protože jste objednali u {{appName}}. Ptáme se jednou a jednou připomeneme.",
     reviewByVan: "Vyrobili jsme to k vaší objednávce {{order.number}} a před týdnem přivezli. Napište ostatním zákazníkům, co si o tom myslíte: zabere to minutu.",
-    reviewPublic: "Každou recenzi nejdřív přečteme a ukazujeme dobré i špatné stejně.",
+    reviewPublic: "Ukazujeme dobré i špatné recenze stejně.",
+    vatRow: "Z toho DPH",
     stars: ["1 hvězdička", "2 hvězdičky", "3 hvězdičky", "4 hvězdičky", "5 hvězdiček"],
     "order-received": {
       name: "Objednávka přijata",
@@ -668,7 +672,8 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "لا تريد هذه الرسائل؟ اكتب إلى {{practice.email}} ولن نسألك مرة أخرى.",
     whyReview: "تصلك هذه الرسالة لأنك طلبت من {{appName}}. نسأل مرة واحدة مع تذكير واحد.",
     reviewByVan: "صنعناه لطلبك {{order.number}} وأوصلناه إليك قبل أسبوع. أخبر المتسوقين الآخرين برأيك: لن يستغرق ذلك سوى دقيقة.",
-    reviewPublic: "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء.",
+    reviewPublic: "نعرض التقييمات الجيدة والسيئة على حد سواء.",
+    vatRow: "منها ضريبة القيمة المضافة",
     stars: ["١ نجمة", "٢ نجمتان", "٣ نجوم", "٤ نجوم", "٥ نجوم"],
     "order-received": {
       name: "استُلم الطلب",
@@ -822,7 +827,8 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "不想收到这类邮件？写信至 {{practice.email}}，我们就不会再问。",
     whyReview: "您收到这封邮件，是因为您在{{appName}}下过订单。我们只问一次，并提醒一次。",
     reviewByVan: "这是我们为您的订单 {{order.number}} 制作的，一周前已送到您手中。告诉其他顾客您的看法：只需一分钟。",
-    reviewPublic: "每条评价我们都会先阅读，好评差评一视同仁地展示。",
+    reviewPublic: "好评差评，我们一视同仁地展示。",
+    vatRow: "其中增值税",
     stars: ["1 星", "2 星", "3 星", "4 星", "5 星"],
     "order-received": {
       name: "已收到订单",
@@ -976,7 +982,8 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewNoStop: "不想收到這類郵件？寫信至 {{practice.email}}，我們就不會再問。",
     whyReview: "您收到這封郵件，是因為您在{{appName}}下過訂單。我們只問一次，並提醒一次。",
     reviewByVan: "這是我們為您的訂單 {{order.number}} 製作的，一週前已送到您手中。告訴其他顧客您的看法：只需一分鐘。",
-    reviewPublic: "每則評價我們都會先閱讀，好評負評一視同仁地展示。",
+    reviewPublic: "好評負評，我們一視同仁地展示。",
+    vatRow: "其中營業稅",
     stars: ["1 顆星", "2 顆星", "3 顆星", "4 顆星", "5 顆星"],
     "order-received": {
       name: "已收到訂單",

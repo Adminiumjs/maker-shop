@@ -159,6 +159,8 @@ export interface Studio {
   takingOrders: boolean;
   /** The studio's own country, as a two-letter code, once it has said. */
   homeCountry?: string | null;
+  /** The VAT in the studio's prices, in percent; null where it charges none. */
+  vatRate?: number | null;
   /** The address a shopper writes to, where the studio shows one. */
   email?: string | null;
   /** The studio's own look (`brand.ts`), each null where it keeps the shop's: its logo's address, the line under its name, its accent (#rrggbb) in light and dark, its typeface. */

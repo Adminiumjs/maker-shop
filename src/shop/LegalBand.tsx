@@ -9,13 +9,15 @@
  * links wherever the server counts something here (Adminium 0.3.98). Drawn after the footer on every
  * screen, the checkout included. It is the shop's own and never a slot, so
  * no skin reaches it (A1 cuts the slots round it; the kit's scan checks it is
- * there and seen, `[data-kit-band]`). Product research, not legal advice.
+ * there and seen, `[data-kit-band]`). "Your legal guarantee rights" opens the
+ * EU's own notice (EU; `GuaranteeNotice`). Product research, not legal advice.
  */
 import { FileX } from "lucide-react";
 
 import "./legal.css";
 
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import { GuaranteeNotice } from "./GuaranteeNotice.tsx";
 import { goView, useShop, type ShopView } from "./store.ts";
 import { ShopVisitLink } from "./Visits.tsx";
 
@@ -43,6 +45,7 @@ export function LegalBand() {
             {t(l.label)}
           </button>
         ))}
+        <GuaranteeNotice className="lg-band-link" />
         {/* "Visit counting" (Adminium 0.3.98): drawn only where the server says something is counted here. */}
         <ShopVisitLink className="lg-band-link" />
         {euOn && (

@@ -10,6 +10,8 @@
 }
 
 .sh-app {
+  /* A skin package's CSS may ask this frame for its width: the container the skin contract names. */
+  container: shop / inline-size;
   min-block-size: 100vh;
   display: flex;
   flex-direction: column;

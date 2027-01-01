@@ -8,6 +8,7 @@ import { Minus, Package, Plus, ShoppingBag, TriangleAlert } from "lucide-react";
 import type { MessageKey } from "../../i18n/index.tsx";
 import { useI18n } from "../../i18n/index.tsx";
 import { count, dayLong, money } from "../format.ts";
+import { VatInTotal } from "../Vat.tsx";
 import { Mono, PieceIcon, Tile } from "../parts.tsx";
 import type { Figures, Row } from "../port.ts";
 import { basketQty, basketRemove, goView, openProduct, optionById, productById, requoteBasket, useShop, type BasketLine } from "../store.ts";
@@ -170,6 +171,7 @@ export function BasketScreen() {
               <span>{t("shop.sum.total")}</span>
               <Mono>{figures === null ? "…" : m(figures.order["total"])}</Mono>
             </div>
+            <VatInTotal order={figures?.order ?? null} currency={currency} />
             {quote?.state === "failed" ? (
               <div className="sh-note sh-note--bad" role="alert">
                 <TriangleAlert size={16} aria-hidden="true" />

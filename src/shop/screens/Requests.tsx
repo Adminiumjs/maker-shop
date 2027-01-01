@@ -11,7 +11,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { againForm, askErrors, problemErrors, sendAsk, sendProblem, typeAsk, typeProblem, useAfter, type FormState, type ProblemKind } from "../after.ts";
 import { Swatch } from "../parts.tsx";
+import { hrefOf } from "../route.ts";
 import { goView, useShop } from "../store.ts";
+import { rich } from "../words.tsx";
 
 const focusSoon = (id: string) => setTimeout(() => document.getElementById(id)?.focus(), 0);
 
@@ -147,6 +149,27 @@ export function AskScreen() {
   );
 }
 
+/**
+ * Beside "I've changed my mind", while the shop's EU parts are on: this form is a message, and the law gives the buyer
+ * a right of their own (14 days from the day the goods arrive, the standard delivery back), with a button of its own.
+ * In a new tab: what they are filling in stays as it is. Product research, not legal advice.
+ */
+function RightToCancel() {
+  const { t } = useI18n();
+  const euOn = useShop((s) => s.catalogue?.studio.euOn === true);
+  if (!euOn) return null;
+  const link = (view: "withdraw" | "withdrawalInfo", words: string) => (
+    <a href={hrefOf({ view, code: null })} target="_blank" rel="noopener">
+      {words}
+    </a>
+  );
+  return (
+    <p className="lg-right" data-legal="right-to-cancel">
+      {rich(t, "after.wrong.right", { cancel: link("withdraw", t("legal.band.cancel")), withdrawal: link("withdrawalInfo", t("legal.band.withdrawal")) })}
+    </p>
+  );
+}
+
 const KINDS: [ProblemKind, MessageKey, MessageKey][] = [
   ["damaged", "after.wrong.kind.damaged", "after.wrong.kind.damaged.sub"],
   ["wrong", "after.wrong.kind.wrong", "after.wrong.kind.wrong.sub"],
@@ -243,6 +266,7 @@ export function ProblemScreen() {
             </span>
           )}
         </div>
+        {problem.values.what === "mind" && <RightToCancel />}
         <Field id="sa-wr-details" label={t("after.wrong.details")} error={detailsErr}>
           <textarea id="sa-wr-details" className={input(detailsErr !== null, "sa-textarea")} rows={3} maxLength={200} value={problem.values.details} placeholder={t("after.wrong.detailsPlaceholder")} onChange={(e) => typeProblem({ details: e.target.value })} {...tied("sa-wr-details", detailsErr !== null)} />
         </Field>

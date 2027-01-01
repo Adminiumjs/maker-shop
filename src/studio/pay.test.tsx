@@ -186,7 +186,7 @@ describe("with payments on", () => {
     const door = paying();
     await mount(door, "order", { orderId: 10 });
     await press(button("Cancel the order"));
-    expect(document.querySelector("[role='dialog']")?.textContent).toContain("Cancel BR-2276 for Iris P. It isn't paid, so nothing is given back. This can't be undone.");
+    expect(document.querySelector("[role='dialog']")?.textContent).toContain("Cancel BR-2276 for Iris P. It isn't paid, so nothing is given back. No e-mail tells them: write to them yourself. This can't be undone.");
     await press(document.querySelector<HTMLElement>("[role='dialog'] .st-btn--danger"));
     expect(door.trail()).toEqual(["moveLine 101 make→cancelled", "moveOrder 10 placed→cancelled"]);
   });

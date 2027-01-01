@@ -29,10 +29,15 @@ import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 import { CUSTOMISER } from "./postings.ts";
 import { VAN_POSTING } from "./van-key.ts";
 
-/** The sentence shown beside the tick at checkout, and its version. */
+/**
+ * The sentence shown beside the tick at checkout, and its version. Where the studio is in the EU or the EEA
+ * (`by-country`: the country its pay page names, else the database's time zone) a yes waits for a click in the mail
+ * Adminium sends: until then nothing is logged and `may_email` stays off. Elsewhere it counts at once.
+ */
 export const NEWS_TICK = {
   column: "may_email",
   purpose: "newsletter",
+  confirm: "by-country",
   wording: {
     version: 1,
     // The checkout shows this sentence beside the box, in the shopper's language: the consent log keeps which.
@@ -83,6 +88,7 @@ export const PEOPLE = [
       { table: "orders", column: "address_line2", holds: "details", via: "customer_id" },
       { table: "orders", column: "town", holds: "details", via: "customer_id" },
       { table: "orders", column: "postcode", holds: "details", via: "customer_id" },
+      { table: "orders", column: "note", holds: "details", via: "customer_id", evenIfKept: true },
       { table: "orders", column: "phone", holds: "phone", via: "customer_id", evenIfKept: true },
       // The words on a piece, and the line in a few words that repeats them.
       { table: "order_lines", column: "lettering", holds: "details", via: "customer_id" },
@@ -92,8 +98,10 @@ export const PEOPLE = [
       // A request or a problem is nobody's account: found by the address it holds.
       { table: "commission_requests", column: "name", holds: "name" },
       { table: "commission_requests", column: "email", holds: "email" },
+      { table: "commission_requests", column: "idea", holds: "details" },
       { table: "problem_reports", column: "name", holds: "name" },
       { table: "problem_reports", column: "email", holds: "email" },
+      { table: "problem_reports", column: "details", holds: "details" },
       // A "Cancel a contract" declaration names nobody's account: found by the address it holds, downloaded with the
       // person's data, and on erase kept with the row the law keeps for the contract's time (legal-kit's copies).
       ...withdrawalPeopleCopies(),

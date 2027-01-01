@@ -15,7 +15,7 @@
  * Every legal text is the studio's own: nothing here is legal prose of the
  * app's. Product research, not legal advice.
  */
-import { LEGAL_EMAIL_WORDS as KIT_WORDS, NO_WITHDRAWAL, type EmailForm } from "@adminiumjs/legal-kit";
+import { GUARANTEE_NOTICE, LEGAL_EMAIL_WORDS as KIT_WORDS, NO_WITHDRAWAL, noticeLanguageOf, noticeLink, type EmailForm } from "@adminiumjs/legal-kit";
 
 import type { Tag } from "./labels.ts";
 import type { Words } from "./emails.ts";
@@ -46,7 +46,23 @@ export interface LegalEmailWords {
   form: EmailForm;
   /** While the EU parts are on: a piece made to the shopper's design carries no right of withdrawal (§ 312g(2) no. 1 BGB). */
   madeToDesign: string;
+  /** Under it, the app's own line: which pieces that is about, and that the others keep the right. */
+  othersKeepIt: string;
+  /** The EU's notice on the legal guarantee, by its name and its link. */
+  guaranteeNotice: string;
 }
+
+/** The made-to-design line is the kit's; an order may hold other pieces too, so this says which ones it means. */
+export const OTHERS_KEEP_IT: Record<Tag, string> = {
+  "en-US": "That goes for the pieces made with your own words or design. For every other piece you keep the right to cancel.",
+  "de-DE": "Das gilt für die Stücke, die mit Ihren eigenen Worten oder nach Ihrem Entwurf gefertigt werden. Für alle anderen Stücke haben Sie weiterhin ein Widerrufsrecht.",
+  "fr-FR": "Cela vaut pour les pièces réalisées avec vos propres mots ou votre dessin. Pour toutes les autres, vous gardez votre droit de rétractation.",
+  "da-DK": "Det gælder de stykker, der laves med dine egne ord eller dit eget design. For alle andre stykker har du stadig fortrydelsesret.",
+  "cs-CZ": "Platí to u kousků vyrobených s vaším textem nebo podle vašeho návrhu. U všech ostatních máte právo odstoupit od smlouvy.",
+  "ar-EG": "ينطبق ذلك على القطع المصنوعة بكلماتك أو بتصميمك. أما كل القطع الأخرى فيبقى لك حق الانسحاب بشأنها.",
+  "zh-CN": "这适用于用您自己的文字或设计制作的作品。其他作品您仍享有撤销权。",
+  "zh-TW": "這適用於用您自己的文字或設計製作的作品。其他作品您仍享有撤銷權。",
+};
 
 /** The business the e-mails name: this install's, as Adminium keeps it. */
 export const BUSINESS = { name: "{{legal.business.name}}", address: "{{legal.business.address|}}", email: "{{legal.business.email|}}" } as const;
@@ -73,6 +89,8 @@ function wordsOf(tag: Tag): LegalEmailWords {
     notWritten: k.notWritten,
     form: { ...k.form, to: k.form.to.replace("{to}", TRADER) },
     madeToDesign: NO_WITHDRAWAL[tag].madeToDesign,
+    othersKeepIt: OTHERS_KEEP_IT[tag],
+    guaranteeNotice: `${GUARANTEE_NOTICE[tag].name}: ${noticeLink(noticeLanguageOf(tag))}`,
   };
 }
 

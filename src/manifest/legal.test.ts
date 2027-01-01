@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { evaluateFormula } from "@adminiumjs/manifest";
 import { buildManifest } from "./build.ts";
 import { templateOf } from "./emails.ts";
+import { OTHERS_KEEP_IT } from "./emails-legal.ts";
 import { OUTBOX } from "./outbox.ts";
 import { PUBLIC_ACCESS, PUBLIC_REFS, SETTINGS_SELECT } from "./public.ts";
 import { ROLES } from "./roles.ts";
@@ -110,19 +111,23 @@ describe("the e-mails", () => {
 
   it.each(["order-received", "order-unpaid", "order-paid"] as const)("%s carries the texts of the version the order was placed under (Adminium's, or for an older order the studio's own), and while EU is on the made-to-design line, its withdrawal information and the model form", (kind) => {
     const b = blocks(kind);
-    expect(b.map((x) => x.id).slice(-9)).toEqual(["made-to-design", "terms-title", "terms", "terms-title-kept", "terms-kept", "withdraw-title", "withdraw", "form-title", "form"]);
+    expect(b.map((x) => x.id).slice(-10)).toEqual(["made-to-design", "terms-title", "terms", "terms-title-kept", "terms-kept", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice"]);
     const only = (id: string) => b.find((x) => x.id === id)!.data["onlyWith"];
     expect(only("terms-title")).toBe("order.legal.terms");
     expect(only("terms")).toBe("order.legal.terms");
     expect(only("terms-title-kept")).toBe("order.legal_version.terms");
     expect(only("terms-kept")).toBe("order.legal_version.terms");
-    for (const id of ["keep-it", "made-to-design", "withdraw-title", "withdraw", "form-title", "form"]) expect(only(id), id).toBe("practice.eu_on");
+    for (const id of ["keep-it", "made-to-design", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice"]) expect(only(id), id).toBe("practice.eu_on");
     expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{order.legal.terms}}"]);
     expect(b.find((x) => x.id === "terms-kept")!.data["paras"]).toEqual(["{{order.legal_version.terms}}"]);
     // One of the two is filled for an order, never both: the one it was placed under prints.
     expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{order.legal.withdrawal_info|}}{{order.legal_version.withdrawal_info|}}"]);
     // The corrected made-to-design line (legal-kit's, V15): no right of withdrawal.
-    expect(b.find((x) => x.id === "made-to-design")!.data["paras"]).toEqual(["Made to your design: no right of withdrawal"]);
+    expect(b.find((x) => x.id === "made-to-design")!.data["paras"]).toEqual(["Made to your design: no right of withdrawal", OTHERS_KEEP_IT["en-US"]]);
+    // Only an order with such a piece: one of the studio's own pieces can be sent back, and its e-mail never says otherwise.
+    expect((b.find((x) => x.id === "made-to-design") as { showWhen?: unknown }).showWhen).toEqual({ var: "order.with_own_words" });
+    // The EU's own notice on the legal guarantee, by its name and the address its QR code leads to.
+    expect(b.find((x) => x.id === "guarantee-notice")!.data["paras"]).toEqual(["The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"]);
     // Never the drafts nor today's published texts: those change after the order, its version does not.
     expect(JSON.stringify(b)).not.toMatch(/practice\.(terms|withdrawal_info|privacy|legal_notice)/);
     expect(JSON.stringify(b)).not.toMatch(/\{\{legal\.(terms|withdrawal_info|privacy|legal_notice)/);
@@ -133,7 +138,7 @@ describe("the e-mails", () => {
 
   it("every copy of an order's confirmation carries its terms, withdrawal information and model form, whoever edited it", () => {
     const templates = buildManifest()["emailTemplates"] as { key: string; mustCarry?: string[] }[];
-    for (const kind of ["order-received", "order-unpaid", "order-paid"]) expect(templates.find((t) => t.key === `maker-${kind}`)!.mustCarry, kind).toEqual(["terms", "withdraw", "form"]);
+    for (const kind of ["order-received", "order-unpaid", "order-paid"]) expect(templates.find((t) => t.key === `maker-${kind}`)!.mustCarry, kind).toEqual(["terms", "withdraw", "form", "guarantee-notice"]);
     expect(templates.find((t) => t.key === "maker-proof-ready")!.mustCarry).toBeUndefined();
   });
 

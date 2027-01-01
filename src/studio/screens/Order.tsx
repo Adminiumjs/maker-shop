@@ -105,7 +105,7 @@ export function OrderScreen() {
           </h1>
           <span className="st-order-meta">
             {/* With payments on, what the order comes to is its total, and the chips say whether it is paid. */}
-            {t(paying ? "studio.pay.meta" : "studio.order.meta", { customer, town: text(order["town"]) ?? "", day: fmt.moment(order["placed_at"]), total: fmt.money(order["total"]) })}
+            {t(paying ? "studio.pay.meta" : "studio.order.meta", { customer, town: text(order["town"]) ?? "", day: fmt.moment(order["placed_at"]), total: fmt.money(order["total"], order) })}
           </span>
           {paying && <PayChips order={order} />}
         </div>
@@ -184,7 +184,7 @@ export function OrderScreen() {
             <span className="st-service-name">{text(service?.["name"])}</span>
             <span className="st-service-sub">{text(service?.["detail"])}</span>
           </span>
-          <span className="st-service-price">{fmt.money(order["postage"])}</span>
+          <span className="st-service-price">{fmt.money(order["postage"], order)}</span>
         </div>
         {order["abroad"] === true && <OrderPhone order={order} />}
         {posted ? (

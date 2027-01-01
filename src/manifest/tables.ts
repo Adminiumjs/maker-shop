@@ -51,6 +51,8 @@ export interface Column {
   index?: true;
   scale?: number | "currency";
   rules?: Record<string, unknown>;
+  /** A figure the app works with, left out of Adminium's pages until somebody asks for it. */
+  hidden?: true;
   label?: Labels | Record<string, string>;
 }
 
@@ -344,6 +346,26 @@ const LINE_TOTAL = { add: [{ mul: ["each", "qty"] }, { coalesce: ["features_tota
 /** A unit's price with its features: the features a piece times the pieces a unit, so `qty` times it is the line total exactly. */
 const EACH_WITH_FEATURES = { add: ["each", { mul: [{ coalesce: ["features_each", 0] }, { coalesce: ["pieces_per_unit", 1] }] }] };
 /**
+ * 1 for a piece made with the buyer's own words or design, empty for one only chosen from the studio's options: what the
+ * law of withdrawal tells apart (Directive 2011/83/EU, Article 16(c)), so the e-mail says it of these pieces alone.
+ */
+const OWN_WORDS = { if: [{ and: [{ isNull: "lettering" }, { isNull: "design_id" }] }, { div: [0, 0] }, 1] };
+/** The order's VAT rate as a figure: none is nothing. */
+const RATE = { coalesce: ["vat_rate", 0] };
+/** A price with VAT in it, without. */
+const withoutVat = (gross: string) => ({ round: [{ div: [{ mul: [{ coalesce: [gross, 0] }, 100] }, { add: [100, RATE] }] }, 2] });
+/** The VAT in the order's total, at the rate it was placed with: nothing where the studio charges none. */
+const VAT_IN_TOTAL = { round: [{ div: [{ mul: [{ coalesce: ["total", 0] }, RATE] }, { add: [100, RATE] }] }, 2] };
+/**
+ * What the order's amounts are in, kept when the studio changes its currency: what it was paid in, else what it was
+ * placed in. One that waits to be paid online names none, so its page, its e-mail and the payment page all ask for the
+ * studio's currency of today; so does an order from before these columns that was never paid online.
+ */
+const ITS_CURRENCY = {
+  // (Joined of nothing, a text is empty: a formula has no empty text of its own.)
+  if: [{ isNull: "paid_in" }, { if: [{ eq: ["pay_online", true] }, { join: ["paid_in", "paid_in"] }, "placed_in"] }, "paid_in"],
+};
+/**
  * Whether a line may go to the bench: one with nothing on it to proof goes;
  * one with words or a design goes once its latest proof is approved.
  */
@@ -628,6 +650,8 @@ export const TABLES: Table[] = [
       // The country the studio delivers inside, as a two-letter code: what a new order's country starts as. Never guessed.
       text("home_country", 2, "Studio's country", { ...opt, rules: { personal: false, normalize: "code" } }),
       bool("taking_orders", "Taking orders", true),
+      // The VAT in the studio's prices, in percent. Empty: it charges none, and nothing in the shop says VAT.
+      num("vat_rate", 2, "VAT in your prices (%)", { ...opt, rules: { personal: false, validation: { min: 1, max: 50 } } }),
       // With online payments on: a line goes on the machine only once its order is paid. The app's own admin sets it.
       bool("pay_first", "Take payment before making", false),
       // The shop's look (brand.ts): its logo in the header and the browser tab, the line under its name, its accent
@@ -941,6 +965,9 @@ export const TABLES: Table[] = [
       fk("service_id", "postage_services", "Postage"),
       figure("item_count", "int", "Items", { rollup: { from: "order_lines", via: "order_id", sum: "qty" } }),
       // The parcel's weight: its pieces and the packing, as the settings say it weighs.
+      // How many of its lines are made with the buyer's words or design, and 1 when any is: the e-mail's line about them.
+      { ...figure("own_words_lines", "int", "Lines with the customer's words", { personal: false, rollup: { from: "order_lines", via: "order_id", sum: "own_words" } }), hidden: true },
+      { ...figure("with_own_words", "int", "Has the customer's words", { personal: false, formula: ONE_IF({ gt: [{ coalesce: ["own_words_lines", 0] }, 0] }) }), hidden: true },
       figure("pieces_weight_g", "int", "Pieces' weight (g)", { rollup: { from: "order_lines", via: "order_id", sum: "weight_g" } }),
       figure("packing_g", "int", "Packing (g)", { default: { from: setting("packaging_grams") } }),
       figure("weight_g", "int", "Weight (g)", { formula: { add: [{ coalesce: ["pieces_weight_g", 0] }, { coalesce: ["packing_g", 0] }] } }),
@@ -951,9 +978,16 @@ export const TABLES: Table[] = [
       money("postage", "Postage", { copy: { via: "postage_rate_id", from: "price", mode: "always" } }),
       money("pieces_total", "Pieces", { rollup: { from: "order_lines", via: "order_id", sum: "line_total" } }),
       money("total", "Total", { formula: { add: [{ coalesce: ["pieces_total", 0] }, { coalesce: ["postage", 0] }] } }),
-      // The studio's prices include any tax: nothing is added on top. Kept as a figure so a receipt says so, and
-      // never reads the postage as tax.
-      money("tax", "Tax", { formula: { mul: [{ coalesce: ["total", 0] }, 0] } }),
+      // The studio's prices include any tax: nothing is added on top. The rate is the one the order was placed with; the
+      // figure is the VAT in its total, and the receipt's two rows above it are before tax, so the three add up.
+      num("vat_rate", 2, "VAT (%)", { ...opt, rules: { personal: false, default: { from: setting("vat_rate") } } }),
+      money("tax", "Tax", { formula: VAT_IN_TOTAL }),
+      { ...money("receipt_postage", "Postage before tax", { personal: false, formula: withoutVat("postage") }), hidden: true },
+      { ...money("receipt_pieces", "Pieces before tax", { personal: false, formula: { sub: [{ coalesce: ["total", 0] }, { add: [{ coalesce: ["tax", 0] }, { coalesce: ["receipt_postage", 0] }] }] } }), hidden: true },
+      // What its amounts are in, also after the studio has changed its currency: e-mails and papers read it on the row.
+      { ...text("placed_in", 3, "Currency when it was placed", { ...opt, rules: { personal: false, default: { from: "connection.currency" } } }), hidden: true },
+      { ...text("paid_in", 3, "Currency it was paid in", { ...opt, rules: { personal: false, rollup: { from: "payments", via: "order_id", latest: { of: "currency", by: "paid_at" } } } }), hidden: true },
+      text("currency", 3, "Currency", { ...opt, rules: { personal: false, formula: ITS_CURRENCY } }),
       at("placed_at", "Placed", { ...opt, rules: stamp("now", onCreate) }),
       // The day the last of its pieces goes in the post: its latest line's.
       date("post_by", "Post by", { ...opt, rules: { rollup: { from: "order_lines", via: "order_id", latest: { of: "post_by", by: "post_by" } } } }),
@@ -1159,6 +1193,9 @@ export const TABLES: Table[] = [
       // A design in the Customiser, found by its code: the shopper types the code, Adminium fills the link.
       text("design_code", 40, "Design code", opt),
       link("design_id", "designs", "Design", { lookup: { from: "design_code", table: { addOn: CUSTOMISER, table: "designs" }, column: "code" } }),
+      { ...figure("own_words", "int", "With the customer's words", { personal: false, formula: OWN_WORDS }), hidden: true },
+      // Its order's currency: an e-mail prints the line's price by its own row.
+      { ...text("currency", 3, "Currency", { ...opt, rules: { personal: false, copy: { via: "order_id", from: "currency", mode: "always", follow: true } } }), hidden: true },
       // The price, copied from the product and its options as they were when the line was made.
       { ref: "unit_price", type: "decimal", scale: "currency", nullable: true, label: l("Price"), rules: { copy: { via: "product_id", from: "price", mode: "always" } } },
       money("material_delta", "Material difference", { copy: { via: "material_id", from: "price", mode: "always" } }),

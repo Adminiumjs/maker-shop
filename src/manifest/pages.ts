@@ -415,7 +415,7 @@ const SPECS: PageSpec[] = [
         f("story_alt"),
       ],
       // B0: the legal texts the shop's pages and order e-mails carry, and the EU switch (empty: the studio's country).
-      [f("home_country"), toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
+      [f("home_country"), f("vat_rate", { control: "number" }), toggle("sells_eu"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
     ),
   },
   {

@@ -80,7 +80,7 @@ export function PayChips({ order }: { order: Row }) {
       {pay.refunded > 0 && (
         <span className="st-paychip">
           <Undo2 size={13} aria-hidden="true" />
-          {t("studio.pay.chip.refunded", { amount: fmt.money(pay.refunded) })}
+          {t("studio.pay.chip.refunded", { amount: fmt.money(pay.refunded, order) })}
         </span>
       )}
     </span>
@@ -160,7 +160,7 @@ export function PaymentCard({ order }: { order: Row }) {
                   <Globe size={13} aria-hidden="true" />
                   {t("studio.pay.service", { service: serviceName(text(p["provider"])) })}
                 </span>
-                <span className="st-payrow-amount st-mono">{fmt.money(p["amount"])}</span>
+                <span className="st-payrow-amount st-mono">{fmt.money(p["amount"], p)}</span>
               </div>
               {/* Each refund with who gave it and why, where Adminium tells this person; else what went back in all. */}
               {refunded > 0 && kept?.[text(p["payment_ref"]) ?? ""] !== undefined
@@ -172,7 +172,7 @@ export function PaymentCard({ order }: { order: Row }) {
                           <span className="st-payrow-label">{t("studio.pay.refunded")}</span>
                           <span className="st-payrow-sub">{toldOf(r)}</span>
                         </span>
-                        <span className="st-payrow-amount st-mono">−{fmt.money(r.amount)}</span>
+                        <span className="st-payrow-amount st-mono">−{fmt.money(r.amount, p)}</span>
                       </div>
                     ))
                 : refunded > 0 && (
@@ -180,7 +180,7 @@ export function PaymentCard({ order }: { order: Row }) {
                       <span className="st-payrow-text">
                         <span className="st-payrow-label">{t("studio.pay.refunded")}</span>
                       </span>
-                      <span className="st-payrow-amount st-mono">−{fmt.money(refunded)}</span>
+                      <span className="st-payrow-amount st-mono">−{fmt.money(refunded, p)}</span>
                     </div>
                   )}
             </li>
@@ -189,7 +189,7 @@ export function PaymentCard({ order }: { order: Row }) {
       </ul>
       {pay.owes && (
         <div className="st-payhint">
-          <span>{t("studio.pay.hint", { amount: fmt.money(pay.due) })}</span>
+          <span>{t("studio.pay.hint", { amount: fmt.money(pay.due, order) })}</span>
           {madeOncePaid(order) && (
             <span className="st-payhint-lock">
               <Lock size={13} aria-hidden="true" />
@@ -200,7 +200,7 @@ export function PaymentCard({ order }: { order: Row }) {
       )}
       <div className="st-paysum">
         <span>{t(pay.owes ? "studio.pay.sumDue" : "studio.pay.sumPaid")}</span>
-        <span className="st-mono">{fmt.money(pay.owes ? pay.due : pay.paidSum - pay.refunded)}</span>
+        <span className="st-mono">{fmt.money(pay.owes ? pay.due : pay.paidSum - pay.refunded, order)}</span>
       </div>
     </section>
   );
@@ -225,7 +225,7 @@ export function PayActions({ order }: { order: Row }) {
       try {
         const link = await d.payLink(order);
         await navigator.clipboard?.writeText(link.url);
-        return t("studio.pay.copied", { amount: fmt.money(pay.due) });
+        return t("studio.pay.copied", { amount: fmt.money(pay.due, order) });
       } catch {
         toast(t("studio.pay.copyFailed", { ref }), "warn");
         return null;
@@ -358,13 +358,14 @@ function OwnRefund({ order, payment }: { order: Row; payment: Row }) {
     run(async () => {
       await door.refund!(payment, typed.toFixed(2), why.trim());
       close();
-      return t("studio.pay.refundedToast", { amount: fmt.money(typed) });
+      return t("studio.pay.refundedToast", { amount: fmt.money(typed, order) });
     });
   if (step === 2)
     return (
       <div className="st-refund">
-        <p className="st-refund-say">{oneStop(t("studio.pay.refundSay", { amount: fmt.money(typed), customer: text(order["name"]) ?? "", ref: text(order["number"]) ?? "", why: why.trim() }))}</p>
+        <p className="st-refund-say">{oneStop(t("studio.pay.refundSay", { amount: fmt.money(typed, order), customer: text(order["name"]) ?? "", ref: text(order["number"]) ?? "", why: why.trim() }))}</p>
         <p className="st-small">{t("studio.pay.cantUndo")}</p>
+        <p className="st-small">{t("studio.pay.refundTell")}</p>
         <div className="st-dialog-foot">
           <button type="button" className="st-btn" onClick={() => setStep(1)}>
             {t("studio.pay.back")}
@@ -388,11 +389,11 @@ function OwnRefund({ order, payment }: { order: Row; payment: Row }) {
           aria-describedby={tried && badAmount ? "st-refund-amount-help st-refund-amount-err" : "st-refund-amount-help"}
         />
         <span id="st-refund-amount-help" className="st-small">
-          {t("studio.pay.upTo", { amount: fmt.money(most) })}
+          {t("studio.pay.upTo", { amount: fmt.money(most, order) })}
         </span>
         {tried && badAmount && (
           <span id="st-refund-amount-err" role="alert" className="st-error">
-            {t("studio.pay.errAmount", { amount: fmt.money(most) })}
+            {t("studio.pay.errAmount", { amount: fmt.money(most, order) })}
           </span>
         )}
       </label>

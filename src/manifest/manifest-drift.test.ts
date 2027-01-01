@@ -46,7 +46,7 @@ describe("manifest.json is what src/manifest/ writes", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("maker");
     expect(manifest["version"]).toBe("0.2.22");
-    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.17");
+    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.34");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);
   });
@@ -237,9 +237,8 @@ describe("a shopper reads nothing of anyone else's, and nothing the studio keeps
     expect(rules("order_lines", "features_total")["formula"]).toEqual({ mul: [{ coalesce: ["features_each", 0] }, "pieces"] });
     expect(rules("order_lines", "pieces")["formula"]).toEqual({ mul: ["qty", { coalesce: ["pieces_per_unit", 1] }] });
     expect(rules("order_lines", "each_with_features")["formula"]).toEqual({ add: ["each", { mul: [{ coalesce: ["features_each", 0] }, { coalesce: ["pieces_per_unit", 1] }] }] });
-    // A tax the add-on would otherwise take as the total less the pieces, which is the postage.
-    expect([receipt.mapping["subtotal"], receipt.mapping["tax"], receipt.mapping["total"]]).toEqual([{ column: "pieces_total" }, { column: "tax" }, { column: "total" }]);
-    expect(rules("orders", "tax")["formula"]).toEqual({ mul: [{ coalesce: ["total", 0] }, 0] });
+    // The postage on a row of its own, and the order's own VAT under it: never the total less the pieces.
+    expect(["subtotal", "delivery", "taxRate", "tax", "total"].map((slot) => receipt.mapping[slot])).toEqual(["receipt_pieces", "receipt_postage", "vat_rate", "tax", "total"].map((column) => ({ column })));
   });
 
   it("counts a customer's orders and what they were charged without the cancelled ones", () => {

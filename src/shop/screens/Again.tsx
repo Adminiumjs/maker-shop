@@ -12,6 +12,7 @@ import { isVan } from "../../van.ts";
 import { money } from "../format.ts";
 import { Mono, PieceIcon, Tile } from "../parts.tsx";
 import { productById, useShop } from "../store.ts";
+import { currencyOf } from "../Vat.tsx";
 import { rich } from "../words.tsx";
 import { LookupForm } from "./Lookup.tsx";
 import { useDay } from "./Order.tsx";
@@ -81,7 +82,7 @@ function Orders() {
               </span>
               <span className="sa-again-total">
                 <span className="sa-faint">{t("after.total")}</span>
-                <Mono className="sa-strong">{money(order["total"], currency, locale)}</Mono>
+                <Mono className="sa-strong">{money(order["total"], currencyOf(order, currency), locale)}</Mono>
               </span>
             </div>
             {lines.length === 0 ? (

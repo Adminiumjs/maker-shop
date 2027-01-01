@@ -19,6 +19,8 @@ import { catalogueOf } from "../home.ts";
 import { Mono, PieceIcon, Swatch, Tile } from "../parts.tsx";
 import { addChoiceToBasket, breaksOf, choose, figuresFor, goView, openProduct, optionById, optionsOf, productOf, requoteProduct, toast, useShop } from "../store.ts";
 import { rich } from "../words.tsx";
+import { GuaranteeNotice } from "../GuaranteeNotice.tsx";
+import { PriceNote } from "../Vat.tsx";
 import { PieceReviews } from "../reviews.tsx";
 
 const ANGLES = ["shop.product.angle.front", "shop.product.angle.threeQuarter", "shop.product.angle.top", "shop.product.angle.detail"] as const;
@@ -128,6 +130,7 @@ export function ProductScreen() {
               <Mono className="sh-each-price">{line === null ? "…" : m(line["each"])}</Mono>
               <span className="sh-each-suffix">{product.unit === "each" ? t("shop.product.eachSuffix") : t("shop.product.perSuffix", { unit: product.unit })}</span>
             </div>
+            <PriceNote />
             {product.madeFrom !== null && <p className="sh-lede sh-lede--product">{product.madeFrom}</p>}
           </div>
 
@@ -256,6 +259,13 @@ export function ProductScreen() {
                   </div>
                 )}
                 {product.letteringHint !== null && <p className="sh-small">{product.letteringHint}</p>}
+                {/* B0 (P4 D): made with the shopper's words or design, a piece has no right of withdrawal (EU). Said of those
+                    words, once there are some: without them it is the studio's own piece, and can be sent back. */}
+                {euOn && choice.lettering.trim() !== "" && (
+                  <p className="lg-made" data-legal="made-to-design">
+                    {t("legal.madeToDesign")}
+                  </p>
+                )}
                 <div className="sh-yours-foot">
                   <MailCheck size={16} aria-hidden="true" className="sh-pos" />
                   <span>{t("shop.product.proofPromise")}</span>
@@ -285,6 +295,11 @@ export function ProductScreen() {
                   <WandSparkles size={15} aria-hidden="true" />
                   {t("shop.product.yours")}
                 </a>
+                {euOn && (
+                  <p className="lg-made" data-legal="made-to-design">
+                    {t("legal.madeToDesign")}
+                  </p>
+                )}
                 <div className="sh-yours-foot">
                   <MailCheck size={16} aria-hidden="true" className="sh-pos" />
                   <span>{t("shop.product.proofPromise")}</span>
@@ -304,12 +319,7 @@ export function ProductScreen() {
               ))}
           </dl>
 
-          {/* B0 (P4 D): a piece that takes the shopper's words or design can't be returned once making starts (EU). */}
-          {euOn && (product.takesLettering || product.baseId !== null) && (
-            <p className="lg-made" data-legal="made-to-design">
-              {t("legal.madeToDesign")}
-            </p>
-          )}
+          <GuaranteeNotice />
 
           <div className="sh-total-bar">
             <div className="sh-total-text" aria-live="polite" aria-busy={busy}>

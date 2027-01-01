@@ -9,9 +9,10 @@
  * Each line is a piece as the order kept it: its name, how many, the price
  * of one after the break with its customising features (named under it), and
  * the line's total, so how many times each is the total. Under them the
- * pieces' total, no tax (the studio's prices include any), and the total
- * with the postage. Invoices & Receipts has no row for a delivery charge yet,
- * so the postage is in the total and not on a line of its own.
+ * pieces and the postage, each on its own row, and the total. Where the
+ * studio's prices include VAT (its settings name the rate), the two rows are
+ * before tax and the VAT stands under them at the rate the order was placed
+ * with; where they don't, they are the prices themselves and the tax is none.
  */
 import { l } from "./labels.ts";
 
@@ -39,7 +40,9 @@ export const DOCUMENTS = [
           },
         ],
       },
-      subtotal: { column: "pieces_total" },
+      subtotal: { column: "receipt_pieces" },
+      delivery: { column: "receipt_postage" },
+      taxRate: { column: "vat_rate" },
       tax: { column: "tax" },
       total: { column: "total" },
       reference: { column: "number" },

@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.17",
+    "minAdminiumVersion": "0.4.34",
     "engines": [
       "sqlite",
       "postgres",
@@ -443,7 +443,13 @@
           ]
         },
         "subtotal": {
-          "column": "pieces_total"
+          "column": "receipt_pieces"
+        },
+        "delivery": {
+          "column": "receipt_postage"
+        },
+        "taxRate": {
+          "column": "vat_rate"
         },
         "tax": {
           "column": "tax"
@@ -862,6 +868,29 @@
               "ar-EG": "يستقبل الطلبات",
               "zh-CN": "接受订单",
               "zh-TW": "接受訂單"
+            }
+          },
+          {
+            "ref": "vat_rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT in your prices (%)",
+              "de-DE": "MwSt. in Ihren Preisen (%)",
+              "fr-FR": "TVA comprise dans vos prix (%)",
+              "da-DK": "Moms i dine priser (%)",
+              "cs-CZ": "DPH ve vašich cenách (%)",
+              "ar-EG": "ضريبة القيمة المضافة في أسعارك (%)",
+              "zh-CN": "您价格中的增值税（%）",
+              "zh-TW": "您價格中的營業稅（%）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "validation": {
+                "min": 1,
+                "max": 50
+              }
             }
           },
           {
@@ -5916,6 +5945,71 @@
             }
           },
           {
+            "ref": "own_words_lines",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Lines with the customer's words",
+              "de-DE": "Positionen mit den Worten des Kunden",
+              "fr-FR": "Lignes avec les mots du client",
+              "da-DK": "Linjer med kundens ord",
+              "cs-CZ": "Položky s textem zákazníka",
+              "ar-EG": "بنود بكلمات العميل",
+              "zh-CN": "含顾客文字的行",
+              "zh-TW": "含顧客文字的項目"
+            },
+            "rules": {
+              "personal": false,
+              "rollup": {
+                "from": "order_lines",
+                "via": "order_id",
+                "sum": "own_words"
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "with_own_words",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Has the customer's words",
+              "de-DE": "Mit den Worten des Kunden",
+              "fr-FR": "Avec les mots du client",
+              "da-DK": "Med kundens ord",
+              "cs-CZ": "S textem zákazníka",
+              "ar-EG": "بكلمات العميل",
+              "zh-CN": "含顾客文字",
+              "zh-TW": "含顧客文字"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "coalesce": [
+                          "own_words_lines",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            },
+            "hidden": true
+          },
+          {
             "ref": "pieces_weight_g",
             "type": "int",
             "nullable": true,
@@ -6105,6 +6199,31 @@
             }
           },
           {
+            "ref": "vat_rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT (%)",
+              "de-DE": "MwSt. (%)",
+              "fr-FR": "TVA (%)",
+              "da-DK": "Moms (%)",
+              "cs-CZ": "DPH (%)",
+              "ar-EG": "ضريبة القيمة المضافة (%)",
+              "zh-CN": "增值税（%）",
+              "zh-TW": "營業稅（%）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "vat_rate"
+                }
+              }
+            }
+          },
+          {
             "ref": "tax",
             "type": "decimal",
             "scale": "currency",
@@ -6121,14 +6240,231 @@
             },
             "rules": {
               "formula": {
-                "mul": [
+                "round": [
+                  {
+                    "div": [
+                      {
+                        "mul": [
+                          {
+                            "coalesce": [
+                              "total",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "vat_rate",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "add": [
+                          100,
+                          {
+                            "coalesce": [
+                              "vat_rate",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "ref": "receipt_postage",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Postage before tax",
+              "de-DE": "Porto vor Steuer",
+              "fr-FR": "Frais de port hors taxe",
+              "da-DK": "Porto før moms",
+              "cs-CZ": "Poštovné bez daně",
+              "ar-EG": "البريد قبل الضريبة",
+              "zh-CN": "邮费（税前）",
+              "zh-TW": "郵資（稅前）"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "round": [
+                  {
+                    "div": [
+                      {
+                        "mul": [
+                          {
+                            "coalesce": [
+                              "postage",
+                              0
+                            ]
+                          },
+                          100
+                        ]
+                      },
+                      {
+                        "add": [
+                          100,
+                          {
+                            "coalesce": [
+                              "vat_rate",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  2
+                ]
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "receipt_pieces",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Pieces before tax",
+              "de-DE": "Stücke vor Steuer",
+              "fr-FR": "Pièces hors taxe",
+              "da-DK": "Stykker før moms",
+              "cs-CZ": "Kousky bez daně",
+              "ar-EG": "القطع قبل الضريبة",
+              "zh-CN": "作品（税前）",
+              "zh-TW": "作品（稅前）"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "sub": [
                   {
                     "coalesce": [
                       "total",
                       0
                     ]
                   },
-                  0
+                  {
+                    "add": [
+                      {
+                        "coalesce": [
+                          "tax",
+                          0
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "receipt_postage",
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "placed_in",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency when it was placed",
+              "de-DE": "Währung bei der Bestellung",
+              "fr-FR": "Devise à la commande",
+              "da-DK": "Valuta ved bestillingen",
+              "cs-CZ": "Měna při objednání",
+              "ar-EG": "العملة عند الطلب",
+              "zh-CN": "下单时的货币",
+              "zh-TW": "下單時的幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": "connection.currency"
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "paid_in",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency it was paid in",
+              "de-DE": "Währung der Zahlung",
+              "fr-FR": "Devise du paiement",
+              "da-DK": "Valuta for betalingen",
+              "cs-CZ": "Měna platby",
+              "ar-EG": "عملة الدفع",
+              "zh-CN": "付款货币",
+              "zh-TW": "付款幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "rollup": {
+                "from": "payments",
+                "via": "order_id",
+                "latest": {
+                  "of": "currency",
+                  "by": "paid_at"
+                }
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "貨幣"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "paid_in"
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "pay_online",
+                          true
+                        ]
+                      },
+                      {
+                        "join": [
+                          "paid_in",
+                          "paid_in"
+                        ]
+                      },
+                      "placed_in"
+                    ]
+                  },
+                  "paid_in"
                 ]
               }
             }
@@ -8832,6 +9168,72 @@
                 "column": "code"
               }
             }
+          },
+          {
+            "ref": "own_words",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "With the customer's words",
+              "de-DE": "Mit den Worten des Kunden",
+              "fr-FR": "Avec les mots du client",
+              "da-DK": "Med kundens ord",
+              "cs-CZ": "S textem zákazníka",
+              "ar-EG": "بكلمات العميل",
+              "zh-CN": "含顾客文字",
+              "zh-TW": "含顧客文字"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "isNull": "lettering"
+                      },
+                      {
+                        "isNull": "design_id"
+                      }
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  1
+                ]
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "貨幣"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "order_id",
+                "from": "currency",
+                "mode": "always",
+                "follow": true
+              }
+            },
+            "hidden": true
           },
           {
             "ref": "unit_price",
@@ -16511,6 +16913,10 @@
                   "column": "home_country"
                 },
                 {
+                  "column": "vat_rate",
+                  "control": "number"
+                },
+                {
                   "column": "sells_eu",
                   "control": "toggle-row"
                 },
@@ -16794,6 +17200,8 @@
             "customer_id",
             "service_id",
             "packing_g",
+            "vat_rate",
+            "placed_in",
             "tracking",
             "carrier",
             "label_tracking",
@@ -16819,6 +17227,8 @@
             "customer_id",
             "service_id",
             "packing_g",
+            "vat_rate",
+            "placed_in",
             "tracking",
             "carrier",
             "label_tracking",
@@ -18124,6 +18534,9 @@
         "postage",
         "pieces_total",
         "total",
+        "vat_rate",
+        "tax",
+        "currency",
         "placed_at",
         "post_by",
         "posted_at",
@@ -18450,6 +18863,7 @@
         "materials_note",
         "ref_prefix",
         "taking_orders",
+        "vat_rate",
         "home_country",
         "reviews_on",
         "reviews_public",
@@ -18572,6 +18986,9 @@
         "postage",
         "pieces_total",
         "total",
+        "vat_rate",
+        "tax",
+        "currency",
         "placed_at",
         "post_by",
         "posted_at",
@@ -18641,6 +19058,7 @@
       "consent": {
         "column": "may_email",
         "purpose": "newsletter",
+        "confirm": "by-country",
         "wording": {
           "version": 1,
           "text": {
@@ -18937,6 +19355,9 @@
         "postage",
         "pieces_total",
         "total",
+        "vat_rate",
+        "tax",
+        "currency",
         "placed_at",
         "post_by",
         "posted_at",
@@ -19099,6 +19520,9 @@
         "postage",
         "pieces_total",
         "total",
+        "vat_rate",
+        "tax",
+        "currency",
         "placed_at",
         "post_by",
         "posted_at",
@@ -19168,6 +19592,7 @@
       "consent": {
         "column": "may_email",
         "purpose": "newsletter",
+        "confirm": "by-country",
         "wording": {
           "version": 1,
           "text": {
@@ -19906,6 +20331,13 @@
         },
         {
           "table": "orders",
+          "column": "note",
+          "holds": "details",
+          "via": "customer_id",
+          "evenIfKept": true
+        },
+        {
+          "table": "orders",
           "column": "phone",
           "holds": "phone",
           "via": "customer_id",
@@ -19940,6 +20372,11 @@
           "holds": "email"
         },
         {
+          "table": "commission_requests",
+          "column": "idea",
+          "holds": "details"
+        },
+        {
           "table": "problem_reports",
           "column": "name",
           "holds": "name"
@@ -19948,6 +20385,11 @@
           "table": "problem_reports",
           "column": "email",
           "holds": "email"
+        },
+        {
+          "table": "problem_reports",
+          "column": "details",
+          "holds": "details"
         },
         {
           "table": "withdrawals",
@@ -20059,6 +20501,7 @@
         "order.post_by",
         "order.postage",
         "order.service.name",
+        "order.tax",
         "order.total",
         "practice.address",
         "recipient.first_name"
@@ -20066,7 +20509,8 @@
       "mustCarry": [
         "terms",
         "withdraw",
-        "form"
+        "form",
+        "guarantee-notice"
       ],
       "locales": {
         "en-US": {
@@ -20145,6 +20589,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Including VAT",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -20191,9 +20648,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Made to your design: no right of withdrawal"
+                  "Made to your design: no right of withdrawal",
+                  "That goes for the pieces made with your own words or design. For every other piece you keep the right to cancel."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -20279,6 +20740,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Reply to this e-mail and it reaches the studio."
@@ -20359,6 +20830,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Darin enthaltene MwSt.",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -20405,9 +20889,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Nach Ihren Vorgaben gefertigt: Für diesen Artikel besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB)"
+                  "Nach Ihren Vorgaben gefertigt: Für diesen Artikel besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB)",
+                  "Das gilt für die Stücke, die mit Ihren eigenen Worten oder nach Ihrem Entwurf gefertigt werden. Für alle anderen Stücke haben Sie weiterhin ein Widerrufsrecht."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -20493,6 +20981,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Antworten Sie auf diese E-Mail, dann erreicht sie die Werkstatt."
@@ -20573,6 +21071,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Dont TVA",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -20619,9 +21130,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Fabriqué selon vos indications : pas de droit de rétractation pour cet article"
+                  "Fabriqué selon vos indications : pas de droit de rétractation pour cet article",
+                  "Cela vaut pour les pièces réalisées avec vos propres mots ou votre dessin. Pour toutes les autres, vous gardez votre droit de rétractation."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -20707,6 +21222,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Répondez à cet e-mail : votre réponse arrive à l’atelier."
@@ -20787,6 +21312,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Heraf moms",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -20833,9 +21371,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare"
+                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare",
+                  "Det gælder de stykker, der laves med dine egne ord eller dit eget design. For alle andre stykker har du stadig fortrydelsesret."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -20921,6 +21463,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Svar på denne e-mail, så når den værkstedet."
@@ -21001,6 +21553,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Z toho DPH",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -21047,9 +21612,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit"
+                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit",
+                  "Platí to u kousků vyrobených s vaším textem nebo podle vašeho návrhu. U všech ostatních máte právo odstoupit od smlouvy."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -21135,6 +21704,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Odpovězte na tento e-mail a odpověď dorazí přímo do dílny."
@@ -21215,6 +21794,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "منها ضريبة القيمة المضافة",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -21261,9 +21853,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "مصنوع حسب طلبك: لا يوجد حق في الانسحاب لهذه السلعة"
+                  "مصنوع حسب طلبك: لا يوجد حق في الانسحاب لهذه السلعة",
+                  "ينطبق ذلك على القطع المصنوعة بكلماتك أو بتصميمك. أما كل القطع الأخرى فيبقى لك حق الانسحاب بشأنها."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -21349,6 +21945,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. ردّ على هذه الرسالة وسيصل ردّك إلى الورشة."
@@ -21429,6 +22035,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中增值税",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -21475,9 +22094,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "按您的要求定制：此商品不享有撤销权"
+                  "按您的要求定制：此商品不享有撤销权",
+                  "这适用于用您自己的文字或设计制作的作品。其他作品您仍享有撤销权。"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -21563,6 +22186,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}。回复此邮件即可直接联系工作室。"
@@ -21643,6 +22276,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中營業稅",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -21689,9 +22335,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "依您的要求訂製：此商品不享有撤銷權"
+                  "依您的要求訂製：此商品不享有撤銷權",
+                  "這適用於用您自己的文字或設計製作的作品。其他作品您仍享有撤銷權。"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -21777,6 +22427,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}。回覆這封郵件即可直接聯絡工作室。"
@@ -21812,6 +22472,7 @@
         "order.post_by",
         "order.postage",
         "order.service.name",
+        "order.tax",
         "order.total",
         "pay_url",
         "practice.address",
@@ -21820,7 +22481,8 @@
       "mustCarry": [
         "terms",
         "withdraw",
-        "form"
+        "form",
+        "guarantee-notice"
       ],
       "locales": {
         "en-US": {
@@ -21904,6 +22566,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Including VAT",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -22009,9 +22684,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Made to your design: no right of withdrawal"
+                  "Made to your design: no right of withdrawal",
+                  "That goes for the pieces made with your own words or design. For every other piece you keep the right to cancel."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -22094,6 +22773,16 @@
                   "Signature of consumer(s) (only if this form is notified on paper),",
                   "Date",
                   "(*) Delete as appropriate."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -22182,6 +22871,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Darin enthaltene MwSt.",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -22287,9 +22989,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Nach Ihren Vorgaben gefertigt: Für diesen Artikel besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB)"
+                  "Nach Ihren Vorgaben gefertigt: Für diesen Artikel besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB)",
+                  "Das gilt für die Stücke, die mit Ihren eigenen Worten oder nach Ihrem Entwurf gefertigt werden. Für alle anderen Stücke haben Sie weiterhin ein Widerrufsrecht."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -22372,6 +23078,16 @@
                   "Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)",
                   "Datum",
                   "(*) Unzutreffendes streichen."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -22460,6 +23176,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Dont TVA",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -22565,9 +23294,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Fabriqué selon vos indications : pas de droit de rétractation pour cet article"
+                  "Fabriqué selon vos indications : pas de droit de rétractation pour cet article",
+                  "Cela vaut pour les pièces réalisées avec vos propres mots ou votre dessin. Pour toutes les autres, vous gardez votre droit de rétractation."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -22650,6 +23383,16 @@
                   "Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :",
                   "Date :",
                   "(*) Rayez la mention inutile."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -22738,6 +23481,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Heraf moms",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -22843,9 +23599,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare"
+                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare",
+                  "Det gælder de stykker, der laves med dine egne ord eller dit eget design. For alle andre stykker har du stadig fortrydelsesret."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -22928,6 +23688,16 @@
                   "Forbrugerens/forbrugernes underskrift (kun hvis formularens indhold meddeles på papir)",
                   "Dato",
                   "(*) Det ikke-relevante udstreges."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -23016,6 +23786,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Z toho DPH",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -23121,9 +23904,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit"
+                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit",
+                  "Platí to u kousků vyrobených s vaším textem nebo podle vašeho návrhu. U všech ostatních máte právo odstoupit od smlouvy."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -23206,6 +23993,16 @@
                   "Podpis spotřebitele/spotřebitelů (pouze pokud je tento formulář zasílán v listinné podobě)",
                   "Datum",
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -23294,6 +24091,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "منها ضريبة القيمة المضافة",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -23399,9 +24209,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "مصنوع حسب طلبك: لا يوجد حق في الانسحاب لهذه السلعة"
+                  "مصنوع حسب طلبك: لا يوجد حق في الانسحاب لهذه السلعة",
+                  "ينطبق ذلك على القطع المصنوعة بكلماتك أو بتصميمك. أما كل القطع الأخرى فيبقى لك حق الانسحاب بشأنها."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -23484,6 +24298,16 @@
                   "توقيع المستهلك/المستهلكين (فقط إذا أُرسل هذا النموذج ورقيًا)",
                   "التاريخ",
                   "(*) احذف ما لا ينطبق."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -23572,6 +24396,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中增值税",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -23677,9 +24514,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "按您的要求定制：此商品不享有撤销权"
+                  "按您的要求定制：此商品不享有撤销权",
+                  "这适用于用您自己的文字或设计制作的作品。其他作品您仍享有撤销权。"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -23762,6 +24603,16 @@
                   "消费者签名（仅在以纸质方式发送本表格时）",
                   "日期",
                   "（*）请删去不适用者。"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -23850,6 +24701,19 @@
                     "amount": "{{order.total}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中營業稅",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
               }
             },
             {
@@ -23955,9 +24819,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "依您的要求訂製：此商品不享有撤銷權"
+                  "依您的要求訂製：此商品不享有撤銷權",
+                  "這適用於用您自己的文字或設計製作的作品。其他作品您仍享有撤銷權。"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -24043,6 +24911,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}。回覆這封郵件即可直接聯絡工作室。"
@@ -24080,13 +24958,15 @@
         "order.post_by",
         "order.postage",
         "order.service.name",
+        "order.tax",
         "practice.address",
         "recipient.first_name"
       ],
       "mustCarry": [
         "terms",
         "withdraw",
-        "form"
+        "form",
+        "guarantee-notice"
       ],
       "locales": {
         "en-US": {
@@ -24165,6 +25045,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Including VAT",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -24237,9 +25130,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Made to your design: no right of withdrawal"
+                  "Made to your design: no right of withdrawal",
+                  "That goes for the pieces made with your own words or design. For every other piece you keep the right to cancel."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -24325,6 +25222,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Reply to this e-mail and it reaches the studio."
@@ -24405,6 +25312,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Darin enthaltene MwSt.",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -24477,9 +25397,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Nach Ihren Vorgaben gefertigt: Für diesen Artikel besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB)"
+                  "Nach Ihren Vorgaben gefertigt: Für diesen Artikel besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB)",
+                  "Das gilt für die Stücke, die mit Ihren eigenen Worten oder nach Ihrem Entwurf gefertigt werden. Für alle anderen Stücke haben Sie weiterhin ein Widerrufsrecht."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -24565,6 +25489,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Antworten Sie auf diese E-Mail, dann erreicht sie die Werkstatt."
@@ -24645,6 +25579,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Dont TVA",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -24717,9 +25664,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Fabriqué selon vos indications : pas de droit de rétractation pour cet article"
+                  "Fabriqué selon vos indications : pas de droit de rétractation pour cet article",
+                  "Cela vaut pour les pièces réalisées avec vos propres mots ou votre dessin. Pour toutes les autres, vous gardez votre droit de rétractation."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -24805,6 +25756,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Répondez à cet e-mail : votre réponse arrive à l’atelier."
@@ -24885,6 +25846,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Heraf moms",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -24957,9 +25931,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare"
+                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare",
+                  "Det gælder de stykker, der laves med dine egne ord eller dit eget design. For alle andre stykker har du stadig fortrydelsesret."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -25045,6 +26023,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Svar på denne e-mail, så når den værkstedet."
@@ -25125,6 +26113,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Z toho DPH",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -25197,9 +26198,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit"
+                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit",
+                  "Platí to u kousků vyrobených s vaším textem nebo podle vašeho návrhu. U všech ostatních máte právo odstoupit od smlouvy."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -25285,6 +26290,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. Odpovězte na tento e-mail a odpověď dorazí přímo do dílny."
@@ -25365,6 +26380,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "منها ضريبة القيمة المضافة",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -25437,9 +26465,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "مصنوع حسب طلبك: لا يوجد حق في الانسحاب لهذه السلعة"
+                  "مصنوع حسب طلبك: لا يوجد حق في الانسحاب لهذه السلعة",
+                  "ينطبق ذلك على القطع المصنوعة بكلماتك أو بتصميمك. أما كل القطع الأخرى فيبقى لك حق الانسحاب بشأنها."
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -25525,6 +26557,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}. ردّ على هذه الرسالة وسيصل ردّك إلى الورشة."
@@ -25605,6 +26647,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中增值税",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -25677,9 +26732,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "按您的要求定制：此商品不享有撤销权"
+                  "按您的要求定制：此商品不享有撤销权",
+                  "这适用于用您自己的文字或设计制作的作品。其他作品您仍享有撤销权。"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -25765,6 +26824,16 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}}。回复此邮件即可直接联系工作室。"
@@ -25845,6 +26914,19 @@
             },
             {
               "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中營業稅",
+                    "amount": "{{order.tax}}"
+                  }
+                ],
+                "onlyWith": "order.vat_rate"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
               "id": "post-by",
               "data": {
                 "lines": [
@@ -25917,9 +26999,13 @@
               "id": "made-to-design",
               "data": {
                 "paras": [
-                  "依您的要求訂製：此商品不享有撤銷權"
+                  "依您的要求訂製：此商品不享有撤銷權",
+                  "這適用於用您自己的文字或設計製作的作品。其他作品您仍享有撤銷權。"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.with_own_words"
               }
             },
             {
@@ -26002,6 +27088,16 @@
                   "消費者簽名（僅在以紙本方式寄送本表格時）",
                   "日期",
                   "（*）請刪去不適用者。"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -29122,7 +30218,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "We read every review first, and we show good and bad ones alike."
+                  "We show good and bad reviews alike."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -29244,7 +30340,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Wir lesen jede Bewertung zuerst und zeigen gute wie schlechte gleichermaßen."
+                  "Gute wie schlechte Bewertungen zeigen wir gleichermaßen."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -29366,7 +30462,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Nous lisons chaque avis d’abord, et nous montrons les bons comme les mauvais."
+                  "Nous montrons les bons avis comme les mauvais."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -29488,7 +30584,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Vi læser hver anmeldelse først, og vi viser både gode og dårlige."
+                  "Vi viser både gode og dårlige anmeldelser."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -29610,7 +30706,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Každou recenzi nejdřív přečteme a ukazujeme dobré i špatné stejně."
+                  "Ukazujeme dobré i špatné recenze stejně."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -29732,7 +30828,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء."
+                  "نعرض التقييمات الجيدة والسيئة على حد سواء."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -29854,7 +30950,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每条评价我们都会先阅读，好评差评一视同仁地展示。"
+                  "好评差评，我们一视同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -29976,7 +31072,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每則評價我們都會先閱讀，好評負評一視同仁地展示。"
+                  "好評負評，我們一視同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30109,7 +31205,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "We read every review first, and we show good and bad ones alike."
+                  "We show good and bad reviews alike."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30220,7 +31316,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Wir lesen jede Bewertung zuerst und zeigen gute wie schlechte gleichermaßen."
+                  "Gute wie schlechte Bewertungen zeigen wir gleichermaßen."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30331,7 +31427,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Nous lisons chaque avis d’abord, et nous montrons les bons comme les mauvais."
+                  "Nous montrons les bons avis comme les mauvais."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30442,7 +31538,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Vi læser hver anmeldelse først, og vi viser både gode og dårlige."
+                  "Vi viser både gode og dårlige anmeldelser."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30553,7 +31649,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Každou recenzi nejdřív přečteme a ukazujeme dobré i špatné stejně."
+                  "Ukazujeme dobré i špatné recenze stejně."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30664,7 +31760,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء."
+                  "نعرض التقييمات الجيدة والسيئة على حد سواء."
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30775,7 +31871,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每条评价我们都会先阅读，好评差评一视同仁地展示。"
+                  "好评差评，我们一视同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_public"
               }
@@ -30886,7 +31982,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每則評價我們都會先閱讀，好評負評一視同仁地展示。"
+                  "好評負評，我們一視同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_public"
               }

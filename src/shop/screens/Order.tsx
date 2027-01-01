@@ -19,6 +19,7 @@ import { goView, useShop } from "../store.ts";
 import { owes, paysOnline, usePay } from "../pay.ts";
 import { rich } from "../words.tsx";
 import { LookupForm } from "./Lookup.tsx";
+import { currencyOf, VatInTotal } from "../Vat.tsx";
 import { VanLine } from "./VanLine.tsx";
 import { BankConfirming, PayCard, PostByToday, usePaymentState, usePostByToday } from "./PayCard.tsx";
 
@@ -140,7 +141,7 @@ function Opened() {
 
 function OrderCard({ view, order, lines, via }: { view: OrderView; order: Row; lines: Row[]; via: "link" | "mine" }) {
   const { t, locale } = useI18n();
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(order, useShop((s) => s.config.currency));
   const answered = useAfter((s) => s.answered);
   const online = usePay((s) => paysOnline(s));
   const ifPaidToday = usePostByToday(view.post === "paying" ? order : null, lines);
@@ -231,6 +232,7 @@ function OrderCard({ view, order, lines, via }: { view: OrderView; order: Row; l
           {view.paid !== null && <span className={view.paid ? "sa-paychip sa-paychip--pos" : "sa-paychip sa-paychip--warn"}>{t(view.paid ? "pay.paid" : "pay.notPaid")}</span>}
           <Mono className="sa-strong">{money(view.total, currency, locale)}</Mono>
         </div>
+        <VatInTotal order={order} currency={currency} />
         <div className="sa-log">
           <h3 className="sa-log-title">{t("after.proofs.title")}</h3>
           {view.log.length === 0 ? (

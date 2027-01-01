@@ -18,6 +18,7 @@ import { Mono } from "../parts.tsx";
 import { isPaid, madeOncePaid, owes, paysOnline, postByOf, usePay } from "../pay.ts";
 import { isVan, vanDay } from "../../van.ts";
 import { goView, useShop, waitsForProof } from "../store.ts";
+import { currencyOf, VatInTotal } from "../Vat.tsx";
 import { BankConfirming, PayCard, PostByToday, usePostByToday } from "./PayCard.tsx";
 
 /** The order's own page, opened by the link the save answered (its code after the `#`). */
@@ -29,11 +30,12 @@ export function lookAtOrder(token: string | null): void {
 export function ConfirmScreen() {
   const { t, locale } = useI18n();
   const confirmed = useShop((s) => s.confirmed);
-  const currency = useShop((s) => s.config.currency);
+  const studioCurrency = useShop((s) => s.config.currency);
   const port = useShop((s) => s.port);
   const pay = usePay();
   const today = usePostByToday(confirmed?.order ?? null, confirmed?.lines ?? []);
   if (confirmed === null) return null;
+  const currency = currencyOf(confirmed.order, studioCurrency);
   const m = (value: unknown) => money(value, currency, locale);
   const { order } = confirmed;
   const back = pay.back;
@@ -105,6 +107,7 @@ export function ConfirmScreen() {
             ))}
           </dl>
         )}
+        {!checking && <VatInTotal order={order} currency={currency} />}
         {!checking && madeOncePaid(order) && !paid && <PostByToday day={today} van={van} />}
         {!checking && <p className="sh-small">{waitsForProof(confirmed.lines) ? t("shop.confirm.proof") : t("shop.confirm.noProof")}</p>}
         <div className="sh-confirm-actions">
