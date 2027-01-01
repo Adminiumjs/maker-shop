@@ -35625,14 +35625,14 @@
           "zh-TW": "帶有買家文字或設計的作品"
         },
         "does": {
-          "en-US": "A piece with the buyer's words, logo or design has no right to cancel, and the shop says so before and after the order. Every other piece has it, although you make it after the order too.",
-          "de-DE": "Ein Stück mit Worten, Logo oder Entwurf der Kundschaft hat kein Widerrufsrecht, und der Shop sagt das vor und nach der Bestellung. Jedes andere Stück hat es, auch wenn Sie es ebenfalls erst nach der Bestellung machen.",
-          "fr-FR": "Une pièce portant les mots, le logo ou le dessin de l’acheteur n’ouvre pas de droit de rétractation, et la boutique le dit avant et après la commande. Toute autre pièce l’ouvre, même si vous la faites aussi après la commande.",
-          "da-DK": "En ting med køberens ord, logo eller design har ingen fortrydelsesret, og det siger butikken før og efter ordren. Alt andet har den, selv om du også laver det efter ordren.",
-          "cs-CZ": "Kousek s textem, logem nebo návrhem kupujícího právo odstoupit nemá a obchod to říká před objednávkou i po ní. Každý jiný kousek ho má, i když ho také vyrábíte až po objednávce.",
-          "ar-EG": "القطعة التي تحمل كلمات المشتري أو شعاره أو تصميمه لا حق في الانسحاب منها، ويذكر المتجر ذلك قبل الطلب وبعده. أما كل قطعة أخرى فلها هذا الحق، وإن كنت تصنعها أيضًا بعد الطلب.",
-          "zh-CN": "带有买家文字、标志或设计的作品不享有撤销权，商店会在下单前后说明这一点。其他作品都享有撤销权，即使它们同样是在下单后制作的。",
-          "zh-TW": "帶有買家文字、標誌或設計的作品不享有撤銷權，商店會在下單前後說明這一點。其他作品都享有撤銷權，即使它們同樣是在下單後製作的。"
+          "en-US": "A piece with the buyer's own words, or any design put together in the Customiser, has no right to cancel in the shop, even a ready-made design with only a colour chosen. The shop says so before and after the order. Every other piece has it.",
+          "de-DE": "Ein Stück mit eigenen Worten der Kundschaft oder mit einem Entwurf aus dem Customiser hat im Shop kein Widerrufsrecht, auch ein fertiger Entwurf, bei dem nur eine Farbe gewählt wurde. Der Shop sagt das vor und nach der Bestellung. Jedes andere Stück hat es.",
+          "fr-FR": "Dans la boutique, une pièce portant les mots de l’acheteur ou un dessin composé dans le Customiser n’ouvre pas de droit de rétractation, même un modèle tout prêt dont seule la couleur a été choisie. La boutique le dit avant et après la commande. Toute autre pièce l’ouvre.",
+          "da-DK": "I butikken har en ting med køberens egne ord eller et design fra Customiser ingen fortrydelsesret, heller ikke et færdigt design, hvor kun en farve er valgt. Det siger butikken før og efter ordren. Alt andet har den.",
+          "cs-CZ": "Kousek s vlastním textem kupujícího nebo s návrhem z Customiseru v obchodě právo odstoupit nemá, ani hotový návrh, u kterého se vybrala jen barva. Obchod to říká před objednávkou i po ní. Každý jiný kousek ho má.",
+          "ar-EG": "في المتجر، لا حق في الانسحاب من قطعة تحمل كلمات المشتري أو تصميمًا أُعدّ في Customiser، حتى لو كان تصميمًا جاهزًا لم يُختر فيه إلا اللون. ويذكر المتجر ذلك قبل الطلب وبعده. أما كل قطعة أخرى فلها هذا الحق.",
+          "zh-CN": "在商店中，带有买家自己文字的作品，或在 Customiser 中完成的任何设计，都不享有撤销权，即使是只选了颜色的现成设计也一样。商店会在下单前后说明这一点。其他作品都享有撤销权。",
+          "zh-TW": "在商店中，帶有買家自己文字的作品，或在 Customiser 中完成的任何設計，都不享有撤銷權，即使是只選了顏色的現成設計也一樣。商店會在下單前後說明這一點。其他作品都享有撤銷權。"
         },
         "why": {
           "en-US": "The law makes this exception for goods made to one person's wishes. A choice of material, size or finish from your list may not be enough, even if you only start after the order.",
@@ -35645,14 +35645,14 @@
           "zh-TW": "法律對按個人要求製作的商品設有這一例外。從您的清單中選擇材料、尺寸或表面處理可能並不足夠，即使您在下單後才開始製作。"
         },
         "choice": {
-          "en-US": "Where it is open, we took the side of the buyer. If you make something to measure that carries no words, ask, and write it into your withdrawal information.",
-          "de-DE": "Wo es offen ist, haben wir uns für die Kundschaft entschieden. Fertigen Sie etwas nach Maß, das keine eigenen Worte trägt, fragen Sie nach und schreiben es in Ihre Widerrufsbelehrung.",
-          "fr-FR": "Là où c’est incertain, nous avons choisi le côté de l’acheteur. Si vous faites sur mesure une pièce sans mots, renseignez-vous et écrivez-le dans votre information sur la rétractation.",
-          "da-DK": "Hvor det er uklart, har vi valgt køberens side. Laver du noget på mål uden ord på, så spørg, og skriv det i din tekst om fortrydelsesret.",
-          "cs-CZ": "Kde to není jasné, zvolili jsme stranu kupujícího. Pokud vyrábíte na míru něco bez textu, zeptejte se a napište to do poučení o odstoupení.",
-          "ar-EG": "حيث الأمر غير محسوم، أخذنا جانب المشتري. وإذا صنعت شيئًا حسب المقاس بلا كلمات، فاسأل واكتب ذلك في معلومات الانسحاب.",
-          "zh-CN": "在不明确之处，我们选择了对买家有利的做法。如果您按尺寸定制没有文字的作品，请先咨询，并写入您的撤销说明。",
-          "zh-TW": "在不明確之處，我們選擇了對買家有利的做法。如果您按尺寸訂製沒有文字的作品，請先諮詢，並寫入您的撤銷說明。"
+          "en-US": "If somebody sends back a ready-made design that carries nothing of their own, take it back: the law may well give them that right. If you make something to measure that carries no words, ask, and write it into your withdrawal information.",
+          "de-DE": "Schickt jemand einen fertigen Entwurf zurück, der nichts Eigenes trägt, nehmen Sie ihn zurück: Das Gesetz gibt dieses Recht wahrscheinlich. Fertigen Sie etwas nach Maß, das keine eigenen Worte trägt, fragen Sie nach und schreiben es in Ihre Widerrufsbelehrung.",
+          "fr-FR": "Si quelqu’un renvoie un modèle tout prêt qui ne porte rien de personnel, reprenez-le : la loi lui donne probablement ce droit. Si vous faites sur mesure une pièce sans mots, renseignez-vous et écrivez-le dans votre information sur la rétractation.",
+          "da-DK": "Sender nogen et færdigt design tilbage, som ikke bærer noget af deres eget, så tag det retur: loven giver dem sandsynligvis den ret. Laver du noget på mål uden ord på, så spørg, og skriv det i din tekst om fortrydelsesret.",
+          "cs-CZ": "Když někdo pošle zpět hotový návrh, na kterém není nic jeho vlastního, vezměte ho zpět: zákon mu to právo nejspíš dává. Pokud vyrábíte na míru něco bez textu, zeptejte se a napište to do poučení o odstoupení.",
+          "ar-EG": "إذا أعاد أحد تصميمًا جاهزًا لا يحمل شيئًا خاصًا به، فاقبل إرجاعه: فالأرجح أن القانون يمنحه هذا الحق. وإذا صنعت شيئًا حسب المقاس بلا كلمات، فاسأل واكتب ذلك في معلومات الانسحاب.",
+          "zh-CN": "如果有人退回一件没有任何个人内容的现成设计，请接受退货：法律很可能赋予对方这项权利。如果您按尺寸定制没有文字的作品，请先咨询，并写入您的撤销说明。",
+          "zh-TW": "如果有人退回一件沒有任何個人內容的現成設計，請接受退貨：法律很可能賦予對方這項權利。如果您按尺寸訂製沒有文字的作品，請先諮詢，並寫入您的撤銷說明。"
         }
       },
       {

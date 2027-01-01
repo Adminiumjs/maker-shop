@@ -156,9 +156,13 @@ database's name beside it. Every copy runs the same version of Maker Shop.
 
 **Updating to 0.2.23 (from 0.2.22).** Update Adminium to 0.4.34 or
 later first. The update keeps every row and asks you to allow what the shop's
-public page newly reads (the VAT rate, and an order's VAT and currency): leave
-the tick on, or the checkout waits for your yes. Then:
+public page newly reads (the VAT rate, and an order's VAT and currency): tick
+it, without it the update does not run. With Invoices & Receipts, update that to
+1.0.33 or later. Then:
 
+- **Did you write your own version of an order e-mail?** Adminium keeps yours.
+  Take the line "Made to your design: no right of withdrawal" out of it, or it
+  goes on telling every buyer so, and add the line with the VAT.
 - **Do you charge VAT?** Set "VAT in your prices (%)" in the settings. It is
   empty after the update, and the shop says nothing of VAT until then. An order
   placed before has no rate and never gets one.
@@ -166,7 +170,8 @@ the tick on, or the checkout waits for your yes. Then:
   the update takes the currency of its payment. An order from before the update
   that was never paid online has no currency of its own written down: it follows
   Adminium's. What a customer "spent" adds up all their orders, whatever the
-  currency.
+  currency. **An order still waiting to be paid online follows the new currency
+  with the same figures:** let open orders be paid before you change it.
 - **Look at the points to check** in Adminium's Studio, beside your legal texts.
 
 **Updating to 0.2.22 (from 0.2.21).** Update Adminium to 0.4.17 or later first,
