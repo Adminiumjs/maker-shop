@@ -186,3 +186,23 @@ contrast and target size on.
 
 Their baselines were made in the PC's Playwright image with
 `--update-snapshots=changed -g "reviews|review-link"` and nothing else.
+
+## 10. Postage beside a price, and "I've changed my mind" (after 0.2.22)
+
+**States moved (55), each explained:**
+- `product`, `poster-product`, `editorial-product`, `soft-product` (8 each),
+  `product-words`, `piece-reviews`, `announcement`, `editorial-announcement`
+  (5 each), `editorial-too-long` (dark 390, English) and `soft-too-long` (light
+  390, Arabic): a piece's page says "Plus postage" under the price, one line of
+  about 20px with a link to what postage costs; everything below it moves down
+  by that line. The two `too-long` states show it blurred behind the dialog;
+  the others of that state stay within the tolerance.
+- `problem` (light 390, Arabic): the line under "I've changed my mind" no
+  longer says that made-to-order pieces can't be resold, and is one line there
+  instead of two. In the other languages and widths the words changed within
+  the tolerance.
+
+The EU's notice, the VAT line and the made-to-design words show only where the
+studio sells into the EU or names a VAT rate, which the demo does not: no state
+holds them. Their baselines were made in the PC's Playwright image with
+`--update-snapshots=changed` and nothing else.
