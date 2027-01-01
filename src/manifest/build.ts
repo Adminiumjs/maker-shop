@@ -9,6 +9,7 @@
  * `manifest-drift.test.ts` fails when it and the modules disagree
  * (`npm run manifest` writes it again).
  */
+import { POINTS_TO_CHECK } from "../legal/points-to-check.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
 import { DOCUMENTS } from "./documents.ts";
@@ -209,6 +210,7 @@ export function buildManifest(): Record<string, unknown> {
     payments: PAYMENTS,
     shipping: SHIPPING,
     legal: LEGAL,
+    points: POINTS_TO_CHECK,
     sampleData: { file: "seeds/maker.sample.json", addOns: { customiser: { file: "seeds/maker.customiser.sample.json" } } },
   };
 }
