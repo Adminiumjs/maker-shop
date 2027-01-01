@@ -1,5 +1,44 @@
 # Changelog
 
+## Next version
+
+Needs Adminium **0.4.34** or later (0.2.22 needed 0.4.17): update Adminium
+first. The update takes an install on 0.2.22 in place and keeps every row. It
+asks you to allow what the shop's public page newly reads: the VAT rate in the
+settings, and an order's VAT and currency. Leave the tick on.
+
+- **Points to check.** Adminium lists, in Studio beside your legal texts, 24
+  matters where the law or the tax office may ask something of a studio like
+  yours: what the app does, why it can matter, and what we chose. Each says
+  whether to ask a lawyer or a tax adviser, and for which countries it is. In
+  eight languages.
+- **The EU's own notice on the legal guarantee.** While the EU parts are on, it
+  opens whole and in colour with one press: from every page, from a piece's page
+  and above the order button. The order's e-mail has the link to it.
+- **VAT in your prices.** Set the rate in the settings ("VAT in your prices
+  (%)"). The shop then says at each piece that the price includes it, and names
+  the VAT in the basket, on the order, in the order's e-mails and on the receipt
+  from Invoices & Receipts. Without a rate nothing is said of VAT, as before. An
+  order keeps the rate it was placed with. A piece's page also says that postage
+  comes on top, with a link to what it costs.
+- **An order keeps its currency.** Until now every order, old ones too, changed
+  its sign when you changed the currency in Adminium. Now an order's amounts stay
+  in the currency it was paid or placed in, on the pages, in the e-mails and on
+  the studio's screens.
+- **Who may send a piece back.** The shop called every piece made to order, and
+  told whoever changed their mind that it could not be sold again. Only a piece
+  with the buyer's own words, logo or design has no right of withdrawal. The page,
+  the checkout and the e-mail now say so of those pieces only, and "I've changed
+  my mind" names the 14 days while the EU parts are on.
+- **The tick for news** waits for a click in an e-mail where the studio is in the
+  EU or the EEA, as in the other apps. Whoever said yes before stays.
+- **A cancelled or refunded order sends no e-mail.** It never did; the studio now
+  says so where you do it, so that you write to the customer.
+- **A customer's request, problem report and note** are emptied too when you
+  remove their details on Adminium's Privacy page.
+- On a wide page beside other content the shop follows the room it has, not the
+  width of the window.
+
 ## 0.2.22 (December 2026)
 
 Needs Adminium **0.4.17** or later (0.2.21 needed 0.4.0-rc.8): update Adminium

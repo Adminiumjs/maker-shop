@@ -20,7 +20,7 @@ the five o'clock cut-off — and the studio works Tuesday to Saturday.
 
 ## What it needs
 
-- Adminium **0.4.17** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.34** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a shopper makes a piece
   their own, and the order line names the design they made. Adminium installs it
   with the app.
@@ -153,6 +153,21 @@ Adminium made from the database's name. Its owner sets up its shop on its own
 Customiser's set-up page, `/add-ons/customiser~<slug>/customiser`; the
 dashboard's menu lists that page once for each copy you can open, with its
 database's name beside it. Every copy runs the same version of Maker Shop.
+
+**Updating to the next version (from 0.2.22).** Update Adminium to 0.4.34 or
+later first. The update keeps every row and asks you to allow what the shop's
+public page newly reads (the VAT rate, and an order's VAT and currency): leave
+the tick on, or the checkout waits for your yes. Then:
+
+- **Do you charge VAT?** Set "VAT in your prices (%)" in the settings. It is
+  empty after the update, and the shop says nothing of VAT until then. An order
+  placed before has no rate and never gets one.
+- **Will you change Adminium's currency one day?** An order paid online before
+  the update takes the currency of its payment. An order from before the update
+  that was never paid online has no currency of its own written down: it follows
+  Adminium's. What a customer "spent" adds up all their orders, whatever the
+  currency.
+- **Look at the points to check** in Adminium's Studio, beside your legal texts.
 
 **Updating to 0.2.22 (from 0.2.21).** Update Adminium to 0.4.17 or later first,
 then Maker Shop in place; every row stays, and orders on the bench, ready or in
